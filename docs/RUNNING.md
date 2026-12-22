@@ -1,0 +1,82 @@
+# Deneyleri çalıştırma / Running the experiments
+
+[README](../README.md) · [Protocol](EXPERIMENTS.md)
+
+**Türkçe.** Demo ve birim testleri veri indirmeden CPU'da çalışır. Tam eğitim için yerel Türkçe veri gerekir. Kendi metninizi ayrı eğitim ve doğrulama dosyaları hâlinde hazırlayabilirsiniz. Bayt tabanlı örnek, tarihsel sonuçlarla doğrudan karşılaştırılamaz. Intel XPU ile aldığımız sonuçların aynısını farklı bir donanımda garanti etmiyoruz.
+
+## Quick start
+
+Use a fresh Python 3.12 environment. Select the PyTorch build for the hardware you will use. CPU validation used PyTorch 2.12.1+cpu and NumPy 2.5.5.
+
+```bash
+git clone https://github.com/ef777/cinar-lm.git
+cd cinar-lm
+python -m pip install -r requirements.txt
+python demo.py
+python -m unittest discover -s tests -v
+python lie_tarama.py
+```
+
+The demo uses the v2.4 block with 16 symbols, width 64 and two layers. It trains for 12 steps with final-position cross-entropy and prints a six-way prediction. This is a wiring check. For a longer demonstration try `python demo.py --steps 300`. The published full-language protocol predicts every next token and decodes over the whole vocabulary.
+
+## Corpus-free benchmarks
+
+```bash
+python sinav_algoritmik.py --mod s3 --cihaz cpu --tohum 0
+python sinav_algoritmik.py --mod mqar --cihaz cpu --tohum 0
+python sinav_lie_s5.py --mod saf_s5 --cihaz cpu --tohum 0
+```
+
+These are long training jobs, not smoke tests. The current S5 runner uses the current rotation implementation. The archived S5 figures predate some code changes.
+
+## Mixed Turkish and S3 training
+
+Place a trusted `data/dusun_veri.npz` file at the repository root or set `CINAR_DATA` to its full path. It should contain one-dimensional integer arrays.
+
+| Key | Meaning |
+|---|---|
+| `egitim` | Training token IDs in [0, 63999], at least 258 elements |
+| `web` | Held-out web IDs, at least 40,961 elements |
+| `bayt` | Byte length by token ID. The scored text must have a positive byte total |
+
+For a runnable alternative, supply two distinct UTF-8 text files. Split by document and remove duplicates first. The helper assigns one ID per byte, leaves the unused vocabulary slots in place and refuses to overwrite an existing file.
+
+```bash
+python prepare_data.py train.txt heldout.txt
+python sinav_v24_kesin.py --kollar v24_adamw_ikilikapi --tohumlar 0 --cihaz cpu
+```
+
+The full runner is expensive. The reference runs used Intel Arc A770. Use `--cihaz xpu` for that backend. Other PyTorch devices may require validation. The following commands describe a **proposed** matched comparison. They do not imply that three seeds have finished.
+
+```bash
+python sinav_v24_kesin.py --kollar v24_duz,v24_melez_dp --tohumlar 0,1,2 --cihaz xpu
+python sinav_v24_kesin.py --kollar v24_adamw_ikilikapi,v24_adamw_ikilikapi_b15,v24_adamw_tekkapi,v24_adamw_kapisiz --tohumlar 0,1,2 --cihaz xpu
+```
+
+For the historical v2.2 configuration use `python sinav_lie_s5.py --mod v22 --cihaz xpu --tohum 0`. This intentionally retains the old overlapping token IDs. Runners write local metrics to `kos/` and v2.4 writes weights to `checkpoints/` or `CINAR_OUTPUT`. Rerunning the same configuration and seed reuses these paths. The published `results/` files remain untouched.
+
+## Recheck a saved v2.4 model
+
+```bash
+python evaluate_s3.py checkpoints/v24_adamw_ikilikapi_t0.pt
+python evaluate_s3.py checkpoints/v24_adamw_ikilikapi_t0.pt --split release_a --count 512
+```
+
+The CPU evaluator passes only the prefix ending at the equals symbol. It uses the entire vocabulary for the final prediction. Changing `--split` changes the sample, not the training seed. Supply your own trusted checkpoints.
+
+<a id="extras"></a>
+
+## Optional KÖK and EKİN integration
+
+The mixed S3 experiment is self-contained apart from the corpus. The larger Turkish pipeline is a separate research branch.
+
+| File | Role |
+|---|---|
+| [cinar.py](../cinar.py) | Full Turkish training harness with optional count and morphology features |
+| [morfo.py](../morfo.py) | Stem classes and morphology-aware document cache |
+| [extras/ngram2.py](../extras/ngram2.py), [extras/devam.py](../extras/devam.py) | KÖK count and continuation lookup readers |
+| [hizli_bellek.py](../hizli_bellek.py) | Experimental adaptation without optimizer updates |
+| [uret_cinar.py](../uret_cinar.py) | Generation with the external EKİN tokenizer |
+| [integration_checks.py](../integration_checks.py) | Optional distribution, causality and CPU/XPU checks |
+
+`CINAR_KOK` defaults to `extras/`. Its `veri/` directory holds `bayt.npy`, `egitim.npy`, `test_*.npz` and, depending on configuration, `ngb/`, `dv/` and `N8b_F3.npz`. The morphology archive needs `tablo` and a non-pickled Unicode `ad` array. Set `CINAR_EKIN` to the directory containing `ekintok` and `t4/a8b.ekt`. External corpora, lookup tables, tokenizer binaries and model weights are not bundled. No four-domain result is asserted here.

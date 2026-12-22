@@ -1,0 +1,37 @@
+{
+  "ad": "v24_adamw_ikilikapi_b15",
+  "omurga": "cinar",
+  "kapi_kipi": "ikili",
+  "muon_kipi": "yok",
+  "tohum": 0,
+  "V": 64064,
+  "bellek": 41360,
+  "bpb": 1.7988,
+  "s3": {
+    "8": 16.7,
+    "16": 15.8,
+    "32": 19.2,
+    "64": 15.8,
+    "128": 15.8,
+    "256": 12.5
+  },
+  "kapi_turkce": {
+    "cik_kapi_ort": 0.2601,
+    "hipo_kapi_ort": 0.2224,
+    "cik_katmanlar": [
+      0.3258,
+      0.1943
+    ],
+    "hipo_katmanlar": [
+      0.2583,
+      0.1865
+    ]
+  },
+  "kapi_s3_16": {
+    "s3_tum_cik_kapi": 0.2705,
+    "s3_tum_hipo_kapi": 0.2331,
+    "s3_esit_cik_kapi": 0.224,
+    "s3_esit_hipo_kapi": 0.19
+  },
+  "sure_sn": 428.6
+}
