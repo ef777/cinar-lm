@@ -1,10 +1,16 @@
-# ÇINAR v2.7
+![ÇINAR · Bakır gövdeli, turkuaz yapraklı çınar ağacı](assets/cinar.png)
 
-**Eğitimde en fazla 8 hamle gören ÇINAR, 256 hamlenin sonunda üç bardağın sırasını 120 soruda da doğru buldu.** Modeli üç kez farklı başlangıçlarla eğittik. Aynı soruları her seferinde yeniden sorduk. Sonuç üçünde de aynıydı. Ardından [512 yeni soruyla](results/cpu_replay_256.json) tekrar denedik. Üç model de 512 sorunun 512’sini doğru yanıtladı.
+# ÇINAR · Geliştirdiğim ilk özgün yapay zekâ mimarisi
 
-Bu deneyi Türkçe metinlerle birlikte, tek bir Intel Arc A770 ekran kartında yaptık. Ayrı bir Türkçe dil deneyinde de ÇINAR, karşılaştırdığımız tam dikkatli modelden dört metin grubunun dördünde biraz daha iyi tahminler yaptı.
+**En fazla sekiz hamleyle eğittim. 256 hamle sonra, 512 yeni sorunun tamamına doğru cevap verdi.**
 
-**English summary** · Trained on sequences of up to eight moves, ÇINAR correctly tracked three objects through 256 moves on all 120 test sequences in each of three training runs. A separate Turkish language model showed small gains across four text collections.
+ÇINAR’ı evimde, tek bir ekran kartıyla geliştirdim. Bir dil modeli geçmişteki her adımı önünde açık tutmadan yüzlerce değişikliğin sonucunu takip edebilir mi?
+
+Üç bardağın yerini değiştirdiğim bir oyunla başladım. Modeli üç kez, farklı başlangıçlarla eğittim. Her seferinde 256 hamlelik aynı 120 soruyu sordum. Üçünde de **120’de 120** yaptı. Sonra kaydettiğim modelleri bu kez işlemcide [512 yeni soruyla](results/cpu_replay_256.json) sınadım. Üçü de yine tek bir dizilişi bile kaçırmadı.
+
+En çok gurur duyduğum kısım, ÇINAR’ın eğitimde gördüğünden **32 kat uzun** bir diziyi takip edebilmesi. Üstelik aynı model bir yandan Türkçe metin tahmin etmeyi de öğreniyordu. Ayrı bir dil deneyinde ÇINAR, dört Türkçe metin grubunun dördünde de tam dikkatli KÖK-G’den küçük farklarla öne geçti.
+
+**English summary** · ÇINAR is my first original AI architecture. I built it on a single Intel Arc A770. Trained on up to eight moves, it tracked three objects through 256 moves on all 120 test sequences and 512 fresh sequences in each of three runs. A separate Turkish language model showed small gains across four text collections.
 
 [Türkçe rapor](docs/CINAR_Teknik_Rapor_TR.pdf) · [English report](docs/CINAR_Technical_Report_EN.pdf) · [English](#en) · [Ölçümler / Results](#results) · [Ağırlıklar / Weights](docs/WEIGHTS.md)
 
@@ -14,25 +20,39 @@ Bu deneyi Türkçe metinlerle birlikte, tek bir Intel Arc A770 ekran kartında y
 
 Masada soldan sağa A, B ve C yazan üç bardak var. Önce soldaki ikisini, sonra sağdaki ikisini değiştirin. Sıra **BCA** olur. Aynı iki hamleyi ters sırada yaparsanız **CAB** elde edersiniz.
 
-Şimdi bunu 256 kez yaptığınızı düşünün. Biz ÇINAR’a hamleleri sembollerle verdik. Eğitimde her dizinin yalnızca sonundaki doğru cevabı gösterdik. Arada bardakların nerede olduğunu modelin kendisi takip etti.
+Şimdi bunu 256 kez yaptığınızı düşünün. ÇINAR’a hamleleri sembollerle verdim. Eğitimde her dizinin yalnızca sonundaki doğru cevabı gösterdim. Arada bardakların nerede olduğunu modelin kendisi takip etti.
 
-İlk denemelerde kısa dizilerde iyi sonuç alıyorduk. Hamle sayısını artırınca model sık sık sırayı kaybediyordu. Bizi ileri taşıyan fikir, aynı dizilişe varan farklı yolları eğitim sırasında karşılaştırmak oldu. Örneğin aynı iki bardağı iki kez değiştirmekle hiç oynatmamak aynı yere çıkar. ÇINAR’ın bu iki durumda benzer bir iç durum oluşturmasını ve diğer beş dizilişi bunlardan ayırmasını istedik.
+İlk denemelerde kısa dizilerde iyi sonuç alıyordum. Hamle sayısını artırınca model sık sık sırayı kaybediyordu. Beni ileri taşıyan fikir, aynı dizilişe varan farklı yolları eğitim sırasında karşılaştırmak oldu. Örneğin aynı iki bardağı iki kez değiştirmekle hiç oynatmamak aynı yere çıkar. ÇINAR’ın bu iki durumda benzer bir iç durum oluşturmasını ve diğer beş dizilişi bunlardan ayırmasını istedim.
 
-Bu eğitim yöntemine **ProtoCE** diyoruz. Model cevap verirken karşılaştırma örneklerine ihtiyaç duymuyor. Ayrıca bir sorunun ardından 48 tokenlık bir Türkçe metin koyup yeni bir 64 hamlelik soru sorduk. Üç eğitim tekrarında da model yeni soruların tamamını doğru yanıtladı.
+Bu eğitim yöntemine **ProtoCE** diyorum. Model cevap verirken karşılaştırma örneklerine ihtiyaç duymuyor. Ayrıca bir sorunun ardından 48 tokenlık bir Türkçe metin koyup yeni bir 64 hamlelik soru sordum. Üç eğitim tekrarında da model yeni soruların tamamını doğru yanıtladı.
+
+![256 hamlelik 512 yeni soruda doğru sayıları. ÇINAR 512, DeltaProduct 122, Transformer 90.](assets/replay.svg)
+
+### ÇINAR’ın içinde ne var?
+
+Bir bardak yer değiştirdiğinde, o ana kadar oluşan düzeni küçük matrislerde güncelliyorum. Hamleleri farklı sırada uygulamak bu matrisleri de farklı biçimde değiştiriyor. Modelin yakınındaki kelimeleri okuyan dikkat katmanları ve bilgiyi seçerek saklayan bir belleği var. İki kapı, tuttuğu durumun belleğe ve cevaba ne kadar yansıyacağını belirliyor.
+
+Bu tasarımın bir avantajı, hamleler uzadıkça durum için ayrılan alanın aynı kalması. 256 tokenlık örnekte tam dikkatin tuttuğu her 12,7 sayıya karşılık ÇINAR bir sayı tutuyor. Bu karşılaştırma, yalnızca durum ve dikkat önbelleğini kapsıyor.
 
 ### Beş bardağa çıkınca ne oldu?
 
-Üç bardakta altı, beş bardakta 120 farklı diziliş var. Beş bardak için ayrı eğittiğimiz ÇINAR, 32 hamlede 240 sorunun 220’sini doğru yanıtladı. 64 hamlede bu sayı 126’ya indi. Bu sınavda DeltaProduct tam sırayı daha uzun süre korudu. ÇINAR ise 1.024 hamle sonunda bile dizilişin tek mi çift mi olduğunu çoğunlukla ayırt edebildi. Bu iki beceriyi aşağıda ayrı ayrı gösteriyoruz.
+Üç bardakta altı, beş bardakta 120 farklı diziliş var. Beş bardak için ayrı eğittiğim ÇINAR, 32 hamlede 240 sorunun 220’sini doğru yanıtladı. 64 hamlede bu sayı 126’ya indi. Bu sınavda DeltaProduct tam sırayı daha uzun süre korudu. ÇINAR ise 1.024 hamle sonunda bile dizilişin tek mi çift mi olduğunu çoğunlukla ayırt edebildi. Bu iki beceriyi aşağıda ayrı ayrı gösteriyorum.
 
-### Türkçe tarafında ne öğrendik?
+<p align="center">
+  <img src="assets/cinar_s5_five_cups.png" width="490" alt="Beş bardak deneyinde tam diziliş ve parite sonuçları">
+</p>
 
-Web yazıları, ansiklopedi metinleri, haberler ve yazımı bozulmuş metinlerde bir sonraki parçayı tahmin etmeyi ölçtük. ÇINAR’ın avantajı küçük, özellikle haberlerde iki model birbirine çok yakın. Doğal Türkçe cümlelerle anlatılan değişiklikleri uzun bir belge boyunca izlemek hâlâ açık bir araştırma sorusu.
+### Türkçe tarafında ne öğrendim?
 
-> **v2.4 notu** · Önceki çift kapılı sürümde yeni bir soru başladığında eski durumun büyük kısmı korunuyordu. Uzun dizilerde doğruluk şans düzeyine yakındı. v2.7’de son durumları ayırt etmeyi eğitim hedeflerine ekledik ve sorular arasındaki geçişi ayrıca sınadık.
+Web yazıları, ansiklopedi metinleri, haberler ve yazımı bozulmuş metinlerde bir sonraki parçayı tahmin etmeyi ölçtüm. ÇINAR’ın avantajı küçük, özellikle haberlerde iki model birbirine çok yakın. Doğal Türkçe cümlelerle anlatılan değişiklikleri uzun bir belge boyunca izlemek hâlâ açık bir araştırma sorusu.
+
+> **v2.4 notu** · Önceki çift kapılı sürümde yeni bir soru başladığında eski durumun büyük kısmı korunuyordu. Uzun dizilerde doğruluk şans düzeyine yakındı. v2.7’de son durumları ayırt etmeyi eğitim hedeflerine ekledim ve sorular arasındaki geçişi ayrıca sınadım.
 
 <a id="en"></a>
 
 ## How far can a model follow a sequence of moves?
+
+I built ÇINAR to see how much history a language model could carry in a fixed amount of state. Small rotation matrices track changes in order, sparse memory stores selected information, and local attention reads nearby tokens. Two learned gates determine how much of that state reaches memory and the output.
 
 Start with three cups labelled A, B and C. Swap the left pair and then the right pair. You get **BCA**. Reverse the instructions and you get **CAB**. The same moves lead to different answers.
 

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="410" viewBox="0 0 1120 410" role="img" aria-labelledby="title"><title id="title">S3 · 256 hamle · 512 yeni soru</title>
+<rect width="1120" height="410" rx="18" fill="#04202a"/>
+<g font-family="Arial, sans-serif" fill="#fff3dd">
+<text x="50" y="52" fill="#8dd7c6" font-size="17" font-weight="bold" letter-spacing="3">ÇINAR    /    S3     •     CPU</text>
+<text x="49" y="106" font-family="Georgia, serif" font-size="39">256 hamle sonunda kaç doğru cevap?</text>
+<text x="1066" y="104" text-anchor="end" font-size="23" fill="#f2b87d">512 yeni soru</text>
+<text x="51" y="167" font-size="22" fill="#73d8c4">ÇINAR + ProtoCE</text><rect x="343" y="151" width="612" height="18" rx="5" fill="#183844"/><rect x="343" y="151" width="612.00" height="18" rx="5" fill="#73d8c4"/><text x="1065" y="168" text-anchor="end" font-weight="bold" font-size="26" fill="#73d8c4">512</text>
+<text x="51" y="220" font-size="22" fill="#efb17e">DeltaProduct + ProtoCE</text><rect x="343" y="204" width="612" height="18" rx="5" fill="#183844"/><rect x="343" y="204" width="145.83" height="18" rx="5" fill="#efb17e"/><text x="1065" y="221" text-anchor="end" font-weight="bold" font-size="26" fill="#efb17e">122</text>
+<text x="51" y="273" font-size="22" fill="#c2d4dd">Transformer</text><rect x="343" y="257" width="612" height="18" rx="5" fill="#183844"/><rect x="343" y="257" width="107.58" height="18" rx="5" fill="#c2d4dd"/><text x="1065" y="274" text-anchor="end" font-weight="bold" font-size="26" fill="#c2d4dd">90</text>
+<text x="51" y="326" font-size="22" fill="#c2d4dd">Transformer + ProtoCE</text><rect x="343" y="310" width="612" height="18" rx="5" fill="#183844"/><rect x="343" y="310" width="0.00" height="18" rx="5" fill="#c2d4dd"/><text x="1065" y="327" text-anchor="end" font-weight="bold" font-size="26" fill="#c2d4dd">0</text>
+<text x="51" y="378" font-size="17" fill="#aac4ca">ÇINAR her üç eğitimde 512/512 yaptı. Diğer modeller birer kez eğitildi. DeltaProduct için izdüşüm öncesi okuma kullanıldı.</text></g></svg>
