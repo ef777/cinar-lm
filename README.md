@@ -8,13 +8,29 @@
 
 <a id="tr"></a>
 
-## Güncel Durum · Neleri Geçtik, Neleri Başardık?
+## Bir dil modeli kafasından kaç hamle sonrasını takip edebilir?
 
-Tek bir ev ekran kartı (**Intel Arc A770 16GB**) üzerinde sıfırdan tasarlanan **ÇINAR**, Transformer'ların doğrusal büyüyen KV-önbellek duvarını ve çok adımlı durum takibi çöküşünü aynı gövdede aşan sabit bellekli (`O(1)`) hibrit bir mimaridir (**Tam-Matris $SO(5)$ Givens Paralel Taraması + İkili İçerik Kapısı + 4-Kafalı Seyrek Hipokamp + SWAX + Entropi-Kapılı Etiketsiz `SSL-ProtoCE`**).
+Masanın üstüne beş bardak koyun ve yerlerini art arda 4, 16 ya da 256 kez değiştirin. Kâğıda ara not almadan (*Chain-of-Thought* yazmadan) en son sırayı sorduğunuzda, **trilyonlarca tokenla eğitilmiş 3B–9B parametreli dev Transformer modelleri bile 2–4 hamleden sonra `%0`'a çöker.**
+
+Bunun sebebi tek bir eğitim hatası değil, iki temel matematiksel duvardır:
+1. **Durum Takibi Duvarı ($\mathsf{TC}^0$ vs. $\mathsf{NC}^1$):** Sabit derinlikli Transformer'lar Barrington Teoremi gereği değişmeli olmayan permütasyon gruplarını (özellikle 120 durumlu $S_5$'i) ve tersinir olmayan program durumlarını dışarıya ara adım yazmadan sabit derinlikte takip edemez.
+2. **Lineer Bellek Duvarı ($O(T)$ KV-Önbellek):** Metin uzadıkça Transformer belleği doğrusal şişer (`T=4096`'da `150M` bir modelde `81,8M` float); mevcut doğrusal RNN/Delta bellekleri ise gerçek doğal dil eğitimiyle karıştığında girişim yaşayıp çöker.
+
+### ÇINAR neden çığır açıcı?
+
+Tek bir ev ekran kartı (**Intel Arc A770 16GB**) üzerinde sıfırdan tasarlanan **ÇINAR**, her katmanda yalnızca **sabit $O(1)$ boyutlu Tam-Matris $SO(5)$ Lie-grubu geometrik belleği**, **İkili İçerik Kapısı**, **4-Kafalı Seyrek Hipokamp** ve **%100 etiketsiz entropi-kapılı `SSL-ProtoCE`** kaybını birleştirerek bu iki duvarı aynı gövdede kırar:
+
+- **8 hamleyle öğrenip 256 hamlede `%100,0` (`32×` genelleme):** Hiç ara adım etiketi ve çıkarım adaptörü olmadan, gerçek 64K Türkçe dil modeli içinde 3 bağımsız tohumda **`360/360`** ve yeni işlemci testinde **`512/512`** (`DeltaProduct: 122/512`, `Transformer: 90/512`) — üstelik **`=` işaretini ve tüm sınıf etiketlerini eğitimden silseniz bile** entropi-kapılı `SSL-ProtoCE` (`H < 1,95`) yine **256 hamlede `%100,0`** verir.
+- **1.024 hamle sonra bile kırılmayan cebirsel bellek (`64×` genelleme):** 120 durumlu $\mathsf{NC}^1$-tam $S_5$ grubunda `SO(5)` matrisleri Coxeter grup ilişkilerini ağırlıklarda kendiliğinden keşfeder ve 1.024 ardışık çarpımda **`%97,1` parite** korur.
+- **150M ölçekte eşit bütçeli Transformer'ı (`111×` küçük bellekle) VE `20×–60×` büyük devleri geride bırakır:** `151,85M` parametreli `ÇINAR-150M`, eşit `34,41M` token bütçesinde Tam-Dikkat `Transformer-150M`'i **`-0,0630 BPB`** (`1,4019` vs. `1,4649`) geçerken; sıfır-CoT doğal Türkçe 5-nesne (`%79,2` vs. `%0`) ve yazmaç izlemede (`%90,0` vs. `%5–25`) **20× büyük `Qwen2.5-3B`** ile **60× büyük `TÜBİTAK Bilge-9B`**'yi açık ara geride bırakır.
+
+---
+
+## Güncel Sonuçlar · Neleri Geçtik?
 
 ### 1 · 150M Ölçekte Eşit Bütçeli Tam-Dikkat Transformer'ı Geçtik (`111×` Küçük Bellek)
 - Aynı **`14,75M`** temiz Türkçe Vikipedi/metin bütçesinde **`ÇINAR-150M`** (`151,85M`, sabit `O(1)` durum `738.480` float, yalnız `3,94 GB` VRAM) **`1,4403 BPB`** elde ederek eşit bütçeli Tam-Dikkat **`Transformer-150M`**'i (`153,64M`, `T=4096` KV durumu `81,79M` float → `1,4693 BPB`) **`-0,0290 BPB`** geride bıraktı.
-- `29,5M` tokenda (`st=4.800`) fark **`-0,0514 BPB`**'ye açıldı (`1,4245` vs. `1,4759`), `34,41M` token sonunda `ÇINAR-150M-Akıl v2` **`1,4019 BPB`** rekoruna indi.
+- `29,5M` tokenda (`st=4.800`) fark **`-0,0514 BPB`**'ye (`1,4245` vs. `1,4759`), **`34,41M` token sonunda (`st=5.600`) ise `-0,0630 BPB`'ye (`1,4019` vs. `1,4649`)** açıldı!
 
 ### 2 · Doğal Türkçe Sıfır-CoT Durum Takibinde `20×` ve `60×` Büyük Modelleri Geçtik
 Aynı sıfır-sızıntılı 7-kategori doğal Türkçe sınavını **ara adım yazdırmadan (sıfır-CoT, doğrudan içsel durum takibi)** yerel olarak **20× büyük `Qwen2.5-3B-Instruct` (`3,09B`)** ve **60× büyük `TÜBİTAK BİLGEM Bilge-9B-Talimat` (`9,0B`)** üzerinde koşturduk:
@@ -40,13 +56,25 @@ Aynı sıfır-sızıntılı 7-kategori doğal Türkçe sınavını **ara adım y
 
 <a id="en"></a>
 
-## English Summary · Current Results & Breakthroughs
+## English Overview · How many moves ahead can a language model track purely in its head?
 
-Built from scratch on a single consumer GPU (**Intel Arc A770 16GB**), **ÇINAR** is a constant-memory (`O(1)`) hybrid architecture (**Full-Matrix $SO(5)$ Givens Parallel Scan + Dual Content-Aware Gates + 4-Head Sparse Hippocampus + SWAX Local Attention + Label-Free Entropy-Gated `SSL-ProtoCE`**) targeting both the linear KV-cache wall and long-horizon state-tracking collapse.
+Place five cups on a table and swap them 4, 16, or 256 times in a row. Ask for the final order without letting the model write scratchpad notes (*zero-CoT*), and **even trillion-token 3B–9B Transformer models collapse to `0%` after 2–4 swaps.**
+
+This failure reflects two fundamental walls in modern language models:
+1. **The State-Tracking Wall ($\mathsf{TC}^0$ vs. $\mathsf{NC}^1$):** By Barrington's Theorem, fixed-depth Transformers cannot track non-solvable permutation groups (such as 120-state $S_5$) or general irreversible program states without external Chain-of-Thought tokens.
+2. **The Linear Memory Wall ($O(T)$ KV-Cache):** Transformer memory grows linearly with sequence length (`81.8M` floats at `T=4096` for a `150M` model), while dense linear RNNs suffer representation interference and decay when mixed with real natural-language pretraining.
+
+### Why ÇINAR is a breakthrough
+
+Designed from scratch on a **single consumer GPU (Intel Arc A770 16GB)**, **ÇINAR** breaks both walls inside one constant-memory (`O(1)`) architecture combining a **Full-Matrix $SO(5)$ Givens Parallel Group Scan**, **Dual Content-Aware Gating**, a **4-Head Sparse Hippocampus**, and **100% label-free entropy-gated `SSL-ProtoCE`**:
+
+- **Trained on `≤8` moves → `100.0%` at `256` moves (`32×` extrapolation):** Zero intermediate labels and zero inference adapters inside a real 64K Turkish LM — **`360/360` across 3 seeds** and **`512/512` on fresh CPU replay** (`DeltaProduct: 122/512`, `Transformer: 90/512`). Even after **stripping the `=` marker and every class ID completely**, entropy-gated `SSL-ProtoCE` (`H < 1.95`) still achieves **`100.0%` at `256` moves**.
+- **Algebraic memory holding across `1,024` consecutive moves (`64×` extrapolation):** On 120-state $\mathsf{NC}^1$-complete $S_5$, ÇINAR's $SO(5)$ matrices spontaneously discover Coxeter group relations from final-answer supervision alone, holding **`97.1%` parity** after 1,024 matrix multiplications.
+- **Beats equal-budget `Transformer-150M` (`111×` smaller state) AND `20×–60×` larger LLMs:** At `151.85M` parameters, `ÇINAR-150M` beats an equal `34.41M`-token Full-Attention `Transformer-150M` by **`-0.0630 BPB`** (`1.4019` vs. `1.4649`), while outperforming **`20×` larger `Qwen2.5-3B`** and **`60×` larger `TÜBİTAK Bilge-9B`** on zero-CoT natural-Turkish 5-cup (`79.2%` vs. `0%`) and register tracking (`90.0%` vs. `5–25%`).
 
 ### Headline Results
 1. **Beats Equal-Budget Full-Attention `Transformer-150M` on Clean Turkish LM with `111×` Less Memory:**
-   At an identical `14.75M` clean Turkish Wikipedia/prose budget, **`ÇINAR-150M`** (`151.85M` params, fixed `O(1)` state `738,480`, `3.94 GB` peak VRAM) reaches **`1.4403 BPB`** vs. Full-Attention **`Transformer-150M`** (`153.64M` params, `81.79M` KV state at `T=4096`) at `1.4693 BPB` (**`-0.0290 BPB`**). At `29.5M` tokens the lead widens to **`-0.0514 BPB`** (`1.4245` vs. `1.4759`), finishing at **`1.4019 BPB`** (`34.41M` tokens).
+   At an identical `14.75M` clean Turkish Wikipedia/prose budget, **`ÇINAR-150M`** (`151.85M` params, fixed `O(1)` state `738,480`, `3.94 GB` peak VRAM) reaches **`1.4403 BPB`** vs. Full-Attention **`Transformer-150M`** (`153.64M` params, `81.79M` KV state at `T=4096`) at `1.4693 BPB` (**`-0.0290 BPB`**). The lead widens to **`-0.0514 BPB`** at `29.5M` tokens (`1.4245` vs. `1.4759`) and **`-0.0630 BPB`** at `34.41M` tokens (`1.4019` vs. `1.4649`).
 2. **Beats `20×` Larger `Qwen2.5-3B` & `60×` Larger `TÜBİTAK Bilge-9B` on Zero-CoT Natural-Turkish State Tracking:**
    Under an identical zero-CoT direct-answer protocol across seven zero-overlap natural-Turkish reasoning batteries:
    - **5-Object / 120 states (`4` moves, `0.83%` chance):** **`ÇINAR-150M v2` `79.2%`** (`6/6` free gen, `20.8%` at 8 moves, `5.0%` OOD at 16 moves, **`100%` parity** across 1–16 moves) vs. **`Bilge-9B` (`9B`) `0.0%`** and **`Qwen2.5-3B` (`3.09B`) `0.0%`**.
@@ -73,7 +101,7 @@ Built from scratch on a single consumer GPU (**Intel Arc A770 16GB**), **ÇINAR*
 | Model | Param | Boyut (`d, n, h`) | `T=4096` Durum | `14,75M` Val BPB ↓ | `29,5M` Val BPB ↓ | Final Val BPB ↓ | Kayıt |
 |---|---:|---|---:|---:|---:|---:|---|
 | `ÇINAR-Sohbet 59M` | `59,13M` | `512, 8, 8` | `328.480` (`O(1)`) | `1.4627` | — | `1.4627` | [JSON](results/cinar_sohbet_59m_ornekler.json) |
-| `Transformer-150M` (Tam-Dikkat) | `153,64M` | `832, 12, 13` | `81.788.928` (`O(T)`) | `1.4693` | `1.4759` | *(devam)* | — |
+| `Transformer-150M` (Tam-Dikkat) | `153,64M` | `832, 12, 13` | `81.788.928` (`O(T)`) | `1.4693` | `1.4759` | `1.4649` *(+0,0630)* | *(SFT devam)* |
 | **`ÇINAR-150M` (Temel / Akıl v2)** | **`151,85M`** | **`832, 12, 13`** | **`738.480` (`O(1)`, 111×↓)** | **`1.4403`** | **`1.4245`** | **`1.4019`** | [v1](results/muhakeme_150m_akil_rapor.json) · [v2](results/muhakeme_150m_akil_v2_rapor.json) |
 
 *(7-kategori sıfır-CoT muhakeme kayıtları: [150M Temel](results/muhakeme_150m_rapor.json) · [Akıl v1](results/muhakeme_150m_akil_rapor.json) · [Akıl v2](results/muhakeme_150m_akil_v2_rapor.json) · [Qwen2.5-3B](results/muhakeme_qwen25_3b_rapor.json) · [Bilge-9B](results/muhakeme_bilge_9b_rapor.json).)*
