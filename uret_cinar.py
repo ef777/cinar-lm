@@ -12,9 +12,10 @@ import numpy as np
 import torch
 
 CINAR_DIR = os.path.dirname(os.path.abspath(__file__))
-KOK_DIR = r"C:\Users\efe\kok"
-CIKTI_DIR = r"E:\cinar_cikti"
-sys.path[:0] = [CINAR_DIR, KOK_DIR, r"E:\code\turkce_llm\tok"]
+KOK_DIR = os.environ.get("CINAR_KOK", os.path.join(CINAR_DIR, "extras"))
+CIKTI_DIR = os.environ.get("CINAR_OUTPUT", os.path.join(CINAR_DIR, "checkpoints"))
+EKIN_DIR = os.environ.get("CINAR_EKIN", os.path.join(KOK_DIR, "tok"))
+sys.path[:0] = [CINAR_DIR, KOK_DIR, EKIN_DIR]
 
 from hizli_bellek import yukle  # noqa: E402
 
@@ -22,7 +23,7 @@ from hizli_bellek import yukle  # noqa: E402
 @torch.no_grad()
 def uret(model_ad, istem, adet=120, sicaklik=0.8, top_p=0.9, kopya_sonum=0.6, tekrar_cezasi=1.18, cihaz="cpu"):
     from ekintok import Tokenizer
-    tok = Tokenizer(r"E:\code\turkce_llm\tok\t4\a8b.ekt")
+    tok = Tokenizer(os.path.join(EKIN_DIR, "t4", "a8b.ekt"))
     A, sis, m = yukle(model_ad, cihaz=cihaz)
     dev = torch.device(A.cihaz)
     W = m.W()

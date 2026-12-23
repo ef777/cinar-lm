@@ -249,7 +249,7 @@ def grup_sinavi(M, grup, n, dev, adet=120):
 
 def kos_lm_grup(kol, grup="s3", adim=2000, tohum=0, cihaz="xpu"):
     dev = torch.device(cihaz)
-    with np.load(r"E:\code\dusun\veri\dusun_veri.npz") as z:
+    with np.load(os.environ.get("CINAR_DATA", os.path.join(CINAR_DIR, "data", "dusun_veri.npz"))) as z:
         D, web, pb = z["egitim"], z["web"].astype(np.int64), z["bayt"].astype(np.int64)
     torch.manual_seed(tohum)
     rr = random.Random(tohum)

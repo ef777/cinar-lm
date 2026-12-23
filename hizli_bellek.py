@@ -18,16 +18,16 @@ import numpy as np
 import torch
 
 CINAR_DIR = os.path.dirname(os.path.abspath(__file__))
-KOK_DIR = r"C:\Users\efe\kok"
+KOK_DIR = os.environ.get("CINAR_KOK", os.path.join(CINAR_DIR, "extras"))
 VERI_DIR = os.path.join(KOK_DIR, "veri")
-CIKTI_DIR = r"E:\cinar_cikti"
+CIKTI_DIR = os.environ.get("CINAR_OUTPUT", os.path.join(CINAR_DIR, "checkpoints"))
 sys.path[:0] = [CINAR_DIR, KOK_DIR]
 
 from cinar import arg_kur, CinarSistem, CinarModel, tens_cevir  # noqa: E402
 
 
 def yukle(model_ad, cihaz="xpu"):
-    ck = torch.load(os.path.join(CIKTI_DIR, f"{model_ad}.pt"), map_location="cpu", weights_only=False)
+    ck = torch.load(os.path.join(CIKTI_DIR, f"{model_ad}.pt"), map_location="cpu", weights_only=True)
     ayar_dict = ck["ayar"]
     A = arg_kur().parse_args([model_ad])
     for k, v in ayar_dict.items():
@@ -152,6 +152,7 @@ def degerlendir(model_ad, cihaz="xpu", sinir_bayt=2_000_000, ayar_bayt=300_000):
         print(f"[{t_isim:5s}] Durağan: {temel_test:.4f} -> Gradyansız Delta-Hızlı: {hizli_test:.4f} ({fark_yuzde:+.2f}%) | ayar={en_iyi[1]}", flush=True)
 
     sonuc["sure_sn"] = round(time.time() - t0, 1)
+    os.makedirs(os.path.join(CINAR_DIR, "kos"), exist_ok=True)
     out_p = os.path.join(CINAR_DIR, "kos", f"hizli_{model_ad}.json")
     with open(out_p, "w", encoding="utf-8") as f:
         json.dump(sonuc, f, ensure_ascii=False, indent=2)

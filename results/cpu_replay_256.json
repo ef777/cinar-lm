@@ -1,0 +1,80 @@
+[
+  {
+    "model": "v27_proto_000_05",
+    "seed": 0,
+    "split": "cinar_release_check_01",
+    "n_per_length": 512,
+    "parameters": 20069568,
+    "s3": {
+      "256": {
+        "correct": 512,
+        "accuracy_pct": 100.0
+      }
+    }
+  },
+  {
+    "model": "v27_proto_000_05",
+    "seed": 1,
+    "split": "cinar_release_check_01",
+    "n_per_length": 512,
+    "parameters": 20069568,
+    "s3": {
+      "256": {
+        "correct": 512,
+        "accuracy_pct": 100.0
+      }
+    }
+  },
+  {
+    "model": "v27_proto_000_05",
+    "seed": 2,
+    "split": "cinar_release_check_01",
+    "n_per_length": 512,
+    "parameters": 20069568,
+    "s3": {
+      "256": {
+        "correct": 512,
+        "accuracy_pct": 100.0
+      }
+    }
+  },
+  {
+    "model": "v27_dp_proto_durum",
+    "seed": 0,
+    "split": "cinar_release_check_01",
+    "n_per_length": 512,
+    "parameters": 19890704,
+    "s3": {
+      "256": {
+        "correct": 122,
+        "accuracy_pct": 23.83
+      }
+    }
+  },
+  {
+    "model": "v27_duz_kontrol",
+    "seed": 0,
+    "split": "cinar_release_check_01",
+    "n_per_length": 512,
+    "parameters": 19614464,
+    "s3": {
+      "256": {
+        "correct": 90,
+        "accuracy_pct": 17.58
+      }
+    }
+  },
+  {
+    "model": "v27_duz_proto",
+    "seed": 0,
+    "split": "cinar_release_check_01",
+    "n_per_length": 512,
+    "parameters": 19614464,
+    "s3": {
+      "256": {
+        "correct": 0,
+        "accuracy_pct": 0.0
+      }
+    }
+  }
+]

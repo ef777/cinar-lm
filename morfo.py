@@ -16,7 +16,7 @@
 import os
 import numpy as np
 
-KOK_VERI = r"C:\Users\efe\kok\veri"
+KOK_VERI = os.path.join(os.environ.get("CINAR_KOK", os.path.join(os.path.dirname(os.path.abspath(__file__)), "extras")), "veri")
 
 
 class MorfoHarita:

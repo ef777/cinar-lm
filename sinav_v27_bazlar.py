@@ -1,19 +1,4 @@
-"""ÇINAR-v2.7 Hakem Kontrol Deneyi: Aynı V=64064 + ProtoCE Altında Transformer & DeltaProduct Bazları.
-
-Hakem sorusunu kesin yanıtlar:
-  "ProtoCE tek başına herhangi bir mimariye (Transformer veya DeltaProduct) verilse o da
-   1..256 hamlede %100 dış-değerleme yapar mı, yoksa SO(5) LieTarama gerçekten şart mı?"
-
-4 kontrollü kol (V=64064, d=256, n=4, adim=2000, birebir aynı yığınlar ve test tohumları):
-  1) v27_duz_kontrol : Tam-Dikkat Transformer (524.288 bellek), proto_w=0.0
-  2) v27_duz_proto   : Tam-Dikkat Transformer (524.288 bellek), proto_w=0.5 (b[0] çıkışı RMS-ölçekli)
-  3) v27_dp_kontrol  : DeltaProduct NH=2 Melez (39.936 bellek), proto_w=0.0
-  4) v27_dp_proto    : DeltaProduct NH=2 Melez (39.936 bellek), proto_w=0.5 (b[0] çıkışı RMS-ölçekli)
-
-Adil ölçekleme: SO(5) matrislerinin koordinat başı karesi 5/25 = 0.20 olduğundan,
-Transformer/DeltaProduct b[0] çıkışı h da RMS = sqrt(0.20) olacak şekilde ölçeklenir;
-böylece tau=0.04 tüm mimariler için tam aynı mesafe ölçeğinde çalışır.
-"""
+"""Transformer and hybrid DeltaProduct controls for mixed Turkish and S3 training."""
 import argparse
 import itertools
 import json
@@ -28,11 +13,11 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 CINAR_DIR = os.path.dirname(os.path.abspath(__file__))
-CIKTI_DIR = r"E:\cinar_cikti"
+CIKTI_DIR = os.environ.get("CINAR_OUTPUT", os.path.join(CINAR_DIR, "checkpoints"))
 sys.path.insert(0, CINAR_DIR)
 
 from katmanlar import Muon  # noqa: E402
-from sinav_v24_kesin import (  # noqa: E402
+from s3_model import (  # noqa: E402
     BAS,
     ESIT,
     SON,
@@ -40,7 +25,7 @@ from sinav_v24_kesin import (  # noqa: E402
     S3_CIK_OFSET,
     S3_GIR_OFSET,
     V_TEMIZ,
-    CinarV24Model,
+    CinarS3Model,
     s3_dizi,
     s3_yigini,
 )
@@ -99,7 +84,7 @@ KOLLAR = {
 
 def kos_baz(kol_ad, omurga, proto_weight, adim=2000, tohum=0, cihaz="xpu", kaydet=True):
     dev = torch.device(cihaz)
-    with np.load(r"E:\code\dusun\veri\dusun_veri.npz") as z:
+    with np.load(os.environ.get("CINAR_DATA", os.path.join(CINAR_DIR, "data", "dusun_veri.npz"))) as z:
         D, web, pb = z["egitim"], z["web"].astype(np.int64), z["bayt"].astype(np.int64)
     assert int(D.max()) < 64000 and int(web.max()) < 64000
 
@@ -107,7 +92,7 @@ def kos_baz(kol_ad, omurga, proto_weight, adim=2000, tohum=0, cihaz="xpu", kayde
     rr = random.Random(tohum)
     T, B, GS = 256, 8, 2
 
-    M = CinarV24Model(V=V_TEMIZ, d=256, n=4, h=4, T_max=512, hg=8, omurga=omurga, kapi_kipi="yok").to(dev)
+    M = CinarS3Model(V=V_TEMIZ, d=256, n=4, h=4, T_max=512, hg=8, omurga=omurga, kapi_kipi="yok").to(dev)
     gv = [p for n, p in M.named_parameters() if p.ndim == 2 and "gom" not in n]
     gv_ids = {id(p) for p in gv}
     ad_p = [p for p in M.parameters() if id(p) not in gv_ids]

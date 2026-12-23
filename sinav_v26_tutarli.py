@@ -1,21 +1,4 @@
-"""ÇINAR-v2.6 Kontrollü Tutarlılık Kaybı Deneyi (Ek Modülsüz, Ana Mimari).
-
-Codex'in `s3_destek/GEMINI_ICIN.md` ve `s3_destek/yardimci_kayip.py` önerisini
-özgün `sinav_v24_kesin.py` dosyasını hiç değiştirmeden, birebir eşit koşullarda
-(aynı V=64064 sözlük, aynı başlatma/RNG, aynı yığınlar, aynı ikili kapı -3.0,
-açı çarpanı=1.0, tüm Lie AdamW) 3 eşli kol olarak sınar:
-
-  1) v26_kontrol_0_0   : answer_weight=0.00, center_weight=0.0
-  2) v26_cevap_015_0   : answer_weight=0.15, center_weight=0.0
-  3) v26_tutarli_015_1 : answer_weight=0.15, center_weight=1.0
-
-Değerlendirme kuralları:
-  - Geliştirme (ara 500 adımlar) ve son test için ayrı dizi tohumları.
-  - 1..8 hamlenin her biri tek tek + 16, 32, 64, 128, 256 dış-değerleme.
-  - 1, 2, 3 hamlede tam tarama (6 + 36 + 216 = 258 olasılık) ayrı raporlanır.
-  - Türkçe ve S3 (tüm dizi + '=' konumu) kapı açıklıkları ayrı raporlanır.
-  - Ayrı JSON (`kos/v26_<kol>_t<tohum>.json`) ve ağırlık (`E:/cinar_cikti/v26_<kol>_t<tohum>.pt`).
-"""
+"""Answer weighting and within-class variance controls."""
 import argparse
 import itertools
 import json
@@ -30,11 +13,11 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 CINAR_DIR = os.path.dirname(os.path.abspath(__file__))
-CIKTI_DIR = r"E:\cinar_cikti"
+CIKTI_DIR = os.environ.get("CINAR_OUTPUT", os.path.join(CINAR_DIR, "checkpoints"))
 sys.path.insert(0, CINAR_DIR)
 
 from katmanlar import Muon  # noqa: E402
-from sinav_v24_kesin import (  # noqa: E402
+from s3_model import (  # noqa: E402
     BAS,
     ESIT,
     SON,
@@ -42,11 +25,11 @@ from sinav_v24_kesin import (  # noqa: E402
     S3_CIK_OFSET,
     S3_GIR_OFSET,
     V_TEMIZ,
-    CinarV24Model,
+    CinarS3Model,
     s3_dizi,
     s3_yigini,
 )
-from s3_destek.yardimci_kayip import FinalStateLoss  # noqa: E402
+from yardimci_kayip import FinalStateLoss  # noqa: E402
 
 
 KOLLAR = {
@@ -60,7 +43,7 @@ def smoke_test_xpu(cihaz="xpu"):
     """FinalStateLoss ileri+geri geçişini seçili cihazda (CPU/XPU) hızlıca doğrular."""
     dev = torch.device(cihaz)
     torch.manual_seed(10)
-    m = CinarV24Model(V=V_TEMIZ, d=64, n=2, h=4, T_max=128, hg=4, omurga="cinar", kapi_kipi="ikili", kapi_bias=-3.0).to(dev)
+    m = CinarS3Model(V=V_TEMIZ, d=64, n=2, h=4, T_max=128, hg=4, omurga="cinar", kapi_kipi="ikili", kapi_bias=-3.0).to(dev)
     aux = FinalStateLoss(m)
     x_s3 = s3_yigini(2, random.Random(8), T=64, uz=8)
     x_dil = torch.randint(0, 64000, (1, 65))
@@ -88,7 +71,7 @@ def s3_tam_dizi(hamleler):
 
 def kos_v26(kol_ad, answer_weight, center_weight, adim=2000, tohum=0, cihaz="xpu", kaydet=True):
     dev = torch.device(cihaz)
-    with np.load(r"E:\code\dusun\veri\dusun_veri.npz") as z:
+    with np.load(os.environ.get("CINAR_DATA", os.path.join(CINAR_DIR, "data", "dusun_veri.npz"))) as z:
         D, web, pb = z["egitim"], z["web"].astype(np.int64), z["bayt"].astype(np.int64)
     assert int(D.max()) < 64000 and int(web.max()) < 64000
 
@@ -96,7 +79,7 @@ def kos_v26(kol_ad, answer_weight, center_weight, adim=2000, tohum=0, cihaz="xpu
     rr = random.Random(tohum)
     T, B, GS = 256, 8, 2
 
-    M = CinarV24Model(
+    M = CinarS3Model(
         V=V_TEMIZ,
         d=256,
         n=4,

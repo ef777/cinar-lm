@@ -170,7 +170,7 @@ def s3_yigini(adet, r, T=256, uz=8):
 def kos_kol(kol_ad, ikili_kapi, muon_kipi, adim=2000, tohum=0, cihaz="xpu"):
     """muon_kipi: 'yok' (tüm Lie AdamW) | 'proj' (yalnız lie.proj Muon) | 'hepsi' (tüm 2B Lie Muon)."""
     dev = torch.device(cihaz)
-    with np.load(r"E:\code\dusun\veri\dusun_veri.npz") as z:
+    with np.load(os.environ.get("CINAR_DATA", os.path.join(CINAR_DIR, "data", "dusun_veri.npz"))) as z:
         D, web, pb = z["egitim"], z["web"].astype(np.int64), z["bayt"].astype(np.int64)
     torch.manual_seed(tohum)
     rr = random.Random(tohum)

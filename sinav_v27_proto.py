@@ -1,25 +1,4 @@
-"""ÇINAR-v2.7 Çöküşsüz Leave-One-Out Prototip Çapraz Entropi (ProtoCE) Deneyi.
-
-Neden v2.6'daki saf `within` (spread) kaybı çöktü, v2.7 bunu nasıl sıfır ek parametreyle çözer?
-- v2.6 CPU tanısı: Ana mimaride paralel W=8 dikkat katmanları 1..5 hamleyi çözüp `final_ce`'yi
-  düşürürken, `b[0].lie` yalnız `within` cezası görünce `lam(=) = 0.0070` yaparak tüm 6 sınıfı
-  birim matris `I_5`'e çökertti (`within=0.000002`, `between=0.000000`).
-- v2.7 çözümü (`ProtoCELoss`, yalnızca eğitimde aktif, çıkarımda SIFIR ek parametre/adaptör!):
-  1) Her `=` durum vektörü h_m in R^{200} için aynı yığındaki 6 sınıf merkezine uzaklık:
-       d^2(h_m, c_k) = ||h_m - c_k||^2 / D
-  2) Tam Leave-One-Out cebirsel özdeşliği (döngüsüz, XPU-güvenli yoğun tensör işlemi):
-       h_m - c_{y_m}^{(-m)} = (n_{y_m} / (n_{y_m} - 1)) * (h_m - c_{y_m})
-  3) Metrik Softmax (ProtoCE):
-       logit_{m,k} = -d^2_loo(h_m, c_k) / tau   (tau = 0.04)
-     - Tüm sınıflar I_5'e çökerse d^2 = 0 -> ProtoCE = ln(6) = 1.7918 (ÇÖKÜŞE SIFIR ÖDÜL!).
-     - Rastgele dağılımda d^2 eşit -> ProtoCE = ln(6) = 1.7918 (DAĞILMAYA SIFIR ÖDÜL!).
-     - Tek global minimum: `lam([BAS]) -> 0`, `lam(hamle) -> 1`, `lam(=) -> 1` ve SO(5) içinde
-       sadık S_3 grup homomorfizması!
-
-Özgün `sinav_v24_kesin.py` ve `sinav_v26_tutarli.py` dosyalarına dokunulmaz.
-Tüm ağırlıklar `E:/cinar_cikti/v27_<kol>_t<tohum>.pt` ve raporlar `kos/v27_<kol>_t<tohum>.json`
-olarak ayrı kaydedilir.
-"""
+"""Leave-one-out prototype cross-entropy for mixed Turkish and S3 training."""
 import argparse
 import itertools
 import json
@@ -34,11 +13,11 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 CINAR_DIR = os.path.dirname(os.path.abspath(__file__))
-CIKTI_DIR = r"E:\cinar_cikti"
+CIKTI_DIR = os.environ.get("CINAR_OUTPUT", os.path.join(CINAR_DIR, "checkpoints"))
 sys.path.insert(0, CINAR_DIR)
 
 from katmanlar import Muon  # noqa: E402
-from sinav_v24_kesin import (  # noqa: E402
+from s3_model import (  # noqa: E402
     BAS,
     ESIT,
     SON,
@@ -46,14 +25,14 @@ from sinav_v24_kesin import (  # noqa: E402
     S3_CIK_OFSET,
     S3_GIR_OFSET,
     V_TEMIZ,
-    CinarV24Model,
+    CinarS3Model,
     s3_dizi,
     s3_yigini,
 )
 
 
 def proto_ce_hesapla(states, tokens, equal=ESIT, first_label=S3_CIK_OFSET, num_classes=6, tau=0.04):
-    """Leave-One-Out Prototip Çapraz Entropisi (tamamen yoğun, XPU-güvenli, çöküşsüz)."""
+    """Leave-One-Out Prototip Çapraz Entropisi."""
     y = tokens[:, 1:] - first_label
     mask = (tokens[:, :-1] == equal) & (y >= 0) & (y < num_classes)
     hot = ((y[..., None] == torch.arange(num_classes, device=y.device)) & mask[..., None]).float().reshape(-1, num_classes)
@@ -126,7 +105,7 @@ def smoke_test(cihaz="xpu"):
     """ProtoCELoss sıfır-sızıntı ve cihaz (CPU/XPU) ileri+geri doğrulaması."""
     dev = torch.device(cihaz)
     torch.manual_seed(10)
-    m = CinarV24Model(V=V_TEMIZ, d=64, n=2, h=4, T_max=128, hg=4, omurga="cinar", kapi_kipi="ikili", kapi_bias=-3.0).to(dev)
+    m = CinarS3Model(V=V_TEMIZ, d=64, n=2, h=4, T_max=128, hg=4, omurga="cinar", kapi_kipi="ikili", kapi_bias=-3.0).to(dev)
     aux = ProtoCELoss(m, tau=0.04)
     x_s3 = s3_yigini(2, random.Random(8), T=64, uz=8)
     x_dil = torch.randint(0, 64000, (1, 65))
@@ -162,7 +141,7 @@ def s3_tam_dizi(hamleler):
 
 def kos_v27(kol_ad, answer_weight, proto_weight, tau=0.04, adim=2000, tohum=0, cihaz="xpu", kaydet=True):
     dev = torch.device(cihaz)
-    with np.load(r"E:\code\dusun\veri\dusun_veri.npz") as z:
+    with np.load(os.environ.get("CINAR_DATA", os.path.join(CINAR_DIR, "data", "dusun_veri.npz"))) as z:
         D, web, pb = z["egitim"], z["web"].astype(np.int64), z["bayt"].astype(np.int64)
     assert int(D.max()) < 64000 and int(web.max()) < 64000
 
@@ -170,7 +149,7 @@ def kos_v27(kol_ad, answer_weight, proto_weight, tau=0.04, adim=2000, tohum=0, c
     rr = random.Random(tohum)
     T, B, GS = 256, 8, 2
 
-    M = CinarV24Model(
+    M = CinarS3Model(
         V=V_TEMIZ,
         d=256,
         n=4,

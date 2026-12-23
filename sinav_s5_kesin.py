@@ -1,21 +1,4 @@
-"""ÇINAR — 120 Durumlu S_5 (NC^1-Tam, Barrington Teoremi) Kesin Sınavı + Parite Analizi.
-
-Neden cinar_s5_20m.py ln(60)=4.0943 (yalnız parite) platosunda kaldı?
-1) Kosinüs benzerliği [-1,1] / tau=0.04 -> ±25 logit doygunluğu ve B=2*K (tek komşu LOO) gürültüsü
-   yüzünden Proto kaybı ln(120)=4.79'un bile üstünde (6.2-6.5) kilitlendi.
-2) lr=3e-4 LieTarama için çok yavaştı (v2.7'de 2e-3).
-3) Ağırlıklar (.pt) kaydedilmemişti ve parite doğruluğu ayrıca ölçülmüyordu.
-
-Bu betik tüm eksikleri giderir:
-- Kanıtlanmış Öklidyen Leave-One-Out ProtoCE (d^2/D, tau=0.04, başlangıçta tam ln(120)=4.7875, çöküşsüz).
-- B=4*K (sınıf başı 4 örnek, kararlı LOO merkezi) ve v2.7 lr=2e-3 (Lie AdamW) + ısınma/sönümleme.
-- İki protokol:
-    --kume gen5   : 5 temel üreteç (4 komşu takas + birim) -> tüm 120 S_5 durumunu üretir (standart Barrington/Sarrof).
-    --kume tam120 : 120 elemanın tamamı girdi (cinar_s5_20m.py ile birebir).
-- Her değerlendirmede hem TAM 120-durum doğruluğu (%0.83 şans) hem PARİTE doğruluğu (%50 şans)
-  1, 2, 4, 8, 16, 32, 64, 128, 256 (ve son testte 512, 1024) hamlede ölçülür!
-- Ağırlıklar ZORUNLU olarak E:/cinar_cikti/s5_<ad>_t<tohum>.pt konumuna kaydedilir.
-"""
+"""Final-state and parity tests on five-object permutations without Turkish text."""
 import argparse
 import itertools
 import json
@@ -29,11 +12,11 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 CINAR_DIR = os.path.dirname(os.path.abspath(__file__))
-CIKTI_DIR = r"E:\cinar_cikti"
+CIKTI_DIR = os.environ.get("CINAR_OUTPUT", os.path.join(CINAR_DIR, "checkpoints"))
 sys.path.insert(0, CINAR_DIR)
 
 from katmanlar import Muon, CiftHafizaBlok  # noqa: E402
-from sinav_v24_kesin import CinarV24Model, CinarV24HafizaBlok  # noqa: E402
+from s3_model import CinarS3Model, CinarS3HafizaBlok  # noqa: E402
 
 
 def perm_parite(p):
@@ -100,7 +83,7 @@ def kos_s5(ad, kume="gen5", omurga="cinar", adim=4000, d=256, n=4, hg=16, V=1024
     CIK_OFSET = 256                                                  # 256..375 (120 durum)
 
     # Uzunluk 1024 testi için T_max=1040:
-    M = CinarV24Model(
+    M = CinarS3Model(
         V=V, d=d, n=n, h=4, T_max=1040, hg=hg,
         omurga=omurga, kapi_kipi="yok", aci_olcek=1.0, durum_sifir=False,
     ).to(dev)
@@ -130,7 +113,7 @@ def kos_s5(ad, kume="gen5", omurga="cinar", adim=4000, d=256, n=4, hg=16, V=1024
         z = M.gom(x) * 8.0
         w_din = (4 if random.random() < 0.25 else random.choice([4, 8, 16])) if (omurga == "cinar" and M.training) else 8
         for b in M.b:
-            if isinstance(b, (CinarV24HafizaBlok, CiftHafizaBlok)):
+            if isinstance(b, (CinarS3HafizaBlok, CiftHafizaBlok)):
                 z = b(z)
             else:
                 z = b(z, M.co[:L], M.si[:L], w_dinamik=w_din, tumu_ayni=True)

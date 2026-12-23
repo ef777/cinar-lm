@@ -22,9 +22,9 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 CINAR_DIR = os.path.dirname(os.path.abspath(__file__))
-KOK_DIR = r"C:\Users\efe\kok"
+KOK_DIR = os.environ.get("CINAR_KOK", os.path.join(CINAR_DIR, "extras"))
 VERI_DIR = os.path.join(KOK_DIR, "veri")
-CIKTI_DIR = r"E:\cinar_cikti"
+CIKTI_DIR = os.environ.get("CINAR_OUTPUT", os.path.join(CINAR_DIR, "checkpoints"))
 sys.path[:0] = [CINAR_DIR, KOK_DIR]
 
 from morfo import MorfoHarita, morfo_onbellek  # noqa: E402
