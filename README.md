@@ -113,9 +113,46 @@ Türkçe içermeyen ayrı deney. Eğitimde en fazla 16 hamle. Son sütun tek/çi
 
 İlk iki ve son iki satırı kendi aralarında karşılaştırın. Hızlı bellek deneyinde ilk 300 bin bayt ayar seçimine ayrılıyor. / Compare rows within each pair. Fast memory reserves a calibration prefix, so its evaluation region differs. Both static baselines for that region are in the reports.
 
+### 4 · Krohn–Rhodes: Tersinir takas + üzerine yazma + koşullu dallanma / Irreversible state & branching
+
+Üç yazmaçlı (`a, b, c ∈ {0,1,2}`, 27 durum, rastgele şans `%3,70`) program izleme sınavı. Komutlar tersinir grup işlemleri (`SWAP`, `INC`), seçici üzerine-yazma (`SET`) ve koşullu dallanmayı (`IF`) birleştirir. Eğitim en fazla **12 komut**, sıfır ara adım etiketi. / 27-state 3-register program tracing combining reversible ops (`SWAP`, `INC`), selective overwrites (`SET`), and conditional branches (`IF`), trained on `L ≤ 12` with zero intermediate labels (`3.70%` chance).
+
+| Model (`max_uz=12`, 3.000 adım) | MIX 12 | MIX 64 | **MIX 256** | **OVR 64** (`A`) | BRN 32 | CARRY 256 |
+|---|---:|---:|---:|---:|---:|---:|
+| [ÇINAR doğal / native](results/kr_cinar_kontrol_t0.json) | 86.7 | **50.4** | **50.4** | **97.4** (98.9) | 23.0 | 3.3 |
+| [ÇINAR + ProtoCE](results/kr_cinar_proto_t0.json) | 78.5 | 44.4 | 34.8 | 95.2 (**100.0**) | 18.9 | 2.6 |
+| [DeltaProduct + ProtoCE](results/kr_dp_proto_t0.json) | **97.0** | 48.1 | 21.9 | 87.0 (100.0) | **27.8** | 4.8 |
+| [Transformer + ProtoCE](results/kr_duz_proto_t0.json) | 84.1 | 15.9 | 8.9 | 58.9 (100.0) | 10.0 | 3.7 |
+
+ÇINAR `64 → 256` komut arasında bozulmadan `%50,4` sabit kaldı (DeltaProduct'ın 2,3 katı, Transformer'ın 5,7 katı) ve 64 adımlı seçici üzerine-yazmada (`OVR 64`) `%97,4` aldı. Buna karşın kuyrukta hiç `SET` sıfırlaması olmadan 256 adım boyunca iç içe koşullu dallanma (`CARRY 256`) tüm modellerde `%3–5` şans düzeyinde kaldı. / ÇINAR stayed flat at `50.4%` from 64 to 256 instructions (`2.3×` DeltaProduct, `5.7×` Transformer) and reached `97.4%` on 64-step selective overwrite (`OVR 64`). Unreset 256-step nested branching (`CARRY 256`) remained at random chance (`3–5%`) across all four models.
+
+### 5 · Etiketsiz / Görev-işaretsiz `SSL-ProtoCE` / Label-free self-supervised `SSL-ProtoCE`
+
+v2.7'deki `=` işaretçisini ve 6 sınıf kimliğini eğitimden tamamen kaldırdık. Model yalnızca kendi kestirim entropisi düşük (`H_t < 1,95`) konumlarda aynı ham sonraki tokenı tahmin eden iç durumları grupladı (`V = 64.064`, 2.000 adım, 0 çıkarım adaptörü). / Removing the `=` marker and class list entirely, entropy-gated `SSL-ProtoCE` (`H_t < 1.95`) groups states predicting the same raw next token blindly across all 64,064 tokens.
+
+| Kol / Arm (`V=64.064`, 2.000 adım) | Görev işareti / Marker | TR BPB ↓ | 8h | 16h | 64h | **256h** | Dolgu / Filler |
+|---|---|---:|---:|---:|---:|---:|---:|
+| [Naif kör `SSL-ProtoCE`](results/ssl_nexttok_05_t0.json) | Yok / None | 1.8600 | 35.0 | 32.5 | 0.0 | 18.3 | 12/120 |
+| [Entropi-kapılı `0.02<H<1.95`](results/ssl_ent_kapi_t0.json) | Yok / None | 1.8335 | 100.0 | 98.3 | 75.8 | 29.2 | 84/120 |
+| [**Entropi-kapılı `H<1.95`**](results/ssl_ent_kapi_tam_t0.json) | **Yok / None** | **1.8346** | **100.0** | **100.0** | **100.0** | **100.0** | 66/120 |
+| [Saf Türkçe + `SSL-ProtoCE`](results/ssl_saf_tr_ssl_t0.json) vs [Kontrol](results/ssl_saf_tr_kontrol_t0.json) | Yok / None | 1.7978 vs **1.7505** | — | — | — | — | — |
+
+Entropi-kapılı `SSL-ProtoCE` hiçbir görev işareti olmadan 256 hamlede `%100,0` (120/120) elde etti; ancak Türkçe dolgu sonrası sıfırlamada (`66/120`) gözetimli `ProtoCE`'nin (`120/120`) gerisinde kaldı ve saf Türkçe metinde kapısız `SSL` BPB'yi `+0,047` yükseltti. / Entropy-gated `SSL-ProtoCE` reached `100.0%` at 256 moves with zero task markers or class labels, though Turkish-filler reset (`66/120`) trailed supervised `ProtoCE` (`120/120`) and ungated `SSL` degraded pure Turkish BPB by `+0.047`.
+
+### 6 · Temiz Türkçe ölçeklenme: `ÇINAR-59M` → `ÇINAR-150M` / Clean Turkish scaling & SFT
+
+Tek Intel Arc A770 16GB üzerinde filtrelenmiş `55M` Türkçe Vikipedi/metin derleminden eşit bütçeyle (`14,75M` ön-eğitim tokenı + `1.400` adım Türkçe Soru-Cevap SFT) iki ölçek eğitildi. / Two clean-corpus ÇINAR scales trained under an identical `14.75M`-token pre-training budget + `1,400`-step Turkish Q&A SFT on a single Intel Arc A770 16GB.
+
+| Model | Parametre | Boyut (`d, n, h`) | Sabit `O(1)` durum | Temiz Val BPB ↓ | SFT Val Loss ↓ | Kayıt / Record |
+|---|---:|---|---:|---:|---:|---|
+| `ÇINAR-Sohbet 59M` | `59,13M` | `512, 8, 8` | `328.480` | `1.4627` | `5.4396` | [JSON](results/cinar_sohbet_59m_ornekler.json) |
+| **`ÇINAR-150M`** | **`151,85M`** | **`832, 12, 13`** | **`738.480`** | **`1.4403`** (`-0.0224`) | **`5.2685`** (`-0.1711`) | [JSON](results/cinar_150m_ornekler.json) |
+
+`ÇINAR-150M` yalnızca `3,94 GB` tepe VRAM (`B=6`) ile kararlı biçimde eğitildi ve her kontrol noktasında `59M`'den daha düşük BPB verdi (`T=4096` Tam-Dikkat KV-önbelleğinden **110× küçük** sabit durum). Dürüst not: `14,75M` token (~`0,1` token/parametre) sohbet tonunu ve konu uyumunu kazandırsa da olgusal dünya bilgisi için hâlâ çok küçüktür; bu yüzden canlı soru-cevapta somut tarih/coğrafya olgularında halüsinasyon sürmektedir. / `ÇINAR-150M` trained stably at `3.94 GB` peak VRAM (`B=6`, `110×` smaller fixed state than `T=4096` Full Attention) and beat `59M` monotonically across every checkpoint. Honest caveat: `14.75M` pre-training tokens (~`0.1` tok/param) establish Turkish conversational flow and topic alignment, but remain far too small for reliable world-fact recall (factual hallucinations persist in live Q&A).
+
 ## Kod ve ağırlıklar / Code and weights
 
-[Çalıştırma kılavuzu / Guide](docs/RUNNING.md) · [Model dosyaları / Release](https://github.com/ef777/cinar-lm/releases/tag/v2.7-final) · [SHA-256](results/weights_sha256.txt)
+[Çalıştırma kılavuzu / Guide](docs/RUNNING.md) · [v2.7 Release](https://github.com/ef777/cinar-lm/releases/tag/v2.7-final) · [v3.0 Extensions Release](https://github.com/ef777/cinar-lm/releases/tag/v3.0-extensions) · [SHA-256](results/weights_sha256.txt) · [v3.0 SHA-256](results/weights_v30_sha256.txt)
 
 ```bash
 python -m pip install -r requirements.txt
@@ -131,6 +168,6 @@ python evaluate_s3.py checkpoints/v27_proto_000_05_t0.pt --lengths 256
 python evaluate_s3.py checkpoints/v27_proto_000_05_t0.pt --lengths 256 --split cinar_release_check_01 --count 512
 ```
 
-[Model](s3_model.py) · [ProtoCE](sinav_v27_proto.py) · [Controls](sinav_v27_bazlar.py) · [S5](sinav_s5_kesin.py) · [Türkçe / Turkish LM](cinar.py) · [Fast memory](hizli_bellek.py)
+[Model](s3_model.py) · [ProtoCE](sinav_v27_proto.py) · [Controls](sinav_v27_bazlar.py) · [S5](sinav_s5_kesin.py) · [Krohn–Rhodes](sinav_krohn_rhodes.py) · [SSL-ProtoCE](sinav_ssl_proto.py) · [59M/150M Sohbet](cinar_sohbet.py) · [Türkçe / Turkish LM](cinar.py) · [Fast memory](hizli_bellek.py)
 
 Türkçe eğitim derlemi ve ek dil tabloları ayrı kaynaklar gerektiriyor. / The original Turkish corpus, tokenizer and lookup tables are external. The S3 replay needs only the checkpoint and the code in this repository.

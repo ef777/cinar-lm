@@ -160,4 +160,53 @@ Uzun Türkçe belgelerde bir kural değiştiğinde model eski kararı bırakıp 
 
 Ortak model s3_model.py dosyasında. sinav_v27_proto.py eğitim kaybını, sinav_v27_bazlar.py karşılaştırma modellerini, sinav_s5_kesin.py beş nesne sınavını tanımlar. Türkçe metin deneyleri cinar.py ve hizli_bellek.py dosyalarında yer alır.
 
+## Krohn–Rhodes ve etiketsiz ProtoCE
+
+S3 ve S5 yalnızca tersinir yer değiştirmelerden oluşur. Gerçek kod izlemede bunlara üzerine yazma (SET) ve duruma bağlı koşullu dallanma (IF) eklenir. Ayrıca v2.7’deki ProtoCE eğitimde eşittir işaretini ve altı cevap sınıfını biliyordu. İki açık soruyu yeni deneylerle sınadık.
+
+### 27 durumlu Krohn–Rhodes program izleme · şans %3,70
+
+| Model (%) | MIX12 | MIX64 | MIX256 | OVR64 | BRN32 | CARRY |
+|---|---:|---:|---:|---:|---:|---:|
+| ÇINAR (doğal) | 86,7 | 50,4 | 50,4 | 97,4 | 23,0 | 3,3 |
+| ÇINAR + ProtoCE | 78,5 | 44,4 | 34,8 | 95,2 | 18,9 | 2,6 |
+| DeltaProduct + ProtoCE | 97,0 | 48,1 | 21,9 | 87,0 | 27,8 | 4,8 |
+| Transformer + ProtoCE | 84,1 | 15,9 | 8,9 | 58,9 | 10,0 | 3,7 |
+
+Eğitim en fazla 12 komutta ve sıfır ara adım etiketiyle yapıldı. Doğal ÇINAR 64’ten 256 komuta bozulmadan %50,4 sabit kaldı ve 64 adımlı seçici üzerine-yazmada (OVR64) %97,4’e ulaştı. Sıfırlamasız 256 adımlı iç içe dallanma (CARRY) tüm modellerde %3–5 şans düzeyinde kaldı.
+
+### Görev işaretsiz SSL-ProtoCE · 64K Türkçe + S3
+
+| SSL-ProtoCE | BPB | 8h | 16h | 64h | 256h | Dolgu |
+|---|---:|---:|---:|---:|---:|---:|
+| Naif kör SSL | 1,8600 | 35,0 | 32,5 | 0,0 | 18,3 | 12/120 |
+| SSL (0.02<H<1.95) | 1,8335 | 100,0 | 98,3 | 75,8 | 29,2 | 84/120 |
+| SSL (H<1.95 · tam) | 1,8346 | 100,0 | 100,0 | 100,0 | 100,0 | 66/120 |
+
+Eşittir işareti ve sınıf kimlikleri kaldırıldığında, yalnızca modelin kendi kestirim entropisi düşük (H<1,95) konumlarda uygulanan SSL-ProtoCE 256 hamlede %100,0 (120/120) verdi. Saf Türkçe metinde kapısız SSL BPB’yi 1,7505’ten 1,7978’e yükseltti; entropi kapısı gürültüyü büyük ölçüde süzdü.
+
+## 59M’den 150M’ye ölçeklenme ve SFT
+
+Son aşamada mimariyi tek Intel Arc A770 16GB üzerinde 59,13 milyon ve 151,85 milyon parametreye büyüttük. İki modeli de filtrelenmiş 55 milyonluk temiz Türkçe Vikipedi/metin derleminden eşit bütçeyle (14,75 milyon ön-eğitim tokenı ve 1.400 adım Türkçe soru-cevap ince ayarı) eğittik.
+
+### Eşit token bütçesinde ölçeklenme (14,75M token)
+
+| Model | Param | O(1) durum | Val BPB | SFT Loss |
+|---|---:|---:|---:|---:|
+| ÇINAR-59M (d=512, n=8) | 59,13M | 328.480 | 1,4627 | 5,4396 |
+| ÇINAR-150M (d=832, n=12) | 151,85M | 738.480 | 1,4403 | 5,2685 |
+
+### Kontrol noktalarına göre doğrulama BPB eğrisi
+
+| Model · Val BPB | 400 | 800 | 1200 | 1600 | 2000 | 2400 |
+|---|---:|---:|---:|---:|---:|---:|
+| ÇINAR-59M | 1,8112 | 1,6571 | 1,5614 | 1,5087 | 1,4792 | 1,4627 |
+| ÇINAR-150M | 1,8066 | 1,6527 | 1,5506 | 1,4931 | 1,4587 | 1,4403 |
+
+151,85 milyon parametreli ÇINAR-150M, B=6 ile yalnızca 3,94 GB tepe VRAM kullandı ve 4.096 tokenda tam dikkat KV-önbelleğinden 110 kat küçük sabit bellekle çalıştı. Her 400 adımda 59M ile arasındaki BPB farkı düzenli biçimde büyüyerek sonunda -0,0224 BPB’ye, SFT doğrulama kaybı farkı ise -0,1711’e ulaştı.
+
+### Canlı Türkçe soru-cevap: dürüst değerlendirme
+
+12 soruluk canlı testte ÇINAR-150M selamlama ve yapay zekâ/fotosentez gibi genel konularda daha akıcı Türkçe cümleler kurdu. Ancak 14,75 milyon ön-eğitim tokenı (parametre başına ~0,1 token) dünya bilgisi ezberlemek için çok küçük olduğundan başkent, tarih ve coğrafya sorularında olgusal hatalar sürdü. Tüm ham cevaplar results/cinar_150m_ornekler.json dosyasındadır.
+
 [Önceki deneylerin arşivi](https://github.com/ef777/cinar-lm/tree/e9b3c41/docs)

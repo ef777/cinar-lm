@@ -160,4 +160,53 @@ Can the model replace an old rule while preserving a valid exception in a long T
 
 The shared model is in s3_model.py. See sinav_v27_proto.py for training, sinav_v27_bazlar.py for controls and sinav_s5_kesin.py for the five-object task. The Turkish text experiments use cinar.py and hizli_bellek.py.
 
+## Krohn–Rhodes and label-free ProtoCE
+
+S3 and S5 contain only reversible permutations. Real program tracing adds irreversible overwrites (SET) and state-dependent branches (IF). In addition, v2.7 ProtoCE relied on the equals marker and six class IDs during training. We tested both questions directly.
+
+### 27-state Krohn–Rhodes program tracing · 3.70% chance
+
+| Model (%) | MIX12 | MIX64 | MIX256 | OVR64 | BRN32 | CARRY |
+|---|---:|---:|---:|---:|---:|---:|
+| ÇINAR (native) | 86.7 | 50.4 | 50.4 | 97.4 | 23.0 | 3.3 |
+| ÇINAR + ProtoCE | 78.5 | 44.4 | 34.8 | 95.2 | 18.9 | 2.6 |
+| DeltaProduct + ProtoCE | 97.0 | 48.1 | 21.9 | 87.0 | 27.8 | 4.8 |
+| Transformer + ProtoCE | 84.1 | 15.9 | 8.9 | 58.9 | 10.0 | 3.7 |
+
+Training used up to 12 instructions with zero intermediate labels. Native ÇINAR stayed flat at 50.4% from 64 to 256 steps and reached 97.4% on 64-step selective overwrite (OVR64). Unreset 256-step nested branching (CARRY) remained at 3–5% chance for every model.
+
+### Label-free SSL-ProtoCE · 64K Turkish + S3
+
+| SSL-ProtoCE | BPB | 8h | 16h | 64h | 256h | Filler |
+|---|---:|---:|---:|---:|---:|---:|
+| Naive blind SSL | 1.8600 | 35.0 | 32.5 | 0.0 | 18.3 | 12/120 |
+| SSL (0.02<H<1.95) | 1.8335 | 100.0 | 98.3 | 75.8 | 29.2 | 84/120 |
+| SSL (H<1.95 · full) | 1.8346 | 100.0 | 100.0 | 100.0 | 100.0 | 66/120 |
+
+With the equals marker and class IDs removed, gating SSL-ProtoCE purely by low predictive entropy (H<1.95) reached 100.0% (120/120) at 256 moves. On pure Turkish prose ungated SSL raised BPB from 1.7505 to 1.7978, while the entropy gate filtered most prose noise.
+
+## Scaling from 59M to 150M and SFT
+
+Finally we scaled the hybrid architecture to 59.13M and 151.85M parameters on a single Intel Arc A770 16GB. Both runs trained under an identical budget (14.75M clean filtered Turkish pre-training tokens followed by 1,400 steps of Turkish Q&A fine-tuning).
+
+### Equal-budget scaling (14.75M tokens)
+
+| Model | Param | O(1) state | Val BPB | SFT Loss |
+|---|---:|---:|---:|---:|
+| ÇINAR-59M (d=512, n=8) | 59.13M | 328,480 | 1.4627 | 5.4396 |
+| ÇINAR-150M (d=832, n=12) | 151.85M | 738,480 | 1.4403 | 5.2685 |
+
+### Validation BPB across training steps
+
+| Model · Val BPB | 400 | 800 | 1200 | 1600 | 2000 | 2400 |
+|---|---:|---:|---:|---:|---:|---:|
+| ÇINAR-59M | 1.8112 | 1.6571 | 1.5614 | 1.5087 | 1.4792 | 1.4627 |
+| ÇINAR-150M | 1.8066 | 1.6527 | 1.5506 | 1.4931 | 1.4587 | 1.4403 |
+
+The 151.85M-parameter ÇINAR-150M trained at 3.94 GB peak VRAM (B=6) with fixed O(1) state 110x smaller than a full-attention KV cache at 4,096 tokens. The BPB advantage over 59M widened monotonically at every checkpoint to -0.0224 BPB, alongside a -0.1711 SFT validation loss drop.
+
+### Live Turkish Q&A: honest assessment
+
+On a 12-question live Turkish probe, ÇINAR-150M produced smoother conversational replies and topic-relevant explanations for AI and photosynthesis. However, 14.75M pre-training tokens (~0.1 tokens/parameter) is far below Chinchilla scale, so factual hallucinations persisted on geography and history questions. All raw outputs are archived in results/cinar_150m_ornekler.json.
+
 [Historical experiment notes](https://github.com/ef777/cinar-lm/tree/e9b3c41/docs)

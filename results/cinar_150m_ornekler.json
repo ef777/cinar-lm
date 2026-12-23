@@ -1,0 +1,151 @@
+{
+  "model": "cinar_150m_sft",
+  "cfg": {
+    "V": 64064,
+    "d": 832,
+    "n": 12,
+    "h": 13,
+    "hg": 8,
+    "T_max": 512,
+    "w_pencere": 64
+  },
+  "param": 151852800,
+  "durum_O1": 738480,
+  "base_gecmis": [
+    {
+      "adim": 400,
+      "sn": 652.4,
+      "tok_sn": 3767.0,
+      "train_nll": 7.3503,
+      "val_bpb": 1.8066
+    },
+    {
+      "adim": 800,
+      "sn": 1300.3,
+      "tok_sn": 3780.0,
+      "train_nll": 6.6653,
+      "val_bpb": 1.6527
+    },
+    {
+      "adim": 1200,
+      "sn": 1948.8,
+      "tok_sn": 3783.0,
+      "train_nll": 6.2964,
+      "val_bpb": 1.5506
+    },
+    {
+      "adim": 1600,
+      "sn": 2597.0,
+      "tok_sn": 3785.0,
+      "train_nll": 5.9735,
+      "val_bpb": 1.4931
+    },
+    {
+      "adim": 2000,
+      "sn": 3245.1,
+      "tok_sn": 3787.0,
+      "train_nll": 5.615,
+      "val_bpb": 1.4587
+    },
+    {
+      "adim": 2400,
+      "sn": 3893.0,
+      "tok_sn": 3788.0,
+      "train_nll": 5.9751,
+      "val_bpb": 1.4403
+    }
+  ],
+  "sft_gecmis": [
+    {
+      "adim": 0,
+      "sn": 0.0,
+      "val_loss": 5.3505
+    },
+    {
+      "adim": 350,
+      "sn": 395.0,
+      "train_loss": 4.5863,
+      "val_loss": 5.3552
+    },
+    {
+      "adim": 700,
+      "sn": 793.1,
+      "train_loss": 4.6024,
+      "val_loss": 5.3258
+    },
+    {
+      "adim": 1050,
+      "sn": 1208.5,
+      "train_loss": 4.8842,
+      "val_loss": 5.2876
+    },
+    {
+      "adim": 1400,
+      "sn": 1603.7,
+      "train_loss": 5.0126,
+      "val_loss": 5.2685
+    }
+  ],
+  "ornekler": [
+    {
+      "soru": "Merhaba, nasılsın?",
+      "cevap_greedy": "Merhaba! Bugün nasılsın?",
+      "cevap_ornekleme": "Merhaba! Bugün nasılsın?"
+    },
+    {
+      "soru": "Kendini tanıtır mısın?",
+      "cevap_greedy": "Bir büyük dil modeli olarak, görsel veri kümelerini analiz etmek için kullanılabilir. Örneğin, bir veri kümesini analiz ederek ve desenleri analiz ederek desenleri ve ilişkileri tespit etmek ve kararlar vermek için kullanılabilir.",
+      "cevap_ornekleme": "Bir büyük dil modeli olarak, bir bilgisayar sisteminin bir örneği, bir bilgisayar sisteminin verilerden öğrenmesine izin vermek için bir algoritmadır. Algoritmalar, verileri işlemek ve verileri işlemek için makine öğrenme algoritmalarını kullanır."
+    },
+    {
+      "soru": "Türkiye'nin başkenti neresidir?",
+      "cevap_greedy": "Türkiye'nin başkenti olan başkenti başkenti başkenti olur.",
+      "cevap_ornekleme": "Türkiye'nin başkenti başkenti başkenti olan başkenti başkenti Tokyo'dur."
+    },
+    {
+      "soru": "İstanbul'un fethi hangi yılda gerçekleşti ve önemi nedir?",
+      "cevap_greedy": "İstanbul'un fethi, MÖ 3. yüzyılda, 4. yüzyılda, 5. yüzyılda, 6. yüzyılda, 7. yüzyılda, 8. yüzyılda, 9. yüzyılda, 10. yüzyılda, 15. yüzyılda, 18. yüzyılda, 19. yüzyılda, 20. yüzyılda, 17. yüzyılda,  (8. yüzyılda)  (7. yüzyılda)",
+      "cevap_ornekleme": "İstanbul'un fethi, 6.000 ila 8.000 yıl arasında önemli bir etkiye sahip oldu."
+    },
+    {
+      "soru": "Yapay zeka nedir ve nasıl çalışır?",
+      "cevap_greedy": "Yapay zeka, görevleri otomatikleştirmek için verilerden öğrenebilen ve analiz eden yapay zeka türüdür. Yapay zeka, desenleri ve ilişkileri tespit etmek ve kararlar vermek için makine öğrenimi algoritmalarını kullanarak desenleri ve desenleri tespit etmek için kullanılabilir. Yapay zeka ayrıca desenleri ve trendleri tespit etmek ve tahminler yapmak için de kullanılabilir.",
+      "cevap_ornekleme": "Yapay zeka, yapay zeka (AI), bilgisayar sistemleri ve makine öğrenimi gibi görevleri yerine getirebilen bilgisayar sistemleri için veri kümelerini kullanarak insan benzeri metin tanıma ve AI tabanlı sistemler oluşturmak için kullanılabilir. Yapay zeka, verileri analiz etmek ve desenleri ve ilişkileri tespit etmek için kullanılabilir. Yapay Zeka, yapay zeka, makine öğrenimi ve makine öğrenme algoritmalarını kullanarak verilerdeki desenleri ve trendleri tahmin etmek için kullanılabilir."
+    },
+    {
+      "soru": "Fotosentez nedir?",
+      "cevap_greedy": "Fotosentez, karbondioksit ve oksijen gibi oksijen ve oksijen ile oksijen ve karbondioksit gibi oksijen atomlarının bir kombinasyonunu içerir.",
+      "cevap_ornekleme": "Fotosentez, karbondioksit ve oksijen gibi sera gazlarının salınmasıyla oluşan enerjidir."
+    },
+    {
+      "soru": "Güneş sistemindeki en büyük gezegen hangisidir?",
+      "cevap_greedy": "Güneş sistemindeki en büyük gezegendir.",
+      "cevap_ornekleme": "Güneş sistemindeki en büyük gezegen, fosil yakıtların yakılması ve fosil yakıtlara olan bağımlılığımızı azaltarak güneş panelleri ve diğer sera gazlarının emisyonları azaltabilirler."
+    },
+    {
+      "soru": "Türkiye'nin en büyük gölü hangisidir?",
+      "cevap_greedy": "Türkiye'nin en büyük gölü, ¼m, ½.848 metre (2.548 fit) dir.",
+      "cevap_ornekleme": "Türkiye'nin en büyük gölü, ¼."
+    },
+    {
+      "soru": "Mevlana Celaleddin Rumi kimdir?",
+      "cevap_greedy": "Bir büyük dil modeli olarak, bir dağ sırasıdır.",
+      "cevap_ornekleme": "Mevlana Celaleddin Rumi, 1.000'den fazla insanın yaşadığı bir kasabada yaşayan genç bir kızdır."
+    },
+    {
+      "soru": "Python programlama dili ne için kullanılır?",
+      "cevap_greedy": "Python, Python, Python ve Python gibi çeşitli programlama dili bir dildir. Python, Java, Python ve diğer programlama dilleri gibi programlama dili, Python veya Python gibi programlama dilidir. Python ayrıca Python, JavaScript ve Python gibi Python ve JavaScript gibi programlama dilleriyle de tanınır.",
+      "cevap_ornekleme": "Python, Python, Python ve Python gibi çeşitli programlama dili, Python veya Python gibi Python ve JavaScript'tir."
+    },
+    {
+      "soru": "Başlangıçta A, B, C sırasıyla dizilmiş üç bardak var. 1. adımda sol ve orta bardak yer değiştirir; 2. adımda orta ve sağ bardak yer değiştirir. Son durumda bardakların sırası ne olur?",
+      "cevap_greedy": "Verilen 2 adım sırasıyla uygulandığında bardakların son sırası BAC olur.",
+      "cevap_ornekleme": "Verilen 2 adım sırasıyla uygulandığında bardakların son sırası BAC olur."
+    },
+    {
+      "soru": "Sağlıklı bir uyku için üç öneri verir misin?",
+      "cevap_greedy": "Sağlıklı bir uyku için üç öneri, uyku için enerji verimli cihazlar kullanmak ve enerji verimli cihazları kullanmak.",
+      "cevap_ornekleme": "Sağlıklı bir uyku için üç öneri, uyku için enerji verimli cihazlar ve cihazları kullanmaktır."
+    }
+  ]
+}

@@ -1,0 +1,151 @@
+{
+  "model": "cinar_sohbet_59m_sft",
+  "cfg": {
+    "V": 64064,
+    "d": 512,
+    "n": 8,
+    "h": 8,
+    "hg": 8,
+    "T_max": 512,
+    "w_pencere": 64
+  },
+  "param": 59131264,
+  "durum_O1": 328480,
+  "base_gecmis": [
+    {
+      "adim": 400,
+      "sn": 354.5,
+      "tok_sn": 6933.0,
+      "train_nll": 7.379,
+      "val_bpb": 1.8112
+    },
+    {
+      "adim": 800,
+      "sn": 704.6,
+      "tok_sn": 6976.0,
+      "train_nll": 6.6347,
+      "val_bpb": 1.6571
+    },
+    {
+      "adim": 1200,
+      "sn": 1054.6,
+      "tok_sn": 6991.0,
+      "train_nll": 6.3136,
+      "val_bpb": 1.5614
+    },
+    {
+      "adim": 1600,
+      "sn": 1404.6,
+      "tok_sn": 6999.0,
+      "train_nll": 6.2027,
+      "val_bpb": 1.5087
+    },
+    {
+      "adim": 2000,
+      "sn": 1754.6,
+      "tok_sn": 7003.0,
+      "train_nll": 5.7812,
+      "val_bpb": 1.4792
+    },
+    {
+      "adim": 2400,
+      "sn": 2104.7,
+      "tok_sn": 7006.0,
+      "train_nll": 6.0895,
+      "val_bpb": 1.4627
+    }
+  ],
+  "sft_gecmis": [
+    {
+      "adim": 0,
+      "sn": 0.0,
+      "val_loss": 5.4274
+    },
+    {
+      "adim": 350,
+      "sn": 198.9,
+      "train_loss": 4.6316,
+      "val_loss": 5.5694
+    },
+    {
+      "adim": 700,
+      "sn": 397.3,
+      "train_loss": 5.0344,
+      "val_loss": 5.5309
+    },
+    {
+      "adim": 1050,
+      "sn": 595.7,
+      "train_loss": 5.0884,
+      "val_loss": 5.4707
+    },
+    {
+      "adim": 1400,
+      "sn": 794.2,
+      "train_loss": 5.3978,
+      "val_loss": 5.4396
+    }
+  ],
+  "ornekler": [
+    {
+      "soru": "Merhaba, nasılsın?",
+      "cevap_greedy": "Merhaba, nasılsın?",
+      "cevap_ornekleme": "Merhaba, nasılsın?"
+    },
+    {
+      "soru": "Kendini tanıtır mısın?",
+      "cevap_greedy": "Bir bilgisayar sisteminin bir bilgisayar sistemi türüdür. Bir bilgisayar sisteminin bir bilgisayar sisteminin bir kümesidir ve verileri depolamak için kullanılabilir. Örneğin, bir bilgisayar sisteminin bir bilgisayar sisteminin bir kümesidir ve verileri depolamak için kullanılabilir.",
+      "cevap_ornekleme": "Bir bilgisayar sisteminin bir bilgisayar sistemi türüdür. Bir bilgisayar sistemi, bir bilgisayar sisteminin bir bilgisayar sistemi türüdür. Bir bilgisayar sisteminin bir bilgisayar sisteminin bir kümesidir ve verileri depolamak için kullanılır. Bir bilgisayar sisteminin bir kümesidir ve verileri depolamak için kullanılabilir."
+    },
+    {
+      "soru": "Türkiye'nin başkenti neresidir?",
+      "cevap_greedy": "Türkiye'nin başkenti olan 'Yeni' 'Yeni' 'Yeni' 'Yeni' 'Yeni' 'Yeni' 'Yeni' 'Yeni' 'Yeni' 'Yeni' 'Yeni' 'Yeni' 'Yeni' 'Yeni' 'Yeni' 'Yeni' 'Yeni' 'Yeni' 'Yeni' 'Yeni' 'Yeni' 'Yeni' 'Yeni' 'Yeni' 'Yeni' 'Yeni' 'Yeni' 'Yeni' 'Yeni' 'Yeni' 'Yeni' 'Yeni' 'Yeni' 'Yeni' 'Yeni' 'Yeni",
+      "cevap_ornekleme": "Türkiye'nin başkenti da'dır."
+    },
+    {
+      "soru": "İstanbul'un fethi hangi yılda gerçekleşti ve önemi nedir?",
+      "cevap_greedy": "İstanbul'un fethi, 1.5 milyon yıl için hangi tür bir gelecekle karşı karşıya kalmalıdır?",
+      "cevap_ornekleme": "Dizüstüler, 3.000'den fazla yıl için önemli değişiklikler yapan büyük miktarda veriyi analiz etmek için kullanılan bir süreçtir. Yenilenebilir enerji kaynakları, fosil yakıtların yakılması nedeniyle çevre üzerinde önemli bir etkiye sahiptir."
+    },
+    {
+      "soru": "Yapay zeka nedir ve nasıl çalışır?",
+      "cevap_greedy": "Yapay zeka, yapay zekanın ve AI'nın görevleri otomatikleştirmek için kullanılabilir. Yapay zeka, makine öğrenme algoritmaları ve makine öğrenme algoritmalarını kullanarak görevleri otomatikleştirmek için kullanılabilir. Yapay zeka, makine öğrenme algoritmaları ve makine öğrenme algoritmaları gibi görevleri otomatikleştirmek için kullanılabilir.",
+      "cevap_ornekleme": "Yapay zeka, makinelerin insan zekasını ve davranışlarını anlamalarına yardımcı olan yapay zekanın bir kümesidir. Yapay zeka, AI'nın verilerdeki desenleri ve ilişkileri hakkında tahminler yapmak için kullanılabilir. Yapay zeka, makine öğrenimi ve makine öğrenimi gibi görevleri otomatikleştirmek için kullanılabilir. Yapay zeka, verileri analiz etmek ve desenleri tespit etmek için kullanılabilir, bu da verilerdeki desenleri belirleyebilir."
+    },
+    {
+      "soru": "Fotosentez nedir?",
+      "cevap_greedy": "Fotosentez, bitkilerin ve bitkilerin ve bitkilerin ve bitkilerin ve bitkilerin gibi bitkilerin ve bitkilerin ve bitkilerin gibi bitkilerin ve bitkilerin ve bitkilerin gibi bitkilerin ve bitkilerin ve bitkilerin gibi bitkilerin ve bitkilerin ve bitkilerin gibi bitkilerin ve bitkilerin ve bitkilerin gibi bitkilerin ve bitkilerin ve bitkilerin gibi bitkilerin ve bitkilerin ve bitkilerin gibi bitkilerin ve bitkilerin ve bitkilerin gibi bitkilerin ve bitkilerin ve bitkilerin gibi bitkilerin ve bitkilerin ve bitkilerin gibi bitkilerin ve bitkilerin ve bitkilerin gibi bitkilerin ve bitkilerin ve bitkilerin gibi bitkilerin ve bitkilerin ve bitkilerin ve bitkilerin ve bitkilerin gibi bitkilerin ve bitkilerin ve bitkilerin ve bitkilerin ve bitkilerin gibi bitkilerin ve bitkilerin ve",
+      "cevap_ornekleme": "Fotosentez, bitkilerin ve bitkilerin ve bitkilerin ve bitkilerin ve bitkilerin gibi bitkilerin ve bitkilerin ve bitkilerin gibi bitkilerin ve bitkilerin ve bitkilerin gibi bitkilerin bir kombinasyonunu içermelidir."
+    },
+    {
+      "soru": "Güneş sistemindeki en büyük gezegen hangisidir?",
+      "cevap_greedy": "Güneş sistemindeki en büyük gezegen, Güneş'in en yüksek gezegenidir.",
+      "cevap_ornekleme": "Güneş sistemindeki en büyük gezegen, Güneş'in en uzak ve en yüksek gezegenidir."
+    },
+    {
+      "soru": "Türkiye'nin en büyük gölü hangisidir?",
+      "cevap_greedy": "Türkiye'nin en büyük gölü, 1.5 milyon mil (2.8 milyon mil) dir.",
+      "cevap_ornekleme": "Türkiye'nin en büyük gölü, 15.000 mil (2.000 mil) dir."
+    },
+    {
+      "soru": "Mevlana Celaleddin Rumi kimdir?",
+      "cevap_greedy": "email, 1.5 milyardan fazla olan 7.5 milyardan fazla olan 8.5 milyardan fazla olan 9.5 milyardan fazla olan 10.5 milyardan fazla olan 10.5 milyardan fazla olan 10.5 milyardan fazla olan 10.5 milyardan fazla olan 10.5 milyardan fazla olan 10.5 milyardan fazla olan 10.5 milyardan fazla olan 10.5 milyardan fazla olan 10.5 milyardan fazla olan 10.5 milyardan fazla olan 10.5 milyardan fazla olan 10.5",
+      "cevap_ornekleme": "-shirt, 1.5 milyar insanın hayatını nasıl etkilediğidir."
+    },
+    {
+      "soru": "Python programlama dili ne için kullanılır?",
+      "cevap_greedy": "Python, programlama dili, programlama dili ve programlama dili.",
+      "cevap_ornekleme": "Python, programlama dili, programlama dili ve programlama dilidir."
+    },
+    {
+      "soru": "Başlangıçta A, B, C sırasıyla dizilmiş üç bardak var. 1. adımda sol ve orta bardak yer değiştirir; 2. adımda orta ve sağ bardak yer değiştirir. Son durumda bardakların sırası ne olur?",
+      "cevap_greedy": "Verilen 2 adım sırasıyla uygulandığında bardakların son sırası CAB olur.",
+      "cevap_ornekleme": "Verilen 2 adım sırasıyla uygulandığında bardakların son sırası CBA olur."
+    },
+    {
+      "soru": "Sağlıklı bir uyku için üç öneri verir misin?",
+      "cevap_greedy": "1. Sağlıklı bir uyku alın. 2. Sağlıklı bir uyku alın. 3. Sağlıklı bir uyku alın. 4. Sağlıklı bir uyku alın. 5. Sağlıklı bir uyku alın. 6. Sağlıklı bir uyku alın. 7. Sağlıklı bir uyku alın. 8. Sağlıklı bir uyku alın. 9. Sağlıklı bir uyku alın. 10. Sağlıklı bir uyku alın.",
+      "cevap_ornekleme": "1. Sağlıklı bir uyku alın. 2. Sağlıklı bir uyku alın. 3. Sağlıklı bir uyku alın. 4. Sağlıklı bir uyku alın. 5. Sağlıklı bir uyku alın. 6. Sağlıklı bir uyku alın. 7. Sağlıklı bir uyku alın. 8. Sağlıklı bir uyku alın. 9. Sağlıklı bir uyku alın. 10. Sağlıklı bir uyku alın."
+    }
+  ]
+}

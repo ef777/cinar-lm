@@ -1,0 +1,758 @@
+{
+  "ad": "duz_proto",
+  "omurga": "duz",
+  "proto_w": 1.0,
+  "max_uz": 12,
+  "adim": 3000,
+  "d": 256,
+  "n": 4,
+  "hg": 16,
+  "tohum": 0,
+  "param": 3279616,
+  "durum_T256": 524288,
+  "sure_sn": 282.0,
+  "son": {
+    "adim": 3000,
+    "sn": 282.0,
+    "ce": 0.5151,
+    "pce": 1.5453,
+    "within": 0.07607,
+    "between": 0.10784,
+    "mixed": {
+      "1": {
+        "dogru": 270,
+        "toplam": 270,
+        "oran": 1.0,
+        "reg_a_oran": 1.0
+      },
+      "4": {
+        "dogru": 270,
+        "toplam": 270,
+        "oran": 1.0,
+        "reg_a_oran": 1.0
+      },
+      "8": {
+        "dogru": 262,
+        "toplam": 270,
+        "oran": 0.9704,
+        "reg_a_oran": 0.9852
+      },
+      "12": {
+        "dogru": 227,
+        "toplam": 270,
+        "oran": 0.8407,
+        "reg_a_oran": 0.9556
+      },
+      "16": {
+        "dogru": 154,
+        "toplam": 270,
+        "oran": 0.5704,
+        "reg_a_oran": 0.7926
+      },
+      "32": {
+        "dogru": 65,
+        "toplam": 270,
+        "oran": 0.2407,
+        "reg_a_oran": 0.6037
+      },
+      "64": {
+        "dogru": 43,
+        "toplam": 270,
+        "oran": 0.1593,
+        "reg_a_oran": 0.5222
+      },
+      "128": {
+        "dogru": 30,
+        "toplam": 270,
+        "oran": 0.1111,
+        "reg_a_oran": 0.4296
+      },
+      "256": {
+        "dogru": 24,
+        "toplam": 270,
+        "oran": 0.0889,
+        "reg_a_oran": 0.4593
+      }
+    },
+    "carry": {
+      "32": {
+        "dogru": 7,
+        "toplam": 270,
+        "oran": 0.0259,
+        "reg_a_oran": 0.2852
+      },
+      "64": {
+        "dogru": 8,
+        "toplam": 270,
+        "oran": 0.0296,
+        "reg_a_oran": 0.3593
+      },
+      "128": {
+        "dogru": 11,
+        "toplam": 270,
+        "oran": 0.0407,
+        "reg_a_oran": 0.2852
+      },
+      "256": {
+        "dogru": 10,
+        "toplam": 270,
+        "oran": 0.037,
+        "reg_a_oran": 0.3
+      }
+    },
+    "overwrite": {
+      "64": {
+        "dogru": 159,
+        "toplam": 270,
+        "oran": 0.5889,
+        "reg_a_oran": 1.0
+      }
+    },
+    "branch": {
+      "32": {
+        "dogru": 27,
+        "toplam": 270,
+        "oran": 0.1,
+        "reg_a_oran": 0.5037
+      }
+    }
+  },
+  "gecmis": [
+    {
+      "adim": 500,
+      "sn": 46.9,
+      "ce": 0.0008,
+      "pce": 0.007,
+      "within": 0.00073,
+      "between": 0.17404,
+      "mixed": {
+        "1": {
+          "dogru": 270,
+          "toplam": 270,
+          "oran": 1.0,
+          "reg_a_oran": 1.0
+        },
+        "4": {
+          "dogru": 260,
+          "toplam": 270,
+          "oran": 0.963,
+          "reg_a_oran": 0.9889
+        },
+        "8": {
+          "dogru": 161,
+          "toplam": 270,
+          "oran": 0.5963,
+          "reg_a_oran": 0.8556
+        },
+        "12": {
+          "dogru": 106,
+          "toplam": 270,
+          "oran": 0.3926,
+          "reg_a_oran": 0.7444
+        },
+        "16": {
+          "dogru": 81,
+          "toplam": 270,
+          "oran": 0.3,
+          "reg_a_oran": 0.6778
+        },
+        "32": {
+          "dogru": 54,
+          "toplam": 270,
+          "oran": 0.2,
+          "reg_a_oran": 0.5481
+        },
+        "64": {
+          "dogru": 34,
+          "toplam": 270,
+          "oran": 0.1259,
+          "reg_a_oran": 0.5111
+        },
+        "128": {
+          "dogru": 40,
+          "toplam": 270,
+          "oran": 0.1481,
+          "reg_a_oran": 0.5037
+        },
+        "256": {
+          "dogru": 32,
+          "toplam": 270,
+          "oran": 0.1185,
+          "reg_a_oran": 0.4741
+        }
+      },
+      "carry": {
+        "32": {
+          "dogru": 8,
+          "toplam": 270,
+          "oran": 0.0296,
+          "reg_a_oran": 0.3037
+        },
+        "64": {
+          "dogru": 7,
+          "toplam": 270,
+          "oran": 0.0259,
+          "reg_a_oran": 0.3148
+        },
+        "128": {
+          "dogru": 15,
+          "toplam": 270,
+          "oran": 0.0556,
+          "reg_a_oran": 0.3444
+        },
+        "256": {
+          "dogru": 5,
+          "toplam": 270,
+          "oran": 0.0185,
+          "reg_a_oran": 0.3667
+        }
+      },
+      "overwrite": {
+        "64": {
+          "dogru": 175,
+          "toplam": 270,
+          "oran": 0.6481,
+          "reg_a_oran": 1.0
+        }
+      },
+      "branch": {
+        "32": {
+          "dogru": 26,
+          "toplam": 270,
+          "oran": 0.0963,
+          "reg_a_oran": 0.4667
+        }
+      }
+    },
+    {
+      "adim": 1000,
+      "sn": 93.8,
+      "ce": 0.002,
+      "pce": 0.0556,
+      "within": 0.00923,
+      "between": 0.18952,
+      "mixed": {
+        "1": {
+          "dogru": 270,
+          "toplam": 270,
+          "oran": 1.0,
+          "reg_a_oran": 1.0
+        },
+        "4": {
+          "dogru": 270,
+          "toplam": 270,
+          "oran": 1.0,
+          "reg_a_oran": 1.0
+        },
+        "8": {
+          "dogru": 213,
+          "toplam": 270,
+          "oran": 0.7889,
+          "reg_a_oran": 0.9333
+        },
+        "12": {
+          "dogru": 147,
+          "toplam": 270,
+          "oran": 0.5444,
+          "reg_a_oran": 0.837
+        },
+        "16": {
+          "dogru": 108,
+          "toplam": 270,
+          "oran": 0.4,
+          "reg_a_oran": 0.7296
+        },
+        "32": {
+          "dogru": 55,
+          "toplam": 270,
+          "oran": 0.2037,
+          "reg_a_oran": 0.6037
+        },
+        "64": {
+          "dogru": 46,
+          "toplam": 270,
+          "oran": 0.1704,
+          "reg_a_oran": 0.5593
+        },
+        "128": {
+          "dogru": 32,
+          "toplam": 270,
+          "oran": 0.1185,
+          "reg_a_oran": 0.4815
+        },
+        "256": {
+          "dogru": 24,
+          "toplam": 270,
+          "oran": 0.0889,
+          "reg_a_oran": 0.4556
+        }
+      },
+      "carry": {
+        "32": {
+          "dogru": 13,
+          "toplam": 270,
+          "oran": 0.0481,
+          "reg_a_oran": 0.3333
+        },
+        "64": {
+          "dogru": 13,
+          "toplam": 270,
+          "oran": 0.0481,
+          "reg_a_oran": 0.337
+        },
+        "128": {
+          "dogru": 9,
+          "toplam": 270,
+          "oran": 0.0333,
+          "reg_a_oran": 0.3333
+        },
+        "256": {
+          "dogru": 10,
+          "toplam": 270,
+          "oran": 0.037,
+          "reg_a_oran": 0.3741
+        }
+      },
+      "overwrite": {
+        "64": {
+          "dogru": 160,
+          "toplam": 270,
+          "oran": 0.5926,
+          "reg_a_oran": 1.0
+        }
+      },
+      "branch": {
+        "32": {
+          "dogru": 33,
+          "toplam": 270,
+          "oran": 0.1222,
+          "reg_a_oran": 0.4704
+        }
+      }
+    },
+    {
+      "adim": 1500,
+      "sn": 140.8,
+      "ce": 0.0005,
+      "pce": 0.0014,
+      "within": 0.00026,
+      "between": 0.18619,
+      "mixed": {
+        "1": {
+          "dogru": 270,
+          "toplam": 270,
+          "oran": 1.0,
+          "reg_a_oran": 1.0
+        },
+        "4": {
+          "dogru": 270,
+          "toplam": 270,
+          "oran": 1.0,
+          "reg_a_oran": 1.0
+        },
+        "8": {
+          "dogru": 241,
+          "toplam": 270,
+          "oran": 0.8926,
+          "reg_a_oran": 0.9556
+        },
+        "12": {
+          "dogru": 180,
+          "toplam": 270,
+          "oran": 0.6667,
+          "reg_a_oran": 0.863
+        },
+        "16": {
+          "dogru": 121,
+          "toplam": 270,
+          "oran": 0.4481,
+          "reg_a_oran": 0.7815
+        },
+        "32": {
+          "dogru": 59,
+          "toplam": 270,
+          "oran": 0.2185,
+          "reg_a_oran": 0.6185
+        },
+        "64": {
+          "dogru": 40,
+          "toplam": 270,
+          "oran": 0.1481,
+          "reg_a_oran": 0.563
+        },
+        "128": {
+          "dogru": 33,
+          "toplam": 270,
+          "oran": 0.1222,
+          "reg_a_oran": 0.4963
+        },
+        "256": {
+          "dogru": 24,
+          "toplam": 270,
+          "oran": 0.0889,
+          "reg_a_oran": 0.4222
+        }
+      },
+      "carry": {
+        "32": {
+          "dogru": 10,
+          "toplam": 270,
+          "oran": 0.037,
+          "reg_a_oran": 0.3037
+        },
+        "64": {
+          "dogru": 12,
+          "toplam": 270,
+          "oran": 0.0444,
+          "reg_a_oran": 0.3481
+        },
+        "128": {
+          "dogru": 9,
+          "toplam": 270,
+          "oran": 0.0333,
+          "reg_a_oran": 0.3259
+        },
+        "256": {
+          "dogru": 10,
+          "toplam": 270,
+          "oran": 0.037,
+          "reg_a_oran": 0.3259
+        }
+      },
+      "overwrite": {
+        "64": {
+          "dogru": 176,
+          "toplam": 270,
+          "oran": 0.6519,
+          "reg_a_oran": 1.0
+        }
+      },
+      "branch": {
+        "32": {
+          "dogru": 28,
+          "toplam": 270,
+          "oran": 0.1037,
+          "reg_a_oran": 0.4556
+        }
+      }
+    },
+    {
+      "adim": 2000,
+      "sn": 187.9,
+      "ce": 0.0003,
+      "pce": 0.0719,
+      "within": 0.01205,
+      "between": 0.1875,
+      "mixed": {
+        "1": {
+          "dogru": 270,
+          "toplam": 270,
+          "oran": 1.0,
+          "reg_a_oran": 1.0
+        },
+        "4": {
+          "dogru": 270,
+          "toplam": 270,
+          "oran": 1.0,
+          "reg_a_oran": 1.0
+        },
+        "8": {
+          "dogru": 255,
+          "toplam": 270,
+          "oran": 0.9444,
+          "reg_a_oran": 0.9778
+        },
+        "12": {
+          "dogru": 213,
+          "toplam": 270,
+          "oran": 0.7889,
+          "reg_a_oran": 0.937
+        },
+        "16": {
+          "dogru": 134,
+          "toplam": 270,
+          "oran": 0.4963,
+          "reg_a_oran": 0.7667
+        },
+        "32": {
+          "dogru": 55,
+          "toplam": 270,
+          "oran": 0.2037,
+          "reg_a_oran": 0.6037
+        },
+        "64": {
+          "dogru": 42,
+          "toplam": 270,
+          "oran": 0.1556,
+          "reg_a_oran": 0.5333
+        },
+        "128": {
+          "dogru": 29,
+          "toplam": 270,
+          "oran": 0.1074,
+          "reg_a_oran": 0.4667
+        },
+        "256": {
+          "dogru": 22,
+          "toplam": 270,
+          "oran": 0.0815,
+          "reg_a_oran": 0.4519
+        }
+      },
+      "carry": {
+        "32": {
+          "dogru": 7,
+          "toplam": 270,
+          "oran": 0.0259,
+          "reg_a_oran": 0.3148
+        },
+        "64": {
+          "dogru": 9,
+          "toplam": 270,
+          "oran": 0.0333,
+          "reg_a_oran": 0.3667
+        },
+        "128": {
+          "dogru": 9,
+          "toplam": 270,
+          "oran": 0.0333,
+          "reg_a_oran": 0.3
+        },
+        "256": {
+          "dogru": 22,
+          "toplam": 270,
+          "oran": 0.0815,
+          "reg_a_oran": 0.3815
+        }
+      },
+      "overwrite": {
+        "64": {
+          "dogru": 158,
+          "toplam": 270,
+          "oran": 0.5852,
+          "reg_a_oran": 1.0
+        }
+      },
+      "branch": {
+        "32": {
+          "dogru": 25,
+          "toplam": 270,
+          "oran": 0.0926,
+          "reg_a_oran": 0.4815
+        }
+      }
+    },
+    {
+      "adim": 2500,
+      "sn": 235.0,
+      "ce": 0.0003,
+      "pce": 0.04,
+      "within": 0.00838,
+      "between": 0.19098,
+      "mixed": {
+        "1": {
+          "dogru": 270,
+          "toplam": 270,
+          "oran": 1.0,
+          "reg_a_oran": 1.0
+        },
+        "4": {
+          "dogru": 270,
+          "toplam": 270,
+          "oran": 1.0,
+          "reg_a_oran": 1.0
+        },
+        "8": {
+          "dogru": 261,
+          "toplam": 270,
+          "oran": 0.9667,
+          "reg_a_oran": 0.9852
+        },
+        "12": {
+          "dogru": 217,
+          "toplam": 270,
+          "oran": 0.8037,
+          "reg_a_oran": 0.937
+        },
+        "16": {
+          "dogru": 151,
+          "toplam": 270,
+          "oran": 0.5593,
+          "reg_a_oran": 0.8111
+        },
+        "32": {
+          "dogru": 62,
+          "toplam": 270,
+          "oran": 0.2296,
+          "reg_a_oran": 0.6
+        },
+        "64": {
+          "dogru": 40,
+          "toplam": 270,
+          "oran": 0.1481,
+          "reg_a_oran": 0.5296
+        },
+        "128": {
+          "dogru": 23,
+          "toplam": 270,
+          "oran": 0.0852,
+          "reg_a_oran": 0.4333
+        },
+        "256": {
+          "dogru": 20,
+          "toplam": 270,
+          "oran": 0.0741,
+          "reg_a_oran": 0.4667
+        }
+      },
+      "carry": {
+        "32": {
+          "dogru": 9,
+          "toplam": 270,
+          "oran": 0.0333,
+          "reg_a_oran": 0.3519
+        },
+        "64": {
+          "dogru": 13,
+          "toplam": 270,
+          "oran": 0.0481,
+          "reg_a_oran": 0.3444
+        },
+        "128": {
+          "dogru": 12,
+          "toplam": 270,
+          "oran": 0.0444,
+          "reg_a_oran": 0.2852
+        },
+        "256": {
+          "dogru": 17,
+          "toplam": 270,
+          "oran": 0.063,
+          "reg_a_oran": 0.3963
+        }
+      },
+      "overwrite": {
+        "64": {
+          "dogru": 159,
+          "toplam": 270,
+          "oran": 0.5889,
+          "reg_a_oran": 1.0
+        }
+      },
+      "branch": {
+        "32": {
+          "dogru": 31,
+          "toplam": 270,
+          "oran": 0.1148,
+          "reg_a_oran": 0.5037
+        }
+      }
+    },
+    {
+      "adim": 3000,
+      "sn": 282.0,
+      "ce": 0.5151,
+      "pce": 1.5453,
+      "within": 0.07607,
+      "between": 0.10784,
+      "mixed": {
+        "1": {
+          "dogru": 270,
+          "toplam": 270,
+          "oran": 1.0,
+          "reg_a_oran": 1.0
+        },
+        "4": {
+          "dogru": 270,
+          "toplam": 270,
+          "oran": 1.0,
+          "reg_a_oran": 1.0
+        },
+        "8": {
+          "dogru": 262,
+          "toplam": 270,
+          "oran": 0.9704,
+          "reg_a_oran": 0.9852
+        },
+        "12": {
+          "dogru": 227,
+          "toplam": 270,
+          "oran": 0.8407,
+          "reg_a_oran": 0.9556
+        },
+        "16": {
+          "dogru": 154,
+          "toplam": 270,
+          "oran": 0.5704,
+          "reg_a_oran": 0.7926
+        },
+        "32": {
+          "dogru": 65,
+          "toplam": 270,
+          "oran": 0.2407,
+          "reg_a_oran": 0.6037
+        },
+        "64": {
+          "dogru": 43,
+          "toplam": 270,
+          "oran": 0.1593,
+          "reg_a_oran": 0.5222
+        },
+        "128": {
+          "dogru": 30,
+          "toplam": 270,
+          "oran": 0.1111,
+          "reg_a_oran": 0.4296
+        },
+        "256": {
+          "dogru": 24,
+          "toplam": 270,
+          "oran": 0.0889,
+          "reg_a_oran": 0.4593
+        }
+      },
+      "carry": {
+        "32": {
+          "dogru": 7,
+          "toplam": 270,
+          "oran": 0.0259,
+          "reg_a_oran": 0.2852
+        },
+        "64": {
+          "dogru": 8,
+          "toplam": 270,
+          "oran": 0.0296,
+          "reg_a_oran": 0.3593
+        },
+        "128": {
+          "dogru": 11,
+          "toplam": 270,
+          "oran": 0.0407,
+          "reg_a_oran": 0.2852
+        },
+        "256": {
+          "dogru": 10,
+          "toplam": 270,
+          "oran": 0.037,
+          "reg_a_oran": 0.3
+        }
+      },
+      "overwrite": {
+        "64": {
+          "dogru": 159,
+          "toplam": 270,
+          "oran": 0.5889,
+          "reg_a_oran": 1.0
+        }
+      },
+      "branch": {
+        "32": {
+          "dogru": 27,
+          "toplam": 270,
+          "oran": 0.1,
+          "reg_a_oran": 0.5037
+        }
+      }
+    }
+  ]
+}

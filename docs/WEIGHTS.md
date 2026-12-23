@@ -73,3 +73,38 @@ python verify_weights.py --directory checkpoints
 | [v26_cevap_015_0_t0.pt](https://github.com/ef777/cinar-lm/releases/download/v2.7-final/v26_cevap_015_0_t0.pt) | 139.1 | `4e2e8e42b89f` | [JSON](../results/v26_cevap_015_0_t0.json) |
 | [v26_kontrol_0_0_t0.pt](https://github.com/ef777/cinar-lm/releases/download/v2.7-final/v26_kontrol_0_0_t0.pt) | 139.1 | `79c9a69e6de9` | [JSON](../results/v26_kontrol_0_0_t0.json) |
 | [v26_tutarli_015_1_t0.pt](https://github.com/ef777/cinar-lm/releases/download/v2.7-final/v26_tutarli_015_1_t0.pt) | 139.1 | `7dfdd254b8ea` | [JSON](../results/v26_tutarli_015_1_t0.json) |
+
+---
+
+## v3.0 Uzantıları / v3.0 Extensions (`v3.0-extensions`, 14 dosya / files)
+
+[GitHub Release (`v3.0-extensions`)](https://github.com/ef777/cinar-lm/releases/tag/v3.0-extensions) · [v3.0 SHA-256](../results/weights_v30_sha256.txt)
+
+### Krohn–Rhodes (27 durum / states)
+
+| İndir / Download | MiB | SHA-256 · 12 | Kayıt / Record |
+|---|---:|---|---|
+| [kr_cinar_kontrol_t0.pt](https://github.com/ef777/cinar-lm/releases/download/v3.0-extensions/kr_cinar_kontrol_t0.pt) | 14.5 | `b7b1ec6c5fc2` | [JSON](../results/kr_cinar_kontrol_t0.json) |
+| [kr_cinar_proto_t0.pt](https://github.com/ef777/cinar-lm/releases/download/v3.0-extensions/kr_cinar_proto_t0.pt) | 14.5 | `2e131b7adc48` | [JSON](../results/kr_cinar_proto_t0.json) |
+| [kr_dp_proto_t0.pt](https://github.com/ef777/cinar-lm/releases/download/v3.0-extensions/kr_dp_proto_t0.pt) | 13.8 | `bfc62582405a` | [JSON](../results/kr_dp_proto_t0.json) |
+| [kr_duz_proto_t0.pt](https://github.com/ef777/cinar-lm/releases/download/v3.0-extensions/kr_duz_proto_t0.pt) | 12.8 | `90308e85356f` | [JSON](../results/kr_duz_proto_t0.json) |
+
+### Etiketsiz / Label-Free `SSL-ProtoCE`
+
+| İndir / Download | MiB | SHA-256 · 12 | Kayıt / Record |
+|---|---:|---|---|
+| [ssl_ent_kapi_tam_t0.pt](https://github.com/ef777/cinar-lm/releases/download/v3.0-extensions/ssl_ent_kapi_tam_t0.pt) | 139.1 | `2358b862bd6d` | [JSON](../results/ssl_ent_kapi_tam_t0.json) |
+| [ssl_ent_kapi_t0.pt](https://github.com/ef777/cinar-lm/releases/download/v3.0-extensions/ssl_ent_kapi_t0.pt) | 139.1 | `d1fd622fb314` | [JSON](../results/ssl_ent_kapi_t0.json) |
+| [ssl_nexttok_05_t0.pt](https://github.com/ef777/cinar-lm/releases/download/v3.0-extensions/ssl_nexttok_05_t0.pt) | 139.1 | `7eb589367faf` | [JSON](../results/ssl_nexttok_05_t0.json) |
+| [ssl_nexttok_tau08_t0.pt](https://github.com/ef777/cinar-lm/releases/download/v3.0-extensions/ssl_nexttok_tau08_t0.pt) | 139.1 | `68c041c6ff56` | [JSON](../results/ssl_nexttok_tau08_t0.json) |
+| [ssl_saf_tr_ssl_t0.pt](https://github.com/ef777/cinar-lm/releases/download/v3.0-extensions/ssl_saf_tr_ssl_t0.pt) | 139.1 | `1f73fcabc417` | [JSON](../results/ssl_saf_tr_ssl_t0.json) |
+| [ssl_saf_tr_kontrol_t0.pt](https://github.com/ef777/cinar-lm/releases/download/v3.0-extensions/ssl_saf_tr_kontrol_t0.pt) | 139.1 | `bd9d63b98a90` | [JSON](../results/ssl_saf_tr_kontrol_t0.json) |
+
+### Temiz Türkçe Ölçeklenme & SFT (`59M` & `150M`)
+
+| İndir / Download | MiB | SHA-256 · 12 | Kayıt / Record |
+|---|---:|---|---|
+| [cinar_sohbet_59m_base.pt](https://github.com/ef777/cinar-lm/releases/download/v3.0-extensions/cinar_sohbet_59m_base.pt) | 350.7 | `a987f59afacd` | [JSON](../results/cinar_sohbet_59m_ornekler.json) |
+| [cinar_sohbet_59m_sft.pt](https://github.com/ef777/cinar-lm/releases/download/v3.0-extensions/cinar_sohbet_59m_sft.pt) | 350.7 | `02f98fc99dc1` | [JSON](../results/cinar_sohbet_59m_ornekler.json) |
+| [cinar_150m_base.pt](https://github.com/ef777/cinar-lm/releases/download/v3.0-extensions/cinar_150m_base.pt) | 782.7 | `0d4c8861363a` | [JSON](../results/cinar_150m_ornekler.json) |
+| [cinar_150m_sft.pt](https://github.com/ef777/cinar-lm/releases/download/v3.0-extensions/cinar_150m_sft.pt) | 782.7 | `ab51745f7540` | [JSON](../results/cinar_150m_ornekler.json) |

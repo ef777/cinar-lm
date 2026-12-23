@@ -52,7 +52,7 @@ class Report:
             p.insert_font(fontname=k, fontbuffer=font.buffer)
         self.box(44, 34, 16, 4, TEAL)
         self.text(69, 40, "ÇINAR    /    2.7", 10, "bold", TEAL)
-        self.text(551, 40, self.t("TEKNİK RAPOR", "TECHNICAL REPORT") + f"     /     0{n}", 9, "bold", GRAY, True)
+        self.text(551, 40, self.t("TEKNİK RAPOR", "TECHNICAL REPORT") + f"     /     {n:02d}", 9, "bold", GRAY, True)
         self.box(44, 55, 507, .7, RULE)
         self.text(44, 99, title, 23, "serif")
         self.box(44, 787, 507, .7, RULE)
@@ -264,6 +264,81 @@ def build(tr=False):
     p(t("Ortak model s3_model.py dosyasında. sinav_v27_proto.py eğitim kaybını, sinav_v27_bazlar.py karşılaştırma modellerini, sinav_s5_kesin.py beş nesne sınavını tanımlar. Türkçe metin deneyleri cinar.py ve hizli_bellek.py dosyalarında yer alır.",
         "The shared model is in s3_model.py. See sinav_v27_proto.py for training, sinav_v27_bazlar.py for controls and sinav_s5_kesin.py for the five-object task. The Turkish text experiments use cinar.py and hizli_bellek.py."))
     for i, (label, url) in enumerate([("GitHub   /   ef777/cinar-lm", ""), ("JSON   /   results", "/tree/main/results"), ("Release   /   v2.7-final", "/releases/tag/v2.7-final")]):
+        x = 44 + i*174
+        r.text(x, 754, label, 9, "bold", TEAL)
+        r.page.insert_link({"kind":pdf.LINK_URI, "from":pdf.Rect(x,740,x+152,760),
+                            "uri":"https://github.com/ef777/cinar-lm" + url})
+    r.start(t("Krohn–Rhodes ve etiketsiz ProtoCE", "Krohn–Rhodes and label-free ProtoCE"))
+    p(t("S3 ve S5 yalnızca tersinir yer değiştirmelerden oluşur. Gerçek kod izlemede bunlara üzerine yazma (SET) ve duruma bağlı koşullu dallanma (IF) eklenir. Ayrıca v2.7’deki ProtoCE eğitimde eşittir işaretini ve altı cevap sınıfını biliyordu. İki açık soruyu yeni deneylerle sınadık.",
+        "S3 and S5 contain only reversible permutations. Real program tracing adds irreversible overwrites (SET) and state-dependent branches (IF). In addition, v2.7 ProtoCE relied on the equals marker and six class IDs during training. We tested both questions directly."), True)
+    h(t("27 durumlu Krohn–Rhodes program izleme · şans %3,70", "27-state Krohn–Rhodes program tracing · 3.70% chance"))
+    kr_rows = []
+    for label, key in [
+        (t("ÇINAR (doğal)", "ÇINAR (native)"), "kr_cinar_kontrol_t0"),
+        ("ÇINAR + ProtoCE", "kr_cinar_proto_t0"),
+        ("DeltaProduct + ProtoCE", "kr_dp_proto_t0"),
+        ("Transformer + ProtoCE", "kr_duz_proto_t0"),
+    ]:
+        son = record(key)["son"]
+        kr_rows.append([
+            label,
+            f(son["mixed"]["12"]["oran"] * 100, 1),
+            f(son["mixed"]["64"]["oran"] * 100, 1),
+            f(son["mixed"]["256"]["oran"] * 100, 1),
+            f(son["overwrite"]["64"]["oran"] * 100, 1),
+            f(son["branch"]["32"]["oran"] * 100, 1),
+            f(son["carry"]["256"]["oran"] * 100, 1),
+        ])
+    r.table(["Model (%)", "MIX12", "MIX64", "MIX256", "OVR64", "BRN32", "CARRY"], kr_rows, 148, (1,))
+    p(t("Eğitim en fazla 12 komutta ve sıfır ara adım etiketiyle yapıldı. Doğal ÇINAR 64’ten 256 komuta bozulmadan %50,4 sabit kaldı ve 64 adımlı seçici üzerine-yazmada (OVR64) %97,4’e ulaştı. Sıfırlamasız 256 adımlı iç içe dallanma (CARRY) tüm modellerde %3–5 şans düzeyinde kaldı.",
+        "Training used up to 12 instructions with zero intermediate labels. Native ÇINAR stayed flat at 50.4% from 64 to 256 steps and reached 97.4% on 64-step selective overwrite (OVR64). Unreset 256-step nested branching (CARRY) remained at 3–5% chance for every model."))
+    h(t("Görev işaretsiz SSL-ProtoCE · 64K Türkçe + S3", "Label-free SSL-ProtoCE · 64K Turkish + S3"))
+    ssl_rows = []
+    for label, key in [
+        (t("Naif kör SSL", "Naive blind SSL"), "ssl_nexttok_05_t0"),
+        ("SSL (0.02<H<1.95)", "ssl_ent_kapi_t0"),
+        (t("SSL (H<1.95 · tam)", "SSL (H<1.95 · full)"), "ssl_ent_kapi_tam_t0"),
+    ]:
+        son = record(key)["son"]
+        ssl_rows.append([
+            label,
+            f(son["tr_bpb"], 4),
+            f(son["s3"]["8"] * 100, 1),
+            f(son["s3"]["16"] * 100, 1),
+            f(son["s3"]["64"] * 100, 1),
+            f(son["s3"]["256"] * 100, 1),
+            f"{son['dolgu_64h']}/120",
+        ])
+    r.table(["SSL-ProtoCE", "BPB", "8h", "16h", "64h", "256h", t("Dolgu", "Filler")], ssl_rows, 148, (3,))
+    p(t("Eşittir işareti ve sınıf kimlikleri kaldırıldığında, yalnızca modelin kendi kestirim entropisi düşük (H<1,95) konumlarda uygulanan SSL-ProtoCE 256 hamlede %100,0 (120/120) verdi. Saf Türkçe metinde kapısız SSL BPB’yi 1,7505’ten 1,7978’e yükseltti; entropi kapısı gürültüyü büyük ölçüde süzdü.",
+        "With the equals marker and class IDs removed, gating SSL-ProtoCE purely by low predictive entropy (H<1.95) reached 100.0% (120/120) at 256 moves. On pure Turkish prose ungated SSL raised BPB from 1.7505 to 1.7978, while the entropy gate filtered most prose noise."))
+
+    r.start(t("59M’den 150M’ye ölçeklenme ve SFT", "Scaling from 59M to 150M and SFT"))
+    p(t("Son aşamada mimariyi tek Intel Arc A770 16GB üzerinde 59,13 milyon ve 151,85 milyon parametreye büyüttük. İki modeli de filtrelenmiş 55 milyonluk temiz Türkçe Vikipedi/metin derleminden eşit bütçeyle (14,75 milyon ön-eğitim tokenı ve 1.400 adım Türkçe soru-cevap ince ayarı) eğittik.",
+        "Finally we scaled the hybrid architecture to 59.13M and 151.85M parameters on a single Intel Arc A770 16GB. Both runs trained under an identical budget (14.75M clean filtered Turkish pre-training tokens followed by 1,400 steps of Turkish Q&A fine-tuning)."), True)
+    r59 = record("cinar_sohbet_59m_ornekler")
+    r150 = record("cinar_150m_ornekler")
+    h(t("Eşit token bütçesinde ölçeklenme (14,75M token)", "Equal-budget scaling (14.75M tokens)"))
+    sc_rows = [
+        ["ÇINAR-59M (d=512, n=8)", f(r59["param"]/1e6, 2)+"M", f"{r59['durum_O1']:,}".replace(",", "." if tr else ","),
+         f(r59["base_gecmis"][-1]["val_bpb"], 4), f(r59["sft_gecmis"][-1]["val_loss"], 4)],
+        ["ÇINAR-150M (d=832, n=12)", f(r150["param"]/1e6, 2)+"M", f"{r150['durum_O1']:,}".replace(",", "." if tr else ","),
+         f(r150["base_gecmis"][-1]["val_bpb"], 4), f(r150["sft_gecmis"][-1]["val_loss"], 4)],
+    ]
+    r.table(["Model", "Param", "O(1) " + t("durum", "state"), "Val BPB", "SFT Loss"], sc_rows, 175, (2,))
+    h(t("Kontrol noktalarına göre doğrulama BPB eğrisi", "Validation BPB across training steps"))
+    step_hdr = ["Model · Val BPB"] + [str(g["adim"]) for g in r150["base_gecmis"]]
+    step_rows = [
+        ["ÇINAR-59M"] + [f(g["val_bpb"], 4) for g in r59["base_gecmis"]],
+        ["ÇINAR-150M"] + [f(g["val_bpb"], 4) for g in r150["base_gecmis"]],
+    ]
+    r.table(step_hdr, step_rows, 130, (2,))
+    p(t("151,85 milyon parametreli ÇINAR-150M, B=6 ile yalnızca 3,94 GB tepe VRAM kullandı ve 4.096 tokenda tam dikkat KV-önbelleğinden 110 kat küçük sabit bellekle çalıştı. Her 400 adımda 59M ile arasındaki BPB farkı düzenli biçimde büyüyerek sonunda -0,0224 BPB’ye, SFT doğrulama kaybı farkı ise -0,1711’e ulaştı.",
+        "The 151.85M-parameter ÇINAR-150M trained at 3.94 GB peak VRAM (B=6) with fixed O(1) state 110x smaller than a full-attention KV cache at 4,096 tokens. The BPB advantage over 59M widened monotonically at every checkpoint to -0.0224 BPB, alongside a -0.1711 SFT validation loss drop."))
+    h(t("Canlı Türkçe soru-cevap: dürüst değerlendirme", "Live Turkish Q&A: honest assessment"))
+    p(t("12 soruluk canlı testte ÇINAR-150M selamlama ve yapay zekâ/fotosentez gibi genel konularda daha akıcı Türkçe cümleler kurdu. Ancak 14,75 milyon ön-eğitim tokenı (parametre başına ~0,1 token) dünya bilgisi ezberlemek için çok küçük olduğundan başkent, tarih ve coğrafya sorularında olgusal hatalar sürdü. Tüm ham cevaplar results/cinar_150m_ornekler.json dosyasındadır.",
+        "On a 12-question live Turkish probe, ÇINAR-150M produced smoother conversational replies and topic-relevant explanations for AI and photosynthesis. However, 14.75M pre-training tokens (~0.1 tokens/parameter) is far below Chinchilla scale, so factual hallucinations persisted on geography and history questions. All raw outputs are archived in results/cinar_150m_ornekler.json."))
+    for i, (label, url) in enumerate([("GitHub   /   ef777/cinar-lm", ""), ("v2.7   /   Weights", "/releases/tag/v2.7-final"), ("v3.0   /   Extensions", "/releases/tag/v3.0-extensions")]):
         x = 44 + i*174
         r.text(x, 754, label, 9, "bold", TEAL)
         r.page.insert_link({"kind":pdf.LINK_URI, "from":pdf.Rect(x,740,x+152,760),
