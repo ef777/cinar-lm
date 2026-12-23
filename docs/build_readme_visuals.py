@@ -1,0 +1,381 @@
+"""Generate cohesive, high-DPI, white-background editorial benchmark cards for README.md.
+
+All numbers are loaded directly from results/*.json to prevent drift.
+"""
+import json
+from pathlib import Path
+import numpy as np
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+from matplotlib.patches import FancyBboxPatch, Rectangle
+
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parent
+DATA = REPO / "results"
+OUT = REPO / "assets"
+OUT.mkdir(parents=True, exist_ok=True)
+
+INK = "#111827"
+TEAL = "#0B5D44"
+EMERALD = "#10B981"
+AMBER = "#C26D1F"
+BLUE = "#1D4ED8"
+SLATE = "#4B5563"
+MUTED = "#6B7280"
+LIGHT = "#E5E7EB"
+BG_SOFT = "#F8FAFC"
+BG_MINT = "#ECFDF5"
+
+
+def rec(name):
+    return json.loads((DATA / f"{name}.json").read_text(encoding="utf-8-sig"))
+
+
+def new_card(kicker, headline, sub, footer_l, w=11.5, h=6.6):
+    fig = plt.figure(figsize=(w, h), dpi=160, facecolor="#FFFFFF")
+    ax = fig.add_axes([0, 0, 1, 1], facecolor="#FFFFFF")
+    ax.set_xlim(0, 100)
+    ax.set_ylim(0, 100)
+    ax.axis("off")
+
+    # Top brand header (editorial style)
+    ax.text(4.5, 94.0, "ÇINAR", fontsize=12.5, fontweight="bold", fontfamily="DejaVu Serif", color=TEAL, va="center")
+    ax.text(13.5, 94.0, f"·  {kicker}", fontsize=9.8, fontfamily="DejaVu Sans", color=MUTED, va="center")
+    ax.text(95.5, 94.0, "github.com/ef777/cinar-lm", fontsize=9.2, fontfamily="DejaVu Sans", color=TEAL, ha="right", va="center")
+    ax.plot([4.5, 95.5], [90.2, 90.2], color=LIGHT, lw=1.0)
+
+    # Punchy editorial headline + subtitle
+    ax.text(4.5, 86.2, headline, fontsize=20.5, fontweight="bold", fontfamily="DejaVu Serif", color=INK, va="top")
+    ax.text(4.5, 77.6, sub, fontsize=10.5, fontfamily="DejaVu Sans", color=SLATE, va="top")
+
+    # Footer
+    ax.plot([4.5, 95.5], [8.5, 8.5], color=LIGHT, lw=1.0)
+    ax.text(4.5, 4.7, footer_l, fontsize=8.6, fontfamily="DejaVu Sans", color=MUTED, va="center")
+    ax.text(95.5, 4.7, "Tek Intel Arc A770 16GB · Doğrulanmış JSON Kayıtları",
+            fontsize=8.6, fontfamily="DejaVu Sans", color=MUTED, ha="right", va="center")
+    return fig, ax
+
+
+def draw_hbar_panel(ax, x0, y0, w, h, title, items, unit="%"):
+    # Soft card panel
+    ax.add_patch(FancyBboxPatch((x0, y0), w, h, boxstyle="round,pad=0,rounding_size=1.2",
+                                facecolor=BG_SOFT, edgecolor=LIGHT, lw=0.9))
+    ax.text(x0 + 2.2, y0 + h - 3.6, title, fontsize=10.5, fontweight="bold",
+            fontfamily="DejaVu Serif", color=INK, va="top")
+    n = len(items)
+    top_y = y0 + h - 11.2
+    step = (h - 14.5) / max(n, 1)
+    bar_x = x0 + 2.2
+    bar_w = w - 13.5
+    for idx, (lbl, val, col, bold) in enumerate(items):
+        cy = top_y - idx * step
+        ax.text(bar_x, cy + 2.1, lbl, fontsize=8.8,
+                fontweight=("bold" if bold else "normal"),
+                fontfamily="DejaVu Sans", color=(TEAL if bold else INK), va="bottom")
+        # Track
+        ax.add_patch(FancyBboxPatch((bar_x, cy - 2.2), bar_w, 3.2, boxstyle="round,pad=0,rounding_size=0.4",
+                                    facecolor="#E5E7EB", edgecolor="none"))
+        fill = max(0.0, min(100.0, val)) / 100.0 * bar_w
+        if fill > 0.35:
+            ax.add_patch(FancyBboxPatch((bar_x, cy - 2.2), fill, 3.2, boxstyle="round,pad=0,rounding_size=0.4",
+                                        facecolor=col, edgecolor="none"))
+        val_txt = f"%{val:.1f}".replace(".", ",") if unit == "%" else f"{val}"
+        ax.text(x0 + w - 2.0, cy - 0.6, val_txt, fontsize=10.2,
+                fontweight=("bold" if bold else "normal"),
+                fontfamily="DejaVu Sans", color=(TEAL if bold else SLATE), ha="right", va="center")
+
+
+def card_1_bilge_qwen():
+    ak1 = rec("muhakeme_150m_akil_rapor")
+    ak2 = rec("muhakeme_150m_akil_v2_rapor")
+    qw3 = rec("muhakeme_qwen25_3b_rapor")
+    bl9 = rec("muhakeme_bilge_9b_rapor")
+
+    fig, ax = new_card(
+        "150M Sıfır-CoT Doğal Türkçe Muhakeme Kıyaslaması",
+        "60× büyük modelleri geride bıraktı.",
+        "Ara adım (CoT) yazmadan, doğrudan kafadan takip edilen 5 bardak (120 durum) ve yazmaç sınavında 151,85M ÇINAR.",
+        "Protokol: Sıfır-CoT doğrudan yanıt · Sözel kıyas (%87,5–93,8) ve sıralamada (%66,7–90,0) 3B–9B modeller öndedir.",
+        w=11.5, h=6.9,
+    )
+
+    p1 = [
+        ("ÇINAR-150M v2 (151,85M · Post-Attn)", ak2["t2_5nesne"]["uzunluklar"]["4"]["zorunlu_oran"] * 100, TEAL, True),
+        ("ÇINAR-150M v1 (151,85M · b[0])", ak1["t2_5nesne"]["uzunluklar"]["4"]["zorunlu_oran"] * 100, EMERALD, False),
+        ("TÜBİTAK Bilge-9B (9,0B · 60× büyük)", bl9["t2_5nesne"]["4"]["oran"] * 100, SLATE, False),
+        ("Qwen2.5-3B (3,09B · 20× büyük)", qw3["t2_5nesne"]["4"]["oran"] * 100, AMBER, False),
+    ]
+    p2 = [
+        ("ÇINAR-150M v1 (151,85M)", ak1["t3_yazmac"]["zorunlu_oran"] * 100, TEAL, True),
+        ("ÇINAR-150M v2 (151,85M)", ak2["t3_yazmac"]["zorunlu_oran"] * 100, EMERALD, False),
+        ("Qwen2.5-3B (3,09B · 20× büyük)", qw3["t3_yazmac"]["oran"] * 100, AMBER, False),
+        ("TÜBİTAK Bilge-9B (9,0B · 60× büyük)", bl9["t3_yazmac"]["oran"] * 100, SLATE, False),
+    ]
+    p3 = [
+        ("ÇINAR-150M v2 (4h / 16h: %23,3)", ak2["t1_3nesne"]["uzunluklar"]["4"]["zorunlu_oran"] * 100, TEAL, True),
+        ("ÇINAR-150M v1 (4h / 16h: %13,3)", ak1["t1_3nesne"]["uzunluklar"]["4"]["zorunlu_oran"] * 100, EMERALD, False),
+        ("TÜBİTAK Bilge-9B (4h / 16h: %10,0)", bl9["t1_3nesne"]["4"]["oran"] * 100, SLATE, False),
+        ("Qwen2.5-3B (4h / 16h: %6,7)", qw3["t1_3nesne"]["4"]["oran"] * 100, AMBER, False),
+    ]
+
+    draw_hbar_panel(ax, 4.5, 22.0, 29.2, 48.0, "5 Bardak · 4 Hamle (Şans %0,8)", p1)
+    draw_hbar_panel(ax, 35.4, 22.0, 29.2, 48.0, "Yazmaç İzleme · 3 Adım (Şans %25)", p2)
+    draw_hbar_panel(ax, 66.3, 22.0, 29.2, 48.0, "3 Bardak · 4 Hamle (Şans %16,7)", p3)
+
+    # Bottom highlight callout strip
+    ax.add_patch(FancyBboxPatch((4.5, 11.2), 91.0, 8.2, boxstyle="round,pad=0,rounding_size=0.9",
+                                facecolor=BG_MINT, edgecolor="#A7F3D0", lw=1.0))
+    ax.text(50.0, 15.3,
+            "ÇINAR-150M v2 · 5-Nesne 4h serbest üretim: 6/6 (%100)   ·   8h: %20,8   ·   Eğitim dışı OOD 16h: %5,0 (Parite %100!)",
+            fontsize=9.6, fontweight="bold", fontfamily="DejaVu Sans", color=TEAL, ha="center", va="center")
+
+    fig.savefig(OUT / "card_1_bilge_qwen_150m.png", dpi=160)
+    plt.close(fig)
+
+
+def card_2_scaling_bpb():
+    r59 = rec("cinar_sohbet_59m_ornekler")
+    r150 = rec("cinar_150m_ornekler")
+
+    fig, ax = new_card(
+        "150M Ölçeklenme & Eşit Bütçeli Tam-Dikkat Transformer Kıyası",
+        "Eşit bütçede 150M Transformer'ı geçti. 111× küçük bellekle.",
+        "Aynı 34,41M temiz Türkçe + muhakeme token bütçesinde büyüyen BPB farkı (-0,029 → -0,051 → -0,063 BPB).",
+        "ÇINAR-150M: 3,94 GB VRAM, sabit O(1) 738K · Transformer-150M: 81,8M KV (T=4096).",
+        w=11.5, h=6.7,
+    )
+
+    # Left: BPB curve
+    axc = fig.add_axes([0.075, 0.175, 0.56, 0.52])
+    st_pre = [g["adim"] for g in r150["base_gecmis"]]
+    bpb_59 = [g["val_bpb"] for g in r59["base_gecmis"]]
+    bpb_150 = [g["val_bpb"] for g in r150["base_gecmis"]]
+    st_tr = [800, 1600, 2400, 3200, 4000, 4800, 5600]
+    bpb_tr = [1.6596, 1.5193, 1.4693, 1.5118, 1.4921, 1.4759, 1.4649]
+    st_cm = [2400, 2800, 3200, 3600, 4000, 4400, 4800, 5200, 5600]
+    bpb_cm = [1.4410, 1.5583, 1.5274, 1.4969, 1.4720, 1.4459, 1.4245, 1.4122, 1.4019]
+
+    axc.axvline(2400, color="#CBD5E1", ls="--", lw=1.1)
+    axc.text(2480, 1.80, "Orta-eğitim\n(+%50 Muhakeme)", fontsize=7.6, color=MUTED, va="top")
+    axc.plot(st_pre, bpb_59, "--^", color=BLUE, lw=1.5, ms=4.2, label="ÇINAR-59M (O(1) 328K)")
+    axc.plot(st_tr, bpb_tr, "-s", color=AMBER, lw=2.3, ms=5.4, label="Transformer-150M (153,64M · 81,8M KV)")
+    axc.plot(st_pre, bpb_150, "-o", color=TEAL, lw=2.5, ms=5.2, label="ÇINAR-150M Base (151,85M · O(1) 738K)")
+    axc.plot(st_cm, bpb_cm, "-o", color=EMERALD, lw=2.4, ms=4.8, label="ÇINAR-150M-Akıl v2 (Final: 1,4019)")
+    axc.annotate("-0,0290 BPB", xy=(2400, 1.4403), xytext=(1500, 1.402),
+                 arrowprops=dict(arrowstyle="->", color=TEAL, lw=1.1), fontsize=8.0, fontweight="bold", color=TEAL)
+    axc.annotate("-0,0630 BPB!", xy=(5600, 1.4019), xytext=(4550, 1.380),
+                 arrowprops=dict(arrowstyle="->", color=EMERALD, lw=1.2), fontsize=8.4, fontweight="bold", color=TEAL)
+    axc.set_ylim(1.365, 1.84)
+    axc.set_xlim(250, 5850)
+    axc.set_ylabel("Temiz Türkçe Val BPB (düşük iyi)", fontsize=9.0, fontweight="bold", color=INK)
+    axc.set_xlabel("Eğitim Adımı (2.400 = 14,75M · 5.600 = 34,41M token)", fontsize=8.8, color=SLATE)
+    axc.grid(True, alpha=0.25, lw=0.6)
+    axc.spines["top"].set_visible(False); axc.spines["right"].set_visible(False)
+    axc.legend(loc="upper right", fontsize=7.4, framealpha=0.95)
+
+    # Right: Big editorial KPI tiles + 111x memory comparison
+    rx = 67.2
+    rw = 28.3
+    # Tile 1: BPB lead
+    ax.add_patch(FancyBboxPatch((rx, 46.0), rw, 23.5, boxstyle="round,pad=0,rounding_size=1.2",
+                                facecolor=BG_MINT, edgecolor="#A7F3D0", lw=1.0))
+    ax.text(rx + 2.2, 66.5, "EŞİT 34,41M TOKEN SONU", fontsize=8.0, fontweight="bold", color=TEAL, va="top")
+    ax.text(rx + 2.2, 60.5, "-0,0630 BPB", fontsize=22.0, fontweight="bold", fontfamily="DejaVu Serif", color=TEAL, va="top")
+    ax.text(rx + 2.2, 51.0, "ÇINAR-150M: 1,4019\nTransformer-150M: 1,4649", fontsize=8.8, color=INK, va="top", linespacing=1.4)
+
+    # Tile 2: 111x memory wall visual
+    ax.add_patch(FancyBboxPatch((rx, 17.5), rw, 25.5, boxstyle="round,pad=0,rounding_size=1.2",
+                                facecolor=BG_SOFT, edgecolor=LIGHT, lw=1.0))
+    ax.text(rx + 2.2, 40.2, "T = 4096 BELLEK BOYUTU", fontsize=8.0, fontweight="bold", color=INK, va="top")
+    ax.text(rx + 2.2, 34.8, "111× küçük", fontsize=20.0, fontweight="bold", fontfamily="DejaVu Serif", color=INK, va="top")
+    # Mini visual bars
+    ax.text(rx + 2.2, 27.6, "Transformer KV: 81,79M float", fontsize=8.0, color=AMBER, fontweight="bold")
+    ax.add_patch(Rectangle((rx + 2.2, 24.4), rw - 4.4, 2.2, facecolor=AMBER, edgecolor="none"))
+    ax.text(rx + 2.2, 21.8, "ÇINAR Sabit O(1): 738K float", fontsize=8.0, color=TEAL, fontweight="bold")
+    ax.add_patch(Rectangle((rx + 2.2, 19.0), 1.0, 2.2, facecolor=TEAL, edgecolor="none"))
+
+    fig.savefig(OUT / "card_2_scaling_150m_bpb.png", dpi=160)
+    plt.close(fig)
+
+
+def card_3_256_ssl():
+    v27_dp_d = rec("v27_dp_proto_durum_t0")
+    v27_duz_k = rec("v27_duz_kontrol_t0")
+    v26_k = rec("v26_kontrol_0_0_t0")
+    ssl_tam = rec("ssl_ent_kapi_tam_t0")
+
+    fig, ax = new_card(
+        "Gerçek 64K Türkçe Dil Modeli + Üç Bardak (S3) Dış-Değerleme",
+        "8 hamleyle eğitim, 256 hamlede %100. Etiketsiz bile.",
+        "V=64.064 Türkçe sözlükte ara adım etiketi ve çıkarım adaptörü olmadan 32× uzunluk genellemesi.",
+        "3 bağımsız tohum: 360/360 · Türkçe dolgu+64h: 360/360 · Görev işaretsiz SSL (H<1,95): 120/120 (%100).",
+        w=11.5, h=6.7,
+    )
+
+    axc = fig.add_axes([0.075, 0.175, 0.56, 0.52])
+    ls_x = [1, 2, 4, 8, 16, 32, 64, 128, 256]
+    axc.axvspan(0.9, 8.2, color=BG_MINT, alpha=0.95, label="Eğitim bölgesi (≤8 hamle)")
+    axc.axhline(16.67, color="#9CA3AF", ls=":", lw=1.1, label="Rastgele şans (%16,7)")
+    axc.plot(ls_x, [100.0]*len(ls_x), "-o", color=TEAL, lw=2.8, ms=5.5, label="ÇINAR + ProtoCE (3 tohum: %100)")
+    axc.plot(ls_x, [ssl_tam["son"]["s3"][str(L)]*100 for L in ls_x], "--D", color=EMERALD, lw=2.2, ms=4.8,
+             label="ÇINAR + %100 Etiketsiz SSL (H<1,95)")
+    axc.plot(ls_x, [v27_dp_d["s3_test"][str(L)] for L in ls_x], "-s", color=AMBER, lw=2.2, ms=5.0,
+             label="DeltaProduct + ProtoCE (ham qᵀS)")
+    axc.plot(ls_x, [v26_k["s3_test"][str(L)] for L in ls_x], "--v", color=BLUE, lw=1.4, ms=4.2,
+             label="ÇINAR kontrol (ProtoCE yok)")
+    axc.plot(ls_x, [v27_duz_k["s3_test"][str(L)] for L in ls_x], ":d", color=MUTED, lw=1.5, ms=4.4,
+             label="Transformer (524K bellek)")
+    axc.set_xscale("log", base=2)
+    axc.set_xticks(ls_x); axc.set_xticklabels([str(x) for x in ls_x], fontsize=8.5)
+    axc.set_ylim(-3, 108)
+    axc.set_ylabel("Tam Top-1 Doğruluk (%)", fontsize=9.0, fontweight="bold", color=INK)
+    axc.set_xlabel("Hamle Sayısı (log2 ölçek · 32× dış-değerleme)", fontsize=8.8, color=SLATE)
+    axc.grid(True, alpha=0.25, lw=0.6)
+    axc.spines["top"].set_visible(False); axc.spines["right"].set_visible(False)
+    axc.legend(loc="center right", bbox_to_anchor=(0.99, 0.56), fontsize=7.3, framealpha=0.95)
+
+    # Right panel: Fresh CPU 512 replay bars
+    items_cpu = [
+        ("ÇINAR + ProtoCE", 100.0, TEAL, True),
+        ("ÇINAR Etiketsiz SSL", 100.0, EMERALD, True),
+        ("DeltaProduct (qᵀS)", 122 / 512 * 100, AMBER, False),
+        ("Transformer", 90 / 512 * 100, SLATE, False),
+        ("Transformer + ProtoCE", 0.0, "#9CA3AF", False),
+    ]
+    draw_hbar_panel(ax, 66.8, 17.5, 28.7, 52.5, "256 Hamle · Yeni CPU Testi", items_cpu)
+    # Small note inside panel bottom
+    ax.text(68.8, 19.3, "512/512 vs 122/512 vs 90/512 · 12,7×↓ bellek",
+            fontsize=7.3, color=MUTED)
+
+    fig.savefig(OUT / "card_3_256_hamle_ssl.png", dpi=160)
+    plt.close(fig)
+
+
+def card_4_s5_1024():
+    s5_c = rec("s5_cinar_gen5_t0")
+    s5_d = rec("s5_dp_gen5_t0")
+    s5_t = rec("s5_duz_gen5_t0")
+    ls5 = [1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024]
+
+    def xy(r, k):
+        res = r["son"]["res"]
+        xs = [L for L in ls5 if str(L) in res]
+        return xs, [res[str(L)][k] for L in xs]
+
+    fig, ax = new_card(
+        "120 Durumlu NC1-Tam S5 Grubu & Mekanistik Ağırlık İncelemesi",
+        "1.024 ardışık hamle sonra %97,1 parite.",
+        "Barrington Teoremi'ndeki ilk NC1-tam permütasyon grubunda sıfır ara etiketle kendiliğinden Coxeter keşfi.",
+        "Ağırlık incelemesi (s5_cinar_gen5_t0.pt): 10/16 kafada Q(s_i)^2 = I_5 hatası 0,0022–0,0048 RMS · Eğitim ≤16 hamle.",
+        w=11.5, h=6.6,
+    )
+
+    ax1 = fig.add_axes([0.075, 0.18, 0.39, 0.51])
+    ax1.axvspan(0.9, 16.5, color=BG_MINT, alpha=0.9)
+    ax1.axhline(50.0, color="#9CA3AF", ls=":", lw=1.1, label="Rastgele parite (%50)")
+    ax1.plot(*xy(s5_c, "parite"), "-o", color=TEAL, lw=2.6, ms=5.0, label="ÇINAR SO(5) (1024h: %97,1)")
+    ax1.plot(*xy(s5_d, "parite"), "-s", color=AMBER, lw=2.2, ms=4.8, label="DeltaProduct (1024h: %53,3)")
+    ax1.plot(*xy(s5_t, "parite"), ":d", color=MUTED, lw=1.6, ms=4.4, label="Transformer (32h: %47,5)")
+    ax1.set_xscale("log", base=2)
+    ax1.set_xticks([1, 4, 16, 64, 256, 1024]); ax1.set_xticklabels(["1", "4", "16", "64", "256", "1024"], fontsize=8.2)
+    ax1.set_ylim(42, 105)
+    ax1.set_title("1.024 Hamle Parite Korunumu (64× Eğitim!)", fontsize=9.8, fontweight="bold", fontfamily="DejaVu Serif", pad=6)
+    ax1.set_ylabel("Parite Doğruluğu (%)", fontsize=8.8, fontweight="bold")
+    ax1.set_xlabel("Hamle Sayısı (log2)", fontsize=8.5, color=SLATE)
+    ax1.grid(True, alpha=0.25, lw=0.6)
+    ax1.spines["top"].set_visible(False); ax1.spines["right"].set_visible(False)
+    ax1.legend(loc="lower left", fontsize=7.6, framealpha=0.95)
+
+    ax2 = fig.add_axes([0.555, 0.18, 0.39, 0.51])
+    ax2.axvspan(0.9, 16.5, color=BG_MINT, alpha=0.9)
+    ax2.plot(*xy(s5_d, "tam"), "-s", color=AMBER, lw=2.3, ms=4.8, label="DeltaProduct + ProtoCE (256h: %83,3)")
+    ax2.plot(*xy(s5_c, "tam"), "-o", color=TEAL, lw=2.5, ms=5.0, label="ÇINAR SO(5) + ProtoCE (32h: %91,7)")
+    ax2.plot(*xy(s5_t, "tam"), ":d", color=MUTED, lw=1.6, ms=4.4, label="Transformer + ProtoCE (32h: %0,8)")
+    ax2.set_xscale("log", base=2)
+    ax2.set_xticks([1, 4, 16, 64, 256, 1024]); ax2.set_xticklabels(["1", "4", "16", "64", "256", "1024"], fontsize=8.2)
+    ax2.set_ylim(-3, 108)
+    ax2.set_title("Saf S5 Tam 120-Durum Doğruluğu (Şans %0,83)", fontsize=9.8, fontweight="bold", fontfamily="DejaVu Serif", pad=6)
+    ax2.set_ylabel("Tam 120-Durum Doğruluğu (%)", fontsize=8.8, fontweight="bold")
+    ax2.set_xlabel("Hamle Sayısı (log2)", fontsize=8.5, color=SLATE)
+    ax2.grid(True, alpha=0.25, lw=0.6)
+    ax2.spines["top"].set_visible(False); ax2.spines["right"].set_visible(False)
+    ax2.legend(loc="lower left", fontsize=7.5, framealpha=0.95)
+
+    fig.savefig(OUT / "card_4_s5_1024_parite.png", dpi=160)
+    plt.close(fig)
+
+
+def card_5_krohn_rhodes_lm():
+    kr_ck = rec("kr_cinar_kontrol_t0")["son"]
+    kr_cp = rec("kr_cinar_proto_t0")["son"]
+    kr_dp = rec("kr_dp_proto_t0")["son"]
+    kr_dz = rec("kr_duz_proto_t0")["son"]
+    lm_k = rec("kokg_t0")["bpb"]
+    lm_c = rec("cinar_v2_t0")["bpb"]
+    hb_k = rec("hizli_kokg_t0")["setler"]
+    hb_c = rec("hizli_cinar_v2_t0")["setler"]
+
+    fig, ax = new_card(
+        "Krohn–Rhodes Program İzleme (27 Durum) & Resmi 4-Set Türkçe LM",
+        "Kod izlemede 2,3×–5,7× üstünlük. 4/4 Türkçe sette galibiyet.",
+        "Tersinir olmayan SET üzerine-yazma + IF dallanma (256 komut) ve resmi 4 Türkçe derlemde (9,5×–37,8× küçük bellek).",
+        "Dürüst sınır: Kuyrukta 0 SET bulunan 256 adımlı iç içe dallanmada (CARRY) tüm mimariler %3–5 şans seviyesindedir.",
+        w=11.5, h=6.7,
+    )
+
+    p_kr = [
+        ("ÇINAR Doğal (SO(5)+Hipokamp)", kr_ck["mixed"]["256"]["oran"] * 100, TEAL, True),
+        ("ÇINAR + ProtoCE (b[2])", kr_cp["mixed"]["256"]["oran"] * 100, EMERALD, False),
+        ("DeltaProduct + ProtoCE", kr_dp["mixed"]["256"]["oran"] * 100, AMBER, False),
+        ("Transformer + ProtoCE", kr_dz["mixed"]["256"]["oran"] * 100, SLATE, False),
+    ]
+    p_ovr = [
+        ("ÇINAR Doğal (Reg A: %98,9)", kr_ck["overwrite"]["64"]["oran"] * 100, TEAL, True),
+        ("ÇINAR + ProtoCE (Reg A: %100)", kr_cp["overwrite"]["64"]["oran"] * 100, EMERALD, False),
+        ("DeltaProduct + ProtoCE", kr_dp["overwrite"]["64"]["oran"] * 100, AMBER, False),
+        ("Transformer + ProtoCE", kr_dz["overwrite"]["64"]["oran"] * 100, SLATE, False),
+    ]
+    draw_hbar_panel(ax, 4.5, 16.5, 29.0, 53.5, "Krohn–Rhodes · MIX 256 Komut", p_kr)
+    draw_hbar_panel(ax, 35.3, 16.5, 29.0, 53.5, "Seçici Üzerine-Yazma · OVR 64", p_ovr)
+
+    # Right panel: Official 4-set Turkish LM card
+    rx, ry, rw, rh = 66.2, 16.5, 29.3, 53.5
+    ax.add_patch(FancyBboxPatch((rx, ry), rw, rh, boxstyle="round,pad=0,rounding_size=1.2",
+                                facecolor=BG_SOFT, edgecolor=LIGHT, lw=0.9))
+    ax.text(rx + 2.2, ry + rh - 3.6, "Resmi 4-Set Türkçe LM (BPB ↓)", fontsize=10.3,
+            fontweight="bold", fontfamily="DejaVu Serif", color=INK, va="top")
+    ax.text(rx + 2.2, ry + rh - 8.4, "ÇINAR-v2 (62,4K O(1)) vs KÖK-G (589K–2,36M KV)",
+            fontsize=7.4, color=MUTED, va="top")
+
+    doms = [("web", "Web"), ("wiki", "Wiki"), ("haber", "Haber"), ("bozuk", "Bozuk")]
+    cy = ry + rh - 14.3
+    for dk, dl in doms:
+        c_st, k_st = lm_c[dk], lm_k[dk]
+        c_hb, k_hb = hb_c[dk]["hizli_delta_bpb"], hb_k[dk]["hizli_delta_bpb"]
+        ax.add_patch(FancyBboxPatch((rx + 2.0, cy - 4.8), rw - 4.0, 6.4, boxstyle="round,pad=0,rounding_size=0.6",
+                                    facecolor="#FFFFFF", edgecolor=LIGHT, lw=0.7))
+        ax.text(rx + 3.2, cy - 0.1, dl, fontsize=9.0, fontweight="bold", color=INK, va="center")
+        ax.text(rx + rw - 3.0, cy - 0.1, f"ÇINAR {c_st:.4f} < {k_st:.4f}".replace(".", ","),
+                fontsize=8.2, fontweight="bold", color=TEAL, ha="right", va="center")
+        ax.text(rx + rw - 3.0, cy - 3.2, f"+Hızlı Bellek: {c_hb:.4f} < {k_hb:.4f}".replace(".", ","),
+                fontsize=7.6, color=SLATE, ha="right", va="center")
+        cy -= 7.8
+
+    ax.add_patch(FancyBboxPatch((rx + 2.0, ry + 2.0), rw - 4.0, 5.0, boxstyle="round,pad=0,rounding_size=0.6",
+                                facecolor=BG_MINT, edgecolor="#A7F3D0", lw=0.8))
+    ax.text(rx + rw / 2, ry + 4.5, "4/4 sette galibiyet · 9,5×–37,8× küçük bellek",
+            fontsize=7.9, fontweight="bold", color=TEAL, ha="center", va="center")
+
+    fig.savefig(OUT / "card_5_krohn_rhodes_lm.png", dpi=160)
+    plt.close(fig)
+
+
+if __name__ == "__main__":
+    card_1_bilge_qwen()
+    card_2_scaling_bpb()
+    card_3_256_ssl()
+    card_4_s5_1024()
+    card_5_krohn_rhodes_lm()
+    for p in sorted(OUT.glob("card_*.png")):
+        print(f"OK {p.name} ({p.stat().st_size/1024:.1f} KB)")

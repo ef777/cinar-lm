@@ -24,6 +24,8 @@ Tek bir ev ekran kartı (**Intel Arc A770 16GB**) üzerinde sıfırdan tasarlana
 - **1.024 hamle sonra bile kırılmayan cebirsel bellek (`64×` genelleme):** 120 durumlu $\mathsf{NC}^1$-tam $S_5$ grubunda `SO(5)` matrisleri Coxeter grup ilişkilerini ağırlıklarda kendiliğinden keşfeder ve 1.024 ardışık çarpımda **`%97,1` parite** korur.
 - **150M ölçekte eşit bütçeli Transformer'ı (`111×` küçük bellekle) VE `20×–60×` büyük devleri geride bırakır:** `151,85M` parametreli `ÇINAR-150M`, eşit `34,41M` token bütçesinde Tam-Dikkat `Transformer-150M`'i **`-0,0630 BPB`** (`1,4019` vs. `1,4649`) geçerken; sıfır-CoT doğal Türkçe 5-nesne (`%79,2` vs. `%0`) ve yazmaç izlemede (`%90,0` vs. `%5–25`) **20× büyük `Qwen2.5-3B`** ile **60× büyük `TÜBİTAK Bilge-9B`**'yi açık ara geride bırakır.
 
+![ÇINAR-150M vs Qwen2.5-3B ve TÜBİTAK Bilge-9B · Sıfır-CoT Doğal Türkçe 5-Bardak ve Yazmaç Kıyaslaması](assets/card_1_bilge_qwen_150m.png)
+
 ---
 
 ## Güncel Sonuçlar · Neleri Geçtik?
@@ -31,6 +33,8 @@ Tek bir ev ekran kartı (**Intel Arc A770 16GB**) üzerinde sıfırdan tasarlana
 ### 1 · 150M Ölçekte Eşit Bütçeli Tam-Dikkat Transformer'ı Geçtik (`111×` Küçük Bellek)
 - Aynı **`14,75M`** temiz Türkçe Vikipedi/metin bütçesinde **`ÇINAR-150M`** (`151,85M`, sabit `O(1)` durum `738.480` float, yalnız `3,94 GB` VRAM) **`1,4403 BPB`** elde ederek eşit bütçeli Tam-Dikkat **`Transformer-150M`**'i (`153,64M`, `T=4096` KV durumu `81,79M` float → `1,4693 BPB`) **`-0,0290 BPB`** geride bıraktı.
 - `29,5M` tokenda (`st=4.800`) fark **`-0,0514 BPB`**'ye (`1,4245` vs. `1,4759`), **`34,41M` token sonunda (`st=5.600`) ise `-0,0630 BPB`'ye (`1,4019` vs. `1,4649`)** açıldı!
+
+![ÇINAR-150M vs Eşit Bütçeli Transformer-150M · Temiz Türkçe Val BPB Eğrisi ve 111× Küçük Bellek](assets/card_2_scaling_150m_bpb.png)
 
 ### 2 · Doğal Türkçe Sıfır-CoT Durum Takibinde `20×` ve `60×` Büyük Modelleri Geçtik
 Aynı sıfır-sızıntılı 7-kategori doğal Türkçe sınavını **ara adım yazdırmadan (sıfır-CoT, doğrudan içsel durum takibi)** yerel olarak **20× büyük `Qwen2.5-3B-Instruct` (`3,09B`)** ve **60× büyük `TÜBİTAK BİLGEM Bilge-9B-Talimat` (`9,0B`)** üzerinde koşturduk:
@@ -110,7 +114,7 @@ Designed from scratch on a **single consumer GPU (Intel Arc A770 16GB)**, **ÇIN
 
 Eğitim en fazla **8 hamle**, ara adım etiketi **yok**, çıkarım adaptörü **yok** (`120` soru/uzunluk + `512` yeni işlemci sorusu, şans `%16,7`):
 
-![256 hamlelik 512 yeni soruda doğru sayıları. ÇINAR 512, DeltaProduct 122, Transformer 90.](assets/replay.svg)
+![8 hamleyle eğitim, 256 hamlede %100 · Etiketsiz SSL-ProtoCE ve 512 yeni CPU sorusu](assets/card_3_256_hamle_ssl.png)
 
 | Model (`V=64.064`, 2.000 adım) | BPB ↓ | `8h` | `16h` | `32h` | `64h` | `128h` | **`256h`** | CPU `512` |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -125,6 +129,8 @@ Eğitim en fazla **8 hamle**, ara adım etiketi **yok**, çıkarım adaptörü *
 
 ### 3 · Krohn–Rhodes Program İzleme (27 Durum · `SWAP` + `SET` + `IF`)
 
+![Krohn-Rhodes 256 komut program izleme ve Resmi 4-Set Türkçe Dil Modeli](assets/card_5_krohn_rhodes_lm.png)
+
 | Model (`max_uz=12`, 3.000 adım, şans `%3,7`) | `MIX 12` | `MIX 64` | **`MIX 256`** | **`OVR 64`** (`A`) | `BRN 32` | `CARRY 256` |
 |---|---:|---:|---:|---:|---:|---:|
 | [**ÇINAR doğal / native**](results/kr_cinar_kontrol_t0.json) | `86.7` | **`50.4`** | **`50.4`** | **`97.4`** (`98.9`) | `23.0` | `3.3` |
@@ -133,6 +139,8 @@ Eğitim en fazla **8 hamle**, ara adım etiketi **yok**, çıkarım adaptörü *
 | [Transformer + ProtoCE](results/kr_duz_proto_t0.json) | `84.1` | `15.9` | `8.9` | `58.9` (`100.0`) | `10.0` | `3.7` |
 
 ### 4 · 120-Durumlu `S5` ($\mathsf{NC}^1$-Tam) & Resmi 4-Set Türkçe Dil Modeli
+
+![120 Durumlu NC1-Tam S5 Grubu · 1.024 Hamlede %97,1 Parite Korunumu](assets/card_4_s5_1024_parite.png)
 
 | `S5` Model + ProtoCE (`max_uz=16`, şans `%0,83`) | `16h` | `32h` | `64h` | `128h` | `256h` | `512h` | `1024h` | **Parite @ 1024** |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
