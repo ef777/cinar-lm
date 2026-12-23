@@ -2,7 +2,14 @@
 
 # ÇINAR · Hybrid Language & State-Tracking Architecture (v2.7)
 
-**[Türkçe](#tr)** · **[English](#en)** · **[Technical Report (English PDF)](docs/CINAR_Technical_Report_EN.pdf)** · **[Model Weights (22 Checkpoints / Release)](docs/WEIGHTS.md)** · **[Experiment Ledger](docs/EXPERIMENTS.md)** · **[Architecture](docs/ARCHITECTURE.md)** · **[Machine-Readable JSONs](results/)**
+[![English PDF](https://img.shields.io/badge/Technical%20Report-English%20PDF-0B5D44?style=flat-square)](docs/CINAR_Technical_Report_EN.pdf)
+[![Turkish PDF](https://img.shields.io/badge/Teknik%20Rapor-T%C3%BCrk%C3%A7e%20PDF-255BB5?style=flat-square)](docs/CINAR_Teknik_Rapor_TR.pdf)
+[![Release v2.7](https://img.shields.io/badge/Weights-22%20Checkpoints%20(2.37%20GB)-C97A12?style=flat-square)](https://github.com/ef777/cinar-lm/releases/tag/v2.7-final)
+[![Hardware](https://img.shields.io/badge/GPU-Intel%20Arc%20A770%2016GB-0071C5?style=flat-square)](docs/EXPERIMENTS.md)
+[![Tests](https://img.shields.io/badge/Unit%20Tests-5%2F5%20Passing-16A34A?style=flat-square)](tests/)
+[![License](https://img.shields.io/badge/License-MIT-4B5563?style=flat-square)](LICENSE)
+
+**[Türkçe](#tr)** · **[English](#en)** · **[Teknik Rapor (TR PDF)](docs/CINAR_Teknik_Rapor_TR.pdf)** · **[Technical Report (EN PDF)](docs/CINAR_Technical_Report_EN.pdf)** · **[Model Weights (22 Checkpoints)](docs/WEIGHTS.md)** · **[Experiment Ledger](docs/EXPERIMENTS.md)** · **[Architecture](docs/ARCHITECTURE.md)** · **[JSONs](results/)**
 
 > **TL;DR (EN):** On a single consumer GPU (**Intel Arc A770 16GB**, ~20M–21.4M params), **ÇINAR** combines a **Full-Matrix $SO(5)$ Givens Parallel Scan**, **Dual Content-Aware Gating**, **Surprise-Gated Sparse Hippocampus + 20,911-Stem Morphological Cache**, and a **Collapse-Free Leave-One-Out Prototype Cross-Entropy (`ProtoCE`)** training loss (zero inference adapters, zero extra inference parameters).
 > - **64K Turkish + $S_3$ (3 independent seeds, train $\le 8$ moves, no intermediate labels):** **`100.0% ± 0.0%` (`360/360`) across `1..256` moves (32× training length)** and **`360/360` (`100%`) after Turkish web filler**, with **12.7× smaller state** (`41,360` vs `524,288`) and matched Turkish BPB (`1.8028 ± 0.0007`). Under identical raw-state `ProtoCE`, **DeltaProduct** drops to **`23.3%`** at 256 moves and **Transformer** stays at **`15.0%`**.
@@ -18,6 +25,23 @@
 **ÇINAR**, büyük dil modellerinin iki temel mimari duvarını tek bir ev ekran kartı (**Intel Arc A770 16GB**) üzerinde birlikte hedefleyen açık araştırma projesidir:
 1. **Bellek duvarı:** Metin uzadıkça standart Transformer KV-önbelleğinin doğrusal büyümesi.
 2. **Uzun zincirli durum takibi duvarı:** Standart dil modellerinin eğitimde gördükleri adım sayısının ötesinde adım adım durum takibini kaybedip şans düzeyine düşmesi.
+
+### Mimari Şema (ÇINAR-v2 Hibrit Bellek Bloğu)
+
+```text
+  Girdi x_t (EKİN V=64.064)
+     │
+     ├──► [Tam-Matris SO(5) Givens Paralel Taraması]   P_t = λ_t Q_t P_{t-1} + (1 - λ_t) I_5
+     │       └─ Katman başına yalnız 200 float (hg=8), O(log T) paralel, tüm tekil değerler = 1.000000
+     │       ├─ (Eğitimde) ──► Leave-One-Out ProtoCE (çıkarımda 0 ek parametre / 0 adaptör)
+     │       │
+     │       ├─► g_hipo = σ(W_hipo Norm(x) + b_hipo) ──► [4-Kafa Sürpriz Kapılı Seyrek Hipokamp]
+     │       └─► g_cik  = σ(W_cik  Norm(x) + b_cik)  ──────────────► (+) Çıkış y_t
+     │
+     ├──► [SWAX Dar-Pencere Yerel Dikkat (W=32)]  (Çift katmanlarda, sabit O(1) pencere)
+     │
+     └──► [20.911 Köklü Morfolojik Önbellek + 0-Backward Hızlı Bellek]  (Σ p(y) = 1.0000000)
+```
 
 ### Temel Bileşenler
 - **Tam-Matris $SO(5)$ Givens Paralel Grup Taraması ([`lie_tarama.py`](lie_tarama.py)):** 5 ayrık 2×2 Givens dönüşüyle katman başına yalnızca `200` float (`hg=8`) sabit durumda izometrik ($P_t = \lambda_t Q_t P_{t-1} + (1-\lambda_t)I_5$, tüm tekil değerler `1.000000`) paralel tarama.
@@ -91,9 +115,34 @@ Rastgele şans **`%0,83`** (parite şansı `%50`), çakışma garantili LOO `Pro
   - **`duz_gen5` (`Transformer + ProtoCE`):** `16h: 94.58%` (memorized) $\to$ **`32h: 0.83%`** (exact zero extrapolation).
   - **`cinar_tam120_L2` (all 120×120 inputs/outputs, trained strictly on `L ≤ 2`):** `4h: 90.8%` *(peak `97.5%`)*, `8h: 65.4%` *(peak `80.0%`)*, `16h: 42.1%` *(peak `50.8%`)*, `32h: 16.25%` zero-shot.
 
-### Full Technical Report & Model Weights
-- **English Technical Report (PDF):** [`docs/CINAR_Technical_Report_EN.pdf`](docs/CINAR_Technical_Report_EN.pdf)
+### Full Technical Reports & Model Weights
+- **English Technical Report (6-page PDF):** [`docs/CINAR_Technical_Report_EN.pdf`](docs/CINAR_Technical_Report_EN.pdf)
+- **Turkish Technical Report (6-page PDF):** [`docs/CINAR_Teknik_Rapor_TR.pdf`](docs/CINAR_Teknik_Rapor_TR.pdf)
 - **All 22 Trained Model Checkpoints (`.pt` + SHA256):** Hosted on [GitHub Releases (`v2.7-final`)](https://github.com/ef777/cinar-lm/releases/tag/v2.7-final) — full manifest and load examples in [`docs/WEIGHTS.md`](docs/WEIGHTS.md).
+
+### Interactive Checkpoint Inference Example
+```python
+import torch
+from sinav_v24_kesin import CinarV24Model
+
+# Load any v2.7 3-seed checkpoint (e.g. v27_proto_000_05_t0.pt) with ZERO adapters
+ckpt = torch.load("v27_proto_000_05_t0.pt", map_location="cpu", weights_only=False)
+model = CinarV24Model(
+    V=64064, d=256, n=4, h=4, T_max=280, hg=8,
+    omurga="cinar", kapi_kipi="ikili", aci_olcek=1.0, durum_sifir=False,
+)
+model.load_state_dict(ckpt["model"])
+model.eval()
+```
+
+### Research Roadmap (Active Next Milestones)
+- [x] **v2.7 Joint 64K Turkish + $S_3$ (3 seeds, `360/360` at `1..256` moves)** & **2×3 Factorial Controls**
+- [x] **Official 4-Set Turkish LM (`web`, `wiki`, `haber`, `bozuk`)** + Zero-Backward Fast Memory
+- [x] **120-State $S_5$ ($\mathsf{NC}^1$-Complete)** + `1,024`-move parity (`97.1%`) + Mechanistic Weight Audit
+- [x] **Bilingual Technical Reports (EN & TR PDFs)** + Full 22-Checkpoint Release
+- [ ] **Milestone B — Krohn–Rhodes Wall:** Reversible permutations ($S_3$/$C_3$) + irreversible overwrites (`SET`, `IF/ELSE` register program tracing)
+- [ ] **Milestone D — Unlabeled / Self-Supervised `ProtoCE` (`SSL-ProtoCE`):** Label-free metric structure without task markers
+- [ ] **Milestone C — `ÇINAR-Sohbet`:** Clean-corpus Turkish pre-training + Turkish Q&A / Instruction SFT conversational model
 
 ### Quick Start & Verification (CPU or Intel Arc XPU)
 ```bash
