@@ -5,7 +5,7 @@ import unittest
 
 import torch
 from lie_tarama import LieTarama, paralel_matris_tarama, sirali_matris_tarama
-from sinav_v24_kesin import (CinarV24Model, ESIT, S3_CARP, s3_dizi,
+from s3_model import (CinarS3Model, ESIT, S3_CARP, s3_dizi,
                              test_esit_baslatma_ve_sifir_sizinti as check_gates)
 
 
@@ -47,7 +47,7 @@ class CoreTests(unittest.TestCase):
     @torch.no_grad()
     def test_no_future_answer(self):
         for backbone in ("duz", "melez_dp", "cinar"):
-            model = CinarV24Model(V=16, d=64, n=4, hg=4, omurga=backbone).eval()
+            model = CinarS3Model(V=16, d=64, n=4, hg=4, omurga=backbone).eval()
             for p in model.parameters():
                 if p.ndim == 2 and not torch.count_nonzero(p):
                     p.normal_(0, 0.02)

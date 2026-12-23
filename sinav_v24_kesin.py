@@ -1,5 +1,16 @@
-"""v2.4 controlled gate variants, separate S3 token IDs and checkpoint export.
-Pass comma-separated seeds via --tohumlar. Reports are per run."""
+"""ÇINAR-v2.4 Kesin Bilimsel Doğrulama ve 3-Tohum Paketi (Codex Denetim Düzeltmeli).
+
+Düzeltilen tüm denetim maddeleri:
+1) Eksik kritik faktöriyel kol eklendi: v24_adamw_ikilikapi (Tüm Lie AdamW + İkili Kapı).
+2) Birebir eşit başlatma (RNG eşliği): gom, b.hipo, dikkat, lie.proj/cik ve durum_ek
+   tüm kollarda aynı sırada ve aynı başlatma dağılımıyla kurulur; kapı parametreleri en sonda eklenir.
+3) Sıfır Türkçe token çakışması: tüm özel S3/görev tokenları >= 64000 aralığına taşındı (V=64064);
+   Türkçe eğitim verisindeki 63950..63992 (2.019 geçiş) ile HİÇBİR çakışma yok!
+4) Ayrı versiyonlu JSON kayıtları (kos/v24_<kol>_t<tohum>.json) ve zorunlu ağırlık kaydı
+   (E:/cinar_cikti/v24_<kol>_t<tohum>.pt).
+5) Türkçe tokenlar, tüm S3 dizisi ve yalnız '=' cevap konumu için ayrı cik_kapi & hipo_kapi açıklığı.
+6) En az 3 tohum (--tohumlar 0,1,2) desteği ve özet ortalama ± std tablosu.
+"""
 import argparse
 import itertools
 import json
@@ -14,7 +25,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 CINAR_DIR = os.path.dirname(os.path.abspath(__file__))
-CIKTI_DIR = os.environ.get("CINAR_OUTPUT", os.path.join(CINAR_DIR, "checkpoints"))
+CIKTI_DIR = r"E:\cinar_cikti"
 sys.path.insert(0, CINAR_DIR)
 
 from katmanlar import Muon, Norm, CiftHafizaBlok, KademeliDikkatBlok  # noqa: E402
@@ -33,15 +44,18 @@ S3_CARP = [[S3_IDX[tuple(a[b[k]] for k in range(3))] for b in S3_EL] for a in S3
 
 class CinarV24HafizaBlok(nn.Module):
     """Eşit RNG başlatmalı blok: kapi_kipi in ('yok', 'tek', 'ikili')."""
-    def __init__(self, d, hg=8, kapi_kipi="ikili", kapi_bias=-3.0):
+    def __init__(self, d, hg=8, kapi_kipi="ikili", kapi_bias=-3.0, aci_olcek=1.0, durum_sifir=False):
         super().__init__()
         assert kapi_kipi in ("yok", "tek", "ikili")
         self.kapi_kipi = kapi_kipi
         # Ortak çekirdek her kolda BİREBİR AYNI sırada başlatılır (RNG kayması = 0!):
         self.n_lie = Norm(d)
-        self.lie = LieTarama(d, hg=hg, reset_kapisi=True, cikis_kapisi=False)
+        self.lie = LieTarama(d, hg=hg, reset_kapisi=True, cikis_kapisi=False, aci_olcek=aci_olcek)
         self.durum_ek = nn.Linear(hg * 25, d, bias=False)
-        nn.init.normal_(self.durum_ek.weight, std=0.01)
+        if durum_sifir:
+            nn.init.zeros_(self.durum_ek.weight)
+        else:
+            nn.init.normal_(self.durum_ek.weight, std=0.01)
         self.hipo = CiftHafizaBlok(d, tur="hipo")
 
         # İsteğe bağlı kapılar EN SONDA ve sıfır-RNG (torch.zeros/full) ile kurulur -> RNG kayması TAM 0!
@@ -86,7 +100,7 @@ class CinarV24HafizaBlok(nn.Module):
 
 
 class CinarV24Model(nn.Module):
-    def __init__(self, V=V_TEMIZ, d=256, n=4, h=4, T_max=512, hg=8, omurga="cinar", kapi_kipi="ikili", kapi_bias=-3.0):
+    def __init__(self, V=V_TEMIZ, d=256, n=4, h=4, T_max=512, hg=8, omurga="cinar", kapi_kipi="ikili", kapi_bias=-3.0, aci_olcek=1.0, durum_sifir=False):
         super().__init__()
         self.omurga = omurga
         self.gom = nn.Embedding(V, d)
@@ -103,7 +117,7 @@ class CinarV24Model(nn.Module):
             elif omurga == "melez_dp":
                 bl.append(CiftHafizaBlok(d, tur="delta") if i % 2 == 0 else KademeliDikkatBlok(d, h=h, tam=False, w_varsayilan=8))
             else:
-                bl.append(CinarV24HafizaBlok(d, hg=hg, kapi_kipi=kapi_kipi, kapi_bias=kapi_bias) if i % 2 == 0 else KademeliDikkatBlok(d, h=h, tam=False, w_varsayilan=8))
+                bl.append(CinarV24HafizaBlok(d, hg=hg, kapi_kipi=kapi_kipi, kapi_bias=kapi_bias, aci_olcek=aci_olcek, durum_sifir=durum_sifir) if i % 2 == 0 else KademeliDikkatBlok(d, h=h, tam=False, w_varsayilan=8))
         self.b = nn.ModuleList(bl)
         self.s = Norm(d)
         self.cik = nn.Linear(d, V, bias=False)
@@ -205,15 +219,15 @@ def s3_yigini(adet, r, T=256, uz=8):
     return torch.tensor(X, dtype=torch.long)
 
 
-def kos_tek(kol_ad, omurga, kapi_kipi, muon_kipi, kapi_bias=-3.0, adim=2000, tohum=0, cihaz="cpu", kaydet=True):
+def kos_tek(kol_ad, omurga, kapi_kipi, muon_kipi, kapi_bias=-3.0, aci_olcek=1.0, durum_sifir=False, lie_lr=2e-3, adim=2000, tohum=0, cihaz="xpu", kaydet=True):
     dev = torch.device(cihaz)
-    with np.load(os.environ.get("CINAR_DATA", os.path.join(CINAR_DIR, "data", "dusun_veri.npz"))) as z:
+    with np.load(r"E:\code\dusun\veri\dusun_veri.npz") as z:
         D, web, pb = z["egitim"], z["web"].astype(np.int64), z["bayt"].astype(np.int64)
     assert int(D.max()) < 64000 and int(web.max()) < 64000, "Türkçe veride >=64000 token bulundu!"
     torch.manual_seed(tohum)
     rr = random.Random(tohum)
     T, B, GS = 256, 8, 2
-    M = CinarV24Model(V=V_TEMIZ, d=256, n=4, h=4, T_max=512, hg=8, omurga=omurga, kapi_kipi=kapi_kipi, kapi_bias=kapi_bias).to(dev)
+    M = CinarV24Model(V=V_TEMIZ, d=256, n=4, h=4, T_max=512, hg=8, omurga=omurga, kapi_kipi=kapi_kipi, kapi_bias=kapi_bias, aci_olcek=aci_olcek, durum_sifir=durum_sifir).to(dev)
 
     if muon_kipi == "yok":
         gv = [p for n, p in M.named_parameters() if p.ndim == 2 and "gom" not in n
@@ -226,7 +240,14 @@ def kos_tek(kol_ad, omurga, kapi_kipi, muon_kipi, kapi_bias=-3.0, adim=2000, toh
     else:
         raise ValueError(muon_kipi)
     gv_ids = {id(p) for p in gv}
-    opts = [Muon(gv, 0.015), torch.optim.AdamW([p for p in M.parameters() if id(p) not in gv_ids], lr=2e-3, betas=(0.9, 0.98), weight_decay=0.0)]
+    lie_p = [p for n, p in M.named_parameters() if id(p) not in gv_ids and ".lie.proj." in n]
+    lie_ids = {id(p) for p in lie_p}
+    ad_p = [p for p in M.parameters() if id(p) not in gv_ids and id(p) not in lie_ids]
+    gruplar = [{"params": ad_p, "lr": 2e-3, "lr0": 2e-3}]
+    if lie_p:
+        gruplar.append({"params": lie_p, "lr": lie_lr, "lr0": lie_lr})
+    opts = [Muon(gv, 0.015), torch.optim.AdamW(gruplar, betas=(0.9, 0.98), weight_decay=0.0)]
+    opts[0].param_groups[0]["lr0"] = 0.015
 
     @torch.no_grad()
     def web_olc(n=160):
@@ -277,8 +298,9 @@ def kos_tek(kol_ad, omurga, kapi_kipi, muon_kipi, kapi_bias=-3.0, adim=2000, toh
         X_dil = torch.from_numpy(np.stack([D[j:j + T + 1] for j in r.integers(0, len(D) - T - 1, B - GS)]).astype(np.int64))
         X = torch.cat([X_dil, s3_yigini(GS, rr, T=T, uz=8)], dim=0).to(dev)
         carpan = min((i + 1) / 100.0, 1.0) * (1.0 if i < adim / 2 else max(0.02, 2.0 * (1.0 - i / adim)))
-        for o, l0 in zip(opts, (0.015, 2e-3)):
-            o.param_groups[0]["lr"] = l0 * carpan
+        for o in opts:
+            for pg in o.param_groups:
+                pg["lr"] = pg["lr0"] * carpan
         F.cross_entropy(M(X[:, :-1], adim_tohum=(tohum * 99991 + i)).flatten(0, 1), X[:, 1:].flatten()).backward()
         nn.utils.clip_grad_norm_(M.parameters(), 1.0)
         for o in opts:
@@ -307,7 +329,7 @@ def kos_tek(kol_ad, omurga, kapi_kipi, muon_kipi, kapi_bias=-3.0, adim=2000, toh
         pt_yol = os.path.join(CIKTI_DIR, f"{kol_ad}_t{tohum}.pt")
         torch.save({
             "m": {k: v.cpu() for k, v in M.state_dict().items()},
-            "ayar": {"ad": kol_ad, "omurga": omurga, "kapi_kipi": kapi_kipi, "muon_kipi": muon_kipi, "kapi_bias": kapi_bias, "tohum": tohum, "V": V_TEMIZ}
+            "ayar": {"ad": kol_ad, "omurga": omurga, "kapi_kipi": kapi_kipi, "muon_kipi": muon_kipi, "tohum": tohum, "V": V_TEMIZ}
         }, pt_yol)
 
     rapor = {
@@ -315,7 +337,6 @@ def kos_tek(kol_ad, omurga, kapi_kipi, muon_kipi, kapi_bias=-3.0, adim=2000, toh
         "omurga": omurga,
         "kapi_kipi": kapi_kipi,
         "muon_kipi": muon_kipi,
-        "kapi_bias": kapi_bias,
         "tohum": tohum,
         "V": V_TEMIZ,
         "bellek": M.durum_sayisi(),
@@ -335,14 +356,14 @@ def kos_tek(kol_ad, omurga, kapi_kipi, muon_kipi, kapi_bias=-3.0, adim=2000, toh
 
 
 KOLLAR = {
-    "v24_adamw_ikilikapi": ("cinar", "ikili", "yok", -3.0),
-    "v24_adamw_ikilikapi_b15": ("cinar", "ikili", "yok", -1.5),
-    "v24_adamw_tekkapi": ("cinar", "tek", "yok", -3.0),
-    "v24_adamw_kapisiz": ("cinar", "yok", "yok", -3.0),
-    "v24_tam_muon_ikilikapi": ("cinar", "ikili", "hepsi", -3.0),
-    "v24_proj_muon_ikilikapi": ("cinar", "ikili", "proj", -1.5),
-    "v24_duz": ("duz", "yok", "hepsi", -3.0),
-    "v24_melez_dp": ("melez_dp", "yok", "hepsi", -3.0),
+    "v24_adamw_ikilikapi": ("cinar", "ikili", "yok", -3.0, 1.0, False, 2e-3),
+    "v24_adamw_ikilikapi_b15": ("cinar", "ikili", "yok", -1.5, 1.0, False, 2e-3),
+    "v24_adamw_tekkapi": ("cinar", "tek", "yok", -3.0, 1.0, False, 2e-3),
+    "v24_adamw_kapisiz": ("cinar", "yok", "yok", -3.0, 1.0, False, 2e-3),
+    "v25_ikilikapi_pi": ("cinar", "ikili", "yok", -1.5, math.pi, True, 6e-3),
+    "v25_tekkapi_pi": ("cinar", "tek", "yok", -3.0, math.pi, True, 6e-3),
+    "v24_duz": ("duz", "yok", "hepsi", -3.0, 1.0, False, 2e-3),
+    "v24_melez_dp": ("melez_dp", "yok", "hepsi", -3.0, 1.0, False, 2e-3),
 }
 
 
@@ -350,7 +371,7 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--kollar", required=True, help="Virgüllü kol listesi: " + ",".join(KOLLAR))
     ap.add_argument("--tohumlar", default="0", help="Virgüllü tohumlar, örn: 0,1,2")
-    ap.add_argument("--cihaz", default="cpu")
+    ap.add_argument("--cihaz", default="xpu")
     args = ap.parse_args()
 
     test_esit_baslatma_ve_sifir_sizinti()
@@ -358,6 +379,6 @@ if __name__ == "__main__":
         torch.xpu.set_per_process_memory_fraction(0.55)
 
     for kol in [k.strip() for k in args.kollar.split(",") if k.strip()]:
-        om, kk, mk, kb = KOLLAR[kol]
+        om, kk, mk, kb, ao, ds, llr = KOLLAR[kol]
         for th in [int(x) for x in args.tohumlar.split(",") if x.strip()]:
-            kos_tek(kol, om, kk, mk, kapi_bias=kb, tohum=th, cihaz=args.cihaz, kaydet=True)
+            kos_tek(kol, om, kk, mk, kapi_bias=kb, aci_olcek=ao, durum_sifir=ds, lie_lr=llr, tohum=th, cihaz=args.cihaz, kaydet=True)

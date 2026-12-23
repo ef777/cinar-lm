@@ -1,5 +1,17 @@
-"""Historical v2.2 runner. Uses the original overlapping token IDs.
-For experiments with disjoint IDs use sinav_v24_kesin.py."""
+"""ÇINAR-v2 Kırılma Sınavı: NC^1-Tam S_5 (120 durum) ve Gerçek Türkçe Dil Modeli İçinde
+Yalnız Son-Cevap Denetimli S_3 & S_5 Durum Takibi (DÜŞÜN Bulgu 28-29'un Aşılamayan Duvarı!).
+
+Karşılaştırılan mimariler:
+1) duz         : Tam Dikkat Transformer
+2) delta       : DeltaProduct (NH=2, beta in (0,2)) — literatür en iyisi
+3) cinar_v2    : ÇINAR-v2 (Blok-SO(5) LieTarama [80 float durum!] + Durum-Koşullu Seyrek Hipokamp + Kademeli SWAX)
+
+Sınavlar:
+- --mod saf_s5 : Saf S_5 permütasyon bileşimi (120 durum, şans %0.83!), eğitim <=16, sınav 16/32/64/128/256.
+- --mod lm_s3  : Gerçek Türkçe LM (64k sözlük, web BPB) + yalnız son-cevap S_3 (eğitim <=8, sınav 8/16/32/64/128/256).
+                 DÜŞÜN Bulgu 28-29'da hem Tam Dikkat hem DeltaProduct burada ŞANSTA (%15-28) kalmıştı!
+- --mod lm_s5  : Gerçek Türkçe LM (64k sözlük, web BPB) + yalnız son-cevap S_5 (120 durum, şans %0.83!).
+"""
 import argparse
 import itertools
 import json
@@ -32,7 +44,7 @@ S5_CARP_T = torch.tensor(S5_CARP, dtype=torch.long)
 
 
 class CinarV2HafizaBlok(nn.Module):
-    """ÇINAR-v2 Hafıza Bloğu: Blok-SO(5) LieTarama (25 floats per block) -> Durum-Koşullu Seyrek Hipokamp + SwiGLU."""
+    """ÇINAR-v2 Hafıza Bloğu: Blok-SO(5) LieTarama (80 float durum!) -> Durum-Koşullu Seyrek Hipokamp + SwiGLU."""
 
     def __init__(self, d, hg=8, hipo_var=True, reset_kapisi=True):
         super().__init__()
@@ -149,7 +161,7 @@ def s5_veri(n, uz, g):
     return e + 1, y + 122                                        # girdi 1..120, hedef 122..241
 
 
-def kos_saf_s5(kol, adim=4000, tohum=0, cihaz="cpu"):
+def kos_saf_s5(kol, adim=4000, tohum=0, cihaz="xpu"):
     dev = torch.device(cihaz)
     torch.manual_seed(tohum)
     m_kol = "lie_saf" if kol == "cinar_v2" else kol
@@ -235,15 +247,15 @@ def grup_sinavi(M, grup, n, dev, adet=120):
     return round(100.0 * dogru / adet, 1)
 
 
-def kos_lm_grup(kol, grup="s3", adim=2000, tohum=0, cihaz="cpu"):
+def kos_lm_grup(kol, grup="s3", adim=2000, tohum=0, cihaz="xpu"):
     dev = torch.device(cihaz)
-    with np.load(os.environ.get("CINAR_DATA", os.path.join(CINAR_DIR, "data", "dusun_veri.npz"))) as z:
+    with np.load(r"E:\code\dusun\veri\dusun_veri.npz") as z:
         D, web, pb = z["egitim"], z["web"].astype(np.int64), z["bayt"].astype(np.int64)
     torch.manual_seed(tohum)
     rr = random.Random(tohum)
     T, B, GS = 256, 8, 2
     M = CinarV2Model(V=64000, d=256, n=4, h=4, T_max=512, kol=kol, hg=8, hipo_var=True, reset_kapisi=True).to(dev)
-    # v2.2 deneyinde LieTarama ve durum_ek parametreleri AdamW ile güncellenir.
+    # LieTarama çıkış/kapı ağırlıkları AdamW'de kalsın ki Muon ilk adımda gürültü patlatmasın!
     gv = [p for n, p in M.named_parameters() if p.ndim == 2 and "gom" not in n and ".lie." not in n and "durum_ek" not in n]
     gv_ids = {id(p) for p in gv}
     opts = [Muon(gv, 0.015), torch.optim.AdamW([p for p in M.parameters() if id(p) not in gv_ids], lr=2e-3, betas=(0.9, 0.98), weight_decay=0.0)]
@@ -287,15 +299,15 @@ def kos_lm_grup(kol, grup="s3", adim=2000, tohum=0, cihaz="cpu"):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--mod", required=True, choices=["saf_s5", "lm_s3", "lm_s5", "hepsi", "v22"])
-    ap.add_argument("--cihaz", default="cpu")
+    ap.add_argument("--mod", required=True, choices=["saf_s5", "lm_s3", "lm_s5", "hepsi", "v21_hizli"])
+    ap.add_argument("--cihaz", default="xpu")
     ap.add_argument("--tohum", type=int, default=0)
     args = ap.parse_args()
     if args.cihaz == "xpu":
         torch.xpu.set_per_process_memory_fraction(0.55)
     os.makedirs(os.path.join(CINAR_DIR, "kos"), exist_ok=True)
     tum = {}
-    if args.mod == "v22":
+    if args.mod == "v21_hizli":
         tum["lm_s3_v22"] = {"cinar_v22": kos_lm_grup("cinar_v2", grup="s3", cihaz=args.cihaz, tohum=args.tohum)}
     if args.mod in ("saf_s5", "hepsi"):
         tum["saf_s5"] = {k: kos_saf_s5(k, cihaz=args.cihaz, tohum=args.tohum) for k in ("duz", "delta", "cinar_v2")}

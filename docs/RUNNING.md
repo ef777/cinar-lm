@@ -17,7 +17,7 @@ python -m unittest discover -s tests -v
 python lie_tarama.py
 ```
 
-The demo uses the v2.4 block with 16 symbols, width 64 and two layers. It trains for 12 steps with final-position cross-entropy and prints a six-way prediction. This is a wiring check. For a longer demonstration try `python demo.py --steps 300`. The published full-language protocol predicts every next token and decodes over the whole vocabulary.
+The demo uses the v2.7 training objective in a small model with 16 symbols, width 64 and two layers. It trains for 12 steps with final-position cross-entropy and ProtoCE and prints a six-way prediction. This is a wiring check. For a longer demonstration try `python demo.py --steps 300`. The published full-language protocol predicts every next token and decodes over the whole vocabulary.
 
 ## Corpus-free benchmarks
 
@@ -43,23 +43,23 @@ For a runnable alternative, supply two distinct UTF-8 text files. Split by docum
 
 ```bash
 python prepare_data.py train.txt heldout.txt
-python sinav_v24_kesin.py --kollar v24_adamw_ikilikapi --tohumlar 0 --cihaz cpu
+python sinav_v27_proto.py --kollar v27_proto_015_05 --tohumlar 0 --cihaz cpu
 ```
 
-The full runner is expensive. The reference runs used Intel Arc A770. Use `--cihaz xpu` for that backend. Other PyTorch devices may require validation. The following commands describe a **proposed** matched comparison. They do not imply that three seeds have finished.
+For a quick CPU gradient check without a corpus, run `python -c "from sinav_v27_proto import smoke_test; smoke_test('cpu')"`. Full training is expensive. The A770 commands for the controls and the two main runs are below.
 
 ```bash
-python sinav_v24_kesin.py --kollar v24_duz,v24_melez_dp --tohumlar 0,1,2 --cihaz xpu
-python sinav_v24_kesin.py --kollar v24_adamw_ikilikapi,v24_adamw_ikilikapi_b15,v24_adamw_tekkapi,v24_adamw_kapisiz --tohumlar 0,1,2 --cihaz xpu
+python sinav_v26_tutarli.py --tohumlar 0 --adim 2000 --cihaz xpu
+python sinav_v27_proto.py --kollar v27_proto_015_05,v27_proto_000_05 --tohumlar 0 --adim 2000 --cihaz xpu
 ```
 
-For the historical v2.2 configuration use `python sinav_lie_s5.py --mod v22 --cihaz xpu --tohum 0`. This intentionally retains the old overlapping token IDs. Runners write local metrics to `kos/` and v2.4 writes weights to `checkpoints/` or `CINAR_OUTPUT`. Rerunning the same configuration and seed reuses these paths. The published `results/` files remain untouched.
+For the historical v2.2 configuration use `python sinav_lie_s5.py --mod v22 --cihaz xpu --tohum 0`. This intentionally retains the old overlapping token IDs. Runners write local metrics to `kos/` and the training code writes weights to `checkpoints/` or `CINAR_OUTPUT`. Rerunning the same configuration and seed reuses these paths. The published `results/` files remain untouched.
 
-## Recheck a saved v2.4 model
+## Recheck a saved v2.7 model
 
 ```bash
-python evaluate_s3.py checkpoints/v24_adamw_ikilikapi_t0.pt
-python evaluate_s3.py checkpoints/v24_adamw_ikilikapi_t0.pt --split release_a --count 512
+python evaluate_s3.py checkpoints/v27_proto_015_05_t0.pt
+python evaluate_s3.py checkpoints/v27_proto_015_05_t0.pt --split release_a --count 512
 ```
 
 The CPU evaluator passes only the prefix ending at the equals symbol. It uses the entire vocabulary for the final prediction. Changing `--split` changes the sample, not the training seed. Supply your own trusted checkpoints.

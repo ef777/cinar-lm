@@ -1,0 +1,35 @@
+{
+  "ad": "v24_adamw_tekkapi",
+  "omurga": "cinar",
+  "kapi_kipi": "tek",
+  "muon_kipi": "yok",
+  "tohum": 0,
+  "V": 64064,
+  "bellek": 41360,
+  "bpb": 1.813,
+  "s3": {
+    "8": 12.5,
+    "16": 16.7,
+    "32": 13.3,
+    "64": 18.3,
+    "128": 12.5,
+    "256": 12.5
+  },
+  "kapi_turkce": {
+    "cik_kapi_ort": 0.1407,
+    "hipo_kapi_ort": null,
+    "cik_katmanlar": [
+      0.1763,
+      0.1052
+    ],
+    "hipo_katmanlar": []
+  },
+  "kapi_s3_16": {
+    "s3_tum_cik_kapi": 0.1792,
+    "s3_tum_hipo_kapi": null,
+    "s3_esit_cik_kapi": 0.133,
+    "s3_esit_hipo_kapi": null
+  },
+  "pt_yol": "E:\\cinar_cikti\\v24_adamw_tekkapi_t0.pt",
+  "sure_sn": 445.8
+}

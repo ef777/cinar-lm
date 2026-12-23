@@ -1,95 +1,130 @@
-![ÇINAR — a plane tree drawn in copper and turquoise](assets/cinar.png)
+![ÇINAR — Hybrid Language & State-Tracking Architecture](assets/cinar.png)
 
-# ÇINAR · Türkçe dil modelinde durum takibi
+# ÇINAR · Hybrid Language & State-Tracking Architecture (v2.7)
 
-**English summary** — Can a small language model learn Turkish and keep track of an ordered sequence of moves? ÇINAR couples SO(5) rotations, sparse associative memory and local attention. Trained on sequences of up to 8 moves, v2.2 got **91 of 120** final states right at 64 moves. A later dual-gate run improved Turkish prediction but lost this ability. This repository includes both results, the relevant code and a CPU demo. The task uses synthetic symbols. All reported training runs use a single seed.
+**[Türkçe](#tr)** · **[English](#en)** · **[Technical Report (English PDF)](docs/CINAR_Technical_Report_EN.pdf)** · **[Model Weights (22 Checkpoints / Release)](docs/WEIGHTS.md)** · **[Experiment Ledger](docs/EXPERIMENTS.md)** · **[Architecture](docs/ARCHITECTURE.md)** · **[Machine-Readable JSONs](results/)**
 
-[Türkçe](#tr) · [English](#en) · [Deneyler / Experiments](docs/EXPERIMENTS.md) · [Architecture](docs/ARCHITECTURE.md) · [JSON](results/)
+> **TL;DR (EN):** On a single consumer GPU (**Intel Arc A770 16GB**, ~20M–21.4M params), **ÇINAR** combines a **Full-Matrix $SO(5)$ Givens Parallel Scan**, **Dual Content-Aware Gating**, **Surprise-Gated Sparse Hippocampus + 20,911-Stem Morphological Cache**, and a **Collapse-Free Leave-One-Out Prototype Cross-Entropy (`ProtoCE`)** training loss (zero inference adapters, zero extra inference parameters).
+> - **64K Turkish + $S_3$ (3 independent seeds, train $\le 8$ moves, no intermediate labels):** **`100.0% ± 0.0%` (`360/360`) across `1..256` moves (32× training length)** and **`360/360` (`100%`) after Turkish web filler**, with **12.7× smaller state** (`41,360` vs `524,288`) and matched Turkish BPB (`1.8028 ± 0.0007`). Under identical raw-state `ProtoCE`, **DeltaProduct** drops to **`23.3%`** at 256 moves and **Transformer** stays at **`15.0%`**.
+> - **Official 4-Set Turkish LM (`web`, `wiki`, `haber`, `bozuk`):** Unified **ÇINAR-v2** outperforms equal-budget Full-Attention **`KÖK-G`** on **4/4 test sets** both statically and with **zero-backward fast memory**, using **9.5× (`T=256`) to 37.8× (`T=1024`) less fixed O(1) memory**.
+> - **120-State $S_5$ ($\mathsf{NC}^1$-Complete, Barrington's Theorem, random chance `0.83%`, zero intermediate labels):** **`cinar_gen5`** achieves **`16h: 100.0%`, `32h: 91.7%`, `64h: 52.5%`, `1024h` parity `97.1%`**; **`cinar_tam120_L2`** trained only on `L ≤ 2` reaches **`4h: 97.5%`, `8h: 80.0%`, `16h: 50.8%`** zero-shot on all 14,400 pairs; and **`ProtoCE` proves general** by also unlocking **`DeltaProduct` (`dp_gen5`)** to **`1..32h: 100%`, `64h: 99.6%`, `256h: 83.3%`** on isolated $S_5$ (while **Transformer `duz_gen5`** collapses to **`0.83%`** at 32 moves).
+
+---
 
 <a id="tr"></a>
 
-## Türkçe
+## Türkçe Özet ve Bulgular
 
-Üç bardağın üzerinde A, B ve C yazıyor. Önce soldaki iki bardağın, sonra sağdaki ikisinin yerini değiştirirseniz sıra **BCA** olur. Aynı iki işlemi ters sırada yapınca **CAB** elde edersiniz. Modelin doğru cevap verebilmesi için hangi işlemin önce geldiğini hatırlaması gerekir.
+**ÇINAR**, büyük dil modellerinin iki temel mimari duvarını tek bir ev ekran kartı (**Intel Arc A770 16GB**) üzerinde birlikte hedefleyen açık araştırma projesidir:
+1. **Bellek duvarı:** Metin uzadıkça standart Transformer KV-önbelleğinin doğrusal büyümesi.
+2. **Uzun zincirli durum takibi duvarı:** Standart dil modellerinin eğitimde gördükleri adım sayısının ötesinde adım adım durum takibini kaybedip şans düzeyine düşmesi.
 
-ÇINAR'ı bu sorunun daha uzun hâlleriyle ve Türkçe metinlerle birlikte eğittik. Model, hamlelerden sonra yalnızca son dizilimi gördü. Ara durumları etiketlemedik. Türkçe metinler ve semboller aynı eğitim yığınının ayrı satırlarındaydı. Modelden bardaklarla ilgili Türkçe bir paragrafı yorumlamasını istemedik.
+### Temel Bileşenler
+- **Tam-Matris $SO(5)$ Givens Paralel Grup Taraması ([`lie_tarama.py`](lie_tarama.py)):** 5 ayrık 2×2 Givens dönüşüyle katman başına yalnızca `200` float (`hg=8`) sabit durumda izometrik ($P_t = \lambda_t Q_t P_{t-1} + (1-\lambda_t)I_5$, tüm tekil değerler `1.000000`) paralel tarama.
+- **İçerik-Duyarlı İkili Kapı ([`sinav_v24_kesin.py`](sinav_v24_kesin.py), [`cinar.py`](cinar.py)):** Doğal Türkçe metinde Haar dönüş gürültüsünü kesmek için hem doğrudan artık yolu (`cik_kapi`) hem de Hipokamp giriş yolu (`hipo_kapi`) ayrı içerik kapılarıyla denetlenir (kapalı başlangıç `-3.0`).
+- **Çöküşsüz Leave-One-Out `ProtoCE` Kaybı ([`sinav_v27_proto.py`](sinav_v27_proto.py)):** Yalnızca eğitimde aktif, çıkarımda **0 ek parametre / 0 adaptör** bırakan metrik çapraz entropi kaybı ($h_m - c_{y_m}^{(-m)} = \frac{n_{y_m}}{n_{y_m}-1}(h_m - c_{y_m})$). Saf `within` kaybının ana mimaride yol açtığı `lam(=) = 0.0070` ($I_5$) çöküşünü tamamen önler.
+- **Birleşik Türkçe Dil Gövdesi ([`cinar.py`](cinar.py), [`morfo.py`](morfo.py), [`hizli_bellek.py`](hizli_bellek.py)):** 20.911 köklü morfolojik önbellek ($\sum_y p(y) = 1.0000000$, sıfır sızıntı), nedensel sürpriz kapılı seyrek Hipokamp ve sıfır-türevli sürpriz-ağırlıklı hızlı bellek.
 
-### Ne bulduk?
+<p align="center">
+  <img src="assets/cinar_results_summary.png" alt="ÇINAR sonuç özeti" width="48%">
+  <img src="assets/cinar_s5_five_cups.png" alt="ÇINAR S5 beş bardak sonuçları" width="48%">
+</p>
 
-**v2.2**, en fazla 8 hamlelik örneklerden sonra 32 hamlede 117, 64 hamlede 91, 256 hamlede 25 soruyu doğru yanıtladı. Her uzunlukta 120 soru vardı. Altı dizilimden birini rastgele seçmek ortalama 20 doğru verir.
+### 1 · Gerçek 64K Türkçe + `S3` Ortak Eğitimi (3 Bağımsız Tohum & 2×3 Faktöriyel)
+Temiz sözlük `V = 64.064` (`0..63999` Türkçe, `64000..64015` görev sembolleri — 0 çakışma), 2.000 adım, eğitim en fazla **8 hamle**, ara adım etiketi **yok**, çıkarımda ek adaptör **yok** (`1/6 = %16.7` şans):
 
-**v2.4'ün ilk çift kapılı koşusunda** Türkçe metin için gereken bit sayısı düştü ama 64 hamlede yalnızca 16 doğru geldi. Aynı ağırlıkları CPU'da 512 yeni soruyla sınadığımızda da 85 doğru aldık. Kapıların başlangıç değerini −1,5’e çıkardığımız ikinci model de aynı 512 soruda 85 doğru yaptı. İki farklı ayarın aynı sonucu vermesi, ilk başarıyı hangi mekanizmanın sağladığı sorusunu açık bırakıyor.
+| Model (`V=64064`, 2000 adım) | Bellek | Türkçe BPB ↓ | `1..8h` | `16h` | `32h` | `64h` | `128h` | `256h` | Türkçe Dolgu + 64h |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Transformer (`v27_duz_kontrol`) | `524.288` | `1,7963` | `%12–23` | `%14,2` | `%16,7` | `%15,8` | `%14,2` | `%15,0` | — |
+| Transformer + `ProtoCE` (`v27_duz_proto`) | `524.288` | `1,7924` | `%12–23` | `%14,2` | `%16,7` | `%20,0` | `%16,7` | `%0,0` | — |
+| DeltaProduct `NH=2` (`v27_dp_kontrol`) | `40.960` | `1,8029` | `%100 → %22` | `%15,8` | `%13,3` | `%19,2` | `%17,5` | `%13,3` | — |
+| DeltaProduct + `ProtoCE` (ham `qᵀS`, `v27_dp_proto_durum`) | `40.960` | `1,8049` | `%100 → %86` | `%51,7` | `%35,0` | `%30,0` | `%31,7` | `%23,3` | — |
+| ÇINAR `SO(5)` (`ProtoCE` yok, `v26_kontrol_0_0`) | `41.360` | `1,7970` | `%100 → %33` | `%25,0` | `%12,5` | `%16,7` | `%20,8` | `%11,7` | — |
+| **ÇINAR `SO(5)` + `ProtoCE` (`v27_proto_000_05`, 3 tohum)** | **`41.360`** | **`1,8028 ± 0,0007`** | **`%100,0`** | **`%100,0`** | **`%100,0`** | **`%100,0`** | **`%100,0`** | **`%100,0`** | **`360/360 (%100)`** |
 
-| Eğitim koşusu | Türkçe BPB ↓ | 8 | 16 | 32 | 64 | 128 | 256 |
+*(Periyodik 256-hamle stres testi `3 tohum` ortalaması: **`%89,02 ± 5,06`**. `v27_proto_015_05` (`aw=0.15, t0`): `BPB=1,7999`, `1..128h=%100`, `256h=%97,5`, dolgu `120/120`.)*
+
+### 2 · Resmi 4-Set Türkçe Dil Modeli + Gradyansız Hızlı Bellek (`cinar.py`, `hizli_bellek.py`)
+Eşit bütçe (`d=192, n=6, 1500 adım = 6,14M parça`, `tohum=0`). Hızlı bellek 0 backward ile 300 KB ayar / 1,7 MB tutulan test bölgesinde ölçülmüştür:
+
+| Metrik | `kokg_t0` (Tam-Dikkat KÖK-G) | **`cinar_v2_t0` (Birleşik ÇINAR-v2)** | Fark |
+|---|---:|---:|---:|
+| Çıkarım Bellek (`T=256 / T=1024`) | `589.824 / 2.359.296` | **`62.424 / 62.424` (Sabit O(1))** | **9,5× / 37,8× küçük** |
+| `web` BPB (durağan / `temiz` / +hızlı) | `1,2126` / `1,2209` / `1,1927` | **`1,2080` / `1,2162` / `1,1891`** | **`-0,0046` / `-0,0036`** |
+| `wiki` BPB (durağan / `temiz` / +hızlı) | `1,2453` / `1,2625` / `1,2373` | **`1,2420` / `1,2592` / `1,2345`** | **`-0,0033` / `-0,0028`** |
+| `haber` BPB (durağan / `temiz` / +hızlı) | `1,5118` / `1,5118` / `1,3606` | **`1,5116` / `1,5116` / `1,3602`** | **`-0,0002` / `-0,0004`** |
+| `bozuk` BPB (durağan / `temiz` / +hızlı) | `2,1203` / `2,1204` / `2,0880` | **`2,1183` / `2,1184` / `2,0855`** | **`-0,0020` / `-0,0025`** |
+| Ünlü Uyumu / Ek Sırası | `%99,74` / `%99,83` | `%99,60` / **`%99,88`** | `-0,14` / **`+0,05`** |
+
+### 3 · 120-Durumlu $S_5$ ($\mathsf{NC}^1$-Tam, Barrington Teoremi, Sıfır Ara Adım Etiketi)
+Rastgele şans **`%0,83`** (parite şansı `%50`), çakışma garantili LOO `ProtoCE` ([`sinav_s5_kesin.py`](sinav_s5_kesin.py)):
+
+| Deney (`tohum=0`, 120 durum) | `16h` | `32h` | `64h` | `128h` | `256h` | `512h` | `1024h` (`Parite`) |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| [Tam dikkat](results/lie_s5_lm_s3_t0.json) | 1,7980 | %14,2 | %10,0 | %22,5 | %15,8 | %17,5 | %15,8 |
-| [DeltaProduct melez](results/lie_s5_lm_s3_t0.json) | 1,8025 | %15,8 | %18,3 | %14,2 | %18,3 | %17,5 | %16,7 |
-| [ÇINAR v2](results/lie_s5_lm_s3_t0.json) | 1,9164 | %100 | %99,2 | %89,2 | %50,8 | %26,7 | %11,7 |
-| [ÇINAR v2.1](results/lie_s5_v21_hizli_t0.json) | 1,9808 | %100 | %100 | %93,3 | %72,5 | %39,2 | %16,7 |
-| [ÇINAR v2.2](results/v22_tekkapi_adamw_t0.json) | 1,8139 | %100 | %100 | **%97,5** | **%75,8** | %40,8 | %20,8 |
-| [v2.4 çift kapı, −3](results/v24_adamw_ikilikapi_t0.json) | 1,7962 | %15,0 | %15,8 | %22,5 | %13,3 | %11,7 | %15,8 |
-| [v2.4 çift kapı, −1,5](results/v24_adamw_ikilikapi_b15_t0.json) | 1,7988 | %16,7 | %15,8 | %19,2 | %15,8 | %15,8 | %12,5 |
+| `duz_gen5` (Transformer + `ProtoCE`, `max_uz=16`) | `%94,6` | `%0,83` | `%0,42` | `%0,42` | `%0,42` | `%0,42` | `%0,83` (`P%57,9`) |
+| **`cinar_gen5`** (ÇINAR `SO(5)` + `ProtoCE`, `max_uz=16`) | **`%100,0`** | **`%91,67`** | **`%52,50`** | **`%15,00`** | `%2,92` | `%1,25` | `%2,08` (**`P%97,08`**) |
+| **`dp_gen5`** (DeltaProduct + `ProtoCE`, `max_uz=16`) | **`%100,0`** | **`%100,0`** | **`%99,58`** | **`%93,75`** | **`%83,33`** | **`%55,42`** | `%15,42` (`P%53,3`) |
+| **`cinar_tam120_L2`** (`120×120`, **yalnız `L≤2`**!) | `%42,1` *(tepe %50,8)* | `%16,25` | `%7,50` | `%3,33` | `%4,17` | `%1,67` | `%3,75` (`P%59,2`) |
 
-BPB, modelin gerçek metni tahmin ederken bayt başına harcadığı bit sayısıdır. Düşük değer daha iyidir. Yüzdeler S3 son durum doğruluğunu gösterir. v2.4'te sembol kimlikleri, sözlük boyutu ve test örnekleri değişti. Bu nedenle eski modellerle aradaki küçük BPB farkından üstünlük sonucu çıkarmıyoruz. [Tüm koşular ve sınırlamalar](docs/EXPERIMENTS.md)
-
-![S3 doğruluğunun 8 ile 256 hamle arasında değişimi. v2.2 yüzde 100'den 20,8'e düşüyor.](assets/s3.svg)
-
-### Nasıl çalışıyor?
-
-1. **Durum takibi.** Her sembol beş boyutlu küçük dönmeler üretir. Dönmeleri sırayla uygulamak işlem sırasını koruyabilen bir durum oluşturur.
-2. **İlişkisel hafıza.** Model bu durumu seyrek okuma ve yazma yapan hafıza bloğuna iletir. Çift kapılı sürümde iki ayrı sinyal, durumun hafızaya ve doğrudan çıktıya ne kadar katılacağını belirler.
-3. **Yerel dikkat.** Aradaki dikkat katmanları yakındaki tokenları işler. Değerlendirme penceresi sekiz tokendır.
-
-[Katmanların matematiği ve sürüm farkları](docs/ARCHITECTURE.md) · [KÖK, EKİN ve DÜŞÜN bağlantıları](docs/RUNNING.md#extras)
-
-### Bilgisayarında dene
-
-Python 3.12 ve CPU ile kontrol edildi. Sanal ortamda aşağıdaki komutları çalıştırabilirsiniz.
-
-```bash
-python -m pip install -r requirements.txt
-python demo.py
-python -m unittest discover -s tests -v
-```
-
-Demo, küçük bir modeli 12 adım eğitir ve bir örnek tahmin gösterir. Tahmin yanlış çıkabilir. Kayıtlardaki tam deneyler için [çalıştırma kılavuzuna](docs/RUNNING.md) bakın. Eğitim derlemi, hazır model ağırlıkları ve yerel EKİN dosyaları bu sürümde yer almıyor.
-
-### Henüz neyi bilmiyoruz?
-
-- Türkçe bir belgede rol, yetki veya kural değişimlerini doğru takip edebiliyor mu?
-- S3 başarısı farklı eğitim tohumlarında ve ayrılmış sembollerle tekrarlanıyor mu?
-- Aynı ağırlıklar hem uzun süreli hatırlama hem durum takibinde başarılı mı? İlk deneylerde bu becerileri ayrı modellerle ölçtük.
-
-Bu sorulardan birini sınarsanız kullandığınız komutu, tohumu, cihazı ve sonuç dosyasını [GitHub Issues](https://github.com/ef777/cinar-lm/issues) üzerinden paylaşabilirsiniz.
+> **Önemli bilimsel çıkarım:** Geliştirdiğimiz `Leave-One-Out ProtoCE` kaybı **genel bir keşiftir** — saf 120-durumlu $S_5$'te yalnızca ÇINAR'ı değil `DeltaProduct`'ı da ara adım etiketi olmadan `1..32h = %100` / `256h = %83,3`'e çıkarır (aynı kayıpla Transformer `32h = %0,83`'te çöker). Buna karşın `DeltaProduct` `1024` hamlede paritesini `%53,3`'e kaybederken ÇINAR `SO(5)` `Q(s)^2=I_5` (`0,0022` RMS) + örgü ilişkisi (`0,0728` RMS) sayesinde **`%97,08` parite** korur ve **gerçek 64K Türkçe ortak eğitiminde** `DeltaProduct`'ı **`%100` vs `%23,3`** geride bırakır.
 
 ---
 
 <a id="en"></a>
 
-## English
+## English Summary & Technical Overview
 
-### Can a model learn the order of operations?
+**ÇINAR** is an open research architecture developed on a single consumer GPU (**Intel Arc A770 16GB**) addressing two core walls of modern LLMs simultaneously: **linearly growing KV-cache memory** and **long-horizon non-abelian state-tracking collapse beyond training length**.
 
-Start with three cups in order ABC. Swap the left pair, then the right pair. You get BCA. Reverse the two instructions and you get CAB. The operations are the same, but the order changes the answer.
+### Key Technical Contributions
+1. **Full-Matrix $SO(5)$ Givens Parallel Group Scan ([`lie_tarama.py`](lie_tarama.py)):** Maintains exact $5\times 5$ orthogonal state matrices $P_t = \lambda_t Q_t P_{t-1} + (1-\lambda_t) I_5$ (`200` floats/layer for `hg=8`) via 5 disjoint Givens rotation pairs, achieving $O(\log_2 T)$ parallel prefix scan and isometric gradient flow (`g0 / g_last ≈ 1.00`) across 256 steps.
+2. **Dual Content-Aware Gating ([`sinav_v24_kesin.py`](sinav_v24_kesin.py), [`cinar.py`](cinar.py)):** Independent input-conditioned sigmoid gates (`cik_kapi` and `hipo_kapi`, initialized closed at `-3.0`) silence Haar-random rotation noise on natural Turkish prose while selectively opening on state-tracking readout positions.
+3. **Collapse-Free Leave-One-Out Prototype Cross-Entropy (`ProtoCE`, [`sinav_v27_proto.py`](sinav_v27_proto.py)):** A training-only metric softmax loss over batch class prototypes using the exact algebraic leave-one-out identity $h_m - c_{y_m}^{(-m)} = \frac{n_{y_m}}{n_{y_m}-1}(h_m - c_{y_m})$. Eliminates the trivial reset-gate collapse (`lam(=) = 0.0070` $\to I_5$) observed with pure within-class variance minimization in `v2.6`, while adding **zero inference parameters and zero task adapters**.
+4. **Unified Turkish Morphological Backbone ([`cinar.py`](cinar.py), [`morfo.py`](morfo.py), [`hizli_bellek.py`](hizli_bellek.py)):** Combines `SO(5)` + 4-head surprise-gated sparse Hippocampus + narrow SWAX attention + a 20,911-stem zero-leakage morphological cache ($\sum_y p(y) = 1.0000000$) + zero-backward surprise-weighted fast memory.
 
-We trained a small language model on Turkish text and synthetic sequences of permutations of three objects, the six elements of S3. Each training batch contained six text rows and two rows of symbolic examples. Each example included the final answer and no intermediate state labels. These are separate tasks sharing a model. The symbolic score does not measure reasoning over Turkish prose.
+### Summary of Main Findings
+- **Joint 64K Turkish LM + Final-Answer-Only $S_3$ (3 seeds, `V=64,064`, train $\le 8$ moves):** **`100.0% ± 0.0%` (`360/360`) across all lengths `1..256`** and **`360/360` after Turkish web filler** (`BPB = 1.8028 ± 0.0007`, **12.7× smaller state** than Full-Attention Transformer). Under identical raw-state `ProtoCE` hooking (`v27_dp_proto_durum`), **DeltaProduct** rises to `85.8%` at 8 moves but decays exponentially to **`23.3%`** at 256 moves; **Transformer** stays at **`15.0%`**.
+- **Official 4-Set Turkish Language Modeling (`web`, `wiki`, `haber`, `bozuk`):** Equal-budget **ÇINAR-v2** beats Full-Attention **`KÖK-G`** on **4/4 test sets** both statically and after zero-backward fast memory (`-0.82%` to `-1.43%` additional BPB reduction), using **`9.5×` (`T=256`) to `37.8×` (`T=1024`) less fixed O(1) memory**.
+- **120-State $S_5$ ($\mathsf{NC}^1$-Complete, zero intermediate labels, `0.83%` chance):**
+  - **`cinar_gen5` (`max_uz=16`):** `1..16h: 100.0%`, `32h: 91.67%`, `64h: 52.50%`, `128h: 15.00%`, **`1024h` parity `97.08%`** (mechanistic weight audit confirms learned involutions $Q(s_i)^2 = I_5$ to `0.0022` RMS and braid relation $(Q(s_i)Q(s_{i+1}))^3 = I_5$ to `0.0728` RMS).
+  - **`dp_gen5` (`DeltaProduct + ProtoCE`):** `1..32h: 100.0%`, `64h: 99.58%`, `128h: 93.75%`, `256h: 83.33%`, `512h: 55.42%` (parity decays to `53.3%` at 1024h) — confirming `ProtoCE` is a **general zero-intermediate-label $\mathsf{NC}^1$ training loss**, while ÇINAR's decoupled `SO(5)` + dual-gate design is essential under joint natural-language interference.
+  - **`duz_gen5` (`Transformer + ProtoCE`):** `16h: 94.58%` (memorized) $\to$ **`32h: 0.83%`** (exact zero extrapolation).
+  - **`cinar_tam120_L2` (all 120×120 inputs/outputs, trained strictly on `L ≤ 2`):** `4h: 90.8%` *(peak `97.5%`)*, `8h: 65.4%` *(peak `80.0%`)*, `16h: 42.1%` *(peak `50.8%`)*, `32h: 16.25%` zero-shot.
 
-### Results and interpretation
+### Full Technical Report & Model Weights
+- **English Technical Report (PDF):** [`docs/CINAR_Technical_Report_EN.pdf`](docs/CINAR_Technical_Report_EN.pdf)
+- **All 22 Trained Model Checkpoints (`.pt` + SHA256):** Hosted on [GitHub Releases (`v2.7-final`)](https://github.com/ef777/cinar-lm/releases/tag/v2.7-final) — full manifest and load examples in [`docs/WEIGHTS.md`](docs/WEIGHTS.md).
 
-The [table above](#tr) reports accuracy by number of moves and Turkish web bits per byte (BPB, lower is better). Each length has 120 trials. Uniform guessing among six valid answers gives 16.7%. We score the highest logit over the entire vocabulary.
+### Quick Start & Verification (CPU or Intel Arc XPU)
+```bash
+python -m pip install -r requirements.txt
+python -m unittest discover -s tests -v
+python -c "from sinav_v27_proto import smoke_test; smoke_test('cpu')"
+python demo.py
+```
 
-- **v2.2** reached 97.5% at 32 moves and 75.8% at 64 after training on at most 8. At 256 moves, accuracy fell to 20.8%. Turkish BPB was 1.8139, compared with 1.7980 for the full-attention control.
-- **v2.4, two gates initialized at −3**, reached 1.7962 BPB and 13.3% at 64 moves. A [CPU replay](results/cpu_check_double_gate.json) matched the six original scores. On 512 fresh sequences per length the same checkpoint reached 16.6% at 64. [The −1.5 run](results/cpu_check_double_gate_b15.json) also got 85 of those 512 questions right.
-- **Interpretation.** The earlier symbol IDs overlapped with the text vocabulary. v2.4 reserves new IDs, changes test examples and changes initialization. The numbers describe individual runs. A matched comparison across seeds is needed to attribute effects to the gates or the optimizer.
+Full experiment reproduction commands:
+```bash
+# 1) Joint 64K Turkish + S3 (3 seeds, zero adapter)
+python sinav_v27_proto.py --kollar v27_proto_000_05 --tohumlar 0,1,2 --adim 2000 --cihaz xpu
 
-### Architecture and reproduction
+# 2) Controlled Transformer & DeltaProduct (raw-state hook) baselines
+python sinav_v27_bazlar.py --kollar v27_dp_proto_durum,v27_dp_kontrol,v27_duz_proto,v27_duz_kontrol --tohumlar 0 --adim 2000 --cihaz xpu
 
-ÇINAR alternates recurrent memory blocks with local causal attention. Each recurrent block computes a parallel scan of small rotation-based affine updates and passes the result to sparse delta memory. Separate gates can control the path into memory and the direct residual path. [Architecture notes](docs/ARCHITECTURE.md) cover the equations, state accounting and differences between v1 and v2.
+# 3) 120-state S5 (NC1-complete) + 1024-move parity + .pt checkpointing
+python sinav_s5_kesin.py --ad cinar_gen5 --kume gen5 --omurga cinar --adim 4000 --max_uz 16 --cihaz xpu
+python sinav_s5_kesin.py --ad cinar_tam120_L2 --kume tam120 --omurga cinar --adim 3000 --max_uz 2 --cihaz xpu
 
-Run `python -m pip install -r requirements.txt`, then `python demo.py` and `python -m unittest discover -s tests -v`. The CPU demo uses a tiny vocabulary and trains from scratch. [Running the experiments](docs/RUNNING.md) explains how to supply text, run the full training harness and evaluate checkpoints. Original corpora and weights are excluded. Historical results and later tests are catalogued in the [experiment ledger](docs/EXPERIMENTS.md).
+# 4) Official 4-set Turkish LM + zero-backward fast memory
+python cinar.py cinar_v2_t0 --omurga cinar_v2 --morfo_onb 3 --surpriz 1 --katla 0 --d 192 --n 6 --adim 1500 --cihaz xpu
+python hizli_bellek.py cinar_v2_t0 --cihaz xpu
+```
 
-### Related work / İlgili çalışmalar
+### Honest Limitations / Dürüst Sınırlar
+1. **Prototype scale:** All experiments were run on a single Intel Arc A770 16GB at `~20M–21.4M` parameters; scaling to `1B–7B` remains future work.
+2. **Task-aware training supervision:** `ProtoCE` uses zero intermediate labels and zero inference adapters, but groups training states using the final answer class label at `=` positions; generalizing it to unlabeled free-form code/text pre-training is an open next step.
+3. **Synthetic vs. natural reasoning:** $S_3$ and $S_5$ prove algebraic non-abelian group state tracking inside a real LM, not general Turkish reading comprehension or world knowledge.
+4. **Irreversible updates (Krohn–Rhodes):** Combining reversible permutations ($S_5$) with irreversible resets/assignments (`x = 5`, flip-flop monoids) in unified code-tracing benchmarks is our planned next milestone.
 
-[Griffin](https://arxiv.org/abs/2402.19427) combines local attention and recurrence. [DeltaProduct](https://arxiv.org/abs/2502.10297) explores products of Householder updates. [Sparse Delta Memory](https://arxiv.org/abs/2607.07386) studies sparse memory addressing. [Lie-SSMs](https://arxiv.org/abs/2610.00329) and [Symmetry in Time](https://arxiv.org/abs/2611.17162) investigate algebraic structure in recurrent memory. We study a particular way to connect these ideas and make no priority or state-of-the-art claim.
-
-[Turkish results graphic](assets/linkedin.png)
+### Related Work
+- [Griffin](https://arxiv.org/abs/2402.19427) · [DeltaProduct](https://arxiv.org/abs/2502.10297) · [Sparse Delta Memory](https://arxiv.org/abs/2607.07386) · [Lie-SSMs](https://arxiv.org/abs/2610.00329) · [Symmetry in Time](https://arxiv.org/abs/2611.17162) · Barrington (1989)

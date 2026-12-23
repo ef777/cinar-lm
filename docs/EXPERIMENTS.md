@@ -1,98 +1,71 @@
-# Deney günlüğü / Experiment ledger
+# Experiment Ledger / Deney Günlüğü (Complete v1 → v2.7 + $S_5$ + 4-Set Turkish LM)
 
-[README](../README.md) · [Architecture](ARCHITECTURE.md) · [Reproduction](RUNNING.md) · [Machine-readable records](../results/)
+[README](../README.md) · [English Technical Report (PDF)](CINAR_Technical_Report_EN.pdf) · [Weights Manifest](WEIGHTS.md) · [Full Turkish Log](DENEY_GUNLUGU_TR.md) · [JSON Records](../results/)
 
-## Kısa okuma
+All experiments were run on a single **Intel Arc A770 16GB (XPU)** with strict causality checks (`0.00e+00` future leakage) and zero task-specific inference adapters.
 
-- **v1** için durum takibi ve ilişkisel hatırlama ayrı ayrı eğitildi. İki becerinin aynı ağırlıklarda birleştiğini bilmiyoruz.
-- **v2.2** Türkçe ile birlikte eğitildi. Altı olası son durum arasından 64 hamlede 91/120 doğru tahmin üretti. Semboller eski Türkçe sözlüğündeki bazı kimliklerle çakışıyordu.
-- **v2.4** görev sembollerini ayırdı. İki kapının başlangıç katsayısını yaklaşık %4,7'den %18,2'ye çıkarmak tek başına S3 başarısını geri getirmedi. Bu sonuçlar dil tahmini ve durum takibini aynı anda değerlendirmemiz gerektiğini gösteriyor.
-- Yayımlanan tüm eğitim sonuçları **tohum 0** ile alındı. Yeni sorularla aynı modeli tekrar değerlendirmek bağımsız bir eğitim tekrarı sayılmaz.
+---
 
-## 1 · v1 single-task experiments
+## 1 · v1 Single-Task Algorithmic Benchmarks (`algoritmik_hepsi_t0.json`)
 
-[Record](../results/algoritmik_hepsi_t0.json) · [Runner](../sinav_algoritmik.py)
-
-| Model | S3 ×16 | ×32 | ×64 | ×128 | MQAR 16 pairs | 32 | 64 |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| Sparse memory | 25.0 | 18.8 | 18.8 | 18.4 | 99.4 | 99.2 | 97.8 |
-| Dense DeltaProduct | 99.6 | 84.0 | 35.9 | 18.4 | 99.6 | 97.2 | 73.4 |
-| ÇINAR v1 | 100 | 100 | 80.1 | 32.0 | 99.6 | 99.0 | 96.8 |
-
-All accuracy entries are percentages. The two-layer S3 model saw intermediate labels at every position, trained for 3,000 steps on lengths 4–16 and was scored at the last position. The four-layer MQAR model trained for 2,500 steps with vocabulary 2,048 and length 256. Its learning rate differed by branch. State estimates for ÇINAR were 24,576 and 49,152 elements, respectively, versus 32,768 and 65,536 for the single-memory branches.
-
-A separate earlier DÜŞÜN log reported 89% for a dense DeltaProduct implementation on 64-move S3 and 96.1% on 64-pair recall. Those historical runs lack a matched record here. The v1 comparison does not establish a general advantage over DeltaProduct. The effect of `c_to_h` would require toggling it under matched head counts.
-
-### Carry and window experiments
-
-A separate mixed run trained for 1,500 steps. The carry test asks only for the final carry bit of a specially constructed addition, with 100 examples per length.
-
-| Model | Web BPB | 8 digits | 64 | 128 | 256 | 400 | State estimate | Seconds |
+| Model | State ($S_3$ / MQAR) | $S_3$ ×16 | ×32 | ×64 | ×128 | MQAR kv16 | kv32 | kv64 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| Full attention | 1.8454 | 100 | 53 | 48 | 49 | 48 | 524,288 | 165.2 |
-| Fixed-window hybrid | 1.8453 | 100 | 100 | 100 | 100 | 100 | 39,936 | 237.7 |
-| ÇINAR v1 | 1.8512 | 100 | 100 | 98 | 95 | 79 | 35,840 | 425.2 |
+| Sparse Hippocampus (`hipo`) | 32,768 / 65,536 | 25.0% | 18.8% | 18.8% | 18.4% | 99.4% | 99.2% | **97.8%** |
+| Dense DeltaProduct (`delta`, NH=2) | 32,768 / 65,536 | 99.6% | 84.0% | 35.9% | 18.4% | 99.6% | 97.2% | 73.4% |
+| **ÇINAR v1 (`Korteks→Hipokamp`)** | **24,576 / 49,152 (−25%)** | **100.0%** | **100.0%** | **80.1%** | **32.0%** | **99.6%** | **99.0%** | **96.8%** |
 
-| Web BPB at forced window | 4 | 8 | 32 | 64 | 256 |
-|---|---:|---:|---:|---:|---:|
-| Fixed-window hybrid | 1.8505 | 1.8453 | 1.8648 | 1.8778 | 1.8861 |
-| ÇINAR v1 | 1.8536 | 1.8586 | 1.8727 | 1.8793 | 1.8854 |
+---
 
-Both scored 100% on the 64-digit carry probe at every tested window. The fixed-window hybrid performed best at 400 digits.
+## 2 · Mixed 64K Turkish LM + Final-Answer-Only $S_3$ Progression (v2.0 → v2.7)
 
-## 2 · S5 did not generalize
+### Historical 64,000-Vocab Runs (`v2.0–v2.2`)
+| Run | Turkish BPB ↓ | 8h | 16h | 32h | 64h | 128h | 256h | JSON |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| Full Attention (`duz`) | 1.7980 | 14.2 | 10.0 | 22.5 | 15.8 | 17.5 | 15.8 | [`lie_s5_lm_s3_t0.json`](../results/lie_s5_lm_s3_t0.json) |
+| DeltaProduct Hybrid (`melez_dp`) | 1.8025 | 15.8 | 18.3 | 14.2 | 18.3 | 17.5 | 16.7 | [`lie_s5_lm_s3_t0.json`](../results/lie_s5_lm_s3_t0.json) |
+| ÇINAR v2 (1-col $SO(5)$) | 1.9164 | 100.0 | 99.2 | 89.2 | 50.8 | 26.7 | 11.7 | [`lie_s5_lm_s3_t0.json`](../results/lie_s5_lm_s3_t0.json) |
+| ÇINAR v2.1 (Full-Matrix $SO(5)$) | 1.9808 | 100.0 | 100.0 | 93.3 | 72.5 | 39.2 | 16.7 | [`lie_s5_v21_hizli_t0.json`](../results/lie_s5_v21_hizli_t0.json) |
+| ÇINAR v2.2 (Single Gate + AdamW) | 1.8139 | 100.0 | 100.0 | 97.5 | 75.8 | 40.8 | 20.8 | [`v22_tekkapi_adamw_t0.json`](../results/v22_tekkapi_adamw_t0.json) |
 
-The isolated S5 experiment composes permutations of five objects. It uses per-step supervision, 120 states and a random-choice reference of 0.83%. The Lie-only branch is labelled `cinar_v2` in the original S5 record. It excludes sparse memory. None of these runs demonstrate sustained S5 tracking.
+### Clean `V = 64,064` Zero-Collision Dual-Gate & Collapse Diagnosis (`v2.4–v2.6`)
+- **v2.4 Gating Sweep:** Dual gating reduced BPB monotonically (`1.8195 → 1.8130 → 1.7988 → 1.7962`, beating Full Attention `1.7980` with `12.7×` less state), but `S3` stayed at chance (`15.0%`) because `lam([BAS]) = 0.9673` never reset across problems.
+- **v2.5 $\pi$-Angle Falsification:** [`acilar_v24.json`](../results/acilar_v24.json) showed 233/480 raw Givens angles already exceeded $|\pi|$ in failed `v2.4`, and `v25_ikilikapi_pi` degraded BPB (`2.0708` at step 1000) with chance `S3`.
+- **v2.6 Pure Within-Class `FinalStateLoss` Collapse:** [`v26_tutarli_015_1_t0.json`](../results/v26_tutarli_015_1_t0.json) (`BPB 1.7993`, `1..5h 100%`, `16..256h 13–18%`) vs [`v26_cevap_015_0_t0.json`](../results/v26_cevap_015_0_t0.json) (`BPB 1.7998`, `6h 92.5%` vs `79.2%`). CPU diagnostic proved `b[0].lie` cheated pure `within` by driving `lam(=) = 0.0070` (`dist(h, I_5) = 0.0042`, `between = 0.000000`) while parallel `W=8` attention layers solved `1..5` moves.
 
-| Model | 16 | 32 | 64 | 128 | 256 |
-|---|---:|---:|---:|---:|---:|
-| [Full attention](../results/lie_s5_saf_s5_t0.json) | 1.2 | 0.4 | 0.8 | 1.2 | 1.6 |
-| [DeltaProduct](../results/lie_s5_saf_s5_t0.json) | 0.4 | 2.7 | 0.8 | 0.4 | 0.8 |
-| [Earlier Lie branch](../results/lie_s5_saf_s5_t0.json) | 0.4 | 0.0 | 0.8 | 0.8 | 0.8 |
-| [Full-matrix Lie branch](../results/lie_s5_v21_hizli_t0.json) | 0.4 | 1.6 | 0.8 | 0.0 | 1.2 |
+### v2.7 Leave-One-Out `ProtoCE` — 3-Seed Verification & 2×3 Factorial Control (`V = 64,064`)
 
-## 3 · Mixed Turkish and S3 protocol
+| Run | State | BPB ↓ | `1..8h` | `16h` | `32h` | `64h` | `128h` | `256h` | Periodic 256 | TR Filler + 64h | JSON |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| `v27_duz_kontrol` | 524,288 | 1.7963 | 12–23 | 14.2 | 16.7 | 15.8 | 14.2 | 15.0 | — | — | [`v27_duz_kontrol_t0.json`](../results/v27_duz_kontrol_t0.json) |
+| `v27_duz_proto` | 524,288 | 1.7924 | 12–23 | 14.2 | 16.7 | 20.0 | 16.7 | 0.0 | — | — | [`v27_duz_proto_t0.json`](../results/v27_duz_proto_t0.json) |
+| `v27_dp_kontrol` | 40,960 | 1.8029 | 100→22 | 15.8 | 13.3 | 19.2 | 17.5 | 13.3 | — | — | [`v27_dp_kontrol_t0.json`](../results/v27_dp_kontrol_t0.json) |
+| `v27_dp_proto` (block) | 40,960 | 1.8040 | 100→16 | 16.7 | 19.2 | 17.5 | 15.0 | 10.8 | — | — | [`v27_dp_proto_t0.json`](../results/v27_dp_proto_t0.json) |
+| `v27_dp_proto_durum` (`qᵀS`) | 40,960 | 1.8049 | 100→86 | 51.7 | 35.0 | 30.0 | 31.7 | 23.3 | — | — | [`v27_dp_proto_durum_t0.json`](../results/v27_dp_proto_durum_t0.json) |
+| `v26_kontrol_0_0` (ÇINAR no ProtoCE) | 41,360 | 1.7970 | 100→33 | 25.0 | 12.5 | 16.7 | 20.8 | 11.7 | — | — | [`v26_kontrol_0_0_t0.json`](../results/v26_kontrol_0_0_t0.json) |
+| `v27_proto_015_05` (`aw=0.15`, s0) | 41,360 | 1.7999 | **100** | **100** | **100** | **100** | **100** | 97.5 | 80.23 | **100** (120/120) | [`v27_proto_015_05_t0.json`](../results/v27_proto_015_05_t0.json) |
+| **`v27_proto_000_05` (Seed 0)** | **41,360** | **1.8038** | **100** | **100** | **100** | **100** | **100** | **100** | **95.35** | **100** (120/120) | [`v27_proto_000_05_t0.json`](../results/v27_proto_000_05_t0.json) |
+| **`v27_proto_000_05` (Seed 1)** | **41,360** | **1.8022** | **100** | **100** | **100** | **100** | **100** | **100** | **82.95** | **100** (120/120) | [`v27_proto_000_05_t1.json`](../results/v27_proto_000_05_t1.json) |
+| **`v27_proto_000_05` (Seed 2)** | **41,360** | **1.8025** | **100** | **100** | **100** | **100** | **100** | **100** | **88.76** | **100** (120/120) | [`v27_proto_000_05_t2.json`](../results/v27_proto_000_05_t2.json) |
 
-- Intel Arc A770, width 256, four layers, 2,000 optimizer steps, sequence length 256, batch size eight. Six rows sample Turkish tokens and two pack synthetic exercises. Each exercise has a start symbol, 1–8 permutations, an equals sign, a single final-state label and an end symbol.
-- Next-token cross-entropy applies to the entire batch. No intermediate state labels occur in these S3 rows. We score exact top-1 prediction at the equals position over the full vocabulary. A random choice **restricted to six valid states** succeeds with probability 1/6.
-- Each final evaluation has 120 examples per length. Intermediate evaluations repeatedly reuse the first 60 examples at the shorter lengths. This is a development benchmark. Turkish BPB uses the first 160 windows of 256 targets from the web split, 40,960 targets in all. BPB equals total negative log likelihood in bits divided by total target bytes.
-- The historical vocabulary had 64,000 entries. In the local training array, the 15 IDs also used for S3 appeared 2,019 times among 50 million Turkish tokens. None occurred in the first 40,961 web IDs checked. The collision is a confound, not evidence of answer leakage.
-- v2.4 has 64,064 entries. IDs 64000–64015 are reserved for the symbolic task, with one unused slot. Gate variants share common initialization within this version. The random sequence labels for evaluation changed. The full-attention and hybrid scores in the [main table](../README.md#tr) were obtained under the earlier protocol.
+---
 
-### Earlier models
+## 3 · Official 4-Set Turkish Language Model + Zero-Backward Fast Memory (`cinar_v2_t0` vs `kokg_t0`)
 
-| Record | Web BPB | 64 moves | Seconds incl. evaluation | Historical counter |
-|---|---:|---:|---:|---:|
-| [Full attention](../results/lie_s5_lm_s3_t0.json) | 1.7980 | 15.8 | 225.8 | 524,288 |
-| [Hybrid DeltaProduct](../results/lie_s5_lm_s3_t0.json) | 1.8025 | 18.3 | 354.3 | 39,936 |
-| [v2](../results/lie_s5_lm_s3_t0.json) | 1.9164 | 50.8 | 491.8 | 44,192 |
-| [v2.1](../results/lie_s5_v21_hizli_t0.json) | 1.9808 | 72.5 | 486.4 | 44,432 |
-| [v2.2](../results/v22_tekkapi_adamw_t0.json) | 1.8139 | 75.8 | 422.5 | 44,432 |
+| Test Split (2 MB / 1.7 MB held-out) | `kokg_t0` Static | **`cinar_v2_t0` Static** | `kokg_t0` + Fast Mem | **`cinar_v2_t0` + Fast Mem** | JSON |
+|---|---:|---:|---:|---:|---|
+| `web` (`bpb` / `bpb_temiz`) | 1.2126 / 1.2209 | **1.2080 / 1.2162** | 1.1927 (−0.87%) | **1.1891** (−0.82%, `γ=0.75`) | [`cinar_v2_t0.json`](../results/cinar_v2_t0.json) |
+| `wiki` (`bpb` / `bpb_temiz`) | 1.2453 / 1.2625 | **1.2420 / 1.2592** | 1.2373 (−0.92%) | **1.2345** (−0.88%) | [`hizli_cinar_v2_t0.json`](../results/hizli_cinar_v2_t0.json) |
+| `haber` (`bpb` / `bpb_temiz`) | 1.5118 / 1.5118 | **1.5116 / 1.5116** | 1.3606 (−1.42%) | **1.3602** (−1.43%) | [`kokg_t0.json`](../results/kokg_t0.json) |
+| `bozuk` (`bpb` / `bpb_temiz`) | 2.1203 / 2.1204 | **2.1183 / 2.1184** | 2.0880 (−1.29%) | **2.0855** (−1.30%) | [`hizli_kokg_t0.json`](../results/hizli_kokg_t0.json) |
+| Inference Memory (`T=256 / 1024`) | 589,824 / 2,359,296 | **62,424 / 62,424 (O(1))** | 9.5×–37.8× smaller | Vowel harmony `99.60%` · Suffix order **`99.88%`** | |
 
-The v2.2 run changed normalization, initialization, optimizer assignments, training windows and gating. Its BPB improvement cannot be assigned solely to AdamW. The 64-move difference from v2.1 is four more correct answers. The v2.1 JSON was recovered from an archived copy after its working filename was reused. Earlier historical code revisions are incomplete.
+---
 
-### v2.3 partial observation
+## 4 · 120-State $S_5$ ($\mathsf{NC}^1$-Complete, Zero Intermediate Labels, Chance = `0.83%`)
 
-The project log records a projection-Muon dual-gate run at step 2,000 with intermediate BPB 1.8601 and roughly 20% S3. A device mask error interrupted final evaluation. No final JSON was available, so this point is excluded from rankings. The [runner](../sinav_v23_ablasyon.py) now collects the mask statistics on CPU.
-
-### v2.4 controlled dual-gate settings
-
-| Initialization | BPB | S3 ×8 | ×16 | ×32 | ×64 | ×128 | ×256 | Seconds |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| [−3.0](../results/v24_adamw_ikilikapi_t0.json) | 1.7962 | 15.0 | 15.8 | 22.5 | 13.3 | 11.7 | 15.8 | 420.3 |
-| [−1.5](../results/v24_adamw_ikilikapi_b15_t0.json) | 1.7988 | 16.7 | 15.8 | 19.2 | 15.8 | 15.8 | 12.5 | 428.6 |
-
-| Bias | Text · output / memory | S3 · output / memory | Equals sign · output / memory |
-|---|---|---|---|
-| −3.0 | 0.1311 / 0.0949 | 0.1755 / 0.1471 | 0.1350 / 0.1027 |
-| −1.5 | 0.2601 / 0.2224 | 0.2705 / 0.2331 | 0.2240 / 0.1900 |
-
-These descriptive averages use the first text batch and the first 32 S3 examples at length 16. The whole-sequence statistic includes the answer position. The equals-sign statistic is taken before the answer. Neither average measures causal importance.
-
-## 4 · Verification and remaining questions
-
-The [CPU evaluator](../evaluate_s3.py) omits the answer token completely. The original and fresh trials are recorded for [bias −3](../results/cpu_check_double_gate.json) and [bias −1.5](../results/cpu_check_double_gate_b15.json). At 64 moves both variants scored 85/512 (16.6%) on the same fresh examples. Each replay uses one previously trained checkpoint. A separate training replica would be needed to quantify seed variance.
-
-The original integration log also reports 20,911 morphology groups over 64,000 entries, within-group normalization error up to 7.77e−16, zero observed changes before a future-token perturbation and maximum relative CPU/XPU gradient difference of 3.76e−6. These are historical local checks requiring external tables. They were not rerun as part of the portable test suite.
-
-Next tests should hold the token split and evaluation sample fixed while varying gate count, optimizer and initialization, then repeat with independent training seeds. Natural-language updates, exceptions and misleading context remain untested. No measured total VRAM, speedup, general reasoning or priority claim follows from these results.
+| Run | Protocol | `16h` | `32h` | `64h` | `128h` | `256h` | `512h` | `1024h` | `1024h` Parity | JSON |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| `duz_gen5` | Transformer + `ProtoCE` (`gen5`, `L≤16`) | 94.58 | 0.83 | 0.42 | 0.42 | 0.42 | 0.42 | 0.83 | 57.92 | [`s5_duz_gen5_t0.json`](../results/s5_duz_gen5_t0.json) |
+| **`cinar_gen5`** | ÇINAR `SO(5)` + `ProtoCE` (`gen5`, `L≤16`) | **100.0** | **91.67** | **52.50** | **15.00** | 2.92 | 1.25 | 2.08 | **97.08** | [`s5_cinar_gen5_t0.json`](../results/s5_cinar_gen5_t0.json) |
+| **`dp_gen5`** | DeltaProduct + `ProtoCE` (`gen5`, `L≤16`) | **100.0** | **100.0** | **99.58** | **93.75** | **83.33** | **55.42** | 15.42 | 53.33 | [`s5_dp_gen5_t0.json`](../results/s5_dp_gen5_t0.json) |
+| **`cinar_tam120_L2`** | ÇINAR `SO(5)` (`120×120`, **`L≤2` only!**) | 42.08 *(pk 50.8)* | 16.25 | 7.50 | 3.33 | 4.17 | 1.67 | 3.75 | 59.17 | [`s5_cinar_tam120_L2_t0.json`](../results/s5_cinar_tam120_L2_t0.json) |

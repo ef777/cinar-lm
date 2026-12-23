@@ -1,4 +1,15 @@
-"""Exploratory gate and optimizer variants. This is a partial factorial design."""
+"""ÇINAR-v2.3 Bağımsız Faktöriyel Ablasyon: İkili Kapı (cik_kapi + hipo_kapi) vs Muon vs AdamW.
+
+Denetimdeki 4 kritik soruyu temizce ayırır:
+1) Her iki LieTarama çıkışı (cik_lie VE durum_ek -> hipo) bağımsız içerik-duyarlı kapılarla kontrol edilir.
+   CPU birim testi: iki kapı da sıfırken hem cik hem durum_ek gradyanı == 0.000000 doğrulanır!
+2) 3 bağımsız kol (her biri AYRI JSON dosyasına kaydedilir, eski sonuçların üstüne ASLA yazmaz):
+   - v23_adamw_kapisiz      : Tüm LieTarama ağırlıkları AdamW, kapılar KAPALI -> saf AdamW etkisi
+   - v23_tam_muon_ikilikapi : Tüm 2B LieTarama ağırlıkları Muon, İKİLİ KAPI AÇIK -> saf İkili Kapı etkisi
+   - v23_proj_muon_ikilikapi: lie.proj Muon'da (hızlı SO(5) öğrenimi) + çıkışlar AdamW + İKİLİ KAPI AÇIK (hedef altın ayar!)
+3) Türkçe tokenlar vs S3 tokenları (tüm S3 dizisi ve yalnız '=' cevap konumu) için
+   cik_kapi ve hipo_kapi ortalama açıklıkları ayrı ayrı raporlanır!
+"""
 import argparse
 import itertools
 import json
@@ -156,10 +167,10 @@ def s3_yigini(adet, r, T=256, uz=8):
     return torch.tensor(X, dtype=torch.long)
 
 
-def kos_kol(kol_ad, ikili_kapi, muon_kipi, adim=2000, tohum=0, cihaz="cpu"):
+def kos_kol(kol_ad, ikili_kapi, muon_kipi, adim=2000, tohum=0, cihaz="xpu"):
     """muon_kipi: 'yok' (tüm Lie AdamW) | 'proj' (yalnız lie.proj Muon) | 'hepsi' (tüm 2B Lie Muon)."""
     dev = torch.device(cihaz)
-    with np.load(os.environ.get("CINAR_DATA", os.path.join(CINAR_DIR, "data", "dusun_veri.npz"))) as z:
+    with np.load(r"E:\code\dusun\veri\dusun_veri.npz") as z:
         D, web, pb = z["egitim"], z["web"].astype(np.int64), z["bayt"].astype(np.int64)
     torch.manual_seed(tohum)
     rr = random.Random(tohum)
@@ -278,7 +289,7 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--kol", default="hepsi", choices=["hepsi", "proj_muon_ikilikapi", "tam_muon_ikilikapi", "adamw_kapisiz"])
     ap.add_argument("--tohum", type=int, default=0)
-    ap.add_argument("--cihaz", default="cpu")
+    ap.add_argument("--cihaz", default="xpu")
     args = ap.parse_args()
 
     test_sifir_kapi_cpu()

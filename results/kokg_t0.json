@@ -1,0 +1,76 @@
+{
+  "ad": "kokg_t0",
+  "ayar": {
+    "ad": "kokg_t0",
+    "omurga": "duz",
+    "sayim": 1,
+    "d": 192,
+    "n": 6,
+    "bas": 4,
+    "T": 256,
+    "B": 16,
+    "adim": 1500,
+    "lr": 0.002,
+    "muon": 0.015,
+    "tohum": 0,
+    "K": 8,
+    "onb": 4,
+    "gecmis": 1024,
+    "f3": 1,
+    "gor": 7,
+    "gor_onb": 1,
+    "yardim": 1.0,
+    "morfo_onb": 0,
+    "surpriz": 0,
+    "swax": "4,8,16,32",
+    "w_dusur": 0.15,
+    "katla": 0,
+    "tutumlu": 0.02,
+    "mtp": 0.0,
+    "cihaz": "xpu",
+    "uretici": 4,
+    "isp": 4,
+    "olc_her": 500,
+    "test_bayt": 2000000,
+    "kaydet": 1
+  },
+  "parametre": 20277007,
+  "govde": 2856321,
+  "hafiza_durumu": 0,
+  "katla_aktif_oran": 0.0,
+  "dk": 7.17,
+  "egri": [
+    [
+      500,
+      2048000,
+      1.32293,
+      2.46
+    ],
+    [
+      1000,
+      4096000,
+      1.28558,
+      4.81
+    ],
+    [
+      1500,
+      6144000,
+      1.25041,
+      7.17
+    ]
+  ],
+  "bpb": {
+    "web": 1.2126,
+    "wiki": 1.2453,
+    "haber": 1.5118,
+    "bozuk": 2.1203
+  },
+  "bpb_temiz": {
+    "web": 1.2209,
+    "wiki": 1.2625,
+    "haber": 1.5118,
+    "bozuk": 2.1204
+  },
+  "uyum": 99.74,
+  "ek_sirasi": 99.83
+}

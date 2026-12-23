@@ -1,5 +1,12 @@
-"""v1 experiments. S3 and MQAR train separate models. The language/carry
-experiment requires a token corpus. See docs/EXPERIMENTS.md."""
+"""ÇINAR Algoritmik Genelleme ve Pencere Kararlılığı Sınavları (5 Eksenin Algoritmik 3 Ekseni):
+
+1) --mod s3      : Değişmeli olmayan S3 permütasyon durum takibi (eğitim <=16, sınav 16/32/64/128).
+                   DÜŞÜN Bulgu 30'da saf Hipokamp burada çökmüştü (%27-48), ÇINAR Korteks+Hipokamp test edilir.
+2) --mod mqar    : Çoklu anahtar-değer olgusal hatırlama (V=2048, T=256, KV=64).
+                   DÜŞÜN Bulgu 30'da yoğun DeltaProduct burada saf Hipokamp'ın gerisinde kalmıştı.
+3) --mod dil_elde: Türkçe Dil Modeli (BPB) + 8->64/128/256/400 basamak ZOR uzun elde zinciri +
+                   Farklı test pencerelerinde (W=4, 8, 32, 64, 256) kararlılık (DÜŞÜN Bulgu 32 çözümü!).
+"""
 import argparse
 import json
 import math
@@ -107,7 +114,7 @@ def s3_veri(n, uz, g):
     return e + 1, y + 8
 
 
-def kos_s3(kol, adim=3000, tohum=0, cihaz="cpu"):
+def kos_s3(kol, adim=3000, tohum=0, cihaz="xpu"):
     dev = torch.device(cihaz)
     torch.manual_seed(tohum)
     # Saf hafıza katmanları karşılaştırması (mqar/s3.py standardı: L=2, d=128, eğitim <=16)
@@ -153,7 +160,7 @@ def mqar_veri(n, g, V=2048, T=256, kv=64):
     return x, y
 
 
-def kos_mqar(kol, adim=2500, tohum=0, cihaz="cpu"):
+def kos_mqar(kol, adim=2500, tohum=0, cihaz="xpu"):
     dev = torch.device(cihaz)
     torch.manual_seed(tohum)
     m_kol = "cinar_saf_hafiza" if kol == "cinar" else kol
@@ -239,9 +246,9 @@ def elde_sinavi(M, n, dev, adet=100):
     return round(100.0 * dogru / adet, 1)
 
 
-def kos_dil_elde(kol, adim=1500, tohum=0, cihaz="cpu"):
+def kos_dil_elde(kol, adim=1500, tohum=0, cihaz="xpu"):
     dev = torch.device(cihaz)
-    with np.load(os.environ.get("CINAR_DATA", os.path.join(CINAR_DIR, "data", "dusun_veri.npz"))) as z:
+    with np.load(r"E:\code\dusun\veri\dusun_veri.npz") as z:
         D, web, pb = z["egitim"], z["web"].astype(np.int64), z["bayt"].astype(np.int64)
     torch.manual_seed(tohum)
     rr = random.Random(tohum)
@@ -298,7 +305,7 @@ def kos_dil_elde(kol, adim=1500, tohum=0, cihaz="cpu"):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--mod", required=True, choices=["s3", "mqar", "dil_elde", "hepsi"])
-    ap.add_argument("--cihaz", default="cpu")
+    ap.add_argument("--cihaz", default="xpu")
     ap.add_argument("--tohum", type=int, default=0)
     args = ap.parse_args()
     if args.cihaz == "xpu":

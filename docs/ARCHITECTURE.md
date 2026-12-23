@@ -8,7 +8,7 @@ Bir hamlenin gömmesi önce normalleştirilir. Model bu vektörden her biri beş
 
 İki kapı farklı işleri yönetir. Birincisi dönme bilgisinin ne kadarını bloğun çıktısına ekleyeceğini, ikincisi ne kadarını hafıza bloğuna göndereceğini belirler. Her biri token ve kanal başına bir katsayı üretir. Taşıma kapısı λ bunlardan ayrıdır. O, geçmiş durumun ne kadarının korunacağını belirler.
 
-## v2.4 forward pass
+## v2.7 forward pass
 
 ```mermaid
 flowchart TD
@@ -29,7 +29,7 @@ flowchart TD
     B --> W[Local causal attention and feed-forward block]
 ```
 
-Two such pairs make four layers. The experiments use width 256, four attention heads, tied input and output weights and a final RMS normalization. [CinarV24Model](../sinav_v24_kesin.py) dispatches the full-attention, hybrid DeltaProduct and ÇINAR branches.
+Two such pairs make four layers. The experiments use width 256, four attention heads, tied input and output weights and a final RMS normalization. [CinarS3Model](../s3_model.py) dispatches the full-attention, hybrid DeltaProduct and ÇINAR branches.
 
 ### 1. Rotation and reset
 
@@ -67,13 +67,20 @@ An absent gate multiplies its path by one. In the single-gate setting only the s
 | v2.1 | Full matrix readout and changed normalization | Historical metrics only |
 | v2.2 | One content gate, ungated memory injection, AdamW on Lie parameters | Legacy token IDs |
 | v2.3 | Second gate and optimizer variants | Exploratory runner |
-| v2.4 | Disjoint IDs and matched initialization across gate variants | Primary implementation |
+| v2.6 | Disjoint IDs, two gates, optional answer and within-class loss | Three control runs |
+| v2.7 | Leave-one-out prototype loss on the first rotation block | Current training protocol |
 
 In v1 the bridge influences the **query**. It does not explicitly overwrite the dense state with a corrected value. The matrix coupling in v2 is a different mechanism. The names “cortex” and “hippocampus” are informal labels for modules.
 
-### 5. Counting state
+### 5. Training with ProtoCE
 
-For sequence length 256, the full-attention KV estimate is $4 \times 2 \times 256 \times 256 = 524288$ scalar entries. For dual-gate ÇINAR the v2.4 counter gives
+At each valid equals sign, the first rotation block exposes a 200-dimensional vector. For class k, the prototype is the mean of its states in the current batch. Remove the query itself when computing its own prototype. Classes with fewer than two examples and queries belonging to them are excluded. The logit is the negative mean squared distance divided by 0.04.
+
+The [runner](../sinav_v27_proto.py) adds 0.5 times prototype cross-entropy to next-token loss, plus an optional 0.15 times final-answer cross-entropy. It removes the training hook before the final evaluation. Identical states give a loss of ln(6) when all classes qualify. At exact collapse the distance gradients can vanish, so separation must be checked empirically.
+
+### 6. Counting state
+
+For sequence length 256, the full-attention KV estimate is $4 \times 2 \times 256 \times 256 = 524288$ scalar entries. For dual-gate ÇINAR the v2.7 counter gives
 
 | Component | Entries |
 |---|---:|

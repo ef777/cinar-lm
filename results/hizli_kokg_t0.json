@@ -1,0 +1,50 @@
+{
+  "ad": "kokg_t0",
+  "setler": {
+    "web": {
+      "duragan_bpb": 1.2032,
+      "hizli_delta_bpb": 1.1927,
+      "kazanc_yuzde": -0.87,
+      "secilen_ayar": {
+        "theta": 15.0,
+        "gamma": 0.0,
+        "belge_ici": true,
+        "lam": 0.08
+      }
+    },
+    "wiki": {
+      "duragan_bpb": 1.2488,
+      "hizli_delta_bpb": 1.2373,
+      "kazanc_yuzde": -0.92,
+      "secilen_ayar": {
+        "theta": 15.0,
+        "gamma": 0.0,
+        "belge_ici": true,
+        "lam": 0.08
+      }
+    },
+    "haber": {
+      "duragan_bpb": 1.3802,
+      "hizli_delta_bpb": 1.3606,
+      "kazanc_yuzde": -1.42,
+      "secilen_ayar": {
+        "theta": 15.0,
+        "gamma": 0.0,
+        "belge_ici": false,
+        "lam": 0.12
+      }
+    },
+    "bozuk": {
+      "duragan_bpb": 2.1152,
+      "hizli_delta_bpb": 2.088,
+      "kazanc_yuzde": -1.29,
+      "secilen_ayar": {
+        "theta": 15.0,
+        "gamma": 0.0,
+        "belge_ici": false,
+        "lam": 0.12
+      }
+    }
+  },
+  "sure_sn": 429.1
+}

@@ -12,17 +12,17 @@ import numpy as np
 import torch
 
 CINAR_DIR = os.path.dirname(os.path.abspath(__file__))
-KOK_DIR = os.environ.get("CINAR_KOK", os.path.join(CINAR_DIR, "extras"))
-CIKTI_DIR = os.environ.get("CINAR_OUTPUT", os.path.join(CINAR_DIR, "checkpoints"))
-sys.path[:0] = [CINAR_DIR, KOK_DIR, os.environ.get("CINAR_EKIN", os.path.join(CINAR_DIR, "extras", "tok"))]
+KOK_DIR = r"C:\Users\efe\kok"
+CIKTI_DIR = r"E:\cinar_cikti"
+sys.path[:0] = [CINAR_DIR, KOK_DIR, r"E:\code\turkce_llm\tok"]
 
 from hizli_bellek import yukle  # noqa: E402
 
 
 @torch.no_grad()
-def uret(model_ad, istem, adet=120, sicaklik=0.8, top_p=0.9, kopya_sonum=0.6, cihaz="cpu"):
+def uret(model_ad, istem, adet=120, sicaklik=0.8, top_p=0.9, kopya_sonum=0.6, tekrar_cezasi=1.18, cihaz="cpu"):
     from ekintok import Tokenizer
-    tok = Tokenizer(os.path.join(os.environ.get("CINAR_EKIN", os.path.join(CINAR_DIR, "extras", "tok")), "t4", "a8b.ekt"))
+    tok = Tokenizer(r"E:\code\turkce_llm\tok\t4\a8b.ekt")
     A, sis, m = yukle(model_ad, cihaz=cihaz)
     dev = torch.device(A.cihaz)
     W = m.W()
@@ -80,7 +80,15 @@ def uret(model_ad, istem, adet=120, sicaklik=0.8, top_p=0.9, kopya_sonum=0.6, ci
             p_top[0] = 0.0
             p_top = p_top / p_top.sum()
 
-        # Top-p (çekirdek) örnekleme
+        # Top-p (çekirdek) örnekleme + sıklık tabanlı tekrar cezası (son 64 parça)
+        if tekrar_cezasi > 1.0 and len(ids) > 1:
+            say = {}
+            for tid in ids[-64:]:
+                if 0 < tid < len(p_top):
+                    say[tid] = say.get(tid, 0) + 1
+            for tid, c in say.items():
+                p_top[tid] /= (tekrar_cezasi ** c)
+            p_top = p_top / max(1e-12, p_top.sum())
         sirali = np.argsort(-p_top)
         kum = np.cumsum(p_top[sirali])
         kes = max(1, int(np.searchsorted(kum, top_p)) + 1)
@@ -98,6 +106,7 @@ if __name__ == "__main__":
     ap.add_argument("model_ad")
     ap.add_argument("--istem", default="Türkiye'de yapay zeka ve dil modelleri üzerine yapılan yeni araştırmalar")
     ap.add_argument("--adet", type=int, default=100)
+    ap.add_argument("--tekrar_cezasi", type=float, default=1.18)
     ap.add_argument("--cihaz", default="cpu")
     args = ap.parse_args()
-    print(uret(args.model_ad, args.istem, adet=args.adet, cihaz=args.cihaz), flush=True)
+    print(uret(args.model_ad, args.istem, adet=args.adet, tekrar_cezasi=args.tekrar_cezasi, cihaz=args.cihaz), flush=True)

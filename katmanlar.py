@@ -1,4 +1,4 @@
-"""ÇINAR Sinir Gövdesi — DÜŞÜN + 3 Yeni Nitelik (XPU ve CPU).
+"""ÇINAR Sinir Gövdesi — DÜŞÜN + 3 Yeni Nitelik (XPU & CPU tam uyumlu).
 
 Bileşenler:
 1) Norm & Muon: Newton-Schulz dikleştirmeli Muon + RMSNorm.
@@ -13,7 +13,7 @@ Bileşenler:
 4) KademeliDikkatBlok (Nitelik 2b):
    - Kafalar farklı pencere boylarına bölünür: Kafa 0 sabit W=4 (algoritmik darboğaz),
      Kafa 1 W=8, diğer kafalar SWAX rastgele pencere + %15 Pencere Düşürme (tüm kafalar W=4).
-   - Elle yazılmış RoPE + nedensel maske (elle hesaplanan dikkat skorları).
+   - Elle yazılmış RoPE + nedensel maske (XPU SDPA geri-yayılım hatasından %100 muaf).
 5) BelirsizlikKatlaBlok (Nitelik 3a):
    - Gövde ortasında paylaşımlı O(log d) üssel-bakışlı (2^r) içsel katlama çekirdeği.
    - Yalnız bağlam belirsizliği / sürprizi yüksek konumlarda (g_{t,r} -> 1) devreye girer;
@@ -114,7 +114,7 @@ def delta_parcali(q, k, v, be, CH=64):
 
 
 class NedenselKonv(nn.Module):
-    """Kısa nedensel derinlik-ayrık 1B evrişim (k=3): saf bitişik kaydırma-çarpma (gruplu evrişime alternatif)."""
+    """Kısa nedensel derinlik-ayrık 1B evrişim (k=3): saf bitişik kaydırma-çarpma (oneDNN grup-konv XPU hatasından muaf)."""
     def __init__(self, c):
         super().__init__()
         std = (1.0 / 3.0) ** 0.5

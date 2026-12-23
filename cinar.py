@@ -22,9 +22,9 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 CINAR_DIR = os.path.dirname(os.path.abspath(__file__))
-KOK_DIR = os.environ.get("CINAR_KOK", os.path.join(CINAR_DIR, "extras"))
+KOK_DIR = r"C:\Users\efe\kok"
 VERI_DIR = os.path.join(KOK_DIR, "veri")
-CIKTI_DIR = os.environ.get("CINAR_OUTPUT", os.path.join(CINAR_DIR, "checkpoints"))
+CIKTI_DIR = r"E:\cinar_cikti"
 sys.path[:0] = [CINAR_DIR, KOK_DIR]
 
 from morfo import MorfoHarita, morfo_onbellek  # noqa: E402
@@ -97,7 +97,7 @@ def arg_kur():
     ap.add_argument("--tutumlu", type=float, default=0.02, help="Nitelik 3a: kolay konumlarda katlama atlama (System 1) cezası")
     ap.add_argument("--mtp", type=float, default=0.0, help="Eğitime özel t+2 ileri-bakış yardımcı kaybı (çıkarımda 0 maliyet)")
     # Sistem & Ölçüm:
-    ap.add_argument("--cihaz", default="cpu", choices=["cpu", "xpu"])
+    ap.add_argument("--cihaz", default="xpu", choices=["cpu", "xpu"])
     ap.add_argument("--uretici", type=int, default=4)
     ap.add_argument("--is", dest="isp", type=int, default=4)
     ap.add_argument("--olc_her", type=int, default=500)
@@ -184,7 +184,7 @@ class CinarSistem:
             self.wb_idx = self.K                                 # Witten-Bell her zaman geçerli uzman indeksi
             if A.gor > 0:
                 from devam import Devam
-                self.dvm = Devam(A.gor, yol=os.path.join(VERI_DIR, "dv"))
+                self.dvm = Devam(A.gor)
             else:
                 self.dvm = None
         else:
@@ -469,10 +469,10 @@ def egit_ve_olc(A):
     yaz(f"== ÇINAR: {A.ad} | omurga={A.omurga} d={A.d} n={A.n} morfo_onb={A.morfo_onb} surpriz={A.surpriz} katla={A.katla}")
     yaz(f"Parametre: toplam {toplam_p / 1e6:.2f}M | gövde {govde_p / 1e6:.2f}M | sabit hafıza durumu {haf_durum:,} float")
 
-    # lie.proj (Givens açı üreticisi) Muon'da hızlı öğrenir; çıkış/kapı ağırlıkları (lie.cik, cik_kapi, durum_ek, hipo_kapi) AdamW'de temiz kalır
+    # Tüm LieTarama, durum_ek ve ikili kapı ağırlıkları AdamW'de temiz kalır (v2.4/v2.7 en iyi BPB bulgusu)
     mu_p = [p for n, p in m.named_parameters()
             if A.muon > 0 and n.startswith(("b.", "katla.")) and p.ndim == 2
-            and not any(k in n for k in ("lie.cik", "cik_kapi", "durum_ek", "hipo_kapi"))]
+            and not any(k in n for k in (".lie.", "cik_kapi", "durum_ek", "hipo_kapi"))]
     mu_ids = {id(p) for p in mu_p}
     ad_p = [p for p in m.parameters() if id(p) not in mu_ids]
     opts = [torch.optim.AdamW(ad_p, lr=A.lr, betas=(0.9, 0.98), weight_decay=0.0)]

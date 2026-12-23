@@ -18,16 +18,16 @@ import numpy as np
 import torch
 
 CINAR_DIR = os.path.dirname(os.path.abspath(__file__))
-KOK_DIR = os.environ.get("CINAR_KOK", os.path.join(CINAR_DIR, "extras"))
+KOK_DIR = r"C:\Users\efe\kok"
 VERI_DIR = os.path.join(KOK_DIR, "veri")
-CIKTI_DIR = os.environ.get("CINAR_OUTPUT", os.path.join(CINAR_DIR, "checkpoints"))
+CIKTI_DIR = r"E:\cinar_cikti"
 sys.path[:0] = [CINAR_DIR, KOK_DIR]
 
 from cinar import arg_kur, CinarSistem, CinarModel, tens_cevir  # noqa: E402
 
 
-def yukle(model_ad, cihaz="cpu"):
-    ck = torch.load(os.path.join(CIKTI_DIR, f"{model_ad}.pt"), map_location="cpu", weights_only=True)
+def yukle(model_ad, cihaz="xpu"):
+    ck = torch.load(os.path.join(CIKTI_DIR, f"{model_ad}.pt"), map_location="cpu", weights_only=False)
     ayar_dict = ck["ayar"]
     A = arg_kur().parse_args([model_ad])
     for k, v in ayar_dict.items():
@@ -104,7 +104,7 @@ def delta_hizli_olasilik(ids, Z, pk, theta=20.0, gamma=1.0, tau=1024.0, ayni_bel
     return p_oc, var
 
 
-def degerlendir(model_ad, cihaz="cpu", sinir_bayt=2_000_000, ayar_bayt=300_000):
+def degerlendir(model_ad, cihaz="xpu", sinir_bayt=2_000_000, ayar_bayt=300_000):
     t0 = time.time()
     A, sis, m = yukle(model_ad, cihaz=cihaz)
     sonuc = {"ad": model_ad, "setler": {}}
@@ -161,6 +161,6 @@ def degerlendir(model_ad, cihaz="cpu", sinir_bayt=2_000_000, ayar_bayt=300_000):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("model_ad")
-    ap.add_argument("--cihaz", default="cpu")
+    ap.add_argument("--cihaz", default="xpu")
     args = ap.parse_args()
     degerlendir(args.model_ad, cihaz=args.cihaz)

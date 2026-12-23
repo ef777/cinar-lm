@@ -1,4 +1,4 @@
-"""Create an alternative byte-level corpus for the v2.4 runner."""
+"""Create an alternative byte-level corpus for the v2.7 runner."""
 import argparse
 from pathlib import Path
 import numpy as np

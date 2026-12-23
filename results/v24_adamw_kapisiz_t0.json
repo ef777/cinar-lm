@@ -1,0 +1,32 @@
+{
+  "ad": "v24_adamw_kapisiz",
+  "omurga": "cinar",
+  "kapi_kipi": "yok",
+  "muon_kipi": "yok",
+  "tohum": 0,
+  "V": 64064,
+  "bellek": 41360,
+  "bpb": 1.8195,
+  "s3": {
+    "8": 12.5,
+    "16": 16.7,
+    "32": 10.8,
+    "64": 15.0,
+    "128": 17.5,
+    "256": 20.8
+  },
+  "kapi_turkce": {
+    "cik_kapi_ort": null,
+    "hipo_kapi_ort": null,
+    "cik_katmanlar": [],
+    "hipo_katmanlar": []
+  },
+  "kapi_s3_16": {
+    "s3_tum_cik_kapi": null,
+    "s3_tum_hipo_kapi": null,
+    "s3_esit_cik_kapi": null,
+    "s3_esit_hipo_kapi": null
+  },
+  "pt_yol": "E:\\cinar_cikti\\v24_adamw_kapisiz_t0.pt",
+  "sure_sn": 493.2
+}

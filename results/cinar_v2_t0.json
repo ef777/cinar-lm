@@ -1,0 +1,76 @@
+{
+  "ad": "cinar_v2_t0",
+  "ayar": {
+    "ad": "cinar_v2_t0",
+    "omurga": "cinar_v2",
+    "sayim": 1,
+    "d": 192,
+    "n": 6,
+    "bas": 4,
+    "T": 256,
+    "B": 16,
+    "adim": 1500,
+    "lr": 0.002,
+    "muon": 0.015,
+    "tohum": 0,
+    "K": 8,
+    "onb": 4,
+    "gecmis": 1024,
+    "f3": 1,
+    "gor": 7,
+    "gor_onb": 1,
+    "yardim": 1.0,
+    "morfo_onb": 3,
+    "surpriz": 1,
+    "swax": "4,8,16,32",
+    "w_dusur": 0.15,
+    "katla": 0,
+    "tutumlu": 0.02,
+    "mtp": 0.0,
+    "cihaz": "xpu",
+    "uretici": 4,
+    "isp": 4,
+    "olc_her": 500,
+    "test_bayt": 2000000,
+    "kaydet": 1
+  },
+  "parametre": 21408414,
+  "govde": 3468993,
+  "hafiza_durumu": 49752,
+  "katla_aktif_oran": 0.0,
+  "dk": 11.15,
+  "egri": [
+    [
+      500,
+      2048000,
+      1.31314,
+      3.92
+    ],
+    [
+      1000,
+      4096000,
+      1.28128,
+      7.59
+    ],
+    [
+      1500,
+      6144000,
+      1.24485,
+      11.14
+    ]
+  ],
+  "bpb": {
+    "web": 1.208,
+    "wiki": 1.242,
+    "haber": 1.5116,
+    "bozuk": 2.1183
+  },
+  "bpb_temiz": {
+    "web": 1.2162,
+    "wiki": 1.2592,
+    "haber": 1.5116,
+    "bozuk": 2.1184
+  },
+  "uyum": 99.6,
+  "ek_sirasi": 99.88
+}

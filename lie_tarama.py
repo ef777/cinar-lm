@@ -1,7 +1,18 @@
-"""Givens rotations in SO(5) with a parallel affine prefix scan.
+"""ÇINAR-v2/v3 — Nitelik 4: Tam-Matris Blok-SO(5) Givens Paralel Grup Taraması (LieTaramaM).
 
-Each of hg blocks stores a 5 x 5 matrix. When reset is enabled the
-transition is lambda * Q and the state itself need not be orthogonal."""
+Neden Tam-Matris (5x5 = 25 float/blok) şarttır?
+- Tek vektör durumu s_t = P_t e_0 in R^5, S_5 grubunda (120 durum) e_0'ı sabitleyen S_4 alt-grubunu
+  (24 elemanı) birbirinden ayıramaz -> 120 durum 5 duruma çöker!
+- Oysa paralel taramanın ZATEN hesapladığı TAM 5x5 dik matris P_t = Q_t ... Q_0 in SO(5):
+  1) S_3 (6 durum), S_4 (24 durum) ve Barrington Teoremi gereği NC^1-tam S_5 (120 durum) gruplarının
+     TAMAMINI 1'e-1, çökmesiz, dik mesafe >= sqrt(2) ile temsil eder!
+  2) Her adımda tam-matris afin güncellemesi:
+       P_t = lam_t * Q_t @ P_{t-1} + (1 - lam_t) * I_5,   P_{-1} = I_5
+     - lam_t -> 1 iken: saf norm-koruyan tam dik matris çarpımı P_t = Q_t P_{t-1} (tüm tekil değerler = 1.000000!).
+     - lam_t -> 0 iken ([BAS] / belge başı): grubun birim elemanı I_5'e tertemiz sıfırlama!
+  3) O(log2 T) paralel önek taraması: (M_2, C_2) o (M_1, C_1) = (M_2 M_1, M_2 C_1 + C_2).
+  4) Çıkarım durumu = hg * 25 float (hg=8 için yalnız 200 float/katman — DeltaProduct'tan 82x, Transformer'dan 655x küçük!).
+"""
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
@@ -101,12 +112,13 @@ def givens_so5_kur(aci):
 class LieTarama(nn.Module):
     """Tam-Matris Blok-SO(5) Paralel Grup Durum Takip Modülü (P_t in R^{5x5}, 25 float/blok!)."""
 
-    def __init__(self, d, hg=8, reset_kapisi=True, cikis_kapisi=True):
+    def __init__(self, d, hg=8, reset_kapisi=True, cikis_kapisi=True, aci_olcek=1.0):
         super().__init__()
         self.hg = hg
         self.m = 5
         self.reset_kapisi = reset_kapisi
         self.cikis_kapisi = cikis_kapisi
+        self.aci_olcek = float(aci_olcek)
         self.blok_kanal = 10 + (1 if reset_kapisi else 0)
         self.proj = nn.Linear(d, hg * self.blok_kanal, bias=True)
         with torch.no_grad():
@@ -133,7 +145,7 @@ class LieTarama(nn.Module):
         B, L, _ = x.shape
         hg = self.hg
         p = self.proj(x).view(B, L, hg, self.blok_kanal).transpose(1, 2).float()
-        Q = givens_so5_kur(p[..., :10])                              # (B, hg, L, 5, 5)
+        Q = givens_so5_kur(self.aci_olcek * p[..., :10])              # (B, hg, L, 5, 5)
         I5 = torch.eye(5, device=x.device, dtype=torch.float32).view(1, 1, 1, 5, 5)
         if self.reset_kapisi:
             lam = torch.sigmoid(p[..., 10:11]).unsqueeze(-1)         # (B, hg, L, 1, 1)
@@ -187,7 +199,7 @@ def kendi_test():
     g_son = float(x2.grad[:, -1, :].norm())
     print(f"Saf SO(5) T=256 t=0 gradyan: {g0:.4f} vs t=255: {g_son:.4f} (oran={g0/g_son:.3f} — ~1.0 olmalı!)")
     assert g0 / g_son > 0.5, f"Gradyan zayıf: {g0}/{g_son}"
-    print(">> Tam-Matris LieTarama (Q_t in SO(5), 25 float/blok) tüm testleri GEÇTİ!")
+    print(">> Tam-Matris LieTarama (P_t in SO(5), 25 float/blok) tüm testleri GEÇTİ!")
 
 
 if __name__ == "__main__":

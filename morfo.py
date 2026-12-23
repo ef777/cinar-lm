@@ -16,14 +16,14 @@
 import os
 import numpy as np
 
-KOK_VERI = os.path.join(os.environ.get("CINAR_KOK", os.path.join(os.path.dirname(os.path.abspath(__file__)), "extras")), "veri")
+KOK_VERI = r"C:\Users\efe\kok\veri"
 
 
 class MorfoHarita:
     """EKİN F3 tablosundan ayrık kök sınıfları ve sınıf-içi tam normalleşmiş q(v | stem(v)) dağılımı."""
 
     def __init__(self, veri_dir=KOK_VERI):
-        f3 = np.load(os.path.join(veri_dir, "N8b_F3.npz"), allow_pickle=False)
+        f3 = np.load(os.path.join(veri_dir, "N8b_F3.npz"), allow_pickle=True)
         tab = f3["tablo"]                                        # (V, 30) int32, 1-tabanlı özellik indeksleri
         ad = [str(s) for s in f3["ad"]]
         V = tab.shape[0]

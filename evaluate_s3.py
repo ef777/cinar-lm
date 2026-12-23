@@ -1,18 +1,18 @@
-"""Evaluate a v2.4 checkpoint on CPU without presenting the answer token."""
+"""Evaluate a v2.7 checkpoint on CPU without presenting the answer token."""
 import argparse
 import json
 import random
 from pathlib import Path
 
 import torch
-from sinav_v24_kesin import CinarV24Model, s3_dizi
+from s3_model import CinarS3Model, s3_dizi
 
 
 @torch.inference_mode()
-def evaluate(path, count=120, split="v24_s3"):
+def evaluate(path, count=120, split="v27_test_s3"):
     checkpoint = torch.load(path, map_location="cpu", weights_only=True)
     cfg = checkpoint["ayar"]
-    model = CinarV24Model(V=cfg["V"], omurga=cfg["omurga"], kapi_kipi=cfg["kapi_kipi"])
+    model = CinarS3Model(V=cfg["V"], omurga=cfg["omurga"], kapi_kipi=cfg["kapi_kipi"])
     model.load_state_dict(checkpoint["m"])
     model.eval()
     # Project only the last position to the full vocabulary to save CPU memory.
@@ -25,7 +25,7 @@ def evaluate(path, count=120, split="v24_s3"):
         y = torch.tensor([label for _, (_, label) in rows])
         pred = torch.cat([model(batch)[:, -1].argmax(-1) for batch in x.split(8)])
         correct = int((pred == y).sum())
-        scores[str(n)] = {"correct": correct, "accuracy_pct": round(100 * correct / count, 1)}
+        scores[str(n)] = {"correct": correct, "accuracy_pct": round(100 * correct / count, 2)}
     return {"model": cfg["ad"], "seed": cfg["tohum"], "split": split, "n_per_length": count,
             "parameters": sum(p.numel() for p in model.parameters()), "s3": scores}
 
@@ -33,7 +33,7 @@ def evaluate(path, count=120, split="v24_s3"):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("checkpoint", type=Path)
-    parser.add_argument("--split", default="v24_s3", help="Use another label for a fresh sample")
+    parser.add_argument("--split", default="v27_test_s3", help="Use another label for a fresh sample")
     parser.add_argument("--count", type=int, default=120)
     args = parser.parse_args()
     if args.count < 1:
