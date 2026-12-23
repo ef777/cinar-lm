@@ -1,0 +1,359 @@
+{
+  "model": "cinar_150m_sft",
+  "param": 151852800,
+  "cihaz": "xpu",
+  "t1_3nesne": {
+    "sans": 0.1667,
+    "uzunluklar": {
+      "1": {
+        "zorunlu_dogru": 9,
+        "zorunlu_toplam": 30,
+        "zorunlu_oran": 0.3,
+        "serbest_dogru": 2,
+        "serbest_toplam": 10,
+        "serbest_oran": 0.2
+      },
+      "2": {
+        "zorunlu_dogru": 4,
+        "zorunlu_toplam": 30,
+        "zorunlu_oran": 0.1333,
+        "serbest_dogru": 1,
+        "serbest_toplam": 10,
+        "serbest_oran": 0.1
+      },
+      "3": {
+        "zorunlu_dogru": 5,
+        "zorunlu_toplam": 30,
+        "zorunlu_oran": 0.1667,
+        "serbest_dogru": 1,
+        "serbest_toplam": 10,
+        "serbest_oran": 0.1
+      },
+      "4": {
+        "zorunlu_dogru": 4,
+        "zorunlu_toplam": 30,
+        "zorunlu_oran": 0.1333,
+        "serbest_dogru": 1,
+        "serbest_toplam": 10,
+        "serbest_oran": 0.1
+      },
+      "8": {
+        "zorunlu_dogru": 4,
+        "zorunlu_toplam": 30,
+        "zorunlu_oran": 0.1333,
+        "serbest_dogru": 1,
+        "serbest_toplam": 10,
+        "serbest_oran": 0.1
+      },
+      "16": {
+        "zorunlu_dogru": 3,
+        "zorunlu_toplam": 30,
+        "zorunlu_oran": 0.1,
+        "serbest_dogru": 0,
+        "serbest_toplam": 10,
+        "serbest_oran": 0.0
+      }
+    },
+    "ornekler": [
+      {
+        "uzunluk": 1,
+        "soru": "Başlangıçta A, B, C sırasıyla dizilmiş üç bardak var. 1. adımda sol ve sağ bardak yer değiştirir. Son durumda bardakların sırası ne olur?",
+        "dogru": "CBA",
+        "serbest_cevap": "Verilen 1 adım sırasıyla uygulandığında bardakların son sırası BAC olur.",
+        "serbest_dogru": false,
+        "zorunlu_secim": "CBA",
+        "zorunlu_dogru": true
+      },
+      {
+        "uzunluk": 2,
+        "soru": "Başlangıçta A, B, C sırasıyla dizilmiş üç bardak var. 1. adımda sol ve sağ bardak yer değiştirir; 2. adımda sol ve sağ bardak yer değiştirir. Son durumda bardakların sırası ne olur?",
+        "dogru": "ABC",
+        "serbest_cevap": "Verilen 2 adım sırasıyla uygulandığında bardakların son sırası BAC olur.",
+        "serbest_dogru": false,
+        "zorunlu_secim": "CBA",
+        "zorunlu_dogru": false
+      },
+      {
+        "uzunluk": 4,
+        "soru": "Başlangıçta A, B, C sırasıyla dizilmiş üç bardak var. 1. adımda bardaklar sola kaydırılır; 2. adımda orta ve sağ bardak yer değiştirir; 3. adımda bardaklar sola kaydırılır; 4. adımda bardaklar sağa kaydırılır. Son durumda bardakların sırası ne olur?",
+        "dogru": "BAC",
+        "serbest_cevap": "Verilen 4 adım sırasıyla uygulandığında bardakların son sırası CBA olur.",
+        "serbest_dogru": false,
+        "zorunlu_secim": "CBA",
+        "zorunlu_dogru": false
+      },
+      {
+        "uzunluk": 8,
+        "soru": "Başlangıçta A, B, C sırasıyla dizilmiş üç bardak var. 1. adımda sol ve orta bardak yer değiştirir; 2. adımda bardaklar sola kaydırılır; 3. adımda sol ve sağ bardak yer değiştirir; 4. adımda orta ve sağ bardak yer değiştirir; 5. adımda bardaklar sağa kaydırılır; 6. adımda bardaklar sağa kaydırılır; 7. adımda bardaklar sağa kaydırılır; 8. adımda bardaklar sola kaydırılır. Son durumda bardakların sırası ne olur?",
+        "dogru": "ACB",
+        "serbest_cevap": "Verilen 9 adım sırasıyla uygulandığında bardakların son sırası CAB olur.",
+        "serbest_dogru": false,
+        "zorunlu_secim": "CBA",
+        "zorunlu_dogru": false
+      }
+    ]
+  },
+  "t2_5nesne": {
+    "sans": 0.0083,
+    "parite_sans": 0.5,
+    "uzunluklar": {
+      "1": {
+        "zorunlu_dogru": 0,
+        "zorunlu_toplam": 24,
+        "zorunlu_oran": 0.0,
+        "parite_dogru": 24,
+        "parite_oran": 1.0,
+        "serbest_dogru": 0,
+        "serbest_toplam": 6,
+        "serbest_oran": 0.0
+      },
+      "2": {
+        "zorunlu_dogru": 0,
+        "zorunlu_toplam": 24,
+        "zorunlu_oran": 0.0,
+        "parite_dogru": 3,
+        "parite_oran": 0.125,
+        "serbest_dogru": 0,
+        "serbest_toplam": 6,
+        "serbest_oran": 0.0
+      },
+      "4": {
+        "zorunlu_dogru": 0,
+        "zorunlu_toplam": 24,
+        "zorunlu_oran": 0.0,
+        "parite_dogru": 24,
+        "parite_oran": 1.0,
+        "serbest_dogru": 0,
+        "serbest_toplam": 6,
+        "serbest_oran": 0.0
+      },
+      "8": {
+        "zorunlu_dogru": 0,
+        "zorunlu_toplam": 24,
+        "zorunlu_oran": 0.0,
+        "parite_dogru": 24,
+        "parite_oran": 1.0,
+        "serbest_dogru": 0,
+        "serbest_toplam": 6,
+        "serbest_oran": 0.0
+      }
+    },
+    "ornekler": [
+      {
+        "uzunluk": 1,
+        "soru": "Başlangıçta A, B, C, D, E sırasıyla dizilmiş beş bardak var. 1. adımda 3. ve 4. bardak yer değiştirir. Son durumda beş bardağın sırası ne olur?",
+        "dogru": "ABDCE",
+        "serbest_cevap": "Verilen 1 adım sırasıyla uygulandığında bardakların son sırası BAC olur.",
+        "serbest_dogru": false,
+        "zorunlu_secim": "EDCAB",
+        "zorunlu_dogru": false,
+        "parite_dogru": true
+      },
+      {
+        "uzunluk": 2,
+        "soru": "Başlangıçta A, B, C, D, E sırasıyla dizilmiş beş bardak var. 1. adımda 3. ve 4. bardak yer değiştirir; 2. adımda 1. ve 2. bardak yer değiştirir. Son durumda beş bardağın sırası ne olur?",
+        "dogru": "BADCE",
+        "serbest_cevap": "Verilen 3 adım sırasıyla uygulandığında bardakların son sırası BAC olur.",
+        "serbest_dogru": false,
+        "zorunlu_secim": "DEABC",
+        "zorunlu_dogru": false,
+        "parite_dogru": true
+      },
+      {
+        "uzunluk": 4,
+        "soru": "Başlangıçta A, B, C, D, E sırasıyla dizilmiş beş bardak var. 1. adımda 3. ve 4. bardak yer değiştirir; 2. adımda 4. ve 5. bardak yer değiştirir; 3. adımda 2. ve 3. bardak yer değiştirir; 4. adımda 1. ve 2. bardak yer değiştirir. Son durumda beş bardağın sırası ne olur?",
+        "dogru": "DABEC",
+        "serbest_cevap": "Verilen 4 adım sırasıyla uygulandığında bardakların son sırası BAC olur.",
+        "serbest_dogru": false,
+        "zorunlu_secim": "DEABC",
+        "zorunlu_dogru": false,
+        "parite_dogru": true
+      }
+    ]
+  },
+  "t3_yazmac": {
+    "sans": 0.25,
+    "zorunlu_dogru": 4,
+    "zorunlu_toplam": 20,
+    "zorunlu_oran": 0.2,
+    "serbest_dogru": 0,
+    "serbest_toplam": 20,
+    "serbest_oran": 0.0,
+    "ornekler": [
+      {
+        "soru": "Başlangıçta X=1, Y=3, Z=3. Önce X ile Y'nin değeri yer değiştirir, sonra Y'nin değeri 7 yapılır, sonra X'in değerine 1 eklenir. Son durumda X kaç olur?",
+        "dogru": "4",
+        "adaylar": [
+          "4",
+          "3",
+          "7",
+          "5"
+        ],
+        "zorunlu_secim": "7",
+        "zorunlu_dogru": false,
+        "serbest_cevap": "X'in değeri 8'dir.",
+        "serbest_dogru": false
+      },
+      {
+        "soru": "Başlangıçta X=3, Y=2, Z=4. Önce X ile Y'nin değeri yer değiştirir, sonra Y'nin değeri 7 yapılır, sonra X'in değerine 1 eklenir. Son durumda X kaç olur?",
+        "dogru": "3",
+        "adaylar": [
+          "4",
+          "2",
+          "7",
+          "3"
+        ],
+        "zorunlu_secim": "2",
+        "zorunlu_dogru": false,
+        "serbest_cevap": "X'in değeri 8'dir.",
+        "serbest_dogru": false
+      },
+      {
+        "soru": "Başlangıçta X=3, Y=3, Z=5. Önce X ile Y'nin değeri yer değiştirir, sonra Y'nin değeri 6 yapılır, sonra X'in değerine 1 eklenir. Son durumda X kaç olur?",
+        "dogru": "4",
+        "adaylar": [
+          "6",
+          "3",
+          "5",
+          "4"
+        ],
+        "zorunlu_secim": "6",
+        "zorunlu_dogru": false,
+        "serbest_cevap": "X'in değeri 8'dir.",
+        "serbest_dogru": false
+      }
+    ]
+  },
+  "t4_siralama": {
+    "sans": 0.3333,
+    "zorunlu_dogru": 10,
+    "zorunlu_toplam": 24,
+    "zorunlu_oran": 0.4167,
+    "serbest_dogru": 0,
+    "serbest_toplam": 24,
+    "serbest_oran": 0.0,
+    "ornekler": [
+      {
+        "soru": "Emre, Deniz'den daha ağırdır. Leyla, Emre'den daha ağırdır. Bu üç kişi arasında en ağır kimdir?",
+        "dogru": "Leyla",
+        "zorunlu_secim": "Leyla",
+        "zorunlu_dogru": true,
+        "serbest_cevap": "Bu üç kişi en ağırdır.",
+        "serbest_dogru": false
+      },
+      {
+        "soru": "Emre, Ali'den daha yaşlıdır. Ali, Kerem'den daha yaşlıdır. Bu üç kişi arasında en genç kimdir?",
+        "dogru": "Kerem",
+        "zorunlu_secim": "Kerem",
+        "zorunlu_dogru": true,
+        "serbest_cevap": "Bu üç kişi en yaşlıdır.",
+        "serbest_dogru": false
+      },
+      {
+        "soru": "Burak, Gizem'den daha yaşlıdır. Gizem, Emre'den daha yaşlıdır. Bu üç kişi arasında en yaşlı kimdir?",
+        "dogru": "Burak",
+        "zorunlu_secim": "Gizem",
+        "zorunlu_dogru": false,
+        "serbest_cevap": "Bu üç kişi en yaşlıdır.",
+        "serbest_dogru": false
+      }
+    ]
+  },
+  "t5_kiyas": {
+    "sans": 0.5,
+    "zorunlu_dogru": 8,
+    "zorunlu_toplam": 16,
+    "zorunlu_oran": 0.5,
+    "serbest_dogru": 0,
+    "serbest_toplam": 16,
+    "serbest_oran": 0.0,
+    "ornekler": [
+      {
+        "soru": "Tüm kuşlar uçar. Kartal bir kuştur. Buna göre kartal uçar mı?",
+        "dogru": "Evet",
+        "zorunlu_secim": "Hayır",
+        "zorunlu_dogru": false,
+        "serbest_cevap": "Tüm kuşlar uçar.",
+        "serbest_dogru": false
+      },
+      {
+        "soru": "Tüm memeliler sıcakkanlıdır. Balina bir memelidir. Balina sıcakkanlı mıdır?",
+        "dogru": "Evet",
+        "zorunlu_secim": "Hayır",
+        "zorunlu_dogru": false,
+        "serbest_cevap": "Python, suken ve karides gibi sıcakkanlıdır.",
+        "serbest_dogru": false
+      },
+      {
+        "soru": "Hiçbir balık uçamaz. Hamsi bir balıktır. Hamsi uçabilir mi?",
+        "dogru": "Hayır",
+        "zorunlu_secim": "Hayır",
+        "zorunlu_dogru": true,
+        "serbest_cevap": "Bu balık uçabilir mi?",
+        "serbest_dogru": false
+      },
+      {
+        "soru": "Hiçbir taş canlı değildir. Granit bir taştır. Granit canlı mıdır?",
+        "dogru": "Hayır",
+        "zorunlu_secim": "Hayır",
+        "zorunlu_dogru": true,
+        "serbest_cevap": "Biral taş, taş veya taş gibi birkaç taş veya ahşap bir taştır.",
+        "serbest_dogru": false
+      }
+    ]
+  },
+  "t6_aritmetik": {
+    "sans": 0.25,
+    "zorunlu_dogru": 5,
+    "zorunlu_toplam": 20,
+    "zorunlu_oran": 0.25,
+    "serbest_dogru": 1,
+    "serbest_toplam": 20,
+    "serbest_oran": 0.05,
+    "ornekler": [
+      {
+        "soru": "Bir sepette 4 elma vardı. Sepete 6 elma daha eklendi, sonra 5 elma yenildi. Sepette kaç elma kaldı?",
+        "dogru": "5",
+        "adaylar": [
+          "6",
+          "4",
+          "5",
+          "10"
+        ],
+        "zorunlu_secim": "10",
+        "zorunlu_dogru": false,
+        "serbest_cevap": "1. Tereyağını 1. Sarımsağı 2. Tavaya 3. Kaynatın 4. Doğranmış elması 5. Brokoliyi 6. Ispanakyı 7.",
+        "serbest_dogru": false
+      },
+      {
+        "soru": "Bir sepette 13 elma vardı. Sepete 2 elma daha eklendi, sonra 5 elma yenildi. Sepette kaç elma kaldı?",
+        "dogru": "10",
+        "adaylar": [
+          "15",
+          "10",
+          "11",
+          "12"
+        ],
+        "zorunlu_secim": "10",
+        "zorunlu_dogru": true,
+        "serbest_cevap": "Bir sepette 15 elması var.",
+        "serbest_dogru": false
+      },
+      {
+        "soru": "Bir sepette 12 elma vardı. Sepete 9 elma daha eklendi, sonra 4 elma yenildi. Sepette kaç elma kaldı?",
+        "dogru": "17",
+        "adaylar": [
+          "16",
+          "17",
+          "18",
+          "19"
+        ],
+        "zorunlu_secim": "16",
+        "zorunlu_dogru": false,
+        "serbest_cevap": "Bir sepette 10 elma daha altın bir ışıkla aydınlatılır.",
+        "serbest_dogru": false
+      }
+    ]
+  },
+  "sure_sn": 474.7
+}
