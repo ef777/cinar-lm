@@ -158,6 +158,7 @@ def build_paper(tr=False):
     r150 = rec("cinar_150m_ornekler")
     ak1 = rec("muhakeme_150m_akil_rapor")
     ak2 = rec("muhakeme_150m_akil_v2_rapor")
+    ak32 = rec("muhakeme_150m_akil_v32_rapor")
     duz150 = rec("muhakeme_duz_150m_akil_rapor")
     dp150 = rec("muhakeme_dp_150m_akil_rapor")
     qw3 = rec("muhakeme_qwen25_3b_rapor")
@@ -700,22 +701,25 @@ def build_paper(tr=False):
     cats = [t("5-Nesne\n4 hamle", "5-Obj\n4 moves"), t("5-Nesne\n8 hamle", "5-Obj\n8 moves"),
             t("3-Nesne\n4 hamle", "3-Obj\n4 moves"), t("Yazmaç\n3 adım", "Register\n3-step"),
             t("Sıralama\n3 kişi", "Ordering\n3-item"), t("Kıyas\nMantık", "Syllogism\nLogic")]
+    v_c2 = [ak32["t2_5nesne"]["uzunluklar"]["4"]["zorunlu_oran"]*100, ak32["t2_5nesne"]["uzunluklar"]["8"]["zorunlu_oran"]*100,
+            ak32["t6_aritmetik"]["zorunlu_oran"]*100, ak32["t3_yazmac"]["zorunlu_oran"]*100,
+            ak32["t4_siralama"]["zorunlu_oran"]*100, ak32["t5_kiyas"]["zorunlu_oran"]*100]
     v_c1 = [ak1["t2_5nesne"]["uzunluklar"]["4"]["zorunlu_oran"]*100, ak1["t2_5nesne"]["uzunluklar"]["8"]["zorunlu_oran"]*100,
-            ak1["t1_3nesne"]["uzunluklar"]["4"]["zorunlu_oran"]*100, ak1["t3_yazmac"]["zorunlu_oran"]*100,
+            ak1["t6_aritmetik"]["zorunlu_oran"]*100, ak1["t3_yazmac"]["zorunlu_oran"]*100,
             ak1["t4_siralama"]["zorunlu_oran"]*100, ak1["t5_kiyas"]["zorunlu_oran"]*100]
-    v_c2 = [ak2["t2_5nesne"]["uzunluklar"]["4"]["zorunlu_oran"]*100, ak2["t2_5nesne"]["uzunluklar"]["8"]["zorunlu_oran"]*100,
-            ak2["t1_3nesne"]["uzunluklar"]["4"]["zorunlu_oran"]*100, ak2["t3_yazmac"]["zorunlu_oran"]*100,
-            ak2["t4_siralama"]["zorunlu_oran"]*100, ak2["t5_kiyas"]["zorunlu_oran"]*100]
     v_qw = [qw3["t2_5nesne"]["4"]["oran"]*100, qw3["t2_5nesne"]["8"]["oran"]*100,
-            qw3["t1_3nesne"]["4"]["oran"]*100, qw3["t3_yazmac"]["oran"]*100,
+            qw3["t6_aritmetik_2a"]["oran"]*100, qw3["t3_yazmac"]["oran"]*100,
             qw3["t4_siralama_3k"]["oran"]*100, qw3["t5_kiyas"]["oran"]*100]
     v_bl = [bl9["t2_5nesne"]["4"]["oran"]*100, bl9["t2_5nesne"]["8"]["oran"]*100,
-            bl9["t1_3nesne"]["4"]["oran"]*100, bl9["t3_yazmac"]["oran"]*100,
+            bl9["t6_aritmetik_2a"]["oran"]*100, bl9["t3_yazmac"]["oran"]*100,
             bl9["t4_siralama_3k"]["oran"]*100, bl9["t5_kiyas"]["oran"]*100]
+    cats = [t("5-Nesne\n4 hamle", "5-Obj\n4 moves"), t("5-Nesne\n8 hamle", "5-Obj\n8 moves"),
+            t("Aritmetik\n2 adım", "Arith\n2-step"), t("Yazmaç\n3 adım", "Register\n3-step"),
+            t("Sıralama\n3 kişi", "Ordering\n3-item"), t("Kıyas\nMantık", "Syllogism\nLogic")]
     xi = np.arange(len(cats))
     bw = 0.19
     ax4.bar(xi - 1.5*bw, v_c1, bw, color="#34D399", label="ÇINAR-150M v1 (b[0])")
-    ax4.bar(xi - 0.5*bw, v_c2, bw, color=TEAL, label="ÇINAR-150M v2 (b[2]+b[4])")
+    ax4.bar(xi - 0.5*bw, v_c2, bw, color=TEAL, label="ÇINAR-150M v3.2 (HP-SO(6))")
     ax4.bar(xi + 0.5*bw, v_qw, bw, color=AMBER, label="Qwen2.5-3B (3.09B · 20x)")
     ax4.bar(xi + 1.5*bw, v_bl, bw, color=SLATE, label="Bilge-9B (9.0B · 60x)")
     ax4.set_xticks(xi); ax4.set_xticklabels(cats, fontsize=7.6)
@@ -734,62 +738,62 @@ def build_paper(tr=False):
     rows_m = [
         [t("3-Nesne 4h / 16h", "3-Obj 4h / 16h"),
          f"{F(ak1['t1_3nesne']['uzunluklar']['4']['zorunlu_oran']*100,0)}/{F(ak1['t1_3nesne']['uzunluklar']['16']['zorunlu_oran']*100,0)}",
-         f"{F(ak2['t1_3nesne']['uzunluklar']['4']['zorunlu_oran']*100,0)}/{F(ak2['t1_3nesne']['uzunluklar']['16']['zorunlu_oran']*100,0)}",
+         f"{F(ak32['t1_3nesne']['uzunluklar']['4']['zorunlu_oran']*100,0)}/{F(ak32['t1_3nesne']['uzunluklar']['16']['zorunlu_oran']*100,0)}",
          f"{F(dp150['t1_3nesne']['uzunluklar']['4']['zorunlu_oran']*100,0)}/{F(dp150['t1_3nesne']['uzunluklar']['16']['zorunlu_oran']*100,0)}",
          f"{F(duz150['t1_3nesne']['uzunluklar']['4']['zorunlu_oran']*100,0)}/{F(duz150['t1_3nesne']['uzunluklar']['16']['zorunlu_oran']*100,0)}",
          f"{F(qw3['t1_3nesne']['4']['oran']*100,0)}/{F(qw3['t1_3nesne']['16']['oran']*100,0)}",
          f"{F(bl9['t1_3nesne']['4']['oran']*100,0)}/{F(bl9['t1_3nesne']['16']['oran']*100,0)}"],
         [t("5-Nesne 4h / 8h", "5-Obj 4h / 8h"),
          f"{F(ak1['t2_5nesne']['uzunluklar']['4']['zorunlu_oran']*100,0)}/{F(ak1['t2_5nesne']['uzunluklar']['8']['zorunlu_oran']*100,0)}",
-         f"{F(ak2['t2_5nesne']['uzunluklar']['4']['zorunlu_oran']*100,0)}/{F(ak2['t2_5nesne']['uzunluklar']['8']['zorunlu_oran']*100,0)}",
+         f"{F(ak32['t2_5nesne']['uzunluklar']['4']['zorunlu_oran']*100,0)}/{F(ak32['t2_5nesne']['uzunluklar']['8']['zorunlu_oran']*100,0)}",
          f"{F(dp150['t2_5nesne']['uzunluklar']['4']['zorunlu_oran']*100,0)}/{F(dp150['t2_5nesne']['uzunluklar']['8']['zorunlu_oran']*100,0)}",
          f"{F(duz150['t2_5nesne']['uzunluklar']['4']['zorunlu_oran']*100,0)}/{F(duz150['t2_5nesne']['uzunluklar']['8']['zorunlu_oran']*100,0)}",
          "0/0", "0/0"],
         [t("OOD 5-Nesne 16h", "OOD 5-Obj 16h"),
          F(ak1['t7_ood_uzun']['ood_5nesne_16h']['oran']*100,1),
-         F(ak2['t7_ood_uzun']['ood_5nesne_16h']['oran']*100,1),
+         F(ak32['t7_ood_uzun']['ood_5nesne_16h']['oran']*100,1),
          F(dp150['t7_ood_uzun']['ood_5nesne_16h']['oran']*100,1),
          F(duz150['t7_ood_uzun']['ood_5nesne_16h']['oran']*100,1),
          F(qw3["t2_5nesne"]["16"]["oran"]*100, 1), F(bl9["t2_5nesne"]["16"]["oran"]*100, 1)],
         [t("Yazmaç 3a / OOD8", "Register 3 / OOD8"),
          f"{F(ak1['t3_yazmac']['zorunlu_oran']*100,0)}/{F(ak1['t7_ood_uzun']['ood_yazmac_8adim_PQR']['oran']*100,0)}",
-         f"{F(ak2['t3_yazmac']['zorunlu_oran']*100,0)}/{F(ak2['t7_ood_uzun']['ood_yazmac_8adim_PQR']['oran']*100,0)}",
+         f"{F(ak32['t3_yazmac']['zorunlu_oran']*100,0)}/{F(ak32['t7_ood_uzun']['ood_yazmac_8adim_PQR']['oran']*100,0)}",
          f"{F(dp150['t3_yazmac']['zorunlu_oran']*100,0)}/{F(dp150['t7_ood_uzun']['ood_yazmac_8adim_PQR']['oran']*100,0)}",
          f"{F(duz150['t3_yazmac']['zorunlu_oran']*100,0)}/{F(duz150['t7_ood_uzun']['ood_yazmac_8adim_PQR']['oran']*100,0)}",
          f"{F(qw3['t3_yazmac']['oran']*100,0)}/{F(qw3['t3_ood_yazmac_8h']['oran']*100,0)}",
          f"{F(bl9['t3_yazmac']['oran']*100,0)}/{F(bl9['t3_ood_yazmac_8h']['oran']*100,0)}"],
         [t("Sıralama 3 / OOD5", "Ordering 3 / OOD5"),
          f"{F(ak1['t4_siralama']['zorunlu_oran']*100,0)}/{F(ak1['t7_ood_uzun']['ood_siralama_5kisi']['oran']*100,0)}",
-         f"{F(ak2['t4_siralama']['zorunlu_oran']*100,0)}/{F(ak2['t7_ood_uzun']['ood_siralama_5kisi']['oran']*100,0)}",
+         f"{F(ak32['t4_siralama']['zorunlu_oran']*100,0)}/{F(ak32['t7_ood_uzun']['ood_siralama_5kisi']['oran']*100,0)}",
          f"{F(dp150['t4_siralama']['zorunlu_oran']*100,0)}/{F(dp150['t7_ood_uzun']['ood_siralama_5kisi']['oran']*100,0)}",
          f"{F(duz150['t4_siralama']['zorunlu_oran']*100,0)}/{F(duz150['t7_ood_uzun']['ood_siralama_5kisi']['oran']*100,0)}",
          f"{F(qw3['t4_siralama_3k']['oran']*100,0)}/{F(qw3['t4_ood_siralama_5k']['oran']*100,0)}",
          f"{F(bl9['t4_siralama_3k']['oran']*100,0)}/{F(bl9['t4_ood_siralama_5k']['oran']*100,0)}"],
         [t("Kıyas & Mantık", "Syllogism & Logic"),
-         F(ak1["t5_kiyas"]["zorunlu_oran"]*100, 1), F(ak2["t5_kiyas"]["zorunlu_oran"]*100, 1),
+         F(ak1["t5_kiyas"]["zorunlu_oran"]*100, 1), F(ak32["t5_kiyas"]["zorunlu_oran"]*100, 1),
          F(dp150["t5_kiyas"]["zorunlu_oran"]*100, 1), F(duz150["t5_kiyas"]["zorunlu_oran"]*100, 1),
          F(qw3["t5_kiyas"]["oran"]*100, 1), F(bl9["t5_kiyas"]["oran"]*100, 1)],
         [t("Aritmetik 2 / OOD4", "Arith 2 / OOD4"),
          f"{F(ak1['t6_aritmetik']['zorunlu_oran']*100,0)}/{F(ak1['t7_ood_uzun']['ood_aritmetik_4adim']['oran']*100,0)}",
-         f"{F(ak2['t6_aritmetik']['zorunlu_oran']*100,0)}/{F(ak2['t7_ood_uzun']['ood_aritmetik_4adim']['oran']*100,0)}",
+         f"{F(ak32['t6_aritmetik']['zorunlu_oran']*100,0)}/{F(ak32['t7_ood_uzun']['ood_aritmetik_4adim']['oran']*100,0)}",
          f"{F(dp150['t6_aritmetik']['zorunlu_oran']*100,0)}/{F(dp150['t7_ood_uzun']['ood_aritmetik_4adim']['oran']*100,0)}",
          f"{F(duz150['t6_aritmetik']['zorunlu_oran']*100,0)}/{F(duz150['t7_ood_uzun']['ood_aritmetik_4adim']['oran']*100,0)}",
          f"{F(qw3['t6_aritmetik_2a']['oran']*100,0)}/{F(qw3['t6_ood_aritmetik_4a']['oran']*100,0)}",
-         f"{F(bl9['t6_aritmetik_2a']['oran']*100,0)}/{F(bl9['t6_ood_yazmac_8h']['oran']*100,0) if False else F(bl9['t6_ood_aritmetik_4a']['oran']*100,0)}"],
+         f"{F(bl9['t6_aritmetik_2a']['oran']*100,0)}/{F(bl9['t6_ood_aritmetik_4a']['oran']*100,0)}"],
     ]
     y_t6 = table(ax, 8, 63.0, [21.0, 10.5, 10.5, 10.5, 10.5, 10.5, 10.5],
-                 [t("Kategori", "Battery"), "Akıl v1", "Akıl v2", "DP-150M", "TR-150M", "Qwen-3B", "Bilge-9B"],
-                 rows_m, fs=6.4, row_h=3.05, hi_rows=(0, 1, 2, 3))
+                 [t("Kategori", "Battery"), "Akıl v1", "v3.2 HP6", "DP-150M", "TR-150M", "Qwen-3B", "Bilge-9B"],
+                 rows_m, fs=6.4, row_h=3.05, hi_rows=(1, 3, 5, 6))
     para(ax, 8, y_t6, t(
-        "7.1 6-Model Teşhisi: (1) ÇINAR-150M Türkçe BPB (1,4019), SFT (4,95), 111x küçük bellek ve yazmaçta (%90) "
-        "6 modelde 1. sıradadır. (2) 12-katmanlı Transformer-150M eğitim-içi 4–8h’de yüksek (%96/%50) fakat 16>12 "
-        "duvarında (OOD 16h) %0,0’a çöker. (3) DeltaProduct-150M Householder yansımalarıyla 5-nesne OOD 16h’de %95 "
-        "alıp yazmaç (%25) ve BPB’de (+0,074) çöker — bu bulgu doğrudan v3.2 Cartan-Dieudonne HP-SO(m) sentezini doğurdu.",
-        "7.1 6-Model Synthesis: (1) ÇINAR-150M ranks #1 across all 6 models on Turkish BPB (1.4019), SFT (4.95), 111x "
-        "smaller state, and registers (90%). (2) 12-layer Transformer-150M solves in-dist 4–8h (96%/50%) yet hits its "
-        "depth wall at OOD 16h (0.0%). (3) DeltaProduct-150M leverages Householder reflections on 5-obj OOD 16h (95%) "
-        "while collapsing on registers (25%) and BPB (+0.074) — directly motivating v3.2 Cartan-Dieudonne HP-SO(m)."
-    ), width=95, fs=7.65, color=INK, lh=1.90)
+        "7.1 v3.2 150M Sentezi: b[2]+b[4]’ü Anchored HP-SO(6)’ya yükseltip SSL-ProtoCE’yi yalnız b[2]’de tutan ÇINAR "
+        "v3.2 (152,17M, SFT 4,9465 rekor, BPB 1,4084) 5-nesne 4h’de %95,8 (6/6 serbest), kıyasta %75,0, sıralamada "
+        "%62,5 (OOD5 %30) ve aritmetikte %55,0 / OOD %30,0 ile 60x Bilge-9B’yi (%45/%5) ve tüm 150M bazları geçti! "
+        "DP-150M OOD 5N-16h’de (%95) önde kalırken BPB (+0,067), SFT (+0,45) ve aritmetikte (%25/%10) geride kaldı.",
+        "7.1 v3.2 150M Synthesis: Upgrading b[2]+b[4] to Anchored HP-SO(6) with b[2]-only Per-Head SSL-ProtoCE (152.17M, "
+        "record SFT 4.9465, BPB 1.4084) lifted 5-obj 4h to 95.8% (6/6 free), syllogisms to 75.0%, ordering to 62.5% "
+        "(OOD5 30%), and arithmetic to 55.0% / OOD 30.0% — beating 60x Bilge-9B (45%/5%) and all equal-budget 150M "
+        "baselines! DP-150M held OOD 5N-16h (95%) while trailing badly on BPB (+0.067), SFT (+0.45), and arithmetic."
+    ), width=95, fs=7.6, color=INK, lh=1.88)
     pages.append(fig)
 
     # =========================================================================

@@ -88,49 +88,48 @@ def draw_hbar_panel(ax, x0, y0, w, h, title, items, unit="%"):
 
 def card_1_bilge_qwen():
     ak1 = rec("muhakeme_150m_akil_rapor")
-    ak2 = rec("muhakeme_150m_akil_v2_rapor")
+    ak32 = rec("muhakeme_150m_akil_v32_rapor")
     duz = rec("muhakeme_duz_150m_akil_rapor")
     dp = rec("muhakeme_dp_150m_akil_rapor")
     qw3 = rec("muhakeme_qwen25_3b_rapor")
     bl9 = rec("muhakeme_bilge_9b_rapor")
 
     fig, ax = new_card(
-        "6-Model Sıfır-CoT Doğal Türkçe Muhakeme Kıyaslaması (150M + 3B + 9B)",
-        "60× büyük modelleri ve yazmaçta tüm 150M bazları geçti.",
-        "Ara adım (CoT) yazmadan, 3 eşit-bütçeli 150M mimari + 20× Qwen-3B + 60× TÜBİTAK Bilge-9B aynı sınavda.",
-        "DP-150M 5-nesnede (%95 OOD16h) güçlü, BPB (+0,074) & yazmaçta (%25) çöker; kıyasta 3B–9B öndedir.",
+        "6-Model Sıfır-CoT Doğal Türkçe Muhakeme Kıyaslaması (v3.2 150M + 3B + 9B)",
+        "5 bardakta %95,8. Aritmetikte Bilge-9B'yi geçti.",
+        "Anchored HP-SO(6) ile güncellenen ÇINAR-150M v3.2: tüm 150M bazlarda #1 ve 60× Bilge-9B'yi 3 kategoride geçti.",
+        "Dürüst not: DP-150M OOD 5N-16h'de (%95) güçlü, BPB (+0,067) & aritmetikte (%25) çöker; kıyasta 3B–9B öndedir.",
         w=11.5, h=7.0,
     )
 
     p1 = [
-        ("ÇINAR-150M v2 (152M · Post-Attn)", ak2["t2_5nesne"]["uzunluklar"]["4"]["zorunlu_oran"] * 100, TEAL, True),
-        ("ÇINAR-150M v1 (152M · b[0])", ak1["t2_5nesne"]["uzunluklar"]["4"]["zorunlu_oran"] * 100, EMERALD, False),
+        ("ÇINAR-150M v3.2 (HP-SO(6) · 6/6)", ak32["t2_5nesne"]["uzunluklar"]["4"]["zorunlu_oran"] * 100, TEAL, True),
+        ("ÇINAR-150M v1 (Givens SO(5))", ak1["t2_5nesne"]["uzunluklar"]["4"]["zorunlu_oran"] * 100, EMERALD, False),
         ("TÜBİTAK Bilge-9B (9,0B · 60×)", bl9["t2_5nesne"]["4"]["oran"] * 100, SLATE, False),
         ("Qwen2.5-3B (3,09B · 20×)", qw3["t2_5nesne"]["4"]["oran"] * 100, AMBER, False),
     ]
     p2 = [
-        ("ÇINAR-150M v1 (152M)", ak1["t3_yazmac"]["zorunlu_oran"] * 100, TEAL, True),
-        ("Transformer-150M (154M)", duz["t3_yazmac"]["zorunlu_oran"] * 100, BLUE, False),
-        ("DeltaProduct-150M (145M)", dp["t3_yazmac"]["zorunlu_oran"] * 100, "#9CA3AF", False),
-        ("Qwen2.5-3B (20×) / Bilge-9B (%5)", qw3["t3_yazmac"]["oran"] * 100, AMBER, False),
+        ("ÇINAR-150M v3.2 (OOD 4a: %30!)", ak32["t6_aritmetik"]["zorunlu_oran"] * 100, TEAL, True),
+        ("TÜBİTAK Bilge-9B (OOD 4a: %5)", bl9["t6_aritmetik_2a"]["oran"] * 100, SLATE, False),
+        ("Transformer-150M (OOD 4a: %20)", duz["t6_aritmetik"]["zorunlu_oran"] * 100, BLUE, False),
+        ("DeltaProduct-150M (OOD 4a: %10)", dp["t6_aritmetik"]["zorunlu_oran"] * 100, "#9CA3AF", False),
     ]
     p3 = [
-        ("ÇINAR-150M v2 (4h / 16h: %23,3)", ak2["t1_3nesne"]["uzunluklar"]["4"]["zorunlu_oran"] * 100, TEAL, True),
-        ("DeltaProduct-150M (4h / 16h: %33,3)", dp["t1_3nesne"]["uzunluklar"]["4"]["zorunlu_oran"] * 100, "#64748B", False),
-        ("Transformer-150M (4h / 16h: %13,3)", duz["t1_3nesne"]["uzunluklar"]["4"]["zorunlu_oran"] * 100, BLUE, False),
-        ("Bilge-9B (%15) / Qwen-3B (%3,3)", bl9["t1_3nesne"]["4"]["oran"] * 100, AMBER, False),
+        ("ÇINAR-150M v1 / v3.2 (%40)", ak1["t3_yazmac"]["zorunlu_oran"] * 100, TEAL, True),
+        ("Transformer-150M (154M)", duz["t3_yazmac"]["zorunlu_oran"] * 100, BLUE, False),
+        ("DeltaProduct-150M / Qwen-3B", dp["t3_yazmac"]["zorunlu_oran"] * 100, AMBER, False),
+        ("TÜBİTAK Bilge-9B (9,0B · 60×)", bl9["t3_yazmac"]["oran"] * 100, SLATE, False),
     ]
 
     draw_hbar_panel(ax, 4.5, 22.0, 29.2, 48.0, "5 Bardak · 4h (vs 3B–9B, Şans %0,8)", p1)
-    draw_hbar_panel(ax, 35.4, 22.0, 29.2, 48.0, "Yazmaç · 3 Adım (6 Model · Şans %25)", p2)
-    draw_hbar_panel(ax, 66.3, 22.0, 29.2, 48.0, "3 Bardak · 4 Hamle (Şans %16,7)", p3)
+    draw_hbar_panel(ax, 35.4, 22.0, 29.2, 48.0, "Aritmetik · 2 Adım (Şans %25)", p2)
+    draw_hbar_panel(ax, 66.3, 22.0, 29.2, 48.0, "Yazmaç · 3 Adım (Şans %25)", p3)
 
-    # Bottom highlight callout strip
     ax.add_patch(FancyBboxPatch((4.5, 11.2), 91.0, 8.2, boxstyle="round,pad=0,rounding_size=0.9",
                                 facecolor=BG_MINT, edgecolor="#A7F3D0", lw=1.0))
     ax.text(50.0, 15.3,
-            "OOD 5-Nesne 16h: ÇINAR v2 %5,0 (P:%100)  vs  Transformer-150M %0  ·  Qwen-3B %0  ·  Bilge-9B %0  (DP-150M %95)",
-            fontsize=9.2, fontweight="bold", fontfamily="DejaVu Sans", color=TEAL, ha="center", va="center")
+            "ÇINAR-150M v3.2: SFT 4,9465 (rekor!) · BPB 1,4084 · Kıyas %75,0 (#1/150M) · Sıralama %62,5 / OOD5 %30 (#1/150M)",
+            fontsize=9.1, fontweight="bold", fontfamily="DejaVu Sans", color=TEAL, ha="center", va="center")
 
     fig.savefig(OUT / "card_1_bilge_qwen_150m.png", dpi=160)
     plt.close(fig)
