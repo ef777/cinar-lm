@@ -385,43 +385,53 @@ def build(tr=False):
         'Both models used greedy decoding with a 1.10 repetition penalty, trigram blocking and a 40-token limit. The small prompt set is qualitative. See docs/ANSWERS.md for full outputs and short reference answers.'))
     p(t('Bu sonuçlar sınırlı token bütçesinde Türkçe dil tahminini ve sentetik program takibini ayrı modellerde inceliyor. Büyük modelin sembolik testlerde aynı puanı alıp almadığı ve güvenilir bir sohbet asistanı olarak çalışıp çalışmadığı ayrıca sınanmalıdır.',
         'These results explore Turkish text prediction at a limited token budget and synthetic program tracking in separate models. The larger model still needs its own symbolic evaluation and broader tests of conversational reliability.'))
-    r.start(t("150M muhakeme ve Qwen2.5-3B kıyası", "150M reasoning vs. Qwen2.5-3B"))
-    p(t("Doğal Türkçe cümlelerle anlatılan durum takibi ve mantık sorularını sıfır-CoT (ara adım yazmadan doğrudan yanıt) protokolüyle ölçtük. 151,85M ÇINAR-150M-Akıl v1 (39,3M token, SSL-ProtoCE) ile 20 kat büyük 3,09B Qwen2.5-3B-Instruct aynı 7 kategorilik sınavdan geçirildi.",
-        "We evaluated natural-language Turkish state tracking and logic under an identical zero-CoT direct-answer protocol, comparing 151.85M ÇINAR-150M-Akıl v1 (39.3M tokens, SSL-ProtoCE) directly against the 20x larger 3.09B Qwen2.5-3B-Instruct across seven zero-overlap batteries."), True)
+    r.start(t("150M muhakeme: Qwen-3B ve Bilge-9B", "150M reasoning: Qwen-3B & Bilge-9B"))
+    p(t("Doğal Türkçe durum takibi ve mantık sorularını sıfır-CoT (ara adım yazmadan doğrudan yanıt) protokolüyle ölçtük. 151,85M ÇINAR-150M-Akıl v1/v2 ile 20 kat büyük Qwen2.5-3B (3,09B) ve 60 kat büyük TÜBİTAK Bilge-9B-Talimat (9,0B) aynı 7 kategorilik sınavdan geçirildi.",
+        "We evaluated natural-language Turkish state tracking and logic under an identical zero-CoT direct-answer protocol, comparing 151.85M ÇINAR-150M-Akıl v1/v2 directly against 20x larger Qwen2.5-3B (3.09B) and 60x larger TÜBİTAK Bilge-9B-Talimat (9.0B) across seven zero-overlap batteries."), True)
     ak1 = record("muhakeme_150m_akil_rapor")
+    ak2 = record("muhakeme_150m_akil_v2_rapor")
     qw3 = record("muhakeme_qwen25_3b_rapor")
-    bs1 = record("muhakeme_150m_rapor")
+    bl9 = record("muhakeme_bilge_9b_rapor")
     h(t("Doğal Türkçe sıfır-CoT muhakeme · % doğruluk", "Natural Turkish zero-CoT reasoning · % accuracy"))
     m_rows = [
-        [t("3-Nesne 1h / 2h / 4h", "3-Obj 1h / 2h / 4h"), "16,7" if tr else "16.7",
-         f"{f(bs1['t1_3nesne']['uzunluklar']['1']['zorunlu_oran']*100,0)} / {f(bs1['t1_3nesne']['uzunluklar']['2']['zorunlu_oran']*100,0)} / {f(bs1['t1_3nesne']['uzunluklar']['4']['zorunlu_oran']*100,0)}",
-         f"{f(ak1['t1_3nesne']['uzunluklar']['1']['zorunlu_oran']*100,0)} / {f(ak1['t1_3nesne']['uzunluklar']['2']['zorunlu_oran']*100,0)} / {f(ak1['t1_3nesne']['uzunluklar']['4']['zorunlu_oran']*100,0)}",
-         f"{f(qw3['t1_3nesne']['1']['oran']*100,1)} / {f(qw3['t1_3nesne']['2']['oran']*100,1)} / {f(qw3['t1_3nesne']['4']['oran']*100,1)}"],
-        [t("5-Nesne 1h / 2h / 4h", "5-Obj 1h / 2h / 4h"), "0,8" if tr else "0.8",
-         "0 / 0 / 0",
-         f"{f(ak1['t2_5nesne']['uzunluklar']['1']['zorunlu_oran']*100,0)} / {f(ak1['t2_5nesne']['uzunluklar']['2']['zorunlu_oran']*100,0)} / {f(ak1['t2_5nesne']['uzunluklar']['4']['zorunlu_oran']*100,1)}",
-         f"{f(qw3['t2_5nesne']['1']['oran']*100,0)} / {f(qw3['t2_5nesne']['2']['oran']*100,0)} / {f(qw3['t2_5nesne']['4']['oran']*100,0)}"],
-        [t("5-Nesne 8h (Parite)", "5-Obj 8h (Parity)"), "0,8" if tr else "0.8",
-         "0,0" if tr else "0.0",
-         f"{f(ak1['t2_5nesne']['uzunluklar']['8']['zorunlu_oran']*100,1)} (P:{f(ak1['t2_5nesne']['uzunluklar']['8']['parite_oran']*100,0)})",
-         f"{f(qw3['t2_5nesne']['8']['oran']*100,1)} (P:{f(qw3['t2_5nesne']['8']['parite_oran']*100,0)})"],
-        [t("Yazmaç 3-adım", "Register 3-step"), "25,0" if tr else "25.0",
-         f(bs1["t3_yazmac"]["zorunlu_oran"]*100,1), f(ak1["t3_yazmac"]["zorunlu_oran"]*100,1), f(qw3["t3_yazmac"]["oran"]*100,1)],
-        [t("Sıralama 3-kişi", "Ordering 3-item"), "33,3" if tr else "33.3",
-         f(bs1["t4_siralama"]["zorunlu_oran"]*100,1), f(ak1["t4_siralama"]["zorunlu_oran"]*100,1), f(qw3["t4_siralama_3k"]["oran"]*100,1)],
-        [t("Kıyas / Mantık", "Syllogism / Logic"), "50,0" if tr else "50.0",
-         f(bs1["t5_kiyas"]["zorunlu_oran"]*100,1), f(ak1["t5_kiyas"]["zorunlu_oran"]*100,1), f(qw3["t5_kiyas"]["oran"]*100,1)],
-        [t("Aritmetik 2 / 4 adım", "Arithmetic 2 / 4 step"), "25,0" if tr else "25.0",
-         f"{f(bs1['t6_aritmetik']['zorunlu_oran']*100,1)} / —",
-         f"{f(ak1['t6_aritmetik']['zorunlu_oran']*100,1)} / {f(ak1['t7_ood_uzun']['ood_aritmetik_4adim']['oran']*100,1)}",
-         f"{f(qw3['t6_aritmetik_2a']['oran']*100,1)} / {f(qw3['t6_ood_aritmetik_4a']['oran']*100,1)}"],
+        [t("3-Nesne 1/2/4/16h", "3-Obj 1/2/4/16h"),
+         f"{f(ak1['t1_3nesne']['uzunluklar']['1']['zorunlu_oran']*100,0)}/{f(ak1['t1_3nesne']['uzunluklar']['2']['zorunlu_oran']*100,0)}/{f(ak1['t1_3nesne']['uzunluklar']['4']['zorunlu_oran']*100,0)}/{f(ak1['t1_3nesne']['uzunluklar']['16']['zorunlu_oran']*100,0)}",
+         f"{f(ak2['t1_3nesne']['uzunluklar']['1']['zorunlu_oran']*100,0)}/{f(ak2['t1_3nesne']['uzunluklar']['2']['zorunlu_oran']*100,0)}/{f(ak2['t1_3nesne']['uzunluklar']['4']['zorunlu_oran']*100,0)}/{f(ak2['t1_3nesne']['uzunluklar']['16']['zorunlu_oran']*100,0)}",
+         f"{f(qw3['t1_3nesne']['1']['oran']*100,0)}/{f(qw3['t1_3nesne']['2']['oran']*100,0)}/{f(qw3['t1_3nesne']['4']['oran']*100,0)}/{f(qw3['t1_3nesne']['16']['oran']*100,0)}",
+         f"{f(bl9['t1_3nesne']['1']['oran']*100,0)}/{f(bl9['t1_3nesne']['2']['oran']*100,0)}/{f(bl9['t1_3nesne']['4']['oran']*100,0)}/{f(bl9['t1_3nesne']['16']['oran']*100,0)}"],
+        [t("5-Nesne 1/2/4/8h", "5-Obj 1/2/4/8h"),
+         f"{f(ak1['t2_5nesne']['uzunluklar']['1']['zorunlu_oran']*100,0)}/{f(ak1['t2_5nesne']['uzunluklar']['2']['zorunlu_oran']*100,0)}/{f(ak1['t2_5nesne']['uzunluklar']['4']['zorunlu_oran']*100,0)}/{f(ak1['t2_5nesne']['uzunluklar']['8']['zorunlu_oran']*100,0)}",
+         f"{f(ak2['t2_5nesne']['uzunluklar']['1']['zorunlu_oran']*100,0)}/{f(ak2['t2_5nesne']['uzunluklar']['2']['zorunlu_oran']*100,0)}/{f(ak2['t2_5nesne']['uzunluklar']['4']['zorunlu_oran']*100,0)}/{f(ak2['t2_5nesne']['uzunluklar']['8']['zorunlu_oran']*100,0)}",
+         "0/0/0/0",
+         f"{f(bl9['t2_5nesne']['1']['oran']*100,0)}/0/0/0"],
+        [t("OOD 5-Nesne 16h", "OOD 5-Obj 16h"),
+         f"{f(ak1['t7_ood_uzun']['ood_5nesne_16h']['oran']*100,1)} (P:100)",
+         f"{f(ak2['t7_ood_uzun']['ood_5nesne_16h']['oran']*100,1)} (P:100)",
+         f"{f(qw3['t2_5nesne']['16']['oran']*100,1)}",
+         f"{f(bl9['t2_5nesne']['16']['oran']*100,1)}"],
+        [t("Yazmaç 3-adım", "Register 3-step"),
+         f(ak1["t3_yazmac"]["zorunlu_oran"]*100,1), f(ak2["t3_yazmac"]["zorunlu_oran"]*100,1),
+         f(qw3["t3_yazmac"]["oran"]*100,1), f(bl9["t3_yazmac"]["oran"]*100,1)],
+        [t("Sıralama 3 / 5 kişi", "Ordering 3 / 5"),
+         f"{f(ak1['t4_siralama']['zorunlu_oran']*100,1)} / {f(ak1['t7_ood_uzun']['ood_siralama_5kisi']['oran']*100,0)}",
+         f"{f(ak2['t4_siralama']['zorunlu_oran']*100,1)} / {f(ak2['t7_ood_uzun']['ood_siralama_5kisi']['oran']*100,0)}",
+         f"{f(qw3['t4_siralama_3k']['oran']*100,1)} / {f(qw3['t4_ood_siralama_5k']['oran']*100,0)}",
+         f"{f(bl9['t4_siralama_3k']['oran']*100,1)} / {f(bl9['t4_ood_siralama_5k']['oran']*100,0)}"],
+        [t("Kıyas / Mantık", "Syllogism / Logic"),
+         f(ak1["t5_kiyas"]["zorunlu_oran"]*100,1), f(ak2["t5_kiyas"]["zorunlu_oran"]*100,1),
+         f(qw3["t5_kiyas"]["oran"]*100,1), f(bl9["t5_kiyas"]["oran"]*100,1)],
+        [t("Aritmetik 2 / 4 adım", "Arithmetic 2 / 4"),
+         f"{f(ak1['t6_aritmetik']['zorunlu_oran']*100,0)} / {f(ak1['t7_ood_uzun']['ood_aritmetik_4adim']['oran']*100,0)}",
+         f"{f(ak2['t6_aritmetik']['zorunlu_oran']*100,0)} / {f(ak2['t7_ood_uzun']['ood_aritmetik_4adim']['oran']*100,0)}",
+         f"{f(qw3['t6_aritmetik_2a']['oran']*100,0)} / {f(qw3['t6_ood_aritmetik_4a']['oran']*100,0)}",
+         f"{f(bl9['t6_aritmetik_2a']['oran']*100,0)} / {f(bl9['t6_ood_aritmetik_4a']['oran']*100,0)}"],
     ]
-    r.table([t("Görev", "Task"), t("Şans", "Rand"), "150M Base", "Akıl v1", "Qwen-3B"], m_rows, 145, (1, 2, 3, 4))
-    p(t("3,09B Qwen2.5-3B, kıyas (%93,8) ve sıralamada (%79,2) güçlü kalırken dışarıya CoT yazmadan içsel durum takibinde 2 hamlelik 3-nesnede %10’a, 5-nesnede %0’a ve 3-adımlı yazmaçta %25’e çöktü. 20 kat küçük ÇINAR-150M-Akıl v1 ise 5-nesne 1–2h’de %100 / 4h’de %70,8 (%100 parite) ve yazmaçta %90,0’a çıktı.",
-        "While 3.09B Qwen2.5-3B excelled on syllogisms (93.8%) and ordering (79.2%), without external CoT it collapsed to 10.0% at 2-move 3-object, 0.0% across all 5-object lengths, and 25.0% on 3-step register tracing. The 20x smaller ÇINAR-150M-Akıl v1 reached 100% at 1–2h and 70.8% at 4h on 5-object (100% parity) and 90.0% on register tracing."))
-    h(t("Mekanistik teşhis: Dikkat-sonrası SO(5) (v2)", "Mechanistic finding: Post-attention SO(5) (v2)"))
-    p(t("v1 ağırlık denetimi, SSL-ProtoCE dikkat öncesi b[0].lie katmanına bağlandığında 10 tokenlık doğal dil öbekleri yüzünden b[2..10] ikili kapılarının 0,05’te kapalı kaldığını gösterdi. SSL-ProtoCE’nin SWAX öbek dikkatinden sonraki b[2].lie + b[4].lie katmanlarına taşınması (v2) orta-eğitimde SSL kaybını 3 kat düşürdü (0,376) ve temiz Türkçe BPB’yi 1,4019’a iyileştirdi.",
-        "Auditing v1 weights revealed that hooking SSL-ProtoCE pre-attention at b[0].lie left post-attention gates b[2..10] shut at 0.05 because natural-language moves span ~10 tokens. Moving SSL-ProtoCE to post-attention b[2].lie + b[4].lie in v2 cut SSL loss 3x (0.376) and improved clean Turkish val BPB to 1.4019."))
+    r.table([t("Görev", "Task"), "Akıl v1", "Akıl v2", "Qwen-3B", "Bilge-9B"], m_rows, 130, (1, 2, 3, 4))
+    p(t("60 kat büyük Bilge-9B ve 20 kat büyük Qwen2.5-3B, ara adım yazmadan 5-nesne 2–16h’de %0’a ve yazmaçta %5–25’e çöktü. ÇINAR-150M-Akıl v2 ise dikkat-sonrası b[2]+b[4] SO(5) ile 5-nesne 4h’de %79,2 (serbest 6/6), 8h’de %20,8 (%100 parite) ve 1,4019 temiz Türkçe BPB aldı; v1 ise yazmaçta %90’a ulaştı.",
+        "Without CoT, 60x larger Bilge-9B and 20x larger Qwen2.5-3B collapsed to 0% on 5-object (2–16h) and 5–25% on 3-step registers. With post-attention b[2]+b[4] SO(5), ÇINAR-150M-Akıl v2 reached 79.2% at 4h (6/6 free gen), 20.8% at 8h (100% parity) and 1.4019 clean Turkish BPB, while v1 reached 90.0% on register tracing."))
+    h(t("Dürüst ödünleşim ve sınırlar", "Honest trade-off and limits"))
+    p(t("İki katmanda küresel H<1,95 SSL-ProtoCE uygulamak (v2) permütasyon takibini ve Türkçe BPB’yi yükseltirken yazmaç (%90->%30) ve aritmetiği (%30->%0) baskıladı. Öte yandan genel dil anlayışı gerektiren kıyas (%87,5–93,8) ve sıralama (%66,7–90,0) testlerinde 3B–9B modeller belirgin öndedir.",
+        "Applying global H<1.95 SSL-ProtoCE across two layers (v2) boosted permutation tracking and Turkish BPB while compressing register (90%->30%) and arithmetic (30%->0%) scores. Meanwhile 3B–9B models clearly lead on verbal syllogisms (87.5–93.8%) and ordering (66.7–90.0%)."))
     r.finish()
 
 

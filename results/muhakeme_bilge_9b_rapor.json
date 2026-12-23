@@ -1,0 +1,171 @@
+{
+  "model": "Bilge-9B-Talimat-Q4_K_M",
+  "param": 9000000000,
+  "protokol": "zero-CoT direct answer",
+  "sanity": "Ankara",
+  "t1_3nesne": {
+    "1": {
+      "dogru": 2,
+      "toplam": 20,
+      "oran": 0.1,
+      "ornek": {
+        "dogru": "BCA",
+        "cevap": "BCA",
+        "ok": true
+      }
+    },
+    "2": {
+      "dogru": 10,
+      "toplam": 20,
+      "oran": 0.5,
+      "ornek": {
+        "dogru": "BAC",
+        "cevap": "BCA",
+        "ok": false
+      }
+    },
+    "4": {
+      "dogru": 3,
+      "toplam": 20,
+      "oran": 0.15,
+      "ornek": {
+        "dogru": "BAC",
+        "cevap": "BCA",
+        "ok": false
+      }
+    },
+    "8": {
+      "dogru": 2,
+      "toplam": 20,
+      "oran": 0.1,
+      "ornek": {
+        "dogru": "CAB",
+        "cevap": "BCA",
+        "ok": false
+      }
+    },
+    "16": {
+      "dogru": 2,
+      "toplam": 20,
+      "oran": 0.1,
+      "ornek": {
+        "dogru": "ABC",
+        "cevap": "BCA",
+        "ok": false
+      }
+    },
+    "32": {
+      "dogru": 0,
+      "toplam": 16,
+      "oran": 0.0,
+      "ornek": {
+        "dogru": "ACB",
+        "cevap": "BCA",
+        "ok": false
+      }
+    },
+    "48": {
+      "dogru": 2,
+      "toplam": 16,
+      "oran": 0.125,
+      "ornek": {
+        "dogru": "BCA",
+        "cevap": "BCA",
+        "ok": true
+      }
+    }
+  },
+  "t2_5nesne": {
+    "1": {
+      "dogru": 3,
+      "toplam": 16,
+      "oran": 0.1875,
+      "parite_oran": 0.8125,
+      "ornek": {
+        "dogru": "ABCED",
+        "cevap": "ABDCE",
+        "ok": false
+      }
+    },
+    "2": {
+      "dogru": 0,
+      "toplam": 16,
+      "oran": 0.0,
+      "parite_oran": 0.125,
+      "ornek": {
+        "dogru": "ABCDE",
+        "cevap": "ABDCE",
+        "ok": false
+      }
+    },
+    "4": {
+      "dogru": 0,
+      "toplam": 16,
+      "oran": 0.0,
+      "parite_oran": 0.4375,
+      "ornek": {
+        "dogru": "ACDBE",
+        "cevap": "DCBAE",
+        "ok": false
+      }
+    },
+    "8": {
+      "dogru": 0,
+      "toplam": 16,
+      "oran": 0.0,
+      "parite_oran": 0.3125,
+      "ornek": {
+        "dogru": "BAEDC",
+        "cevap": "ABDCE",
+        "ok": false
+      }
+    },
+    "16": {
+      "dogru": 0,
+      "toplam": 16,
+      "oran": 0.0,
+      "parite_oran": 0.5625,
+      "ornek": {
+        "dogru": "BACED",
+        "cevap": "ABDCE",
+        "ok": false
+      }
+    }
+  },
+  "t3_yazmac": {
+    "dogru": 1,
+    "toplam": 20,
+    "oran": 0.05
+  },
+  "t3_ood_yazmac_8h": {
+    "dogru": 2,
+    "toplam": 20,
+    "oran": 0.1
+  },
+  "t4_siralama_3k": {
+    "dogru": 16,
+    "toplam": 24,
+    "oran": 0.6667
+  },
+  "t4_ood_siralama_5k": {
+    "dogru": 10,
+    "toplam": 20,
+    "oran": 0.5
+  },
+  "t5_kiyas": {
+    "dogru": 14,
+    "toplam": 16,
+    "oran": 0.875
+  },
+  "t6_aritmetik_2a": {
+    "dogru": 9,
+    "toplam": 20,
+    "oran": 0.45
+  },
+  "t6_ood_aritmetik_4a": {
+    "dogru": 1,
+    "toplam": 20,
+    "oran": 0.05
+  },
+  "sure_sn": 100.8
+}

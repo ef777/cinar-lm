@@ -311,26 +311,26 @@ Both models used greedy decoding with a 1.10 repetition penalty, trigram blockin
 
 These results explore Turkish text prediction at a limited token budget and synthetic program tracking in separate models. The larger model still needs its own symbolic evaluation and broader tests of conversational reliability.
 
-## 150M reasoning vs. Qwen2.5-3B
+## 150M reasoning: Qwen-3B & Bilge-9B
 
-We evaluated natural-language Turkish state tracking and logic under an identical zero-CoT direct-answer protocol, comparing 151.85M ÇINAR-150M-Akıl v1 (39.3M tokens, SSL-ProtoCE) directly against the 20x larger 3.09B Qwen2.5-3B-Instruct across seven zero-overlap batteries.
+We evaluated natural-language Turkish state tracking and logic under an identical zero-CoT direct-answer protocol, comparing 151.85M ÇINAR-150M-Akıl v1/v2 directly against 20x larger Qwen2.5-3B (3.09B) and 60x larger TÜBİTAK Bilge-9B-Talimat (9.0B) across seven zero-overlap batteries.
 
 ### Natural Turkish zero-CoT reasoning · % accuracy
 
-| Task | Rand | 150M Base | Akıl v1 | Qwen-3B |
+| Task | Akıl v1 | Akıl v2 | Qwen-3B | Bilge-9B |
 |---|---:|---:|---:|---:|
-| 3-Obj 1h / 2h / 4h | 16.7 | 30 / 13 / 13 | 100 / 100 / 30 | 56.7 / 10.0 / 3.3 |
-| 5-Obj 1h / 2h / 4h | 0.8 | 0 / 0 / 0 | 100 / 100 / 70.8 | 0 / 0 / 0 |
-| 5-Obj 8h (Parity) | 0.8 | 0.0 | 16.7 (P:100) | 0.0 (P:94) |
-| Register 3-step | 25.0 | 20.0 | 90.0 | 25.0 |
-| Ordering 3-item | 33.3 | 41.7 | 45.8 | 79.2 |
-| Syllogism / Logic | 50.0 | 50.0 | 62.5 | 93.8 |
-| Arithmetic 2 / 4 step | 25.0 | 25.0 / — | 30.0 / 25.0 | 70.0 / 15.0 |
+| 3-Obj 1/2/4/16h | 100/100/30/13 | 100/57/43/23 | 57/10/3/7 | 10/50/15/10 |
+| 5-Obj 1/2/4/8h | 100/100/71/17 | 100/100/79/21 | 0/0/0/0 | 19/0/0/0 |
+| OOD 5-Obj 16h | 0.0 (P:100) | 5.0 (P:100) | 0.0 | 0.0 |
+| Register 3-step | 90.0 | 30.0 | 25.0 | 5.0 |
+| Ordering 3 / 5 | 45.8 / 15 | 54.2 / 20 | 79.2 / 90 | 66.7 / 50 |
+| Syllogism / Logic | 62.5 | 50.0 | 93.8 | 87.5 |
+| Arithmetic 2 / 4 | 30 / 25 | 0 / 15 | 70 / 15 | 45 / 5 |
 
-While 3.09B Qwen2.5-3B excelled on syllogisms (93.8%) and ordering (79.2%), without external CoT it collapsed to 10.0% at 2-move 3-object, 0.0% across all 5-object lengths, and 25.0% on 3-step register tracing. The 20x smaller ÇINAR-150M-Akıl v1 reached 100% at 1–2h and 70.8% at 4h on 5-object (100% parity) and 90.0% on register tracing.
+Without CoT, 60x larger Bilge-9B and 20x larger Qwen2.5-3B collapsed to 0% on 5-object (2–16h) and 5–25% on 3-step registers. With post-attention b[2]+b[4] SO(5), ÇINAR-150M-Akıl v2 reached 79.2% at 4h (6/6 free gen), 20.8% at 8h (100% parity) and 1.4019 clean Turkish BPB, while v1 reached 90.0% on register tracing.
 
-### Mechanistic finding: Post-attention SO(5) (v2)
+### Honest trade-off and limits
 
-Auditing v1 weights revealed that hooking SSL-ProtoCE pre-attention at b[0].lie left post-attention gates b[2..10] shut at 0.05 because natural-language moves span ~10 tokens. Moving SSL-ProtoCE to post-attention b[2].lie + b[4].lie in v2 cut SSL loss 3x (0.376) and improved clean Turkish val BPB to 1.4019.
+Applying global H<1.95 SSL-ProtoCE across two layers (v2) boosted permutation tracking and Turkish BPB while compressing register (90%->30%) and arithmetic (30%->0%) scores. Meanwhile 3B–9B models clearly lead on verbal syllogisms (87.5–93.8%) and ordering (66.7–90.0%).
 
 [Historical experiment notes](https://github.com/ef777/cinar-lm/tree/e9b3c41/docs)

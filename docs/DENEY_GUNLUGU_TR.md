@@ -311,26 +311,26 @@ Doğrulamadaki 1.466 sorudan 27’si eğitimde de geçiyordu. İlk 160 doğrulam
 
 Bu sonuçlar sınırlı token bütçesinde Türkçe dil tahminini ve sentetik program takibini ayrı modellerde inceliyor. Büyük modelin sembolik testlerde aynı puanı alıp almadığı ve güvenilir bir sohbet asistanı olarak çalışıp çalışmadığı ayrıca sınanmalıdır.
 
-## 150M muhakeme ve Qwen2.5-3B kıyası
+## 150M muhakeme: Qwen-3B ve Bilge-9B
 
-Doğal Türkçe cümlelerle anlatılan durum takibi ve mantık sorularını sıfır-CoT (ara adım yazmadan doğrudan yanıt) protokolüyle ölçtük. 151,85M ÇINAR-150M-Akıl v1 (39,3M token, SSL-ProtoCE) ile 20 kat büyük 3,09B Qwen2.5-3B-Instruct aynı 7 kategorilik sınavdan geçirildi.
+Doğal Türkçe durum takibi ve mantık sorularını sıfır-CoT (ara adım yazmadan doğrudan yanıt) protokolüyle ölçtük. 151,85M ÇINAR-150M-Akıl v1/v2 ile 20 kat büyük Qwen2.5-3B (3,09B) ve 60 kat büyük TÜBİTAK Bilge-9B-Talimat (9,0B) aynı 7 kategorilik sınavdan geçirildi.
 
 ### Doğal Türkçe sıfır-CoT muhakeme · % doğruluk
 
-| Görev | Şans | 150M Base | Akıl v1 | Qwen-3B |
+| Görev | Akıl v1 | Akıl v2 | Qwen-3B | Bilge-9B |
 |---|---:|---:|---:|---:|
-| 3-Nesne 1h / 2h / 4h | 16,7 | 30 / 13 / 13 | 100 / 100 / 30 | 56,7 / 10,0 / 3,3 |
-| 5-Nesne 1h / 2h / 4h | 0,8 | 0 / 0 / 0 | 100 / 100 / 70,8 | 0 / 0 / 0 |
-| 5-Nesne 8h (Parite) | 0,8 | 0,0 | 16,7 (P:100) | 0,0 (P:94) |
-| Yazmaç 3-adım | 25,0 | 20,0 | 90,0 | 25,0 |
-| Sıralama 3-kişi | 33,3 | 41,7 | 45,8 | 79,2 |
-| Kıyas / Mantık | 50,0 | 50,0 | 62,5 | 93,8 |
-| Aritmetik 2 / 4 adım | 25,0 | 25,0 / — | 30,0 / 25,0 | 70,0 / 15,0 |
+| 3-Nesne 1/2/4/16h | 100/100/30/13 | 100/57/43/23 | 57/10/3/7 | 10/50/15/10 |
+| 5-Nesne 1/2/4/8h | 100/100/71/17 | 100/100/79/21 | 0/0/0/0 | 19/0/0/0 |
+| OOD 5-Nesne 16h | 0,0 (P:100) | 5,0 (P:100) | 0,0 | 0,0 |
+| Yazmaç 3-adım | 90,0 | 30,0 | 25,0 | 5,0 |
+| Sıralama 3 / 5 kişi | 45,8 / 15 | 54,2 / 20 | 79,2 / 90 | 66,7 / 50 |
+| Kıyas / Mantık | 62,5 | 50,0 | 93,8 | 87,5 |
+| Aritmetik 2 / 4 adım | 30 / 25 | 0 / 15 | 70 / 15 | 45 / 5 |
 
-3,09B Qwen2.5-3B, kıyas (%93,8) ve sıralamada (%79,2) güçlü kalırken dışarıya CoT yazmadan içsel durum takibinde 2 hamlelik 3-nesnede %10’a, 5-nesnede %0’a ve 3-adımlı yazmaçta %25’e çöktü. 20 kat küçük ÇINAR-150M-Akıl v1 ise 5-nesne 1–2h’de %100 / 4h’de %70,8 (%100 parite) ve yazmaçta %90,0’a çıktı.
+60 kat büyük Bilge-9B ve 20 kat büyük Qwen2.5-3B, ara adım yazmadan 5-nesne 2–16h’de %0’a ve yazmaçta %5–25’e çöktü. ÇINAR-150M-Akıl v2 ise dikkat-sonrası b[2]+b[4] SO(5) ile 5-nesne 4h’de %79,2 (serbest 6/6), 8h’de %20,8 (%100 parite) ve 1,4019 temiz Türkçe BPB aldı; v1 ise yazmaçta %90’a ulaştı.
 
-### Mekanistik teşhis: Dikkat-sonrası SO(5) (v2)
+### Dürüst ödünleşim ve sınırlar
 
-v1 ağırlık denetimi, SSL-ProtoCE dikkat öncesi b[0].lie katmanına bağlandığında 10 tokenlık doğal dil öbekleri yüzünden b[2..10] ikili kapılarının 0,05’te kapalı kaldığını gösterdi. SSL-ProtoCE’nin SWAX öbek dikkatinden sonraki b[2].lie + b[4].lie katmanlarına taşınması (v2) orta-eğitimde SSL kaybını 3 kat düşürdü (0,376) ve temiz Türkçe BPB’yi 1,4019’a iyileştirdi.
+İki katmanda küresel H<1,95 SSL-ProtoCE uygulamak (v2) permütasyon takibini ve Türkçe BPB’yi yükseltirken yazmaç (%90->%30) ve aritmetiği (%30->%0) baskıladı. Öte yandan genel dil anlayışı gerektiren kıyas (%87,5–93,8) ve sıralama (%66,7–90,0) testlerinde 3B–9B modeller belirgin öndedir.
 
 [Önceki deneylerin arşivi](https://github.com/ef777/cinar-lm/tree/e9b3c41/docs)
