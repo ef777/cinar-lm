@@ -1,6 +1,6 @@
-# ÇINAR v2.7 · Deney günlüğü
+# ÇINAR v3.0 · Deney günlüğü
 
-[README](../README.md) · [PDF](CINAR_Teknik_Rapor_TR.pdf) · [JSON](../results/) · [Model](ARCHITECTURE.md) · [Code](RUNNING.md) · [Weights](WEIGHTS.md)
+[README](../README.md) · [PDF](CINAR_Teknik_Rapor_TR.pdf) · [JSON](../results/) · [Model](ARCHITECTURE.md) · [Code](RUNNING.md) · [Weights](WEIGHTS.md) · [CPU](../results/audit/) · [Q&A](ANSWERS.md)
 
 ## Sekiz hamleden 256 hamleye
 
@@ -160,53 +160,177 @@ Uzun Türkçe belgelerde bir kural değiştiğinde model eski kararı bırakıp 
 
 Ortak model s3_model.py dosyasında. sinav_v27_proto.py eğitim kaybını, sinav_v27_bazlar.py karşılaştırma modellerini, sinav_s5_kesin.py beş nesne sınavını tanımlar. Türkçe metin deneyleri cinar.py ve hizli_bellek.py dosyalarında yer alır.
 
-## Krohn–Rhodes ve etiketsiz ProtoCE
+## Program izleme ve dil deneyleri
 
-S3 ve S5 yalnızca tersinir yer değiştirmelerden oluşur. Gerçek kod izlemede bunlara üzerine yazma (SET) ve duruma bağlı koşullu dallanma (IF) eklenir. Ayrıca v2.7’deki ProtoCE eğitimde eşittir işaretini ve altı cevap sınıfını biliyordu. İki açık soruyu yeni deneylerle sınadık.
+Üç yazmaçta 27 olası durum var. Model en fazla 12 komutla eğitildi. Son durumda üç değerin de doğru olmasını istedik. Eğitim sırasında ara durumlar verilmedi.
 
-### 27 durumlu Krohn–Rhodes program izleme · şans %3,70
+### İlk deney · tam durum doğruluğu (%)
 
-| Model (%) | MIX12 | MIX64 | MIX256 | OVR64 | BRN32 | CARRY |
+| Model | MIX 12 | MIX 64 | MIX 256 | OVR 64 | BRN 32 | CARRY 256 |
 |---|---:|---:|---:|---:|---:|---:|
-| ÇINAR (doğal) | 86,7 | 50,4 | 50,4 | 97,4 | 23,0 | 3,3 |
-| ÇINAR + ProtoCE | 78,5 | 44,4 | 34,8 | 95,2 | 18,9 | 2,6 |
-| DeltaProduct + ProtoCE | 97,0 | 48,1 | 21,9 | 87,0 | 27,8 | 4,8 |
-| Transformer + ProtoCE | 84,1 | 15,9 | 8,9 | 58,9 | 10,0 | 3,7 |
+| ÇINAR | 86,7 | 50,4 | 50,4 | 97,4 | 23,0 | 3,3 |
+| ÇINAR + P | 78,5 | 44,4 | 34,8 | 95,2 | 18,9 | 2,6 |
+| DeltaProduct + P | 97,0 | 48,1 | 21,9 | 87,0 | 27,8 | 4,8 |
+| Transformer + P | 84,1 | 15,9 | 8,9 | 58,9 | 10,0 | 3,7 |
 
-Eğitim en fazla 12 komutta ve sıfır ara adım etiketiyle yapıldı. Doğal ÇINAR 64’ten 256 komuta bozulmadan %50,4 sabit kaldı ve 64 adımlı seçici üzerine-yazmada (OVR64) %97,4’e ulaştı. Sıfırlamasız 256 adımlı iç içe dallanma (CARRY) tüm modellerde %3–5 şans düzeyinde kaldı.
+P, ProtoCE’yi gösterir. MIX karışık komutlar, OVR seçici üzerine yazma, BRN yoğun dallanma, CARRY ise ilk üç atamadan sonra yeni atama olmadan durum takibidir. Her hücrede 270 program var. İlk betik örnekleri Python sürecine göre seçebiliyordu. Sonraki sayfa sabit örneklerle tekrarı gösteriyor.
 
-### Görev işaretsiz SSL-ProtoCE · 64K Türkçe + S3
+### Entropi eşiği · ilk deneyler
 
-| SSL-ProtoCE | BPB | 8h | 16h | 64h | 256h | Dolgu |
+| Yöntem | BPB | 8 (%) | 16 (%) | 64 (%) | 256 (%) | 96 + 64 |
 |---|---:|---:|---:|---:|---:|---:|
-| Naif kör SSL | 1,8600 | 35,0 | 32,5 | 0,0 | 18,3 | 12/120 |
-| SSL (0.02<H<1.95) | 1,8335 | 100,0 | 98,3 | 75,8 | 29,2 | 84/120 |
-| SSL (H<1.95 · tam) | 1,8346 | 100,0 | 100,0 | 100,0 | 100,0 | 66/120 |
+| SSL τ = 0.04 | 1,8600 | 35,0 | 32,5 | 0,0 | 18,3 | 12/120 |
+| SSL τ = 0.08 | 1,8399 | 13,3 | 13,3 | 15,8 | 14,2 | 20/120 |
+| 0.02 < H < 1.95 | 1,8335 | 100,0 | 98,3 | 75,8 | 29,2 | 84/120 |
+| H < 1.95 | 1,8346 | 100,0 | 100,0 | 100,0 | 100,0 | 66/120 |
 
-Eşittir işareti ve sınıf kimlikleri kaldırıldığında, yalnızca modelin kendi kestirim entropisi düşük (H<1,95) konumlarda uygulanan SSL-ProtoCE 256 hamlede %100,0 (120/120) verdi. Saf Türkçe metinde kapısız SSL BPB’yi 1,7505’ten 1,7978’e yükseltti; entropi kapısı gürültüyü büyük ölçüde süzdü.
+Son sütun, 96 Türkçe tokendan sonra sorulan 64 hamlelik soruları gösteriyor. Her uzunlukta 120 örnek var. v2.7’de farklı bir sınav kullanılmıştı. Önce bir başka soru, sonra 48 Türkçe token ve yeni soru geliyordu.
 
-## 59M’den 150M’ye ölçeklenme ve SFT
+### Ölçek deneyi · tek eğitim tekrarı
 
-Son aşamada mimariyi tek Intel Arc A770 16GB üzerinde 59,13 milyon ve 151,85 milyon parametreye büyüttük. İki modeli de filtrelenmiş 55 milyonluk temiz Türkçe Vikipedi/metin derleminden eşit bütçeyle (14,75 milyon ön-eğitim tokenı ve 1.400 adım Türkçe soru-cevap ince ayarı) eğittik.
-
-### Eşit token bütçesinde ölçeklenme (14,75M token)
-
-| Model | Param | O(1) durum | Val BPB | SFT Loss |
+| Model | Parametre | Durum | BPB | SFT loss |
 |---|---:|---:|---:|---:|
-| ÇINAR-59M (d=512, n=8) | 59,13M | 328.480 | 1,4627 | 5,4396 |
-| ÇINAR-150M (d=832, n=12) | 151,85M | 738.480 | 1,4403 | 5,2685 |
+| 59M | 59131264 | 328480 | 1,4627 | 5,4396 |
+| 150M | 151852800 | 738480 | 1,4403 | 5,2685 |
 
-### Kontrol noktalarına göre doğrulama BPB eğrisi
+Durum sütunu saklanan sayıların tahminidir. SFT kaybı, soru-cevap eğitimi sırasında izlenen doğrulama örneğine aittir. Ayrı kontrol ve veri örtüşmesi son iki sayfada.
 
-| Model · Val BPB | 400 | 800 | 1200 | 1600 | 2000 | 2400 |
-|---|---:|---:|---:|---:|---:|---:|
-| ÇINAR-59M | 1,8112 | 1,6571 | 1,5614 | 1,5087 | 1,4792 | 1,4627 |
-| ÇINAR-150M | 1,8066 | 1,6527 | 1,5506 | 1,4931 | 1,4587 | 1,4403 |
+## İlk komutun izini sürmek
 
-151,85 milyon parametreli ÇINAR-150M, B=6 ile yalnızca 3,94 GB tepe VRAM kullandı ve 4.096 tokenda tam dikkat KV-önbelleğinden 110 kat küçük sabit bellekle çalıştı. Her 400 adımda 59M ile arasındaki BPB farkı düzenli biçimde büyüyerek sonunda -0,0224 BPB’ye, SFT doğrulama kaybı farkı ise -0,1711’e ulaştı.
+İlk komut A yazmacını 0, 1 veya 2 yapıyor. Arkasından gelen 255 komutu hiç değiştirmeden üç programı da çalıştırdık. ÇINAR + ProtoCE, 90 grubun 71’inde üç programın da tüm yazmaçlarını doğru buldu.
 
-### Canlı Türkçe soru-cevap: dürüst değerlendirme
+### 256 komut · 90 üçlü, 270 program
 
-12 soruluk canlı testte ÇINAR-150M selamlama ve yapay zekâ/fotosentez gibi genel konularda daha akıcı Türkçe cümleler kurdu. Ancak 14,75 milyon ön-eğitim tokenı (parametre başına ~0,1 token) dünya bilgisi ezberlemek için çok küçük olduğundan başkent, tarih ve coğrafya sorularında olgusal hatalar sürdü. Tüm ham cevaplar results/cinar_150m_ornekler.json dosyasındadır.
+| Model | A / 270 | ABC / 270 | 3 × A / 90 | 3 × ABC / 90 |
+|---|---:|---:|---:|---:|
+| ÇINAR + ProtoCE | 268 | 229 | 88 | 71 |
+| ÇINAR | 240 | 210 | 60 | 52 |
+| DeltaProduct + ProtoCE | 238 | 125 | 64 | 28 |
+| Transformer + ProtoCE | 132 | 73 | 0 | 0 |
+
+İlk komuttan sonra yalnız B ve C üzerinde işlem yapılıyor. A sütunu ilk değeri hatırlamayı, ABC üç yazmacı birlikte ölçüyor. Sağdaki iki sütunda puan alabilmek için aynı devam dizisinin üç başlangıcında da doğru cevap gerekiyor.
+
+### Ayrı CPU sınavı · her sütunda 270 program
+
+| Model | MIX 64 | MIX 256 | OVR 64 | BRN 32 | CARRY 256 |
+|---|---:|---:|---:|---:|---:|
+| ÇINAR + ProtoCE | 132 | 92 | 258 | 49 | 13 |
+| ÇINAR | 146 | 124 | 263 | 57 | 17 |
+| DeltaProduct + ProtoCE | 140 | 58 | 218 | 77 | 5 |
+| Transformer + ProtoCE | 46 | 34 | 154 | 28 | 11 |
+
+ÇINAR ek kayıp olmadan karışık programlarda ve 64 komutluk seçici yazmada önde. 256 komutluk ilk değer deneyinde ise ProtoCE’li sürüm daha iyi. Dallanma ağırlıklı kısa programlarda DeltaProduct önde. Başlangıçtan sonra yeni atama yapılmayan CARRY sınavında modellerin tümü zorlanıyor.
+
+Karışık programların 219/270’inde son 32 komut, 27 olası başlangıcın tamamını tek sonuca götürdü. Bu nedenle yüksek MIX doğruluğu tek başına uzun süreli belleği kanıtlamaz. Bu kontrol gerçek komut tablosunu kullandı.
+
+## Entropi kapısı neyi değiştiriyor?
+
+Yardımcı kayıp, eşittir işaretini veya altı sınıfın listesini aramadan çalışıyor. Modelin eğitim dizileri ise hâlâ özel hamle simgelerini, eşittir işaretini ve doğru cevap tokenını içeriyor.
+
+### Aynı sorular · 120 üzerinden doğru sayısı
+
+| Koşul | L64 | 48 + 64 | 96 + 64 | L256 |
+|---|---:|---:|---:|---:|
+| H < 1.95 | 120 | 51 | 65 | 120 |
+| 0.02 < H < 1.95 | 91 | 90 | 91 | 35 |
+| ProtoCE v2.7 | 120 | 120 | 120 | 120 |
+| Kontrol | 32 | 25 | 26 | 17 |
+
+Ön ekli sütunlarda sorunun hemen önüne 48 veya 96 Türkçe token koyduk. Önceki yayın koşularından farklı olarak tüm modellere aynı hamleleri verdik. Model cevabı görmeden tam sözlük üzerinden tahmin yaptı. Her model için yalnızca eğitim tohumu 0 kullanıldı.
+
+### 256 hamlede giriş biçimini değiştirmek
+
+| Model | Standart | 96 ön ek | “=” yok | Altı seçenek |
+|---|---:|---:|---:|---:|
+| H < 1.95 | 120 | 52 | 0 | 23 |
+| ProtoCE v2.7 | 120 | 120 | 0 | 15 |
+
+Son iki sütun, eşittir işareti kaldırıldığında son hamle konumunda yapılan okumadır. Son sütunda çıktı altı cevapla sınırlandı. İşareti kaldırmak modelin beklediği sonraki tokenı değiştiriyor. Bu müdahale iç durumun tamamen kaybolduğunu göstermez.
+
+### Dil tahmini ve yorum sınırı
+
+Orijinal ölçümlerde entropi alt sınırını kaldırınca 256 hamle doğruluğu 35/120’den 120/120’ye çıktı. Türkçe ön ekli 64 hamle ise 84/120’den 66/120’ye indi. Web BPB 1,8335’ten 1,8346’ya yükseldi. Saf Türkçede denenen kapısız yardımcı kayıp da BPB’yi 1,7505’ten 1,7978’e yükseltti. Bu farkların nedeni henüz ayrıştırılmadı.
+
+## 59 milyon ve 152 milyon parametre
+
+Ön eğitimde aynı sayıda hedef token işleyen iki modelden büyük olanı, kaydedilen altı kontrol noktasında da daha düşük doğrulama BPB değerine ulaştı. Tek eğitim tekrarı ve iki boyut, genel bir ölçeklenme yasası çıkarmak için yeterli değil.
+
+### Ön eğitim · bayt başına bit, düşük değer daha iyi
+
+| Adım | 59.13M | 151.85M | Fark |
+|---|---:|---:|---:|
+| 400 | 1,8112 | 1,8066 | -0,0046 |
+| 800 | 1,6571 | 1,6527 | -0,0044 |
+| 1200 | 1,5614 | 1,5506 | -0,0108 |
+| 1600 | 1,5087 | 1,4931 | -0,0156 |
+| 2000 | 1,4792 | 1,4587 | -0,0205 |
+| 2400 | 1,4627 | 1,4403 | -0,0224 |
+
+Her koşuda 2.400 × 24 × 256 = 14.745.600 hedef token işlendi. Her adımda 24 satırın biri soru-cevap verisinden geldi. Büyük modelde parametre başına 0,097 token düşüyor. İki modelin öğrenme ayarları da değiştiği için farkın tamamını boyuta bağlayamayız.
+
+### Ayrı kontrol · 96 doğrulama sorusu
+
+| Model | Önce | Sonra | Fark |
+|---|---:|---:|---:|
+| 59M | 5,3498 | 5,2471 | -0,1027 |
+| 150M | 5,2310 | 5,0722 | -0,1588 |
+
+Aynı 4.662 cevap tokenında ortalama negatif log olasılığı ölçtük. Eğitimde veya ara doğrulamada sorusu birebir görülen örnekleri çıkardık. Bu ölçüm cevap üretiminin doğruluğunu değerlendirmiyor. Ön eğitim derlemindeki benzer cümleler taranmadı.
+
+Büyük modelin hesaplanan durumu 738.480 sayıdır. Konum tablosu 512, üretim penceresi 480 tokenla sınırlıdır. 4.096 tokenlık belleğe ilişkin oran teorik bir karşılaştırmadır. Gerçek bellek kullanımı ve uzun bağlam performansı ayrıca ölçülmelidir.
+
+## Sohbet örneklerini nasıl okumalı?
+
+Önceki 12 sorunun 11’i eğitim dosyasında birebir geçiyor. Bunları gösterim örneği olarak ayırdık. Yeni 12 sorunun hiçbirini soru-cevap eğitim veya doğrulama bölümlerinde birebir bulmadık.
+
+Doğrulamadaki 1.466 sorudan 27’si eğitimde de geçiyordu. İlk 160 doğrulama çekiminde bunlardan biri seçildi. Tekrarlanan sorular sayfa 10’daki 96 örneğe dahil edilmedi.
+
+### İlk üç yeni soru · Türkçe çıktıların başlangıcı
+
+### Türkiye Cumhuriyeti hangi şehirden yönetilir? Sadece şehir adını yaz.
+
+59M  /  Atıklı, Atıklı.
+
+150M  /  Bu bir şehir, nüfus açısından ülkenin nüfusu yaklaşık 4.5 milyondur.
+
+### Osmanlılar İstanbul’u hangi yılda fethetti? Yalnızca yılı yaz.
+
+59M  /  Bu yılda, 10.000 dolar olan 5.000 $ (0.000) dolardır.
+
+150M  /  Bu gece, 13. yüzyılda yaşamış olan eski kaledir.
+
+### Güneş çevresinde dönen gezegenlerden boyutu en büyük olan hangisidir?
+
+59M  /  Güneş'in etrafında döndürülebilen, Güneş'in etrafında bir gezegendir.
+
+150M  /  Güneşte bulunan gezegenlerden en büyük olan gezegenlerden biridir.
+
+### Sonuçların kapsamı
+
+İki modelde de her adımda en olası tokenı, 1,10 tekrar cezasını, üçlü tekrar engelini ve 40 token sınırını kullandık. Yeni sorular küçük bir nitel inceleme sağlar. Tam yanıtlar ve beklenen kısa cevaplar docs/ANSWERS.md dosyasındadır.
+
+Bu sonuçlar sınırlı token bütçesinde Türkçe dil tahminini ve sentetik program takibini ayrı modellerde inceliyor. Büyük modelin sembolik testlerde aynı puanı alıp almadığı ve güvenilir bir sohbet asistanı olarak çalışıp çalışmadığı ayrıca sınanmalıdır.
+
+## 150M muhakeme ve Qwen2.5-3B kıyası
+
+Doğal Türkçe cümlelerle anlatılan durum takibi ve mantık sorularını sıfır-CoT (ara adım yazmadan doğrudan yanıt) protokolüyle ölçtük. 151,85M ÇINAR-150M-Akıl v1 (39,3M token, SSL-ProtoCE) ile 20 kat büyük 3,09B Qwen2.5-3B-Instruct aynı 7 kategorilik sınavdan geçirildi.
+
+### Doğal Türkçe sıfır-CoT muhakeme · % doğruluk
+
+| Görev | Şans | 150M Base | Akıl v1 | Qwen-3B |
+|---|---:|---:|---:|---:|
+| 3-Nesne 1h / 2h / 4h | 16,7 | 30 / 13 / 13 | 100 / 100 / 30 | 56,7 / 10,0 / 3,3 |
+| 5-Nesne 1h / 2h / 4h | 0,8 | 0 / 0 / 0 | 100 / 100 / 70,8 | 0 / 0 / 0 |
+| 5-Nesne 8h (Parite) | 0,8 | 0,0 | 16,7 (P:100) | 0,0 (P:94) |
+| Yazmaç 3-adım | 25,0 | 20,0 | 90,0 | 25,0 |
+| Sıralama 3-kişi | 33,3 | 41,7 | 45,8 | 79,2 |
+| Kıyas / Mantık | 50,0 | 50,0 | 62,5 | 93,8 |
+| Aritmetik 2 / 4 adım | 25,0 | 25,0 / — | 30,0 / 25,0 | 70,0 / 15,0 |
+
+3,09B Qwen2.5-3B, kıyas (%93,8) ve sıralamada (%79,2) güçlü kalırken dışarıya CoT yazmadan içsel durum takibinde 2 hamlelik 3-nesnede %10’a, 5-nesnede %0’a ve 3-adımlı yazmaçta %25’e çöktü. 20 kat küçük ÇINAR-150M-Akıl v1 ise 5-nesne 1–2h’de %100 / 4h’de %70,8 (%100 parite) ve yazmaçta %90,0’a çıktı.
+
+### Mekanistik teşhis: Dikkat-sonrası SO(5) (v2)
+
+v1 ağırlık denetimi, SSL-ProtoCE dikkat öncesi b[0].lie katmanına bağlandığında 10 tokenlık doğal dil öbekleri yüzünden b[2..10] ikili kapılarının 0,05’te kapalı kaldığını gösterdi. SSL-ProtoCE’nin SWAX öbek dikkatinden sonraki b[2].lie + b[4].lie katmanlarına taşınması (v2) orta-eğitimde SSL kaybını 3 kat düşürdü (0,376) ve temiz Türkçe BPB’yi 1,4019’a iyileştirdi.
 
 [Önceki deneylerin arşivi](https://github.com/ef777/cinar-lm/tree/e9b3c41/docs)

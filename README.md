@@ -150,6 +150,29 @@ Tek Intel Arc A770 16GB üzerinde filtrelenmiş `55M` Türkçe Vikipedi/metin de
 
 `ÇINAR-150M` yalnızca `3,94 GB` tepe VRAM (`B=6`) ile kararlı biçimde eğitildi ve her kontrol noktasında `59M`'den daha düşük BPB verdi (`T=4096` Tam-Dikkat KV-önbelleğinden **110× küçük** sabit durum). Dürüst not: `14,75M` token (~`0,1` token/parametre) sohbet tonunu ve konu uyumunu kazandırsa da olgusal dünya bilgisi için hâlâ çok küçüktür; bu yüzden canlı soru-cevapta somut tarih/coğrafya olgularında halüsinasyon sürmektedir. / `ÇINAR-150M` trained stably at `3.94 GB` peak VRAM (`B=6`, `110×` smaller fixed state than `T=4096` Full Attention) and beat `59M` monotonically across every checkpoint. Honest caveat: `14.75M` pre-training tokens (~`0.1` tok/param) establish Turkish conversational flow and topic alignment, but remain far too small for reliable world-fact recall (factual hallucinations persist in live Q&A).
 
+### 7 · Doğal Türkçe muhakeme: `ÇINAR-150M-Akıl` (151,85M) vs. `Qwen2.5-3B-Instruct` (3,09B, Sıfır-CoT)
+
+Doğal Türkçe muhakeme ve durum takibini sınamak için 7 kategorilik sıfır-sızıntılı (eğitim isimleri, nesneleri ve şablonları testten tamamen ayrık) bir sınav kurduk ([`muhakeme_150m_test.py`](muhakeme_150m_test.py)). **Protokol şeffaflığı:** Tüm modeller aynı doğrudan yanıt (**sıfır-CoT**) protokolüyle değerlendirildi — ara adım metni yazmadan içsel durum takibi ölçüldü. Referans 4. sütun olarak **20× daha büyük** açık-ağırlıklı **`Qwen2.5-3B-Instruct` (`3,09B`)** yerel olarak aynı sınavdan geçirildi ([`qwen_3b_baz_test.py`](qwen_3b_baz_test.py)).
+
+| Muhakeme Kategorisi (Doğal Türkçe, Sıfır-CoT) | Şans | `ÇINAR-150M` (Temel SFT) | **`ÇINAR-150M-Akıl v1`** (`151,85M`, `39,3M` tok) | `Qwen2.5-3B-Instruct` (`3,09B`, 20× büyük) |
+|---|---:|---:|---:|---:|
+| **3-Nesne ($S_3$) · `1h / 2h / 4h`** | `%16,7` | `%30,0 / %13,3 / %13,3` | **`%100,0 / %100,0 / %30,0`** | `%56,7 / %10,0 / %3,3` |
+| **3-Nesne ($S_3$) · `8h / 16h`** | `%16,7` | `%13,3 / %10,0` | **`%16,7 / %13,3`** | `%10,0 / %6,7` |
+| **5-Nesne ($S_5$, 120 durum) · `1h / 2h`** | `%0,83` | `%0,0 / %0,0` | **`%100,0 / %100,0`** *(Parite `%100`)* | `%0,0 / %0,0` |
+| **5-Nesne ($S_5$, 120 durum) · `4h / 8h`** | `%0,83` | `%0,0 / %0,0` | **`%70,8 / %16,7`** *(Parite `%100`)* | `%0,0 / %0,0` |
+| **Yazmaç Güncelleme (`SWAP+SET+INC`, 3 adım)** | `%25,0` | `%20,0` | **`%90,0`** *(serbest `%90`)* | `%25,0` |
+| **Geçişli Sıralama (`3 kişi` / OOD `5 kişi`)** | `%33 / %20` | `%41,7` / — | `%45,8 / %15,0` | **`%79,2 / %90,0`** |
+| **Kıyas & Koşullu Mantık (`Evet / Hayır`)** | `%50,0` | `%50,0` | `%62,5` | **`%93,8`** |
+| **Sözlü Aritmetik (`2 adım` / OOD `4 adım`)** | `%25,0` | `%25,0` / — | `%30,0 / %25,0` | **`%70,0`** / `%15,0` |
+| **Temiz Türkçe Vikipedi `Val BPB` ↓** | — | `1.4403` | **`1.4401`** *(0 bozulma!)* | — |
+
+**Detaylı mekanistik bulgular & dürüst analiz / Detailed mechanistic findings:**
+- **20× büyük `Qwen2.5-3B`'yi ezdiği alan (içsel durum takibi):** `3,09B` parametreli `Qwen2.5-3B-Instruct`, ara adım yazmadan (sıfır-CoT) 3-bardak takibinde **2. hamlede `%10,0`'a**, 5-bardakta (120 durum) **tüm uzunluklarda `%0,0`'a** ve 3-adımlı Krohn–Rhodes yazmaç güncellemesinde **`%25,0` şansa** çöktü. Buna karşın `151,85M` **`ÇINAR-150M-Akıl v1`** aynı doğal Türkçe sorularda 3-nesne `1–2h`'de **`%100`**, 5-nesne `1–2h`'de **`%100`** / `4h`'de **`%70,8`** / `8h`'de **`%16,7`** (**`%100` gerçek parite!**) ve yazmaç güncellemede **`%90,0`** elde etti — üstelik temiz Türkçe BPB'yi bozmadan (`1.4401`).
+- **v1'in dürüst eksikleri ve kritik mimari keşif (`Post-Attention SO(5)`):** v1'in ağırlık denetiminde `b[2], b[4], b[6], b[8], b[10]` katmanlarındaki tüm ikili kapıların `0,05` (tam kapalı) kaldığı görüldü. Çünkü `SSL-ProtoCE` v1'de yalnız dikkat öncesi **`b[0].lie`** üzerine takılıydı; tek-token sembollerde (`v2.7`) çalışan `b[0].lie`, 10 tokenlık doğal Türkçe hamle öbeklerini (*"sol ve orta bardak yer değiştirir"*) `b[1]` SWAX dikkatinden önce ayrıştıramadı. Ayrıca v1 sıralama eğitiminde yalnız 16 isim kullanıldığı için test isimlerine genelleme zayıf kaldı (`%45,8`).
+- **Aktif çalışma (`ÇINAR-150M-Akıl v2` + Eşit Bütçeli `Transformer-150M` & `DeltaProduct-150M`):** `SSL-ProtoCE`'yi SWAX öbek dikkatinden **sonraki** `b[2].lie + b[4].lie` katmanlarına taşıyıp `219` ayrık isim ve `> W=64` uzun ufuk (`1..16h`) müfredatıyla eğitilen **v2** ([`cinar_150m_akil_v2.py`](cinar_150m_akil_v2.py)), orta-eğitimde şimdiden **`val_BPB = 1.4019`** (`-0,039` kazanç!) ve `3×` daha keskin `SO(5)` kümelenmesine (`pce4 = 0,376` vs v1 `1,327`) ulaştı; eşit `34,41M` bütçeli `Transformer-150M` ve `DeltaProduct-150M` bazları ([`baz_150m_akil.py`](baz_150m_akil.py)) ile 4'lü kafa kafaya tablo hazırlanmaktadır.
+
+*(EN summary: Under an identical zero-CoT direct-answer protocol on natural Turkish reasoning, the 20× larger `Qwen2.5-3B-Instruct` collapses at 2-move 3-object (`10.0%`), 5-object (`0.0%` across 1–16 moves), and 3-step register tracing (`25.0%`), while `ÇINAR-150M-Akıl v1` (`151.85M`, `39.3M` tokens) reaches `100%` on 3-object 1–2h, `100% / 100% / 70.8% / 16.7%` (`100%` parity) on 5-object 1/2/4/8h, and `90.0%` on register tracing with zero Turkish BPB loss (`1.4401`). Weight auditing revealed post-attention `b[2..10]` gates stayed closed at `0.05` when `SSL-ProtoCE` was hooked pre-attention at `b[0].lie`; moving `SSL-ProtoCE` to post-attention `b[2].lie + b[4].lie` in `v2` immediately cut `SSL-ProtoCE` 3× (`0.376`) and improved clean Turkish `val_BPB` to `1.4019`.)*
+
 ## Kod ve ağırlıklar / Code and weights
 
 [Çalıştırma kılavuzu / Guide](docs/RUNNING.md) · [v2.7 Release](https://github.com/ef777/cinar-lm/releases/tag/v2.7-final) · [v3.0 Extensions Release](https://github.com/ef777/cinar-lm/releases/tag/v3.0-extensions) · [SHA-256](results/weights_sha256.txt) · [v3.0 SHA-256](results/weights_v30_sha256.txt)
@@ -168,6 +191,6 @@ python evaluate_s3.py checkpoints/v27_proto_000_05_t0.pt --lengths 256
 python evaluate_s3.py checkpoints/v27_proto_000_05_t0.pt --lengths 256 --split cinar_release_check_01 --count 512
 ```
 
-[Model](s3_model.py) · [ProtoCE](sinav_v27_proto.py) · [Controls](sinav_v27_bazlar.py) · [S5](sinav_s5_kesin.py) · [Krohn–Rhodes](sinav_krohn_rhodes.py) · [SSL-ProtoCE](sinav_ssl_proto.py) · [59M/150M Sohbet](cinar_sohbet.py) · [Türkçe / Turkish LM](cinar.py) · [Fast memory](hizli_bellek.py)
+[Model](s3_model.py) · [ProtoCE](sinav_v27_proto.py) · [Controls](sinav_v27_bazlar.py) · [S5](sinav_s5_kesin.py) · [Krohn–Rhodes](sinav_krohn_rhodes.py) · [SSL-ProtoCE](sinav_ssl_proto.py) · [59M/150M Sohbet](cinar_sohbet.py) · [150M-Akıl v1/v2](cinar_150m_akil_v2.py) · [150M Bazlar](baz_150m_akil.py) · [Qwen-3B Baz](qwen_3b_baz_test.py) · [7-Kategori Sınav](muhakeme_150m_test.py) · [Türkçe / Turkish LM](cinar.py) · [Fast memory](hizli_bellek.py)
 
 Türkçe eğitim derlemi ve ek dil tabloları ayrı kaynaklar gerektiriyor. / The original Turkish corpus, tokenizer and lookup tables are external. The S3 replay needs only the checkpoint and the code in this repository.

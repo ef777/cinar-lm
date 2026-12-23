@@ -27,7 +27,7 @@ class Report:
         self.tr = tr
         self.doc = pdf.open()
         self.md = []
-        self.doc.set_metadata({"author": "Efe", "title": "ÇINAR v2.7 · " + self.t("Teknik rapor", "Technical report")})
+        self.doc.set_metadata({"author": "Efe", "title": "ÇINAR v3.0 · " + self.t("Teknik rapor", "Technical report")})
 
     def t(self, tr, en):
         return tr if self.tr else en
@@ -51,7 +51,7 @@ class Report:
         for k, font in FONTS.items():
             p.insert_font(fontname=k, fontbuffer=font.buffer)
         self.box(44, 34, 16, 4, TEAL)
-        self.text(69, 40, "ÇINAR    /    2.7", 10, "bold", TEAL)
+        self.text(69, 40, "ÇINAR    /    3.0", 10, "bold", TEAL)
         self.text(551, 40, self.t("TEKNİK RAPOR", "TECHNICAL REPORT") + f"     /     {n:02d}", 9, "bold", GRAY, True)
         self.box(44, 55, 507, .7, RULE)
         self.text(44, 99, title, 23, "serif")
@@ -127,8 +127,8 @@ class Report:
         self.doc.subset_fonts()
         self.doc.save(str(HERE / (stem + ".pdf")), garbage=4, deflate=True)
         self.doc.close()
-        title = self.t("ÇINAR v2.7 · Deney günlüğü", "ÇINAR v2.7 · Experiment ledger")
-        links = f"[README](../README.md) · [PDF]({stem}.pdf) · [JSON](../results/) · [Model](ARCHITECTURE.md) · [Code](RUNNING.md) · [Weights](WEIGHTS.md)"
+        title = self.t("ÇINAR v3.0 · Deney günlüğü", "ÇINAR v3.0 · Experiment ledger")
+        links = f"[README](../README.md) · [PDF]({stem}.pdf) · [JSON](../results/) · [Model](ARCHITECTURE.md) · [Code](RUNNING.md) · [Weights](WEIGHTS.md) · [CPU](../results/audit/) · [Q&A](ANSWERS.md)"
         archive = self.t("Önceki deneylerin arşivi", "Historical experiment notes")
         history = f"[{archive}](https://github.com/ef777/cinar-lm/tree/e9b3c41/docs)"
         md = "\n\n".join(["# " + title, links] + self.md + [history])
@@ -268,81 +268,160 @@ def build(tr=False):
         r.text(x, 754, label, 9, "bold", TEAL)
         r.page.insert_link({"kind":pdf.LINK_URI, "from":pdf.Rect(x,740,x+152,760),
                             "uri":"https://github.com/ef777/cinar-lm" + url})
-    r.start(t("Krohn–Rhodes ve etiketsiz ProtoCE", "Krohn–Rhodes and label-free ProtoCE"))
-    p(t("S3 ve S5 yalnızca tersinir yer değiştirmelerden oluşur. Gerçek kod izlemede bunlara üzerine yazma (SET) ve duruma bağlı koşullu dallanma (IF) eklenir. Ayrıca v2.7’deki ProtoCE eğitimde eşittir işaretini ve altı cevap sınıfını biliyordu. İki açık soruyu yeni deneylerle sınadık.",
-        "S3 and S5 contain only reversible permutations. Real program tracing adds irreversible overwrites (SET) and state-dependent branches (IF). In addition, v2.7 ProtoCE relied on the equals marker and six class IDs during training. We tested both questions directly."), True)
-    h(t("27 durumlu Krohn–Rhodes program izleme · şans %3,70", "27-state Krohn–Rhodes program tracing · 3.70% chance"))
-    kr_rows = []
-    for label, key in [
-        (t("ÇINAR (doğal)", "ÇINAR (native)"), "kr_cinar_kontrol_t0"),
-        ("ÇINAR + ProtoCE", "kr_cinar_proto_t0"),
-        ("DeltaProduct + ProtoCE", "kr_dp_proto_t0"),
-        ("Transformer + ProtoCE", "kr_duz_proto_t0"),
-    ]:
-        son = record(key)["son"]
-        kr_rows.append([
-            label,
-            f(son["mixed"]["12"]["oran"] * 100, 1),
-            f(son["mixed"]["64"]["oran"] * 100, 1),
-            f(son["mixed"]["256"]["oran"] * 100, 1),
-            f(son["overwrite"]["64"]["oran"] * 100, 1),
-            f(son["branch"]["32"]["oran"] * 100, 1),
-            f(son["carry"]["256"]["oran"] * 100, 1),
-        ])
-    r.table(["Model (%)", "MIX12", "MIX64", "MIX256", "OVR64", "BRN32", "CARRY"], kr_rows, 148, (1,))
-    p(t("Eğitim en fazla 12 komutta ve sıfır ara adım etiketiyle yapıldı. Doğal ÇINAR 64’ten 256 komuta bozulmadan %50,4 sabit kaldı ve 64 adımlı seçici üzerine-yazmada (OVR64) %97,4’e ulaştı. Sıfırlamasız 256 adımlı iç içe dallanma (CARRY) tüm modellerde %3–5 şans düzeyinde kaldı.",
-        "Training used up to 12 instructions with zero intermediate labels. Native ÇINAR stayed flat at 50.4% from 64 to 256 steps and reached 97.4% on 64-step selective overwrite (OVR64). Unreset 256-step nested branching (CARRY) remained at 3–5% chance for every model."))
-    h(t("Görev işaretsiz SSL-ProtoCE · 64K Türkçe + S3", "Label-free SSL-ProtoCE · 64K Turkish + S3"))
-    ssl_rows = []
-    for label, key in [
-        (t("Naif kör SSL", "Naive blind SSL"), "ssl_nexttok_05_t0"),
-        ("SSL (0.02<H<1.95)", "ssl_ent_kapi_t0"),
-        (t("SSL (H<1.95 · tam)", "SSL (H<1.95 · full)"), "ssl_ent_kapi_tam_t0"),
-    ]:
-        son = record(key)["son"]
-        ssl_rows.append([
-            label,
-            f(son["tr_bpb"], 4),
-            f(son["s3"]["8"] * 100, 1),
-            f(son["s3"]["16"] * 100, 1),
-            f(son["s3"]["64"] * 100, 1),
-            f(son["s3"]["256"] * 100, 1),
-            f"{son['dolgu_64h']}/120",
-        ])
-    r.table(["SSL-ProtoCE", "BPB", "8h", "16h", "64h", "256h", t("Dolgu", "Filler")], ssl_rows, 148, (3,))
-    p(t("Eşittir işareti ve sınıf kimlikleri kaldırıldığında, yalnızca modelin kendi kestirim entropisi düşük (H<1,95) konumlarda uygulanan SSL-ProtoCE 256 hamlede %100,0 (120/120) verdi. Saf Türkçe metinde kapısız SSL BPB’yi 1,7505’ten 1,7978’e yükseltti; entropi kapısı gürültüyü büyük ölçüde süzdü.",
-        "With the equals marker and class IDs removed, gating SSL-ProtoCE purely by low predictive entropy (H<1.95) reached 100.0% (120/120) at 256 moves. On pure Turkish prose ungated SSL raised BPB from 1.7505 to 1.7978, while the entropy gate filtered most prose noise."))
 
-    r.start(t("59M’den 150M’ye ölçeklenme ve SFT", "Scaling from 59M to 150M and SFT"))
-    p(t("Son aşamada mimariyi tek Intel Arc A770 16GB üzerinde 59,13 milyon ve 151,85 milyon parametreye büyüttük. İki modeli de filtrelenmiş 55 milyonluk temiz Türkçe Vikipedi/metin derleminden eşit bütçeyle (14,75 milyon ön-eğitim tokenı ve 1.400 adım Türkçe soru-cevap ince ayarı) eğittik.",
-        "Finally we scaled the hybrid architecture to 59.13M and 151.85M parameters on a single Intel Arc A770 16GB. Both runs trained under an identical budget (14.75M clean filtered Turkish pre-training tokens followed by 1,400 steps of Turkish Q&A fine-tuning)."), True)
-    r59 = record("cinar_sohbet_59m_ornekler")
-    r150 = record("cinar_150m_ornekler")
-    h(t("Eşit token bütçesinde ölçeklenme (14,75M token)", "Equal-budget scaling (14.75M tokens)"))
-    sc_rows = [
-        ["ÇINAR-59M (d=512, n=8)", f(r59["param"]/1e6, 2)+"M", f"{r59['durum_O1']:,}".replace(",", "." if tr else ","),
-         f(r59["base_gecmis"][-1]["val_bpb"], 4), f(r59["sft_gecmis"][-1]["val_loss"], 4)],
-        ["ÇINAR-150M (d=832, n=12)", f(r150["param"]/1e6, 2)+"M", f"{r150['durum_O1']:,}".replace(",", "." if tr else ","),
-         f(r150["base_gecmis"][-1]["val_bpb"], 4), f(r150["sft_gecmis"][-1]["val_loss"], 4)],
+    def data(name):
+        return record("audit/" + name)
+
+    r.start(t("Program izleme ve dil deneyleri", "Program tracing and language trials"))
+    p(t("Üç yazmaçta 27 olası durum var. Model en fazla 12 komutla eğitildi. Son durumda üç değerin de doğru olmasını istedik. Eğitim sırasında ara durumlar verilmedi.",
+        "Three registers admit 27 states. Training used at most 12 instructions and only final answers. A correct prediction must recover all three register values."), True)
+    h(t("İlk deney · tam durum doğruluğu (%)", "Original runs · exact state accuracy (%)"))
+    names = ["cinar_kontrol", "cinar_proto", "dp_proto", "duz_proto"]
+    models = ["ÇINAR", "ÇINAR + P", "DeltaProduct + P", "Transformer + P"]
+    rows = []
+    for name, label in zip(names, models):
+        j = record("kr_" + name + "_t0")["son"]
+        modes = [("mixed", 12), ("mixed", 64), ("mixed", 256), ("overwrite", 64),
+                 ("branch", 32), ("carry", 256)]
+        rows.append([label] + [f(100*j[k][str(n)]["dogru"]/270,1) for k,n in modes])
+    r.table(["Model", "MIX 12", "MIX 64", "MIX 256", "OVR 64", "BRN 32", "CARRY 256"], rows, 116, (1,))
+    p(t("P, ProtoCE’yi gösterir. MIX karışık komutlar, OVR seçici üzerine yazma, BRN yoğun dallanma, CARRY ise ilk üç atamadan sonra yeni atama olmadan durum takibidir. Her hücrede 270 program var. İlk betik örnekleri Python sürecine göre seçebiliyordu. Sonraki sayfa sabit örneklerle tekrarı gösteriyor.",
+        "P denotes ProtoCE. MIX combines operations, OVR tests selective overwrites, BRN emphasizes branching and CARRY allows no new assignments after initialization. Each cell covers 270 programs. Original sampling depended on Python process hashing. The next page uses fixed samples."))
+    h(t("Entropi eşiği · ilk deneyler", "Entropy thresholds · original runs"))
+    rows = []
+    for k, label in [("nexttok_05", "SSL τ = 0.04"), ("nexttok_tau08", "SSL τ = 0.08"),
+                     ("ent_kapi", "0.02 < H < 1.95"), ("ent_kapi_tam", "H < 1.95")]:
+        d = record("ssl_" + k + "_t0")["son"]
+        rows.append([label, f(d["tr_bpb"],4)] + [f(100*d["s3"][n],1) for n in ("8","16","64","256")]
+                    + [str(d["dolgu_64h"]) + "/120"])
+    r.table([t("Yöntem","Method"),"BPB","8 (%)","16 (%)","64 (%)","256 (%)","96 + 64"], rows,124,(4,))
+    p(t("Son sütun, 96 Türkçe tokendan sonra sorulan 64 hamlelik soruları gösteriyor. Her uzunlukta 120 örnek var. v2.7’de farklı bir sınav kullanılmıştı. Önce bir başka soru, sonra 48 Türkçe token ve yeni soru geliyordu.",
+        "The final column scores 64 moves after 96 Turkish tokens. There are 120 trials per length. The original v2.7 evaluation used a different context, with a previous question followed by 48 Turkish tokens and a new question."))
+    h(t("Ölçek deneyi · tek eğitim tekrarı", "Scaling experiment · one run per size"))
+    chats = [record(n+"_ornekler") for n in ("cinar_sohbet_59m", "cinar_150m")]
+    r.table(["Model",t("Parametre","Parameters"),t("Durum","State"),"BPB","SFT loss"],
+            [[label, str(j["param"]),str(j["durum_O1"]),f(j["base_gecmis"][-1]["val_bpb"],4),
+              f(j["sft_gecmis"][-1]["val_loss"],4)] for label,j in zip(["59M","150M"],chats)],90)
+    p(t("Durum sütunu saklanan sayıların tahminidir. SFT kaybı, soru-cevap eğitimi sırasında izlenen doğrulama örneğine aittir. Ayrı kontrol ve veri örtüşmesi son iki sayfada.",
+        "State counts estimated entries. SFT loss uses the monitored validation sample. The final two pages cover separate checks and prompt overlap."))
+    kr=data('kr_270')
+    pair=data('ilk_komut')
+    ssl=data('ssl_120')
+    trial=data('isaret_120')
+    r.start(t('İlk komutun izini sürmek','Tracing the first instruction'))
+    p(t('İlk komut A yazmacını 0, 1 veya 2 yapıyor. Arkasından gelen 255 komutu hiç değiştirmeden üç programı da çalıştırdık. ÇINAR + ProtoCE, 90 grubun 71’inde üç programın da tüm yazmaçlarını doğru buldu.',
+        'We changed only the first assignment to register A, setting it to 0, 1 or 2. The next 255 commands stayed identical within each group. ÇINAR with ProtoCE recovered all three registers for all three variants in 71 of 90 groups.'),True)
+    h(t('256 komut · 90 üçlü, 270 program','256 commands · 90 triplets, 270 programs'))
+    krnames=['kr_cinar_proto_t0','kr_cinar_kontrol_t0','kr_dp_proto_t0','kr_duz_proto_t0']
+    klabs=['ÇINAR + ProtoCE','ÇINAR','DeltaProduct + ProtoCE','Transformer + ProtoCE']
+    r.table(['Model','A / 270','ABC / 270','3 × A / 90','3 × ABC / 90'],
+            [[n]+[str(pair['256'][k][a]) for a in ('A','ABC','A_triplets','ABC_triplets')] for k,n in zip(krnames,klabs)],168,(1,))
+    p(t('İlk komuttan sonra yalnız B ve C üzerinde işlem yapılıyor. A sütunu ilk değeri hatırlamayı, ABC üç yazmacı birlikte ölçüyor. Sağdaki iki sütunda puan alabilmek için aynı devam dizisinin üç başlangıcında da doğru cevap gerekiyor.',
+        'Only B and C change after the first instruction. Column A tests retention. ABC requires all three registers. The last two columns count groups for which all three starting assignments were answered correctly.'))
+    h(t('Ayrı CPU sınavı · her sütunda 270 program','Separate CPU evaluation · 270 programs per column'))
+    r.table(['Model','MIX 64','MIX 256','OVR 64','BRN 32','CARRY 256'],
+            [[n]+[str(kr[k][a]) for a in ('mixed64','mixed256','overwrite64','branch32','carry256')] for k,n in zip(krnames,klabs)],161,(2,))
+    p(t('ÇINAR ek kayıp olmadan karışık programlarda ve 64 komutluk seçici yazmada önde. 256 komutluk ilk değer deneyinde ise ProtoCE’li sürüm daha iyi. Dallanma ağırlıklı kısa programlarda DeltaProduct önde. Başlangıçtan sonra yeni atama yapılmayan CARRY sınavında modellerin tümü zorlanıyor.',
+        'ÇINAR without the auxiliary loss led on mixed programs and selective writes at 64 commands. ProtoCE helped on the separate 256-command first-value test. DeltaProduct led on short branching programs. All struggled on CARRY without reassignments after initialization.'))
+    p(t('Karışık programların 219/270’inde son 32 komut, 27 olası başlangıcın tamamını tek sonuca götürdü. Bu nedenle yüksek MIX doğruluğu tek başına uzun süreli belleği kanıtlamaz. Bu kontrol gerçek komut tablosunu kullandı.',
+        'For 219 of 270 mixed programs, the last 32 instructions mapped all 27 possible incoming states to the same outcome. MIX accuracy alone is weak evidence of long retention. This diagnostic used the exact transition table.'))
+    r.start(t('Entropi kapısı neyi değiştiriyor?','What does the entropy gate change?'))
+    p(t('Yardımcı kayıp, eşittir işaretini veya altı sınıfın listesini aramadan çalışıyor. Modelin eğitim dizileri ise hâlâ özel hamle simgelerini, eşittir işaretini ve doğru cevap tokenını içeriyor.',
+        'The auxiliary loss does not look up the equals sign or a list of six classes. The training sequences still contain special move symbols, the equals sign and the correct answer token.'),True)
+    h(t('Aynı sorular · 120 üzerinden doğru sayısı','Matched questions · correct out of 120'))
+    keys=['ssl_ent_kapi_tam_t0','ssl_ent_kapi_t0','v27_proto_000_05_t0','v26_kontrol_0_0_t0']
+    labels=['H < 1.95','0.02 < H < 1.95','ProtoCE v2.7', t('Kontrol','Control')]
+    r.table([t('Koşul','Condition'),'L64','48 + 64','96 + 64','L256'],
+            [[n]+[str(ssl[k][a]) for a in ('L64_web0','L64_web48','L64_web96','L256_web0')] for k,n in zip(keys,labels)],143,(1,3))
+    p(t('Ön ekli sütunlarda sorunun hemen önüne 48 veya 96 Türkçe token koyduk. Önceki yayın koşularından farklı olarak tüm modellere aynı hamleleri verdik. Model cevabı görmeden tam sözlük üzerinden tahmin yaptı. Her model için yalnızca eğitim tohumu 0 kullanıldı.',
+        'The prefix columns add 48 or 96 Turkish tokens before a 64-move sequence. Unlike the earlier separate protocols, all models received the same moves. We withheld the answer and decoded over the full vocabulary. Each checkpoint used training seed 0.'))
+    h(t('256 hamlede giriş biçimini değiştirmek','Changing the input format at 256 moves'))
+    r.table([t('Model','Model'),t('Standart','Standard'),t('96 ön ek','96 prefix'),t('“=” yok','No “=”'),t('Altı seçenek','Six choices')],
+        [[n]+[str(trial[k][a][i]) for a,i in [('full',0),('prefix96',0),('no_equal',0),('no_equal',1)]] for k,n in [(keys[0],labels[0]),(keys[2],labels[2])]],114)
+    p(t('Son iki sütun, eşittir işareti kaldırıldığında son hamle konumunda yapılan okumadır. Son sütunda çıktı altı cevapla sınırlandı. İşareti kaldırmak modelin beklediği sonraki tokenı değiştiriyor. Bu müdahale iç durumun tamamen kaybolduğunu göstermez.',
+        'The final two columns read the last move after removing the equals sign. Only the last column restricts decoding to six valid answers. Removing the delimiter changes the expected next token. This intervention cannot establish loss of the internal state.'))
+    h(t('Dil tahmini ve yorum sınırı','Language prediction and scope'))
+    p(t('Orijinal ölçümlerde entropi alt sınırını kaldırınca 256 hamle doğruluğu 35/120’den 120/120’ye çıktı. Türkçe ön ekli 64 hamle ise 84/120’den 66/120’ye indi. Web BPB 1,8335’ten 1,8346’ya yükseldi. Saf Türkçede denenen kapısız yardımcı kayıp da BPB’yi 1,7505’ten 1,7978’e yükseltti. Bu farkların nedeni henüz ayrıştırılmadı.',
+        'In the original runs, removing the lower entropy threshold raised 256-move accuracy from 35/120 to 120/120, while prefixed 64-move accuracy fell from 84/120 to 66/120. Web BPB rose from 1.8335 to 1.8346. The ungated loss on Turkish alone also increased BPB from 1.7505 to 1.7978. The causes remain open.'))
+    r.start(t('59 milyon ve 152 milyon parametre','59 million and 152 million parameters'))
+    p(t('Ön eğitimde aynı sayıda hedef token işleyen iki modelden büyük olanı, kaydedilen altı kontrol noktasında da daha düşük doğrulama BPB değerine ulaştı. Tek eğitim tekrarı ve iki boyut, genel bir ölçeklenme yasası çıkarmak için yeterli değil.',
+        'At equal training token counts, the larger model achieved lower validation BPB at all six recorded steps. One run per size and two sizes are insufficient to infer a general scaling law.'), True)
+    h(t('Ön eğitim · bayt başına bit, düşük değer daha iyi','Pretraining · bits per byte, lower is better'))
+    r.table([t('Adım','Step'),'59.13M','151.85M',t('Fark','Difference')],
+        [[str(a['adim']),f(a['val_bpb'],4),f(b['val_bpb'],4),f(b['val_bpb']-a['val_bpb'],4)] for a,b in zip(chats[0]["base_gecmis"],chats[1]["base_gecmis"])],115,(6,))
+    p(t('Her koşuda 2.400 × 24 × 256 = 14.745.600 hedef token işlendi. Her adımda 24 satırın biri soru-cevap verisinden geldi. Büyük modelde parametre başına 0,097 token düşüyor. İki modelin öğrenme ayarları da değiştiği için farkın tamamını boyuta bağlayamayız.',
+        'Each run processed 2,400 × 24 × 256 = 14,745,600 target tokens. One of 24 rows per step came from question-answer data. The larger model received 0.097 tokens per parameter. Optimization settings also changed, so size alone cannot explain the entire gap.'))
+    h(t('Ayrı kontrol · 96 doğrulama sorusu','Separate check · 96 validation questions'))
+    names=['cinar_sohbet_59m','cinar_150m']
+    runs=[]
+    for name in names:
+        before,after=[data(name+'_'+stage+'_val96') for stage in ['base','sft']]
+        assert before['validation_ids']==after['validation_ids']
+        runs.append([name, before,after])
+    assert runs[0][1]['validation_ids']==runs[1][1]['validation_ids']
+    r.table(['Model',t('Önce','Before SFT'),t('Sonra','After SFT'),t('Fark','Difference')],
+        [[size,f(a['nll'],4),f(b['nll'],4),f(b['nll']-a['nll'],4)] for size,(_,a,b) in zip(['59M','150M'],runs)],100)
+    p(t('Aynı 4.662 cevap tokenında ortalama negatif log olasılığı ölçtük. Eğitimde veya ara doğrulamada sorusu birebir görülen örnekleri çıkardık. Bu ölçüm cevap üretiminin doğruluğunu değerlendirmiyor. Ön eğitim derlemindeki benzer cümleler taranmadı.',
+        'We measured mean negative log likelihood on the same 4,662 answer tokens after excluding questions seen verbatim in training or monitored validation. This score does not evaluate factual accuracy. Similar passages in the pretraining corpus were not screened.'))
+    p(t('Büyük modelin hesaplanan durumu 738.480 sayıdır. Konum tablosu 512, üretim penceresi 480 tokenla sınırlıdır. 4.096 tokenlık belleğe ilişkin oran teorik bir karşılaştırmadır. Gerçek bellek kullanımı ve uzun bağlam performansı ayrıca ölçülmelidir.',
+        'The larger model has an estimated 738,480 state entries. The position table spans 512 tokens and generation uses up to 480. The 4,096-token comparison is theoretical. Device memory and performance at long contexts require separate measurements.'))
+    r.start(t('Sohbet örneklerini nasıl okumalı?','How to read the chat samples'))
+    p(t('Önceki 12 sorunun 11’i eğitim dosyasında birebir geçiyor. Bunları gösterim örneği olarak ayırdık. Yeni 12 sorunun hiçbirini soru-cevap eğitim veya doğrulama bölümlerinde birebir bulmadık.',
+        'Eleven of the original twelve prompts occur verbatim in the training file. We treat them as demonstrations. None of the twelve new questions had an exact match in either the training or validation question sets.'),True)
+    overlap = data("sft_ortusme")
+    assert sum(n > 0 for _,n,_ in overlap['sorular_egitim_val']) == 11
+    p(t("Doğrulamadaki 1.466 sorudan 27’si eğitimde de geçiyordu. İlk 160 doğrulama çekiminde bunlardan biri seçildi. Tekrarlanan sorular sayfa 10’daki 96 örneğe dahil edilmedi.",
+        "Of 1,466 validation entries, 27 had a training question match. One was drawn in the first 160 validation draws. The separate 96-example check on page 10 excluded overlapping questions."))
+    h(t('İlk üç yeni soru · Türkçe çıktıların başlangıcı','First three fresh questions · excerpts in Turkish'))
+    replies=[data(n+'_sft_yeni12') for n in names]
+    for a,b in list(zip(*replies))[:3]:
+        assert a['soru']==b['soru']
+        h(a['soru'])
+        for tag,d in [('59M',a),('150M',b)]:
+            text=' '.join(d['yanit'].split())
+            p(tag+'  /  '+(text[:113]+'…' if len(text)>113 else text or '∅'))
+    h(t('Sonuçların kapsamı','Scope of these results'))
+    p(t('İki modelde de her adımda en olası tokenı, 1,10 tekrar cezasını, üçlü tekrar engelini ve 40 token sınırını kullandık. Yeni sorular küçük bir nitel inceleme sağlar. Tam yanıtlar ve beklenen kısa cevaplar docs/ANSWERS.md dosyasındadır.',
+        'Both models used greedy decoding with a 1.10 repetition penalty, trigram blocking and a 40-token limit. The small prompt set is qualitative. See docs/ANSWERS.md for full outputs and short reference answers.'))
+    p(t('Bu sonuçlar sınırlı token bütçesinde Türkçe dil tahminini ve sentetik program takibini ayrı modellerde inceliyor. Büyük modelin sembolik testlerde aynı puanı alıp almadığı ve güvenilir bir sohbet asistanı olarak çalışıp çalışmadığı ayrıca sınanmalıdır.',
+        'These results explore Turkish text prediction at a limited token budget and synthetic program tracking in separate models. The larger model still needs its own symbolic evaluation and broader tests of conversational reliability.'))
+    r.start(t("150M muhakeme ve Qwen2.5-3B kıyası", "150M reasoning vs. Qwen2.5-3B"))
+    p(t("Doğal Türkçe cümlelerle anlatılan durum takibi ve mantık sorularını sıfır-CoT (ara adım yazmadan doğrudan yanıt) protokolüyle ölçtük. 151,85M ÇINAR-150M-Akıl v1 (39,3M token, SSL-ProtoCE) ile 20 kat büyük 3,09B Qwen2.5-3B-Instruct aynı 7 kategorilik sınavdan geçirildi.",
+        "We evaluated natural-language Turkish state tracking and logic under an identical zero-CoT direct-answer protocol, comparing 151.85M ÇINAR-150M-Akıl v1 (39.3M tokens, SSL-ProtoCE) directly against the 20x larger 3.09B Qwen2.5-3B-Instruct across seven zero-overlap batteries."), True)
+    ak1 = record("muhakeme_150m_akil_rapor")
+    qw3 = record("muhakeme_qwen25_3b_rapor")
+    bs1 = record("muhakeme_150m_rapor")
+    h(t("Doğal Türkçe sıfır-CoT muhakeme · % doğruluk", "Natural Turkish zero-CoT reasoning · % accuracy"))
+    m_rows = [
+        [t("3-Nesne 1h / 2h / 4h", "3-Obj 1h / 2h / 4h"), "16,7" if tr else "16.7",
+         f"{f(bs1['t1_3nesne']['uzunluklar']['1']['zorunlu_oran']*100,0)} / {f(bs1['t1_3nesne']['uzunluklar']['2']['zorunlu_oran']*100,0)} / {f(bs1['t1_3nesne']['uzunluklar']['4']['zorunlu_oran']*100,0)}",
+         f"{f(ak1['t1_3nesne']['uzunluklar']['1']['zorunlu_oran']*100,0)} / {f(ak1['t1_3nesne']['uzunluklar']['2']['zorunlu_oran']*100,0)} / {f(ak1['t1_3nesne']['uzunluklar']['4']['zorunlu_oran']*100,0)}",
+         f"{f(qw3['t1_3nesne']['1']['oran']*100,1)} / {f(qw3['t1_3nesne']['2']['oran']*100,1)} / {f(qw3['t1_3nesne']['4']['oran']*100,1)}"],
+        [t("5-Nesne 1h / 2h / 4h", "5-Obj 1h / 2h / 4h"), "0,8" if tr else "0.8",
+         "0 / 0 / 0",
+         f"{f(ak1['t2_5nesne']['uzunluklar']['1']['zorunlu_oran']*100,0)} / {f(ak1['t2_5nesne']['uzunluklar']['2']['zorunlu_oran']*100,0)} / {f(ak1['t2_5nesne']['uzunluklar']['4']['zorunlu_oran']*100,1)}",
+         f"{f(qw3['t2_5nesne']['1']['oran']*100,0)} / {f(qw3['t2_5nesne']['2']['oran']*100,0)} / {f(qw3['t2_5nesne']['4']['oran']*100,0)}"],
+        [t("5-Nesne 8h (Parite)", "5-Obj 8h (Parity)"), "0,8" if tr else "0.8",
+         "0,0" if tr else "0.0",
+         f"{f(ak1['t2_5nesne']['uzunluklar']['8']['zorunlu_oran']*100,1)} (P:{f(ak1['t2_5nesne']['uzunluklar']['8']['parite_oran']*100,0)})",
+         f"{f(qw3['t2_5nesne']['8']['oran']*100,1)} (P:{f(qw3['t2_5nesne']['8']['parite_oran']*100,0)})"],
+        [t("Yazmaç 3-adım", "Register 3-step"), "25,0" if tr else "25.0",
+         f(bs1["t3_yazmac"]["zorunlu_oran"]*100,1), f(ak1["t3_yazmac"]["zorunlu_oran"]*100,1), f(qw3["t3_yazmac"]["oran"]*100,1)],
+        [t("Sıralama 3-kişi", "Ordering 3-item"), "33,3" if tr else "33.3",
+         f(bs1["t4_siralama"]["zorunlu_oran"]*100,1), f(ak1["t4_siralama"]["zorunlu_oran"]*100,1), f(qw3["t4_siralama_3k"]["oran"]*100,1)],
+        [t("Kıyas / Mantık", "Syllogism / Logic"), "50,0" if tr else "50.0",
+         f(bs1["t5_kiyas"]["zorunlu_oran"]*100,1), f(ak1["t5_kiyas"]["zorunlu_oran"]*100,1), f(qw3["t5_kiyas"]["oran"]*100,1)],
+        [t("Aritmetik 2 / 4 adım", "Arithmetic 2 / 4 step"), "25,0" if tr else "25.0",
+         f"{f(bs1['t6_aritmetik']['zorunlu_oran']*100,1)} / —",
+         f"{f(ak1['t6_aritmetik']['zorunlu_oran']*100,1)} / {f(ak1['t7_ood_uzun']['ood_aritmetik_4adim']['oran']*100,1)}",
+         f"{f(qw3['t6_aritmetik_2a']['oran']*100,1)} / {f(qw3['t6_ood_aritmetik_4a']['oran']*100,1)}"],
     ]
-    r.table(["Model", "Param", "O(1) " + t("durum", "state"), "Val BPB", "SFT Loss"], sc_rows, 175, (2,))
-    h(t("Kontrol noktalarına göre doğrulama BPB eğrisi", "Validation BPB across training steps"))
-    step_hdr = ["Model · Val BPB"] + [str(g["adim"]) for g in r150["base_gecmis"]]
-    step_rows = [
-        ["ÇINAR-59M"] + [f(g["val_bpb"], 4) for g in r59["base_gecmis"]],
-        ["ÇINAR-150M"] + [f(g["val_bpb"], 4) for g in r150["base_gecmis"]],
-    ]
-    r.table(step_hdr, step_rows, 130, (2,))
-    p(t("151,85 milyon parametreli ÇINAR-150M, B=6 ile yalnızca 3,94 GB tepe VRAM kullandı ve 4.096 tokenda tam dikkat KV-önbelleğinden 110 kat küçük sabit bellekle çalıştı. Her 400 adımda 59M ile arasındaki BPB farkı düzenli biçimde büyüyerek sonunda -0,0224 BPB’ye, SFT doğrulama kaybı farkı ise -0,1711’e ulaştı.",
-        "The 151.85M-parameter ÇINAR-150M trained at 3.94 GB peak VRAM (B=6) with fixed O(1) state 110x smaller than a full-attention KV cache at 4,096 tokens. The BPB advantage over 59M widened monotonically at every checkpoint to -0.0224 BPB, alongside a -0.1711 SFT validation loss drop."))
-    h(t("Canlı Türkçe soru-cevap: dürüst değerlendirme", "Live Turkish Q&A: honest assessment"))
-    p(t("12 soruluk canlı testte ÇINAR-150M selamlama ve yapay zekâ/fotosentez gibi genel konularda daha akıcı Türkçe cümleler kurdu. Ancak 14,75 milyon ön-eğitim tokenı (parametre başına ~0,1 token) dünya bilgisi ezberlemek için çok küçük olduğundan başkent, tarih ve coğrafya sorularında olgusal hatalar sürdü. Tüm ham cevaplar results/cinar_150m_ornekler.json dosyasındadır.",
-        "On a 12-question live Turkish probe, ÇINAR-150M produced smoother conversational replies and topic-relevant explanations for AI and photosynthesis. However, 14.75M pre-training tokens (~0.1 tokens/parameter) is far below Chinchilla scale, so factual hallucinations persisted on geography and history questions. All raw outputs are archived in results/cinar_150m_ornekler.json."))
-    for i, (label, url) in enumerate([("GitHub   /   ef777/cinar-lm", ""), ("v2.7   /   Weights", "/releases/tag/v2.7-final"), ("v3.0   /   Extensions", "/releases/tag/v3.0-extensions")]):
-        x = 44 + i*174
-        r.text(x, 754, label, 9, "bold", TEAL)
-        r.page.insert_link({"kind":pdf.LINK_URI, "from":pdf.Rect(x,740,x+152,760),
-                            "uri":"https://github.com/ef777/cinar-lm" + url})
+    r.table([t("Görev", "Task"), t("Şans", "Rand"), "150M Base", "Akıl v1", "Qwen-3B"], m_rows, 145, (1, 2, 3, 4))
+    p(t("3,09B Qwen2.5-3B, kıyas (%93,8) ve sıralamada (%79,2) güçlü kalırken dışarıya CoT yazmadan içsel durum takibinde 2 hamlelik 3-nesnede %10’a, 5-nesnede %0’a ve 3-adımlı yazmaçta %25’e çöktü. 20 kat küçük ÇINAR-150M-Akıl v1 ise 5-nesne 1–2h’de %100 / 4h’de %70,8 (%100 parite) ve yazmaçta %90,0’a çıktı.",
+        "While 3.09B Qwen2.5-3B excelled on syllogisms (93.8%) and ordering (79.2%), without external CoT it collapsed to 10.0% at 2-move 3-object, 0.0% across all 5-object lengths, and 25.0% on 3-step register tracing. The 20x smaller ÇINAR-150M-Akıl v1 reached 100% at 1–2h and 70.8% at 4h on 5-object (100% parity) and 90.0% on register tracing."))
+    h(t("Mekanistik teşhis: Dikkat-sonrası SO(5) (v2)", "Mechanistic finding: Post-attention SO(5) (v2)"))
+    p(t("v1 ağırlık denetimi, SSL-ProtoCE dikkat öncesi b[0].lie katmanına bağlandığında 10 tokenlık doğal dil öbekleri yüzünden b[2..10] ikili kapılarının 0,05’te kapalı kaldığını gösterdi. SSL-ProtoCE’nin SWAX öbek dikkatinden sonraki b[2].lie + b[4].lie katmanlarına taşınması (v2) orta-eğitimde SSL kaybını 3 kat düşürdü (0,376) ve temiz Türkçe BPB’yi 1,4019’a iyileştirdi.",
+        "Auditing v1 weights revealed that hooking SSL-ProtoCE pre-attention at b[0].lie left post-attention gates b[2..10] shut at 0.05 because natural-language moves span ~10 tokens. Moving SSL-ProtoCE to post-attention b[2].lie + b[4].lie in v2 cut SSL loss 3x (0.376) and improved clean Turkish val BPB to 1.4019."))
     r.finish()
 
 

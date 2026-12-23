@@ -1,0 +1,110 @@
+{
+  "model": "Qwen2.5-3B-Instruct",
+  "param": 3085938688,
+  "protokol": "zero-CoT direct answer",
+  "t1_3nesne": {
+    "1": {
+      "dogru": 17,
+      "toplam": 30,
+      "oran": 0.5667
+    },
+    "2": {
+      "dogru": 3,
+      "toplam": 30,
+      "oran": 0.1
+    },
+    "4": {
+      "dogru": 1,
+      "toplam": 30,
+      "oran": 0.0333
+    },
+    "8": {
+      "dogru": 3,
+      "toplam": 30,
+      "oran": 0.1
+    },
+    "16": {
+      "dogru": 2,
+      "toplam": 30,
+      "oran": 0.0667
+    },
+    "32": {
+      "dogru": 4,
+      "toplam": 24,
+      "oran": 0.1667
+    },
+    "48": {
+      "dogru": 4,
+      "toplam": 24,
+      "oran": 0.1667
+    }
+  },
+  "t2_5nesne": {
+    "1": {
+      "dogru": 0,
+      "toplam": 16,
+      "oran": 0.0,
+      "parite_oran": 0.1875
+    },
+    "2": {
+      "dogru": 0,
+      "toplam": 16,
+      "oran": 0.0,
+      "parite_oran": 0.9375
+    },
+    "4": {
+      "dogru": 0,
+      "toplam": 16,
+      "oran": 0.0,
+      "parite_oran": 1.0
+    },
+    "8": {
+      "dogru": 0,
+      "toplam": 16,
+      "oran": 0.0,
+      "parite_oran": 0.9375
+    },
+    "16": {
+      "dogru": 0,
+      "toplam": 16,
+      "oran": 0.0,
+      "parite_oran": 0.8125
+    }
+  },
+  "t3_yazmac": {
+    "dogru": 5,
+    "toplam": 20,
+    "oran": 0.25
+  },
+  "t3_ood_yazmac_8h": {
+    "dogru": 6,
+    "toplam": 20,
+    "oran": 0.3
+  },
+  "t4_siralama_3k": {
+    "dogru": 19,
+    "toplam": 24,
+    "oran": 0.7917
+  },
+  "t4_ood_siralama_5k": {
+    "dogru": 18,
+    "toplam": 20,
+    "oran": 0.9
+  },
+  "t5_kiyas": {
+    "dogru": 15,
+    "toplam": 16,
+    "oran": 0.9375
+  },
+  "t6_aritmetik_2a": {
+    "dogru": 14,
+    "toplam": 20,
+    "oran": 0.7
+  },
+  "t6_ood_aritmetik_4a": {
+    "dogru": 3,
+    "toplam": 20,
+    "oran": 0.15
+  },
+  "sure_sn": 432.0
+}

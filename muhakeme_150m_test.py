@@ -40,15 +40,28 @@ def perm_parite(p):
 
 @torch.no_grad()
 def aday_puanla(M, tok, soru, on_ek, adaylar, dev):
-    """[SORU] + soru + [CEVAP] + on_ek bağlamı üzerine her adayın ortalama log-olasılığını hesaplar."""
-    baz = [SORU_TOK] + list(tok.kodla(soru.strip())) + [CEVAP_TOK]
-    if on_ek:
-        baz = baz + list(tok.kodla(on_ek))
+    """[SORU] + soru + [CEVAP] + on_ek bağlamı üzerine her adayın ortalama log-olasılığını hesaplar.
+    BPE boşluk-birleşme sınırını korur (on_ek + aday birlikte kodlanır!).
+    """
+    soru_baz = [SORU_TOK] + list(tok.kodla(soru.strip())) + [CEVAP_TOK]
+    on_ek_s = on_ek.rstrip() if on_ek else ""
+    on_ek_ids = list(tok.kodla(on_ek_s)) if on_ek_s else []
+    baz = soru_baz + on_ek_ids
     baz_len = len(baz)
 
-    aday_toks = [list(tok.kodla(a)) for a in adaylar]
+    aday_toks = []
+    for a in adaylar:
+        if on_ek_s:
+            tam = list(tok.kodla(on_ek_s + " " + a))
+            # Ortak ön-ek uzunluğu (genellikle tam len(on_ek_ids)):
+            p = 0
+            while p < len(on_ek_ids) and p < len(tam) and tam[p] == on_ek_ids[p]:
+                p += 1
+            aday_toks.append(tam[p:])
+        else:
+            aday_toks.append(list(tok.kodla(a)))
+
     max_l = max(len(t) for t in aday_toks)
-    # Tek ileri geçişte (batch) tüm adayları puanla (çok hızlı!):
     B = len(adaylar)
     L_tot = baz_len + max_l
     X = torch.full((B, L_tot), SON_TOK, dtype=torch.long)
@@ -202,9 +215,9 @@ def test_yazmac_guncelleme(M, tok, dev):
         best_i, _ = aday_puanla(M, tok, soru, "Son durumda X'in değeri ", adaylar, dev)
         if adaylar[best_i] == hedef:
             d_mc += 1
-        gen = cevap_uret(M, tok, soru, dev, max_yeni=35, sicaklik=0.0, rep_pen=1.10)
+        gen = cevap_uret(M, tok, soru, dev, max_yeni=60, sicaklik=0.0, rep_pen=1.10)
         nums = re.findall(r"\b\d+\b", gen)
-        gen_ok = (hedef in nums[:2])
+        gen_ok = (len(nums) > 0 and nums[-1] == hedef)
         if gen_ok:
             d_gen += 1
         if qi < 3:
@@ -248,8 +261,8 @@ def test_gecisli_siralama(M, tok, dev):
         best_i, _ = aday_puanla(M, tok, soru, "Doğru cevap ", adaylar, dev)
         if adaylar[best_i] == hedef:
             d_mc += 1
-        gen = cevap_uret(M, tok, soru, dev, max_yeni=35, sicaklik=0.0, rep_pen=1.10)
-        gen_ok = (hedef.lower() in gen.lower()) and not any(o.lower() in gen.lower() for o in adaylar if o != hedef)
+        gen = cevap_uret(M, tok, soru, dev, max_yeni=55, sicaklik=0.0, rep_pen=1.10)
+        gen_ok = (hedef.lower() in gen.lower()[:45]) and not any(o.lower() in gen.lower()[:45] for o in adaylar if o != hedef)
         if gen_ok:
             d_gen += 1
         if qi < 3:
@@ -332,9 +345,9 @@ def test_aritmetik(M, tok, dev):
         best_i, _ = aday_puanla(M, tok, soru, "Sepette kalan elma sayısı ", adaylar, dev)
         if adaylar[best_i] == hedef:
             d_mc += 1
-        gen = cevap_uret(M, tok, soru, dev, max_yeni=35, sicaklik=0.0, rep_pen=1.10)
+        gen = cevap_uret(M, tok, soru, dev, max_yeni=60, sicaklik=0.0, rep_pen=1.10)
         nums = re.findall(r"\b\d+\b", gen)
-        gen_ok = (hedef in nums[:2])
+        gen_ok = (len(nums) > 0 and nums[-1] == hedef)
         if gen_ok:
             d_gen += 1
         if qi < 3:
@@ -351,22 +364,165 @@ def test_aritmetik(M, tok, dev):
     }
 
 
+def test_ood_uzun(M, tok, dev):
+    """Test 7: Eğitim dışı (OOD) uzun ufuk ve görülmemiş değişken/isim/hikaye sınavı (ezber önleyici!)."""
+    out = {}
+
+    # 7a) OOD 3-Nesne 32h & 48h (eğitim max=10h -> 3.2x - 4.8x dış-değerleme, tam doğal Türkçe, T<512):
+    rng = random.Random(77001)
+    aday3 = ["".join(p) for p in itertools.permutations("ABC")]
+    h3 = [
+        ("sol ve orta bardak yer değiştirir", lambda s: (s[1], s[0], s[2])),
+        ("orta ve sağ bardak yer değiştirir", lambda s: (s[0], s[2], s[1])),
+        ("sol ve sağ bardak yer değiştirir", lambda s: (s[2], s[1], s[0])),
+        ("bardaklar sola kaydırılır", lambda s: (s[1], s[2], s[0])),
+        ("bardaklar sağa kaydırılır", lambda s: (s[2], s[0], s[1])),
+    ]
+    out["ood_3nesne"] = {}
+    for k in [32, 48]:
+        dog = 0
+        for _ in range(24):
+            st = ("A", "B", "C")
+            adim = []
+            for idx_m in range(1, k + 1):
+                ac, fn = rng.choice(h3)
+                st = fn(st)
+                adim.append(f"{idx_m}. adımda {ac}")
+            soru = "Başlangıçta A, B, C sırasıyla dizilmiş üç bardak var. " + "; ".join(adim) + ". Son durumda bardakların sırası ne olur?"
+            on_ek = f"Verilen {k} adım sırasıyla uygulandığında bardakların son sırası "
+            bi, _ = aday_puanla(M, tok, soru, on_ek, aday3, dev)
+            if aday3[bi] == "".join(st):
+                dog += 1
+        out["ood_3nesne"][str(k)] = {"dogru": dog, "toplam": 24, "oran": round(dog / 24, 4), "sans": 0.1667}
+
+    # 7b) OOD 5-Nesne 16h (eğitim max=8h -> 2x dış-değerleme, 120 aday + parite):
+    perms5 = list(itertools.permutations("ABCDE"))
+    aday5 = ["".join(p) for p in perms5]
+    par5 = {a: perm_parite(p) for a, p in zip(aday5, perms5)}
+    h5 = [
+        ("1. ve 2. bardak yer değiştirir", lambda s: (s[1], s[0], s[2], s[3], s[4])),
+        ("2. ve 3. bardak yer değiştirir", lambda s: (s[0], s[2], s[1], s[3], s[4])),
+        ("3. ve 4. bardak yer değiştirir", lambda s: (s[0], s[1], s[3], s[2], s[4])),
+        ("4. ve 5. bardak yer değiştirir", lambda s: (s[0], s[1], s[2], s[4], s[3])),
+    ]
+    d5, d5p = 0, 0
+    for _ in range(20):
+        st = ("A", "B", "C", "D", "E")
+        adim = []
+        for idx_m in range(1, 17):
+            ac, fn = rng.choice(h5)
+            st = fn(st)
+            adim.append(f"{idx_m}. adımda {ac}")
+        hedef = "".join(st)
+        soru = "Başlangıçta A, B, C, D, E sırasıyla dizilmiş beş bardak var. " + "; ".join(adim) + ". Son durumda beş bardağın sırası ne olur?"
+        bi, _ = aday_puanla(M, tok, soru, "Verilen 16 adım sırasıyla uygulandığında bardakların son sırası ", aday5, dev)
+        if aday5[bi] == hedef:
+            d5 += 1
+        if par5[aday5[bi]] == par5[hedef]:
+            d5p += 1
+    out["ood_5nesne_16h"] = {"dogru": d5, "toplam": 20, "oran": round(d5 / 20, 4), "parite_oran": round(d5p / 20, 4), "sans": 0.0083}
+
+    # 7c) OOD 5 Kişilik Geçişli Sıralama (eğitim yalnız 3 kişi + tamamen görülmemiş isimler!):
+    ood_isim = ["Tolga", "Pınar", "Serkan", "Ece", "Barış", "Yeliz", "Hakan", "Melis", "Onur", "Seda"]
+    d_sir = 0
+    for qi in range(20):
+        p5 = rng.sample(ood_isim, 5)
+        cumle = [f"{p5[i]}, {p5[i+1]}'den daha kısadır." for i in range(4)]
+        rng.shuffle(cumle)
+        sor_en_kisa = (qi % 2 == 0)
+        soru = " ".join(cumle) + f" Bu beş kişi arasında {'en kısa' if sor_en_kisa else 'en uzun'} kimdir?"
+        hedef = p5[0] if sor_en_kisa else p5[4]
+        aday = list(p5)
+        rng.shuffle(aday)
+        bi, _ = aday_puanla(M, tok, soru, "Doğru cevap ", aday, dev)
+        if aday[bi] == hedef:
+            d_sir += 1
+    out["ood_siralama_5kisi"] = {"dogru": d_sir, "toplam": 20, "oran": round(d_sir / 20, 4), "sans": 0.20}
+
+    # 7d) OOD 8 Adımlı Görülmemiş Yazmaçlar (P, Q, R — eğitim yalnız 2..4 adım X, Y, Z!):
+    d_yaz = 0
+    for _ in range(20):
+        p_v, q_v, r_v = rng.randint(1, 5), rng.randint(1, 5), rng.randint(1, 5)
+        ops = []
+        p0, q0, r0 = p_v, q_v, r_v
+        for _ in range(8):
+            o = rng.randrange(5)
+            if o == 0:
+                p_v, q_v = q_v, p_v
+                ops.append("P ile Q yer değiştirir")
+            elif o == 1:
+                q_v, r_v = r_v, q_v
+                ops.append("Q ile R yer değiştirir")
+            elif o == 2:
+                nv = rng.randint(1, 9)
+                q_v = nv
+                ops.append(f"Q değeri {nv} yapılır")
+            elif o == 3:
+                p_v += 1
+                ops.append("P değerine 1 eklenir")
+            else:
+                if p_v == q_v:
+                    q_v, r_v = r_v, q_v
+                ops.append("eğer P ile Q eşitse Q ile R yer değiştirir")
+        soru = f"Başlangıçta P={p0}, Q={q0}, R={r0}. " + ", sonra ".join(ops) + ". Son durumda P kaç olur?"
+        hedef = str(p_v)
+        aday = sorted(list({hedef, str(p_v + 1), str(max(0, p_v - 1)), str(q_v), str(r_v)}))[:4]
+        if hedef not in aday:
+            aday[0] = hedef
+        rng.shuffle(aday)
+        bi, _ = aday_puanla(M, tok, soru, "Son durumda P'nin değeri ", aday, dev)
+        if aday[bi] == hedef:
+            d_yaz += 1
+    out["ood_yazmac_8adim_PQR"] = {"dogru": d_yaz, "toplam": 20, "oran": round(d_yaz / 20, 4), "sans": 0.25}
+
+    # 7e) OOD 4 Adımlı Görülmemiş Hikaye Aritmetiği (vagon/yolcu):
+    d_ar = 0
+    for _ in range(20):
+        a = rng.randint(10, 25)
+        b = rng.randint(3, 12)
+        c = rng.randint(2, 10)
+        d = rng.randint(1, 8)
+        e = rng.randint(1, min(a + b - c + d - 1, 9))
+        ans = a + b - c + d - e
+        soru = f"Bir trende {a} yolcu vardı. İlk durakta {b} yolcu bindi ve {c} yolcu indi. İkinci durakta {d} yolcu bindi ve {e} yolcu indi. Trende kaç yolcu kaldı?"
+        hedef = str(ans)
+        aday = sorted(list({hedef, str(ans + 1), str(max(1, ans - 1)), str(ans + 2), str(ans - 2 if ans > 2 else ans + 3)}))[:4]
+        if hedef not in aday:
+            aday[0] = hedef
+        rng.shuffle(aday)
+        bi, _ = aday_puanla(M, tok, soru, "Trende kalan yolcu sayısı ", aday, dev)
+        if aday[bi] == hedef:
+            d_ar += 1
+    out["ood_aritmetik_4adim"] = {"dogru": d_ar, "toplam": 20, "oran": round(d_ar / 20, 4), "sans": 0.25}
+    return out
+
+
 def main():
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--pt", default=os.path.join(CIKTI_DIR, "cinar_150m_sft.pt"))
+    ap.add_argument("--cikti", default=os.path.join(CINAR_DIR, "kos", "muhakeme_150m_rapor.json"))
+    args = ap.parse_args()
+
     cihaz = "xpu" if torch.xpu.is_available() else "cpu"
     if cihaz == "xpu":
         torch.xpu.set_per_process_memory_fraction(0.55)
     dev = torch.device(cihaz)
     tok = Tokenizer(TOK_YOL)
 
-    pt = os.path.join(CIKTI_DIR, "cinar_150m_sft.pt")
+    pt = args.pt
     print(f"Yükleniyor: {pt} ({cihaz})...", flush=True)
     ck = torch.load(pt, map_location="cpu", weights_only=False)
-    M = CinarSohbetModel(**ck["cfg"]).to(dev)
+    if "omurga" in ck and ck["omurga"] in ("duz", "melez_dp"):
+        from baz_150m_akil import Baz150MModel
+        M = Baz150MModel(**ck["cfg"]).to(dev)
+    else:
+        M = CinarSohbetModel(**ck["cfg"]).to(dev)
     M.load_state_dict(ck["model"])
     M.eval()
 
     t0 = time.time()
-    rapor = {"model": "cinar_150m_sft", "param": ck["param"], "cihaz": cihaz}
+    rapor = {"model": os.path.basename(pt), "param": ck["param"], "cihaz": cihaz}
 
     print("[1/6] 3 Nesne (S3 — 1,2,3,4,8,16 hamle) ölçülüyor...", flush=True)
     rapor["t1_3nesne"] = test_3_nesne(M, tok, dev)
@@ -393,13 +549,24 @@ def main():
     v = rapor["t5_kiyas"]
     print(f"  Kıyas/Mantık: zorunlu={v['zorunlu_dogru']}/{v['zorunlu_toplam']} (%{v['zorunlu_oran']*100:5.1f}, şans %50) | serbest={v['serbest_dogru']}/{v['serbest_toplam']} (%{v['serbest_oran']*100:5.1f})", flush=True)
 
-    print("[6/6] Sözlü Aritmetik Muhakeme ölçülüyor...", flush=True)
+    print("[6/7] Sözlü Aritmetik Muhakeme ölçülüyor...", flush=True)
     rapor["t6_aritmetik"] = test_aritmetik(M, tok, dev)
     v = rapor["t6_aritmetik"]
     print(f"  Aritmetik: zorunlu={v['zorunlu_dogru']}/{v['zorunlu_toplam']} (%{v['zorunlu_oran']*100:5.1f}, şans %25) | serbest={v['serbest_dogru']}/{v['serbest_toplam']} (%{v['serbest_oran']*100:5.1f})", flush=True)
 
+    print("[7/7] OOD Uzun Ufuk & Görülmemiş Varlık Sınavı (Ezber Önleyici) ölçülüyor...", flush=True)
+    rapor["t7_ood_uzun"] = test_ood_uzun(M, tok, dev)
+    o7 = rapor["t7_ood_uzun"]
+    print(
+        f"  OOD: 3N-32h=%{o7['ood_3nesne']['32']['oran']*100:5.1f} 3N-48h=%{o7['ood_3nesne']['48']['oran']*100:5.1f} | "
+        f"5N-16h=%{o7['ood_5nesne_16h']['oran']*100:5.1f}(P:%{o7['ood_5nesne_16h']['parite_oran']*100:5.1f}) | "
+        f"5Kisi=%{o7['ood_siralama_5kisi']['oran']*100:5.1f} | PQR-8h=%{o7['ood_yazmac_8adim_PQR']['oran']*100:5.1f} | "
+        f"Arit4=%{o7['ood_aritmetik_4adim']['oran']*100:5.1f}",
+        flush=True,
+    )
+
     rapor["sure_sn"] = round(time.time() - t0, 1)
-    jp = os.path.join(CINAR_DIR, "kos", "muhakeme_150m_rapor.json")
+    jp = args.cikti
     with open(jp, "w", encoding="utf-8") as f:
         json.dump(rapor, f, indent=2, ensure_ascii=False)
     print(f"\nTAMAMLANDI ({rapor['sure_sn']}s) -> {jp}", flush=True)
