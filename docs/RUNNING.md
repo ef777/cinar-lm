@@ -43,23 +43,36 @@ For a runnable alternative, supply two distinct UTF-8 text files. Split by docum
 
 ```bash
 python prepare_data.py train.txt heldout.txt
-python sinav_v27_proto.py --kollar v27_proto_015_05 --tohumlar 0 --cihaz cpu
+python sinav_v27_proto.py --kollar v27_proto_000_05 --tohumlar 0 --cihaz cpu
 ```
 
-For a quick CPU gradient check without a corpus, run `python -c "from sinav_v27_proto import smoke_test; smoke_test('cpu')"`. Full training is expensive. The A770 commands for the controls and the two main runs are below.
+For a quick CPU gradient check without a corpus, run `python -c "from sinav_v27_proto import smoke_test; smoke_test('cpu')"`. Full training is expensive. The A770 commands for the controls and the three main seeds are below.
 
 ```bash
 python sinav_v26_tutarli.py --tohumlar 0 --adim 2000 --cihaz xpu
-python sinav_v27_proto.py --kollar v27_proto_015_05,v27_proto_000_05 --tohumlar 0 --adim 2000 --cihaz xpu
+python sinav_v27_proto.py --kollar v27_proto_000_05 --tohumlar 0,1,2 --adim 2000 --cihaz xpu
 ```
 
 For the historical v2.2 configuration use `python sinav_lie_s5.py --mod v22 --cihaz xpu --tohum 0`. This intentionally retains the old overlapping token IDs. Runners write local metrics to `kos/` and the training code writes weights to `checkpoints/` or `CINAR_OUTPUT`. Rerunning the same configuration and seed reuses these paths. The published `results/` files remain untouched.
 
+## Additional controls and five-object experiments
+
+The two first commands require the original Turkish data for matching BPB. The four S5 commands need no external corpus.
+
+```bash
+python sinav_v27_proto.py --kollar v27_proto_015_05 --tohumlar 0 --cihaz xpu
+python sinav_v27_bazlar.py --kollar v27_dp_kontrol,v27_dp_proto,v27_dp_proto_durum,v27_duz_kontrol,v27_duz_proto --tohumlar 0 --cihaz xpu
+python sinav_s5_kesin.py --ad cinar_gen5 --omurga cinar --kume gen5
+python sinav_s5_kesin.py --ad dp_gen5 --omurga melez_dp --kume gen5
+python sinav_s5_kesin.py --ad duz_gen5 --omurga duz --kume gen5
+python sinav_s5_kesin.py --ad cinar_tam120_L2 --omurga cinar --kume tam120 --max_uz 2 --adim 3000
+```
+
 ## Recheck a saved v2.7 model
 
 ```bash
-python evaluate_s3.py checkpoints/v27_proto_015_05_t0.pt
-python evaluate_s3.py checkpoints/v27_proto_015_05_t0.pt --split release_a --count 512
+python evaluate_s3.py checkpoints/v27_proto_000_05_t0.pt
+python evaluate_s3.py checkpoints/v27_proto_000_05_t0.pt --split cinar_release_check_01 --count 512 --lengths 256
 ```
 
 The CPU evaluator passes only the prefix ending at the equals symbol. It uses the entire vocabulary for the final prediction. Changing `--split` changes the sample, not the training seed. Supply your own trusted checkpoints.
@@ -79,4 +92,16 @@ The mixed S3 experiment is self-contained apart from the corpus. The larger Turk
 | [uret_cinar.py](../uret_cinar.py) | Generation with the external EKİN tokenizer |
 | [integration_checks.py](../integration_checks.py) | Optional distribution, causality and CPU/XPU checks |
 
-`CINAR_KOK` defaults to `extras/`. Its `veri/` directory holds `bayt.npy`, `egitim.npy`, `test_*.npz` and, depending on configuration, `ngb/`, `dv/` and `N8b_F3.npz`. The morphology archive needs `tablo` and a non-pickled Unicode `ad` array. Set `CINAR_EKIN` to the directory containing `ekintok` and `t4/a8b.ekt`. External corpora, lookup tables, tokenizer binaries and model weights are not bundled. No four-domain result is asserted here.
+`CINAR_KOK` defaults to `extras/`. Its `veri/` directory holds `bayt.npy`, `egitim.npy`, `test_*.npz` and, depending on configuration, `ngb/`, `dv/` and `N8b_F3.npz`. The morphology archive needs `tablo` and a non-pickled Unicode `ad` array. Set `CINAR_EKIN` to the directory containing `ekintok` and `t4/a8b.ekt`. External corpora, lookup tables, tokenizer binaries and model weights are not bundled. See [the paired evaluations](EXPERIMENTS.md) for four-domain results.
+
+
+## Technical reports
+
+Both PDFs and Markdown ledgers are generated together from the paired report text and the result files. Run from the repository root in Python 3.12.
+
+```bash
+python -m pip install pymupdf matplotlib
+python docs/build_report_pdf.py
+```
+
+The historical implementation names remain available to replay previous gate experiments. The current shared S3 and S5 model is [s3_model.py](../s3_model.py).

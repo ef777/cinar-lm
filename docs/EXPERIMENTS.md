@@ -1,71 +1,163 @@
-# Experiment Ledger / Deney Günlüğü (Complete v1 → v2.7 + $S_5$ + 4-Set Turkish LM)
+# ÇINAR v2.7 · Experiment ledger
 
-[README](../README.md) · [English Technical Report (PDF)](CINAR_Technical_Report_EN.pdf) · [Weights Manifest](WEIGHTS.md) · [Full Turkish Log](DENEY_GUNLUGU_TR.md) · [JSON Records](../results/)
+[README](../README.md) · [PDF](CINAR_Technical_Report_EN.pdf) · [JSON](../results/) · [Model](ARCHITECTURE.md) · [Code](RUNNING.md) · [Weights](WEIGHTS.md)
 
-All experiments were run on a single **Intel Arc A770 16GB (XPU)** with strict causality checks (`0.00e+00` future leakage) and zero task-specific inference adapters.
+## From eight moves to 256
 
----
+ÇINAR tracked three objects through 256 moves. Each of three training runs got all 120 test sequences right. A fresh CPU evaluation produced the same result on 512 new sequences.
 
-## 1 · v1 Single-Task Algorithmic Benchmarks (`algoritmik_hepsi_t0.json`)
+### Why does order matter?
 
-| Model | State ($S_3$ / MQAR) | $S_3$ ×16 | ×32 | ×64 | ×128 | MQAR kv16 | kv32 | kv64 |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| Sparse Hippocampus (`hipo`) | 32,768 / 65,536 | 25.0% | 18.8% | 18.8% | 18.4% | 99.4% | 99.2% | **97.8%** |
-| Dense DeltaProduct (`delta`, NH=2) | 32,768 / 65,536 | 99.6% | 84.0% | 35.9% | 18.4% | 99.6% | 97.2% | 73.4% |
-| **ÇINAR v1 (`Korteks→Hipokamp`)** | **24,576 / 49,152 (−25%)** | **100.0%** | **100.0%** | **80.1%** | **32.0%** | **99.6%** | **99.0%** | **96.8%** |
+Take three cups labelled A, B and C. Swapping the left pair and then the right pair gives BCA. Reversing the instructions gives CAB. Given the moves, the model must predict which of six orders remains at the end.
 
----
+Training sequences contained at most eight moves. Only the final order was labelled. Each batch contained six rows of Turkish text and two rows of symbolic questions. The same weights learned both tasks. Special tokens represented the moves.
 
-## 2 · Mixed 64K Turkish LM + Final-Answer-Only $S_3$ Progression (v2.0 → v2.7)
+### Fresh questions · correct predictions at 256 moves
 
-### Historical 64,000-Vocab Runs (`v2.0–v2.2`)
-| Run | Turkish BPB ↓ | 8h | 16h | 32h | 64h | 128h | 256h | JSON |
-|---|---:|---:|---:|---:|---:|---:|---:|---|
-| Full Attention (`duz`) | 1.7980 | 14.2 | 10.0 | 22.5 | 15.8 | 17.5 | 15.8 | [`lie_s5_lm_s3_t0.json`](../results/lie_s5_lm_s3_t0.json) |
-| DeltaProduct Hybrid (`melez_dp`) | 1.8025 | 15.8 | 18.3 | 14.2 | 18.3 | 17.5 | 16.7 | [`lie_s5_lm_s3_t0.json`](../results/lie_s5_lm_s3_t0.json) |
-| ÇINAR v2 (1-col $SO(5)$) | 1.9164 | 100.0 | 99.2 | 89.2 | 50.8 | 26.7 | 11.7 | [`lie_s5_lm_s3_t0.json`](../results/lie_s5_lm_s3_t0.json) |
-| ÇINAR v2.1 (Full-Matrix $SO(5)$) | 1.9808 | 100.0 | 100.0 | 93.3 | 72.5 | 39.2 | 16.7 | [`lie_s5_v21_hizli_t0.json`](../results/lie_s5_v21_hizli_t0.json) |
-| ÇINAR v2.2 (Single Gate + AdamW) | 1.8139 | 100.0 | 100.0 | 97.5 | 75.8 | 40.8 | 20.8 | [`v22_tekkapi_adamw_t0.json`](../results/v22_tekkapi_adamw_t0.json) |
+- ÇINAR · each run · 512 / 512
+- DeltaProduct + ProtoCE · 122 / 512
+- Transformer · 90 / 512
+- Transformer + ProtoCE · 0 / 512
 
-### Clean `V = 64,064` Zero-Collision Dual-Gate & Collapse Diagnosis (`v2.4–v2.6`)
-- **v2.4 Gating Sweep:** Dual gating reduced BPB monotonically (`1.8195 → 1.8130 → 1.7988 → 1.7962`, beating Full Attention `1.7980` with `12.7×` less state), but `S3` stayed at chance (`15.0%`) because `lam([BAS]) = 0.9673` never reset across problems.
-- **v2.5 $\pi$-Angle Falsification:** [`acilar_v24.json`](../results/acilar_v24.json) showed 233/480 raw Givens angles already exceeded $|\pi|$ in failed `v2.4`, and `v25_ikilikapi_pi` degraded BPB (`2.0708` at step 1000) with chance `S3`.
-- **v2.6 Pure Within-Class `FinalStateLoss` Collapse:** [`v26_tutarli_015_1_t0.json`](../results/v26_tutarli_015_1_t0.json) (`BPB 1.7993`, `1..5h 100%`, `16..256h 13–18%`) vs [`v26_cevap_015_0_t0.json`](../results/v26_cevap_015_0_t0.json) (`BPB 1.7998`, `6h 92.5%` vs `79.2%`). CPU diagnostic proved `b[0].lie` cheated pure `within` by driving `lam(=) = 0.0070` (`dist(h, I_5) = 0.0042`, `between = 0.000000`) while parallel `W=8` attention layers solved `1..5` moves.
+The DeltaProduct variant uses a pre-projection readout. Each comparison model has one training run. We score the highest logit over 64,064 tokens. Choosing randomly among the six valid answers would give 16.67% accuracy.
 
-### v2.7 Leave-One-Out `ProtoCE` — 3-Seed Verification & 2×3 Factorial Control (`V = 64,064`)
+### Scope of the result
 
-| Run | State | BPB ↓ | `1..8h` | `16h` | `32h` | `64h` | `128h` | `256h` | Periodic 256 | TR Filler + 64h | JSON |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| `v27_duz_kontrol` | 524,288 | 1.7963 | 12–23 | 14.2 | 16.7 | 15.8 | 14.2 | 15.0 | — | — | [`v27_duz_kontrol_t0.json`](../results/v27_duz_kontrol_t0.json) |
-| `v27_duz_proto` | 524,288 | 1.7924 | 12–23 | 14.2 | 16.7 | 20.0 | 16.7 | 0.0 | — | — | [`v27_duz_proto_t0.json`](../results/v27_duz_proto_t0.json) |
-| `v27_dp_kontrol` | 40,960 | 1.8029 | 100→22 | 15.8 | 13.3 | 19.2 | 17.5 | 13.3 | — | — | [`v27_dp_kontrol_t0.json`](../results/v27_dp_kontrol_t0.json) |
-| `v27_dp_proto` (block) | 40,960 | 1.8040 | 100→16 | 16.7 | 19.2 | 17.5 | 15.0 | 10.8 | — | — | [`v27_dp_proto_t0.json`](../results/v27_dp_proto_t0.json) |
-| `v27_dp_proto_durum` (`qᵀS`) | 40,960 | 1.8049 | 100→86 | 51.7 | 35.0 | 30.0 | 31.7 | 23.3 | — | — | [`v27_dp_proto_durum_t0.json`](../results/v27_dp_proto_durum_t0.json) |
-| `v26_kontrol_0_0` (ÇINAR no ProtoCE) | 41,360 | 1.7970 | 100→33 | 25.0 | 12.5 | 16.7 | 20.8 | 11.7 | — | — | [`v26_kontrol_0_0_t0.json`](../results/v26_kontrol_0_0_t0.json) |
-| `v27_proto_015_05` (`aw=0.15`, s0) | 41,360 | 1.7999 | **100** | **100** | **100** | **100** | **100** | 97.5 | 80.23 | **100** (120/120) | [`v27_proto_015_05_t0.json`](../results/v27_proto_015_05_t0.json) |
-| **`v27_proto_000_05` (Seed 0)** | **41,360** | **1.8038** | **100** | **100** | **100** | **100** | **100** | **100** | **95.35** | **100** (120/120) | [`v27_proto_000_05_t0.json`](../results/v27_proto_000_05_t0.json) |
-| **`v27_proto_000_05` (Seed 1)** | **41,360** | **1.8022** | **100** | **100** | **100** | **100** | **100** | **100** | **82.95** | **100** (120/120) | [`v27_proto_000_05_t1.json`](../results/v27_proto_000_05_t1.json) |
-| **`v27_proto_000_05` (Seed 2)** | **41,360** | **1.8025** | **100** | **100** | **100** | **100** | **100** | **100** | **88.76** | **100** (120/120) | [`v27_proto_000_05_t2.json`](../results/v27_proto_000_05_t2.json) |
+Average accuracy fell to 89.02% on repeated move patterns. The five-object and Turkish language experiments below used separately trained models. Training ran on one Intel Arc A770.
 
----
+## How ÇINAR stores state
 
-## 3 · Official 4-Set Turkish Language Model + Zero-Backward Fast Memory (`cinar_v2_t0` vs `kokg_t0`)
+Different sequences can end in the same order. Training similar outcomes to have similar states was insufficient. The model also needed a reason to separate different outcomes.
 
-| Test Split (2 MB / 1.7 MB held-out) | `kokg_t0` Static | **`cinar_v2_t0` Static** | `kokg_t0` + Fast Mem | **`cinar_v2_t0` + Fast Mem** | JSON |
-|---|---:|---:|---:|---:|---|
-| `web` (`bpb` / `bpb_temiz`) | 1.2126 / 1.2209 | **1.2080 / 1.2162** | 1.1927 (−0.87%) | **1.1891** (−0.82%, `γ=0.75`) | [`cinar_v2_t0.json`](../results/cinar_v2_t0.json) |
-| `wiki` (`bpb` / `bpb_temiz`) | 1.2453 / 1.2625 | **1.2420 / 1.2592** | 1.2373 (−0.92%) | **1.2345** (−0.88%) | [`hizli_cinar_v2_t0.json`](../results/hizli_cinar_v2_t0.json) |
-| `haber` (`bpb` / `bpb_temiz`) | 1.5118 / 1.5118 | **1.5116 / 1.5116** | 1.3606 (−1.42%) | **1.3602** (−1.43%) | [`kokg_t0.json`](../results/kokg_t0.json) |
-| `bozuk` (`bpb` / `bpb_temiz`) | 2.1203 / 2.1204 | **2.1183 / 2.1184** | 2.0880 (−1.29%) | **2.0855** (−1.30%) | [`hizli_kokg_t0.json`](../results/hizli_kokg_t0.json) |
-| Inference Memory (`T=256 / 1024`) | 589,824 / 2,359,296 | **62,424 / 62,424 (O(1))** | 9.5×–37.8× smaller | Vowel harmony `99.60%` · Suffix order **`99.88%`** | |
+### Rotation, reset and readout
 
----
+The four-layer S3 model alternates two memory blocks with local attention. Each memory block keeps eight small matrices. Every input produces ten angles and a retention coefficient per matrix. Ten plane rotations in five rounds form Q.
 
-## 4 · 120-State $S_5$ ($\mathsf{NC}^1$-Complete, Zero Intermediate Labels, Chance = `0.83%`)
+P(t) = λ(t) Q(t) P(t−1) + (1 − λ(t)) I      ·      Q(t) ∈ SO(5)      ·      P(0) = I
 
-| Run | Protocol | `16h` | `32h` | `64h` | `128h` | `256h` | `512h` | `1024h` | `1024h` Parity | JSON |
-|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| `duz_gen5` | Transformer + `ProtoCE` (`gen5`, `L≤16`) | 94.58 | 0.83 | 0.42 | 0.42 | 0.42 | 0.42 | 0.83 | 57.92 | [`s5_duz_gen5_t0.json`](../results/s5_duz_gen5_t0.json) |
-| **`cinar_gen5`** | ÇINAR `SO(5)` + `ProtoCE` (`gen5`, `L≤16`) | **100.0** | **91.67** | **52.50** | **15.00** | 2.92 | 1.25 | 2.08 | **97.08** | [`s5_cinar_gen5_t0.json`](../results/s5_cinar_gen5_t0.json) |
-| **`dp_gen5`** | DeltaProduct + `ProtoCE` (`gen5`, `L≤16`) | **100.0** | **100.0** | **99.58** | **93.75** | **83.33** | **55.42** | 15.42 | 53.33 | [`s5_dp_gen5_t0.json`](../results/s5_dp_gen5_t0.json) |
-| **`cinar_tam120_L2`** | ÇINAR `SO(5)` (`120×120`, **`L≤2` only!**) | 42.08 *(pk 50.8)* | 16.25 | 7.50 | 3.33 | 4.17 | 1.67 | 3.75 | 59.17 | [`s5_cinar_tam120_L2_t0.json`](../results/s5_cinar_tam120_L2_t0.json) |
+As retention approaches zero the state returns to identity. Q preserves length. With reset enabled the accumulated P can lose that property. Two gates regulate the contributions to sparse memory and the direct output independently.
+
+### ProtoCE · training only
+
+We read 200 values from the first memory block at each equals sign. For each answer, we average the states in the batch. When comparing a query with its own group, we remove that query from the average. Classes with fewer than two examples are excluded from this loss.
+
+The score is negative mean squared distance divided by 0.04. We add half the cross-entropy of these scores to next-token loss. No extra inference parameters are required. At exact collapse the gradient can vanish, so state separation needs empirical checks.
+
+### Counting state entries
+
+At 256 tokens, sparse memory contributes 32,768 values, rotation matrices 400 and local keys and values 8,192. This gives 41,360 entries against 524,288 for full attention. The 12.7× ratio covers those entries only. Training memory and actual GPU use require separate measurements.
+
+### Computational cost
+
+The scan composes consecutive affine updates. For length T the parallel depth is logarithmic and the implementation performs O(T log T) work. The released attention code constructs a dense mask. Fixed state size alone gives no guarantee of constant working memory or faster inference.
+
+## Three objects and Turkish text
+
+The strongest state tracking came without extra weight on the final answer. The three runs averaged 1.8028 bits per byte on Turkish web text. The Transformer with ProtoCE had the lowest text loss.
+
+### Exact order accuracy (%) and language loss (BPB)
+
+| Model | BPB | 8 | 16 | 32 | 64 | 128 | 256 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| ÇINAR + ProtoCE | 1.8028 | 100.00 | 100.00 | 100.00 | 100.00 | 100.00 | 100.00 |
+| DeltaProduct + P (R) | 1.8049 | 85.83 | 51.67 | 35.00 | 30.00 | 31.67 | 23.33 |
+| DeltaProduct + P (B) | 1.8040 | 15.83 | 16.67 | 19.17 | 17.50 | 15.00 | 10.83 |
+| DeltaProduct | 1.8029 | 21.67 | 15.83 | 13.33 | 19.17 | 17.50 | 13.33 |
+| Transformer + P | 1.7924 | 22.50 | 14.17 | 16.67 | 20.00 | 16.67 | 0.00 |
+| Transformer | 1.7963 | 22.50 | 14.17 | 16.67 | 15.83 | 14.17 | 15.00 |
+
+P denotes ProtoCE. On the hybrid DeltaProduct model we tried two loss locations. R reads the state before projection and B reads the first block output. Transformer uses block output. The Transformer that scored 15% at 256 moves used no auxiliary loss.
+
+### The same three models under stress
+
+| Seed | BPB | 256 moves | Periodic | After text |
+|---|---:|---:|---:|---:|
+| 0 | 1.8038 | 120 / 120 | 246 / 258 | 120 / 120 |
+| 1 | 1.8022 | 120 / 120 | 214 / 258 | 120 / 120 |
+| 2 | 1.8025 | 120 / 120 | 229 / 258 | 120 / 120 |
+
+We repeated patterns of one, two or three moves to length 256. Mean accuracy was 89.02%. The other test placed 48 Turkish tokens between a previous game and a new 64-move game. This tests a change of context. Understanding events described in prose remains untested.
+
+Training lasted 2,000 steps. All models shared the same 120 final questions per length, separate from development examples. Web BPB covers the first 40,960 targets. Controls used seed 0 only.
+
+## Five objects, 120 possible orders
+
+We asked two questions. What is the exact order of the five objects? Is the number of swaps needed to reach that order odd or even? Knowing the second answer leaves many possible orders.
+
+### Exact order and parity (%)
+
+| Moves | ÇINAR | DeltaProduct | Transformer | ÇINAR parity |
+|---|---:|---:|---:|---:|
+| 16 | 100.00 | 100.00 | 94.58 | 100.00 |
+| 32 | 91.67 | 100.00 | 0.83 | 100.00 |
+| 64 | 52.50 | 99.58 | 0.42 | 99.17 |
+| 128 | 15.00 | 93.75 | 0.42 | 97.08 |
+| 256 | 2.92 | 83.33 | 0.42 | 96.67 |
+| 512 | 1.25 | 55.42 | 0.42 | 96.67 |
+| 1024 | 2.08 | 15.42 | 0.83 | 97.08 |
+
+Separate models trained without Turkish text on four adjacent swaps and an identity move. The first 800 steps used up to four moves, followed by 3,200 steps with up to 16. All three models used ProtoCE and one training seed.
+
+Exact match uses the whole vocabulary. Parity uses the best of 120 valid outputs. At 1,024 moves DeltaProduct reached 53.33% parity and Transformer 57.92%. DeltaProduct retained the exact order more reliably at long lengths.
+
+### All 120 moves, trained on one or two steps
+
+| Moves | 4 | 8 | 16 | 32 | 64 | 256 | 1024 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| ÇINAR (%) | 90.83 | 65.42 | 42.08 | 16.25 | 7.50 | 4.17 | 3.75 |
+
+These are the final weights at step 3,000. Evaluation sampled 240 examples per length. The 14,400 possible pairs were not exhaustively scored. Intermediate peaks are excluded from this comparison.
+
+## Predicting Turkish text
+
+ÇINAR used slightly fewer bits per byte than KÖK-G on all four collections. The gap was largest on web text and smallest on news. Both models saw the same number of training tokens.
+
+### Four collections · lower is better
+
+| BPB | Web | Wiki | News | Noisy |
+|---|---:|---:|---:|---:|
+| KÖK-G | 1.2126 | 1.2453 | 1.5118 | 2.1203 |
+| ÇINAR | 1.2080 | 1.2420 | 1.5116 | 2.1183 |
+
+KÖK-G had 20.28 million parameters and ÇINAR 21.41 million. Each saw 6,144,000 tokens over 1,500 steps. ÇINAR also used a morphology cache and a surprise signal. The small differences cannot be assigned to any single layer.
+
+### Updating memory with frozen weights
+
+| BPB | Web | Wiki | News | Noisy |
+|---|---:|---:|---:|---:|
+| KÖK-G · static | 1.2032 | 1.2488 | 1.3802 | 2.1152 |
+| KÖK-G · fast | 1.1927 | 1.2373 | 1.3606 | 2.0880 |
+| ÇINAR · static | 1.1988 | 1.2455 | 1.3798 | 2.1131 |
+| ÇINAR · fast | 1.1891 | 1.2345 | 1.3602 | 2.0855 |
+
+We selected fast-memory settings on the first 300,000 bytes and scored the remaining region with and without adaptation. ÇINAR improved by 0.82% to 1.43%. Because the top table covers a different region, we calculate the gains only within this second table.
+
+### State accounting
+
+Three memory layers hold 49,752 entries. Local attention adds 12,672 keys and values for a total of 62,424. Full attention stores 589,824 entries at 256 tokens and 2,359,296 at 1,024. This excludes external count tables, document caches and fast memory.
+
+## Rechecking the results
+
+We checked the three leading models on CPU without retraining. Each input stopped at the equals sign. The model never received the answer token during this replay.
+
+### What changed across experiments?
+
+The first prototype used separate runs for state tracking and associative recall. ÇINAR v1 reached 80.1% at 64 moves and 96.8% on recall with 64 key-value pairs. DeltaProduct scored 35.9% and 73.4%. These separate trainings do not establish both skills in a single checkpoint.
+
+We reserved separate symbol IDs in v2.4. The dual-gate model retained substantial state between questions. In v2.6, minimizing only within-class distance allowed distinct answers to converge. In v2.7 the loss also compares across answer classes.
+
+### Reproduction
+
+Use the v27_proto_000_05 checkpoints with suffixes t0, t1 and t2. Run evaluate_s3.py at length 256. For the fresh trial set the split to cinar_release_check_01 and the count to 512. The six replay records are in cpu_replay_256.json.
+
+Run verify_weights.py to compare the release files with the SHA-256 manifest. See docs/ARCHITECTURE.md for the model and docs/RUNNING.md for commands. Exact Turkish training requires the external corpus, tokenizer and count tables.
+
+### Next experiment
+
+Can the model replace an old rule while preserving a valid exception in a long Turkish document? Testing this requires natural documents, additional training seeds and controls with matched budgets.
+
+### Code and experiment records
+
+The shared model is in s3_model.py. See sinav_v27_proto.py for training, sinav_v27_bazlar.py for controls and sinav_s5_kesin.py for the five-object task. The Turkish text experiments use cinar.py and hizli_bellek.py.
+
+[Historical experiment notes](https://github.com/ef777/cinar-lm/tree/e9b3c41/docs)

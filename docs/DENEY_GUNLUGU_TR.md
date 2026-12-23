@@ -1,167 +1,163 @@
-# ÇINAR Araştırma ve Deney Günlüğü (23 Aralık 2026)
+# ÇINAR v2.7 · Deney günlüğü
 
-**Hedef (`/goal`):** EKİN + KÖK + DÜŞÜN projelerini tek gövdede birleştirip üzerine özgün mimari yenilikler ekleyerek, Intel Arc A770 16GB XPU üzerinde tekrarlanabilir, sızıntısız, çoklu-tohumla doğrulanmış **gerçek bir mimari kırılma** elde etmek.
+[README](../README.md) · [PDF](CINAR_Teknik_Rapor_TR.pdf) · [JSON](../results/) · [Model](ARCHITECTURE.md) · [Code](RUNNING.md) · [Weights](WEIGHTS.md)
 
-## Dürüstlük ve Çığır Ölçütleri (Durma Koşulu)
-Küçük (%0,2–0,5) tekil iyileştirmelerle yetinmeyeceğiz. Çalışma ancak şu **3 büyük duvarın üçü birden** adil, eşit-bütçeli ve sıfır-sızıntılı kıyaslarla aşıldığında tamamlanmış sayılacak:
-1. **Gerçek Türkçe Dil Modeli İçinde $NC^1$-Tam Durum Takibi (`S3` ve `S5`):** DÜŞÜN Bulgu 28–29'da hem Tam Dikkat hem Hipokamp hem de DeltaProduct (`NH=2, β∈(0,2)`) gerçek Türkçe LM içinde yalnız son-cevap denetimiyle `S3`'te şans düzeyinde kalmıştı. Hedef: gerçek Türkçe LM içinde hem `S3` hem de 120-durumlu $NC^1$-tam `S5` grubunda kısa eğitimden (`≤8`) uzun testlere (`32–256+`) yüksek genelleme.
-2. **Hatırlama (MQAR) + Durum Takibi (`S3`/`S5`/400-basamak Elde) + Türkçe BPB + Çoklu Pencere Kararlılığı (`W=4..256`):** DÜŞÜN Bulgu 30–32'deki ödünleşimi ~15–20x az bellekle tek modelde kırmak.
-3. **Tam 4-Set Türkçe Dil Modeli (`web`, `wiki`, `haber`, `bozuk`, `bpb_temiz`) + Gradyansız Anlık Uyarlama:** Eşit bütçedeki Tam-Dikkat `KÖK-G` ve `~35M GPU Transformer` rakiplerini ~18–20x az KV/durum belleğiyle ve 0-türevli hızlı uyarlamayla geçmek (2 tohum doğrulamalı).
+## Sekiz hamleden 256 hamleye
 
----
+ÇINAR, üç nesnenin yerini 256 hamle boyunca izledi. Üç ayrı eğitimde de aynı 120 sorunun tamamını doğru yanıtladı. Yeni 512 soruda da her üç model tam puan aldı.
 
-## Ön Doğrulama (Geçti — `test_cinar.py`)
-- **Morfo-İskelet Önbellek Tam Olasılık Testi (`morfo.py`):** 64.000 sözlük parçası 20.911 ayrık `düz/kök` sınıfına bölündü; sınıf-içi $q(v|r)$ toplam sapması `7.77e-16`. Tüm derecelerde (`c=0, 1, 2`) $\sum_{y=0}^{63999} p_{\text{morfo}}(y) = \mathbf{1.0000000}$ doğrulandı. Belge sınırı (`y=0`) hedef-sızıntısı hatası yakalanıp `dk[:, G:-1] == dk[:, :-1]` ile kapatıldı.
-- **Katı Nedensellik Testi:** Tüm ÇINAR özellikleri açıkken (`bdb=False` ve `bdb=True`, `y=0` dahil) gelecekteki parça değiştiğinde önceki hedeflerdeki fark **`0.00e+00`**.
-- **CPU vs Intel Arc A770 XPU Eşliği:** Kayıp farkı **`0.00e+00`**, max bağıl gradyan farkı **`3.76e-06`**. `NH=2` dinamik dizilerde oneDNN/strided-slice `DEVICE_LOST` hatası sabit `64x64` blok dolgu + bitişik kaydırma-çarpma ile giderildi.
+### Sırayı bilmek neden önemli?
 
----
+A, B ve C yazılı üç bardak düşünün. Soldaki iki bardağı, ardından sağdaki ikisini değiştirirseniz BCA elde edersiniz. Hamleleri ters sırada yaparsanız sonuç CAB olur. Modelin işi, yalnızca hamleleri görerek altı olası dizilişten doğru olanı bulmak.
 
-## Deneyler (Canlı Güncellenir)
-### Tur 1: ÇINAR-v1 Algoritmik & Pencere Sınavı (`sinav_algoritmik.py --mod hepsi --tohum 0`, 58 dk — TAMAMLANDI)
-Sonuç dosyası: `C:\Users\efe\cinar\kos\algoritmik_hepsi_t0.json`
+Eğitimde en uzun soru sekiz hamleydi. Ara dizilişlere etiket vermedik. Her eğitim grubunda altı satır Türkçe metin, iki satır sembolik soru vardı. Model iki işi aynı ağırlıklarla öğrendi. Bardakların hareketleri özel sembollerle yazıldı.
 
-1. **S3 (3000 adım, eğitim `≤16`, şans `%16,7`) ve MQAR (2500 adım, `V=2048, T=256, kv=64`):**
-   | Model | Durum (`S3` / `MQAR`) | `S3` 16 | `S3` 32 | `S3` 64 | `S3` 128 | `MQAR` kv16 | `MQAR` kv32 | `MQAR` kv64 |
-   |---|---|---|---|---|---|---|---|---|
-   | Saf Hipokamp (`hipo`) | 32.768 / 65.536 | %25,0 | %18,8 | %18,8 | %18,4 | %99,4 | %99,2 | **%97,8** |
-   | Saf DeltaProduct (`delta`, NH=2) | 32.768 / 65.536 | %99,6 | %84,0 | %35,9 | %18,4 | %99,6 | %97,2 | %73,4 |
-   | **ÇINAR-v1 (`Korteks→Hipokamp`)** | **24.576 / 49.152 (-%25)** | **%100,0** | **%100,0** | **%80,1** | **%32,0** | **%99,6** | **%99,0** | **%96,8** |
-   - **BÜYÜK KIRILMA 1:** DÜŞÜN Bulgu 30'daki *"seyrek = MQAR ama S3 çöküşü; yoğun DeltaProduct = S3 ama MQAR çöküşü"* ikilemi **%25 daha az durum belleğiyle** kırıldı! Seri `c_to_h` köprüsü `S3` 64 adımda `DeltaProduct`'ı 2,2x (`%80,1` vs `%35,9`), `MQAR kv64`'te `+23,4` puan (`%96,8` vs `%73,4`) geçti!
+### Yeni sorular · 256 hamlede doğru tahmin sayısı
 
-2. **Türkçe Dil Modeli + 400-Basamak ZOR Elde + Pencere Taraması (`d=256, n=4, 1500 adım`):**
-   | Model | Bellek (T=256) | Türkçe BPB | ZOR 8 | 64 | 128 | 256 | 400 |
-   |---|---|---|---|---|---|---|---|
-   | Tam Dikkat (`duz`) | 524.288 | 1,8454 | %100 | %53 | %48 | %49 | %48 |
-   | DÜŞÜN Melez Sabit W=8 (`melez_sabit`) | 39.936 | **1,8453** | %100 | %100 | %100 | %100 | **%100** |
-   | ÇINAR-v1 (`cinar`, 2 Korteks + 2 Hipokamp) | **35.840** | 1,8512 | %100 | %100 | %98 | %95 | %79 |
-   - **Dürüst Teşhis (Neden ÇINAR-v1 burada BPB ve 400-elde'de geride kaldı?):**
-     1. ÇINAR-v1'de 4 Hipokamp kafasının 2'sini yoğun Householder Korteks'e vermek, Bulgu 31'deki gibi Türkçe BPB'yi `+0,0059` bozdu ve 400-eldeyi `%100`'den `%79`'a çekti.
-     2. Çözüm -> **ÇINAR-v2 (`LieTarama` Blok-$SO(5)$ + Tam 4-Kafa Hipokamp)**: Cebirsel grup takibini yoğun DeltaProduct yerine **yalnız 80 float/katman** harcayan topolojik-engelsiz Blok-$SO(5)$ Givens paralel taramasına verip **4 seyrek Hipokamp kafasının tamamını** korumak!
+- ÇINAR · her tekrar · 512 / 512
+- DeltaProduct + ProtoCE · 122 / 512
+- Transformer · 90 / 512
+- Transformer + ProtoCE · 0 / 512
 
-### Tur 2: ÇINAR-v2 (`SO(5) LieTarama` + Tam 4-Kafa Hipokamp) Kırılma Sınavı (TAMAMLANDI — 24,5 dk)
-Sonuç dosyaları: `lie_s5_saf_s5_t0.json`, `lie_s5_lm_s3_t0.json`
+DeltaProduct için çıkış izdüşümünden önceki okumayı kullandık. Karşılaştırma modelleri birer kez eğitildi. Cevap, 64.064 seçenek içindeki en yüksek puanla belirlendi. Altı geçerli cevaptan rastgele seçimin başarı olasılığı %16,67.
 
-- **BÜYÜK KIRILMA 2 — Gerçek Türkçe Dil Modeli İçinde Yalnız Son-Cevap `S3` (DÜŞÜN Bulgu 28–29'un Aşılamayan Duvarı!):**
-  Eğitim: 64k Türkçe metin + `%25` yığın satırı yalnız son-cevap `S3` (`uz ≤ 8`, ara durum etiketi YOK, şans `%16,7`), 2000 adım:
-  | Model | Bellek (T=256) | Türkçe BPB | `S3` 8 | `S3` 16 | `S3` 32 | `S3` 64 | `S3` 128 |
-  |---|---|---|---|---|---|---|---|
-  | Tam Dikkat Transformer (`duz`) | 524.288 | **1,7980** | %14,2 *(şans)* | %10,0 | %22,5 | %15,8 | %17,5 |
-  | Melez DeltaProduct `NH=2` (`melez_dp`) | 39.936 | 1,8025 | %15,8 *(şans)* | %18,3 | %14,2 | %18,3 | %17,5 |
-  | **ÇINAR-v2 (eski 1-sütun `SO(5)`)** | **44.192** | 1,9164 *(sorunlu)* | **%100,0** | **%99,2** | **%89,2** | **%50,8** | **%26,7** |
-- **Teşhis & Tur 2.1 Düzeltmesi (`ÇINAR-v2.1`):**
-  1. Eski 1-sütunlu `LieTarama` 120-durumlu `S5`'te stabilizer çökmesi yaşadı -> **Tam-Matris `SO(5)` (`P_t ∈ R^{5×5}`, 200 float/katman, 256 adımda gradyan oranı `1.009`!)** ile güncellendi.
-  2. Türkçe BPB açığının (`1,9164` vs `1,7980`) sebebi: `LieTarama`'nın normalleştirilmemiş büyük çıkışının Katman 0'daki `0,16` ölçekli Türkçe gömmeleri bastırması + eğitim/test pencere uyumsuzluğu -> `LayerNorm` + küçük ölçekli paralel artık kapısı (`g_lie=0.2`, `std=0.005`) ve tutarlı `W=8` eval penceresiyle düzeltildi.
+### Sonucun kapsamı
 
-### Tur 2.1: Tam-Matris `SO(5)` `ÇINAR-v2.1` (`lie_s5_v21_hizli_t0.json` — TAMAMLANDI)
-- **`LM + Son-Cevap S3` (eğitim `≤8`, şans `%16,7`):**
-  - **Tam-Matris `SO(5)` (`P_t ∈ R^{5×5}`)** ile doğruluklar dev sıçradı: **`8:%100,0 | 16:%100,0 | 32:%93,3 | 64:%72,5 | 128:%39,2`** (eski 1-sütunlu `64:%50,8` -> `%72,5`! Tam Dikkat `%15,8`, DeltaProduct `%18,3`!).
-  - **Kök Neden Teşhisi (`BPB = 1,9808` vs `1,7980`):** Sıradan Türkçe metinde rastgele başlayan `SO(5)` dönmelerinin çarpımı Haar-rastgele beyaz gürültü üretiyor; `LayerNorm(200)` + `Muon(0.015)` bu gürültüyü her Türkçe kelimeye basıp BPB'yi bozuyordu.
-### Tur 2.2: `ÇINAR-v2.2` (Tek İçerik Kapısı + `LieTarama` `AdamW`, `v22_tekkapi_adamw_t0.json` — TAMAMLANDI, 7,1 dk)
-- **DEV SIÇRAMA — BPB açığı neredeyse kapandı ve `S3` daha da yükseldi:**
-  - `BPB`: `1,9808` -> **`1,8139`** (`-0,167` BPB iyileşme; Tam Dikkat `1,7980`, `melez_dp 1,8025` sınırına geldi!).
-  - **`LM + Son-Cevap S3`:** **`8:%100,0 | 16:%100,0 | 32:%97,5 | 64:%75,8 | 128:%40,8 | 256:%20,8`** (Tam Dikkat `%14,2`, DeltaProduct `%15,8`!).
-### Tur 2.3 & 2.4: Faktöriyel Kapı / Muon / AdamW Ablasyonu & Temiz `V=64064` Doğrulaması
-- **`v23_proj_muon_ikilikapi` (`task-281` bulgusu):** `TR_kapi=(0.1368, 0.1107)` ile BPB adım 1000'de **`2,0018`** (Tam Dikkat `2,0197`'yi geçti!), adım 2000'de **`1,8601`**'e indi; ancak `lie.proj`'da `Muon(0.015)` + iki kapıda `-3.0` başlangıç `S3` uyanışını bastırdı (`%20`). Final eval'de XPU boolean-mask (`t[konum_maske]`) `AssertHandler` verdi -> `.cpu()` ile kalıcı olarak düzeltildi.
-- **Tur 2.4 (`sinav_v24_kesin.py`, `task-297` — TAMAMLANDI, 30 dk, temiz `V=64064` + eşit RNG):**
-  | Kol (`tohum=0`, tüm Lie `AdamW(2e-3)`) | Bellek | Türkçe BPB | `S3` 8 | TR Kapı (`cik / hipo`) | `S3` `[=]` Kapı |
-  |---|---|---|---|---|---|
-  | `v24_adamw_ikilikapi` (`bias=-3.0`) | 41.360 | **1,7962** *(Tam Dikkat `1,7980`'i geçti!)* | %15,0 | `0,131 / 0,095` | `0,135 / 0,103` |
-  | `v24_adamw_ikilikapi_b15` (`bias=-1.5`) | 41.360 | 1,7988 | %16,7 | `0,260 / 0,222` | `0,224 / 0,190` |
-  | `v24_adamw_tekkapi` (`bias=-3.0`) | 41.360 | 1,8130 | %12,5 | `0,141 / -` | `0,133 / -` |
-  | `v24_adamw_kapisiz` | 41.360 | 1,8195 | %12,5 | `-` | `-` |
-  - **Kritik Bulgu:** İkili kapı BPB'yi **`1,8195 → 1,7962`**'ye indirerek Tam Dikkat'i (`1,7980`) **12,7x az bellekle** geçti! Ama 4 kolda da `durum_ek` `normal(0.01)` başlangıcı ve `1.0 × açı` + `lr=2e-3` ile `SO(5)` Givens açıları 2000 adımda `π = 3,14` radyan eşiğine yetişemedi.
-- **Tur 2.5 (`v25_ikilikapi_pi`) — π Hipotezi Yanlışlandı:**
-  - Codex'in `s3_destek/acilar.json` ölçümü başarısız `v24_adamw_ikilikapi` modelinde bile 480 Givens açısının **233'ünün** mutlak değerce $\pi$'yi geçtiğini (`-15,93 .. +14,40 rad`) gösterdi.
-  - XPU'daki `v25_ikilikapi_pi` koşusu da 1000. adımda `BPB=2,0708` ile Türkçe kalitesini bozdu ve `S3` şans seviyesinde (`%15–25`) kaldı -> $\pi$ ölçekleme hipotezi reddedildi.
+Tekrarlanan hamle örüntülerinde başarı ortalama %89,02’ye indi. Beş nesne ve Türkçe dil kalitesi için ayrıca eğitilen modelleri sonraki bölümlerde inceliyoruz. Tüm eğitimler bir Intel Arc A770 üzerinde yapıldı.
 
----
+## ÇINAR durumu nasıl saklıyor?
 
-### Tur 2.6: Kontrollü `FinalStateLoss` Deneyi ve Temsil Çöküşü Tanısı (`sinav_v26_tutarli.py` — TAMAMLANDI, 30 dk)
-Codex'in `s3_destek/yardimci_kayip.py` önerisi, özgün `sinav_v24_kesin.py` korunarak birebir eşit koşullarda (`V=64064`, ikili kapı `-3.0`, tüm Lie `AdamW`, ayrı dev/test tohumları) 3 eşli kol olarak çalıştırıldı:
+İki farklı hamle dizisi aynı sonuca ulaşabilir. Eğitimde bu dizilerin iç durumlarını birbirine yaklaştırmak tek başına yetmedi. Farklı sonuçları da birbirinden ayırmak gerekiyordu.
 
-| Kol (`V=64064`, tohum=0, 2000 adım) | Türkçe BPB | Tam `1/2/3h` | Test `4/5/6/7/8h` | `16..256h` | `=` `cik_kapi` | `spread` |
-|---|---:|---:|---:|---:|---:|---:|
-| `v26_kontrol_0_0` (`aw=0, cw=0`) | **`1,7970`** | `100/100/80,1` | `49,2/31,7/38,3/28,3/33,3` | `%11,7–25,0` | `0,3049` | `0,02054` |
-| `v26_cevap_015_0` (`aw=0.15, cw=0`) | `1,7998` | `100/100/100` | `100/100/92,5/64,2/49,2` | `%13,3–18,3` | `0,1723` | `0,02208` |
-| `v26_tutarli_015_1` (`aw=0.15, cw=1`) | `1,7993` | `100/100/100` | `100/100/79,2/55,8/44,2` | `%13,3–17,5` | `0,0909` | `0,00000` |
+### Dönme, sıfırlama ve okuma
 
-- **Kök Neden Keşfi (CPU Tanısı):** Paralel `W=8` dikkat katmanları 1–5 hamleyi çözüp `final_ce`'yi düşürürken, yalnız `within` cezası gören `b[0].lie` katmanı kestirme yol buldu: **`lam(=) = 0,0070`** yaparak tüm 6 sınıfı birim matris `I_5`'e çökertti (`dist(h, I_5) = 0,0042`, `between = 0,000000`)!
+Dört katmanlı S3 modelinde iki bellek katmanı yerel dikkatle dönüşümlü çalışıyor. Her bellek katmanında sekiz küçük matris var. Her giriş, matris başına on açı ve bir tutma katsayısı üretiyor. Beş turda uygulanan on düzlem dönmesi Q matrisini oluşturuyor.
 
----
+P(t) = λ(t) Q(t) P(t−1) + (1 − λ(t)) I      ·      Q(t) ∈ SO(5)      ·      P(0) = I
 
-### Tur 2.7: BÜYÜK KIRILMA — Çöküşsüz Leave-One-Out `ProtoCE` (3 Tohum + 2×3 Faktöriyel Kontrol — TAMAMLANDI)
-- **Çözüm (`sinav_v27_proto.py`):** Yalnızca eğitimde çalışan ve çıkarımda **0 ek parametre / 0 adaptör** bırakan tam yoğun cebirsel Leave-One-Out Prototip Çapraz Entropisi:
-  $$h_m - c_{y_m}^{(-m)} = \frac{n_{y_m}}{n_{y_m}-1}(h_m - c_{y_m}), \qquad \text{logit}_{m,k} = -\frac{\|h_m - c_k^{(-m)}\|^2 / D}{\tau}\;(\tau=0.04)$$
-  - Çöküşte ($h \to I_5$) tüm uzaklıklar 0 olduğundan `ProtoCE = ln(6) = 1.7918` olur (**çöküşe sıfır ödül**). `=` dışı gradyan = **`0.00e+00`**.
+Katsayı sıfıra yaklaşınca durum birim matrise döner. Q uzunluğu korur. Sıfırlama devreye girdiğinde birikmiş P matrisi bu özelliği kaybedebilir. İki kapı, durumun seyrek belleğe ve doğrudan çıktıya katkısını ayrı ayrı ayarlar.
 
-#### 1) 3-Tohum Kesin Doğrulama (`v27_proto_000_05`, `aw=0.0`, saf `nll + 0.5*ProtoCE`, `V=64064`, `41.360` bellek = 12,7× küçük)
-| Tohum | Türkçe `web` BPB | Tam `1/2/3h` | Test `1..8h` | `16 / 32 / 64 / 128 / 256h` | Periyodik 256 (`258` dizi) | Türkçe Dolgu + 64h (`120` dizi) |
-|---|---:|---:|---:|---:|---:|---:|
-| **Tohum 0** | `1,8038` | `%100` | `%100` | **`%100 / %100 / %100 / %100 / %100`** | `%95,35` (`246/258`) | **`%100`** (`120/120`) |
-| **Tohum 1** | `1,8022` | `%100` | `%100` | **`%100 / %100 / %100 / %100 / %100`** | `%82,95` (`214/258`) | **`%100`** (`120/120`) |
-| **Tohum 2** | `1,8025` | `%100` | `%100` | **`%100 / %100 / %100 / %100 / %100`** | `%88,76` (`229/258`) | **`%100`** (`120/120`) |
-| **Ort ± Std** | **`1,8028 ± 0,0007`** | **`%100 ± 0`** | **`%100 ± 0`** | **`%100,0 ± 0,0` (`360/360`)** | **`%89,02 ± 5,06`** | **`%100,0 ± 0,0` (`360/360`)** |
+### ProtoCE · yalnızca eğitimde
 
-*(Ek kol `v27_proto_015_05` (`aw=0.15, t0`): `BPB=1,7999`, `1..128h=%100`, `256h=%97,5`, Türkçe dolgu `120/120`, Periyodik 256 `%80,23`.)*
+İlk bellek katmanının eşittir işaretindeki 200 sayısını alıyoruz. Her cevap için o gruptaki örneklerin ortalamasını hesaplıyoruz. Bir örneği kendi grubuyla karşılaştırırken örneğin kendisini ortalamadan çıkarıyoruz. İkiden az örneği olan gruplar bu kayba katılmıyor.
 
-#### 2) Hakem Kontrolü: 2×3 Faktöriyel Tablo (`sinav_v27_bazlar.py`, `V=64064`, 2000 adım)
-| Mimari (`V=64064`) | Bellek | Türkçe BPB | `1..4h` | `5..8h` | `16h` | `32h` | `64h` | `128h` | `256h` |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **Transformer** (`v27_duz_kontrol`) | `524.288` | `1,7963` | `19/22/12/13` | `13/15/16/23` | `%14,2` | `%16,7` | `%15,8` | `%14,2` | `%15,0` |
-| **Transformer + ProtoCE** (`v27_duz_proto`) | `524.288` | `1,7924` | `19/22/12/13` | `13/15/16/23` | `%14,2` | `%16,7` | `%20,0` | `%16,7` | `%0,0` |
-| **DeltaProduct NH=2** (`v27_dp_kontrol`) | `40.960` | `1,8029` | `100/100/76/63` | `40/33/22/22` | `%15,8` | `%13,3` | `%19,2` | `%17,5` | `%13,3` |
-| **DeltaProduct + ProtoCE (blok)** (`v27_dp_proto`) | `40.960` | `1,8040` | `100/91/55/24` | `19/23/18/16` | `%16,7` | `%19,2` | `%17,5` | `%15,0` | `%10,8` |
-| **DeltaProduct + ProtoCE (ham `qᵀS`)** (`v27_dp_proto_durum`) | `40.960` | `1,8049` | `100/100/100/98` | `94/90/88/86` | `%51,7` | `%35,0` | `%30,0` | `%31,7` | `%23,3` |
-| **ÇINAR SO(5)** (ProtoCE yok, `v26_kontrol_0_0`) | `41.360` | `1,7970` | `100/100/84/49` | `32/38/28/33` | `%25,0` | `%12,5` | `%16,7` | `%20,8` | `%11,7` |
-| **ÇINAR SO(5) + ProtoCE (`3 tohum`)** | **`41.360`** | **`1,8028`** | **`100/100/100/100`** | **`100/100/100/100`** | **`%100`** | **`%100`** | **`%100`** | **`%100`** | **`%100`** |
+Ortalama kare uzaklığın negatifini 0,04’e bölüp sınıf puanı olarak kullanıyoruz. Sonraki token kaybına bu puanların çapraz entropisinin yarısını ekliyoruz. Çıkarımda ek parametre gerekmiyor. Tam çöküşte gradyan sıfıra yaklaşabildiğinden başarıyı deneyle sınamak gerekiyor.
 
-- **DeltaProduct Sağlık Doğrulaması (`saglik_dp_saf_s3.py`):** `beta_c = 2*sigmoid(.)` aralığı `[0.004, 1.991] ⊂ (0, 2)` doğrulandı; ara etiketli saf S3'te 800 adımda `4h=%100, 8h=%93,3, 16h=%93,3` yaptı. Yani `DeltaProduct` kodu tamamen hatasız ve ham durum kancasında `ProtoCE` ile 8h'de `%85,8`'e çıksa da, 64k Türkçe ortak eğitiminde uzun ufukta üstel eriyor (`256h = %23,3`).
+### Durum belleğinin hesabı
 
----
+256 tokenda iki seyrek bellek 32.768, dönme matrisleri 400, yerel anahtar ve değerler 8.192 sayı tutar. Toplam 41.360. Tam dikkatte 524.288 sayı gerekir. 12,7 katlık oran yalnızca bu hesap içindir. Eğitim belleği ve gerçek GPU kullanımı ayrıca ölçülmelidir.
 
-### Tur 3: Birleşik `EKİN + KÖK + ÇINAR-v2` Resmi 4-Set Türkçe Dil Modeli + Gradyansız Hızlı Bellek (TAMAMLANDI)
-`cinar.py` (`d=192, n=6, bas=4, T=256, B=16, 1500 adım = 6,14M parça`, eşit bütçe, `tohum=0`) + `hizli_bellek.py` (0 backward, 300 KB ayar / 1.7 MB tutulan test):
+### Hesaplama maliyeti
 
-| Metrik | **`kokg_t0` (Tam-Dikkat KÖK-G)** | **`cinar_v2_t0` (Birleşik ÇINAR-v2)** | Kazanç |
-|---|---:|---:|---:|
-| **Çıkarım Bellek (`T=256 / T=1024`)** | `589.824 / 2.359.296` | **`62.424 / 62.424` (Sabit O(1))** | **9,5× / 37,8× küçük** |
-| **`web` BPB (`temiz` / +Hızlı Bellek)** | `1,2126` (`1,2209` / `1,1927`) | **`1,2080`** (**`1,2162`** / **`1,1891`**) | **`-0,0046` / `-0,0036`** |
-| **`wiki` BPB (`temiz` / +Hızlı Bellek)** | `1,2453` (`1,2625` / `1,2373`) | **`1,2420`** (**`1,2592`** / **`1,2345`**) | **`-0,0033` / `-0,0028`** |
-| **`haber` BPB (`temiz` / +Hızlı Bellek)** | `1,5118` (`1,5118` / `1,3606`) | **`1,5116`** (**`1,5116`** / **`1,3602`**) | **`-0,0002` / `-0,0004`** |
-| **`bozuk` BPB (`temiz` / +Hızlı Bellek)** | `2,1203` (`2,1204` / `2,0880`) | **`2,1183`** (**`2,1184`** / **`2,0855`**) | **`-0,0020` / `-0,0025`** |
-| **Ünlü Uyumu / Ek Sırası** | `%99,74` / `%99,83` | `%99,60` / **`%99,88`** | `-0,14` / **`+0,05`** |
+Taramada ardışık iki güncellemeyi tek bir dönüşüm olarak birleştiriyoruz. T uzunluğunda paralel derinlik logaritmik, toplam iş O(T log T). Yayımlanan dikkat kodu yoğun bir maske oluşturuyor. Sabit boyutlu durum, tek başına sabit çalışma belleği veya hızlanma garantisi vermiyor.
 
-- **4/4 resmi Türkçe test setinde** (hem durağan, hem `bpb_temiz`, hem gradyansız hızlı bellekle) **ÇINAR-v2**, Tam-Dikkat `KÖK-G`'yi **9,5×–37,8× daha küçük sabit bellekle** geçti!
+## Üç bardak ve Türkçe metin
 
----
+En iyi sonuç, son cevap için fazladan ağırlık kullanmadan elde edildi. Üç modelin web metnindeki ortalama kaybı bayt başına 1,8028 bit oldu. Türkçe metin tahmininde en düşük kayıp, ProtoCE kullanan Transformer’a aitti.
 
-### Tur 4: 120-Durumlu $S_5$ (`NC^1`-Tam, Barrington Teoremi) + Parite Analizi (`sinav_s5_kesin.py` — TAMAMLANDI)
-Sıfır ara adım etiketi, çakışma garantili LOO `ProtoCE` (`n_y ≥ 2`, `max_uz=16` -> `120/120` sınıf erişimi), rastgele şans `%0,83` (parite şansı `%50`):
+### Tam diziliş doğruluğu (%) ve dil kaybı (BPB)
 
-| Deney (`tohum=0`, 120 durum) | `1..16h` | **`32h`** | **`64h`** | **`128h`** | **`256h`** | **`512h`** | **`1024h`** (`Parite`) |
+| Model | BPB | 8 | 16 | 32 | 64 | 128 | 256 |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| **`duz_gen5`** (Transformer + ProtoCE, `max_uz=16`) | `100..94,6%` | `%0,83` | `%0,42` | `%0,42` | `%0,42` | `%0,42` | `%0,83` (`P%57,9`) |
-| **`cinar_gen5`** (ÇINAR `SO(5)` + ProtoCE, `max_uz=16`) | **`%100,0`** | **`%91,67`** | **`%52,50`** | **`%15,00`** | `%2,92` | `%1,25` | `%2,08` (**`P%97,08`**) |
-| **`dp_gen5`** (DeltaProduct + ProtoCE, `max_uz=16`) | **`%100,0`** | **`%100,0`** | **`%99,58`** | **`%93,75`** | **`%83,33`** | **`%55,42`** | `%15,42` (`P%53,33`) |
-| **`cinar_tam120_L2`** (`120×120` girdi/çıktı, **yalnız `L≤2`**!) | `1..2h:%100` · `4h:%90,8` *(tepe %97,5)* · `8h:%65,4` *(tepe %80)* · `16h:%42,1` *(tepe %50,8)* | **`%16,25`** | **`%7,50`** | `%3,33` | `%4,17` | `%1,67` | `%3,75` (`P%59,2`) |
+| ÇINAR + ProtoCE | 1,8028 | 100,00 | 100,00 | 100,00 | 100,00 | 100,00 | 100,00 |
+| DeltaProduct + P (R) | 1,8049 | 85,83 | 51,67 | 35,00 | 30,00 | 31,67 | 23,33 |
+| DeltaProduct + P (B) | 1,8040 | 15,83 | 16,67 | 19,17 | 17,50 | 15,00 | 10,83 |
+| DeltaProduct | 1,8029 | 21,67 | 15,83 | 13,33 | 19,17 | 17,50 | 13,33 |
+| Transformer + P | 1,7924 | 22,50 | 14,17 | 16,67 | 20,00 | 16,67 | 0,00 |
+| Transformer | 1,7963 | 22,50 | 14,17 | 16,67 | 15,83 | 14,17 | 15,00 |
 
-**Temel Bilimsel Çıkarımlar (Tur 4):**
-1. **Leave-One-Out `ProtoCE` genel bir sıfır-ara-etiketli $NC^1$ buluşudur:** Yalnız `SO(5)`'i değil, `DeltaProduct`'ı da saf 120-durumlu $S_5$'te `1..32h = %100`, `64h = %99,6`, `128h = %93,8`, `256h = %83,3`, `512h = %55,4`'e çıkardı (Transformer aynı kayıpla `32h = %0,83`'te sıfır genelleme yaptı!).
-2. **`SO(5)` vs `DeltaProduct` Tamamlayıcılığı:** Saf $S_5$'te `DeltaProduct` 40× büyük matrisiyle (`16.384` vs `400` float/katman) 64–512h'de öne geçerken 1024h'de paritesi `%53,3`'e eriyor; `ÇINAR SO(5)` ise `Q(s)^2 = I_5` (`0,0022` RMS) + 4. kafa örgü ilişkisi `(Q(s_i)Q(s_{i+1}))^3 = I_5` (`0,0728` RMS) sayesinde **1.024 hamlede `%97,08` parite** koruyor ve **gerçek 64K Türkçe ortak eğitimde** `DeltaProduct`'ı **`%100` vs `%23,3`** eziyor!
-3. **Grup Homomorfizması Tümevarımı (`cinar_tam120_L2`):** `120×120` giriş/çıkışta `L=1..8` kilitlenirken, yalnız `L=1, 2` (14.400 çarpım çifti) öğretildiğinde model hiç görmediği `4h %97,5`, `8h %80,0`, `16h %50,8` sıfır-atış genellemeye sıçradı.
+P, ProtoCE kaybını gösterir. DeltaProduct melez modelinde kaybı iki noktada denedik. R izdüşümden önceki okumayı, B ilk blok çıkışını gösteriyor. Transformer için de blok çıkışını kullandık. 256 hamlede %15 alan Transformer ek kayıp kullanmadı.
 
----
+### Aynı üç modelin farklı sınavları
 
-## Dürüst Sınırlar ve Açık Sorular
-1. **Ölçek:** Tüm deneyler tek Intel Arc A770 16GB üzerinde `~20M–21.4M` parametre ölçeğinde yürütüldü; `1B–7B` ölçeğinde doğrulama gelecek iş.
-2. **`ProtoCE` denetim kapsamı:** Ara adım etiketi istemez ama eğitimde `=` konumundaki son sınıf etiketini gruplamak için kullanır; sabit sınıf etiketi olmayan serbest doğal metin / kod ön-eğitimi için genel öz-denetimli karşılığı açık araştırma problemi.
-3. **CPU metin üretimi (`uret_cinar.py`):** 6M-tokenlık prototip derlem kopyalamadan hızlıca CPU'da üretiyor ancak tekrar cezası (repetition penalty) olmadan kelime tekrarı yapabiliyor.
-4. **Krohn-Rhodes birleşimi:** Tersinir grup ($S_3, S_5$) + tersinir olmayan sıfırlama/atama (`x = 5`, flip-flop monoid) karma testleri sıradaki doğal genişleme.
+| Tohum | BPB | 256 hamle | Tekrarlı | Türkçe sonrası |
+|---|---:|---:|---:|---:|
+| 0 | 1,8038 | 120 / 120 | 246 / 258 | 120 / 120 |
+| 1 | 1,8022 | 120 / 120 | 214 / 258 | 120 / 120 |
+| 2 | 1,8025 | 120 / 120 | 229 / 258 | 120 / 120 |
 
-## Kaydedilen Ağırlık Envanteri (`E:\cinar_cikti\`)
-- **Kazanan 3-Tohum `S3` + 64K Türkçe:** `v27_proto_000_05_t0.pt`, `_t1.pt`, `_t2.pt`, `v27_proto_015_05_t0.pt`
-- **2×3 Faktöriyel Kontrol Bazları:** `v27_dp_kontrol_t0.pt`, `v27_dp_proto_t0.pt`, `v27_dp_proto_durum_t0.pt`, `v27_duz_kontrol_t0.pt`, `v27_duz_proto_t0.pt`, `v26_kontrol_0_0_t0.pt`, `v26_cevap_015_0_t0.pt`, `v26_tutarli_015_1_t0.pt`
-- **Resmi 4-Set Türkçe Dil Modeli:** `cinar_v2_t0.pt`, `kokg_t0.pt`
-- **120-Durumlu $S_5$ (`NC^1`) Modelleri:** `s5_cinar_gen5_t0.pt`, `s5_cinar_tam120_L2_t0.pt`, `s5_dp_gen5_t0.pt`, `s5_duz_gen5_t0.pt`
+Tekrarlı sınavda bir, iki veya üç hamlelik kalıpları 256 adıma uzattık. Başarı ortalama %89,02 oldu. Diğer sınavda önceki sorudan sonra 48 Türkçe token ve yeni bir 64 hamlelik soru verdik. Bu deney, metinde anlatılan olayları anlamayı ölçmüyor.
 
+Eğitim 2.000 adım sürdü. Her uzunluk için son testte aynı 120 soruyu kullandık. Geliştirme örnekleri ayrıydı. Türkçe BPB ilk 40.960 hedef token üzerinden hesaplandı. Kontrol modellerinde yalnızca tohum 0 kullanıldı.
+
+## Beş nesne, 120 olası sıralama
+
+Beş bardakta iki farklı sorunun cevabını aradık. Bardakların tam sırası nedir? Bu sıraya ulaşmak için gereken ikili takas sayısı tek mi çift mi? İkinci sorunun cevabını bilmek ilkini çözmeye yetmiyor.
+
+### Tam sıra ve parite (%)
+
+| Hamle | ÇINAR | DeltaProduct | Transformer | ÇINAR tek/çift |
+|---|---:|---:|---:|---:|
+| 16 | 100,00 | 100,00 | 94,58 | 100,00 |
+| 32 | 91,67 | 100,00 | 0,83 | 100,00 |
+| 64 | 52,50 | 99,58 | 0,42 | 99,17 |
+| 128 | 15,00 | 93,75 | 0,42 | 97,08 |
+| 256 | 2,92 | 83,33 | 0,42 | 96,67 |
+| 512 | 1,25 | 55,42 | 0,42 | 96,67 |
+| 1024 | 2,08 | 15,42 | 0,83 | 97,08 |
+
+Ayrı modelleri Türkçe metin olmadan, dört komşu takas ve bir değişiklik yapmama hamlesiyle eğittik. İlk 800 adımda en fazla 4, kalan 3.200 adımda en fazla 16 hamle verdik. Üç model de ProtoCE kullandı. Deney tek tohumla yapıldı.
+
+Tam sıra için tüm sözlüğü kullandık. Pariteyi 120 geçerli cevap içindeki en yüksek puanlı tahminden hesapladık. 1.024 hamlede DeltaProduct %53,33, Transformer %57,92 parite doğruluğu aldı. DeltaProduct uzun dizilerde tam sırayı daha iyi korudu.
+
+### 120 farklı hamle, eğitimde en fazla iki adım
+
+| Hamle | 4 | 8 | 16 | 32 | 64 | 256 | 1024 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| ÇINAR (%) | 90,83 | 65,42 | 42,08 | 16,25 | 7,50 | 4,17 | 3,75 |
+
+Tablo 3.000. adımdaki son ağırlıkları gösteriyor. Her uzunlukta 240 örnek sınandı. 14.400 olası işlem çiftinin tümü taranmadı. Ara ölçümlerdeki en yüksek değerleri son modelin başarısı olarak kullanmadık.
+
+## Türkçe tahminindeki fark
+
+ÇINAR dört metin grubunda da KÖK-G’den biraz daha az bit kullandı. Fark web metinlerinde en yüksek, haberlerde en düşüktü. İki model de aynı sayıda eğitim tokenı gördü.
+
+### Dört metin grubu · düşük değer daha iyi
+
+| BPB | Web | Wiki | Haber | Bozuk |
+|---|---:|---:|---:|---:|
+| KÖK-G | 1,2126 | 1,2453 | 1,5118 | 2,1203 |
+| ÇINAR | 1,2080 | 1,2420 | 1,5116 | 2,1183 |
+
+Bu deneyde KÖK-G 20,28 milyon, ÇINAR 21,41 milyon parametreye sahipti. Her biri 1.500 adımda 6.144.000 token gördü. ÇINAR ayrıca biçimbilimsel önbellek ve sürpriz sinyali kullandı. Bu yüzden küçük farkları tek bir katmana bağlayamıyoruz.
+
+### Ağırlıkları değiştirmeden belleği güncellemek
+
+| BPB | Web | Wiki | Haber | Bozuk |
+|---|---:|---:|---:|---:|
+| KÖK-G · durağan | 1,2032 | 1,2488 | 1,3802 | 2,1152 |
+| KÖK-G · hızlı | 1,1927 | 1,2373 | 1,3606 | 2,0880 |
+| ÇINAR · durağan | 1,1988 | 1,2455 | 1,3798 | 2,1131 |
+| ÇINAR · hızlı | 1,1891 | 1,2345 | 1,3602 | 2,0855 |
+
+Hızlı belleği ilk 300 bin baytta ayarladık. Kalan bölümde her iki modeli aynı metinlerde bellek açık ve kapalı ölçtük. ÇINAR için iyileşme %0,82 ile %1,43 arasındaydı. İlk tablonun metin aralığı farklı olduğu için kazanç hesabında yalnızca ikinci tabloyu kullandık.
+
+### Modelin tuttuğu durum
+
+Üç bellek katmanı 49.752 sayı tutuyor. Yerel dikkat için 12.672 anahtar ve değer eklenince toplam 62.424 oluyor. Tam dikkat 256 tokenda 589.824, 1.024 tokenda 2.359.296 sayı tutar. Harici sayım tabloları ile belge ve hızlı bellek bu hesapta yok.
+
+## Deneyleri yeniden sınamak
+
+En iyi sonucu veren üç modeli yeniden eğitmeden kontrol ettik. İşlemcide her birine yalnızca eşittir işaretine kadar olan kısmı verdik. Doğru cevabın bulunduğu token girdide yoktu.
+
+### Hangi değişiklik ne sağladı?
+
+İlk prototipte durum takibi ve ilişkisel hatırlama için ayrı modeller eğitildi. ÇINAR v1, 64 hamlede %80,1 ve 64 anahtar-değer çiftini hatırlamada %96,8 aldı. DeltaProduct aynı görevlerde %35,9 ve %73,4 aldı. Bu ölçümler iki yeteneğin aynı ağırlıklarda birleştiğini göstermiyor.
+
+v2.4’te görev sembolleri için ayrı kimlikler kullandık. Çift kapılı model sorular arasında eski durumu yeterince silemedi. v2.6’da yalnızca sınıf içi uzaklığı küçültmek farklı cevapların birbirine benzemesine yol açtı. v2.7’de cevap sınıflarını karşılaştırmaya başladık.
+
+### Yeniden üretim
+
+S3 için v27_proto_000_05_t0.pt, t1 ve t2 ağırlıklarını kullanın. evaluate_s3.py ile 256 hamlelik sınavı çalıştırın. Yeni sınavın örnek anahtarı cinar_release_check_01, soru sayısı 512. Altı modelin sonuçları cpu_replay_256.json dosyasında.
+
+Ağırlıkları SHA-256 kayıtlarıyla karşılaştırmak için verify_weights.py dosyasını çalıştırın. Model ayrıntıları docs/ARCHITECTURE.md, komutlar docs/RUNNING.md içinde. Türkçe eğitimin birebir tekrarı için ayrıca derlem, sözlük ve sayım tabloları gerekiyor.
+
+### Bir sonraki deney
+
+Uzun Türkçe belgelerde bir kural değiştiğinde model eski kararı bırakıp hâlâ geçerli istisnayı koruyabiliyor mu? Bunu sınamak için doğal belgeler, yeni eğitim tekrarları ve aynı bütçeyle eğitilmiş karşılaştırma modelleri gerekiyor.
+
+### Kod ve deney kayıtları
+
+Ortak model s3_model.py dosyasında. sinav_v27_proto.py eğitim kaybını, sinav_v27_bazlar.py karşılaştırma modellerini, sinav_s5_kesin.py beş nesne sınavını tanımlar. Türkçe metin deneyleri cinar.py ve hizli_bellek.py dosyalarında yer alır.
+
+[Önceki deneylerin arşivi](https://github.com/ef777/cinar-lm/tree/e9b3c41/docs)
