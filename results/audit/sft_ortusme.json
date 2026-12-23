@@ -1,0 +1,66 @@
+{
+  "sorular_egitim_val": [
+    [
+      "Merhaba, nasılsın?",
+      4,
+      0
+    ],
+    [
+      "Kendini tanıtır mısın?",
+      4,
+      0
+    ],
+    [
+      "Türkiye'nin başkenti neresidir?",
+      4,
+      0
+    ],
+    [
+      "İstanbul'un fethi hangi yılda gerçekleşti ve önemi nedir?",
+      4,
+      0
+    ],
+    [
+      "Yapay zeka nedir ve nasıl çalışır?",
+      4,
+      0
+    ],
+    [
+      "Fotosentez nedir?",
+      4,
+      0
+    ],
+    [
+      "Güneş sistemindeki en büyük gezegen hangisidir?",
+      4,
+      0
+    ],
+    [
+      "Türkiye'nin en büyük gölü hangisidir?",
+      4,
+      0
+    ],
+    [
+      "Mevlana Celaleddin Rumi kimdir?",
+      4,
+      0
+    ],
+    [
+      "Python programlama dili ne için kullanılır?",
+      4,
+      0
+    ],
+    [
+      "Başlangıçta A, B, C sırasıyla dizilmiş üç bardak var. 1. adımda sol ve orta bardak yer değiştirir; 2. adımda orta ve sağ bardak yer değiştirir. Son durumda bardakların sırası ne olur?",
+      6,
+      0
+    ],
+    [
+      "Sağlıklı bir uyku için üç öneri verir misin?",
+      0,
+      0
+    ]
+  ],
+  "val_egitimde": 27,
+  "val_toplam": 1466
+}

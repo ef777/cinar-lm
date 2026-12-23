@@ -1,0 +1,68 @@
+{
+  "exact_last_8": {
+    "mixed64": 89,
+    "mixed256": 91,
+    "overwrite64": 85,
+    "branch32": 31,
+    "carry256": 6
+  },
+  "exact_last_16": {
+    "mixed64": 167,
+    "mixed256": 168,
+    "overwrite64": 90,
+    "branch32": 63,
+    "carry256": 18
+  },
+  "exact_last_32": {
+    "mixed64": 251,
+    "mixed256": 243,
+    "overwrite64": 90,
+    "branch32": 270,
+    "carry256": 19
+  },
+  "independent_of_prefix": {
+    "mixed64_8": 48,
+    "mixed64_16": 123,
+    "mixed64_32": 231,
+    "mixed256_8": 37,
+    "mixed256_16": 112,
+    "mixed256_32": 219,
+    "overwrite64_8": 0,
+    "overwrite64_16": 0,
+    "overwrite64_32": 0,
+    "branch32_8": 1,
+    "branch32_16": 9,
+    "branch32_32": 29,
+    "carry256_8": 0,
+    "carry256_16": 0,
+    "carry256_32": 0
+  },
+  "kr_cinar_kontrol_t0": {
+    "mixed64": 146,
+    "mixed256": 124,
+    "overwrite64": 263,
+    "branch32": 57,
+    "carry256": 17
+  },
+  "kr_cinar_proto_t0": {
+    "mixed64": 132,
+    "mixed256": 92,
+    "overwrite64": 258,
+    "branch32": 49,
+    "carry256": 13
+  },
+  "kr_dp_proto_t0": {
+    "mixed64": 140,
+    "mixed256": 58,
+    "overwrite64": 218,
+    "branch32": 77,
+    "carry256": 5
+  },
+  "kr_duz_proto_t0": {
+    "mixed64": 46,
+    "mixed256": 34,
+    "overwrite64": 154,
+    "branch32": 28,
+    "carry256": 11
+  }
+}

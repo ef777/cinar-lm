@@ -1,7 +1,7 @@
 """ÇINAR-Sohbet (Milestone C) — Temiz Türkçe Ön-Eğitim + Türkçe Soru-Cevap SFT Veri Hazırlayıcı.
 
 Tamamen CPU + ağ üzerinde çalışır (XPU kullanmaz).
-Çıktılar (E:/cinar_veri/):
+Çıktılar (CINAR_CHAT_DATA):
   1) temiz_tr_egitim.u16 (~60M-80M temiz Türkçe Wikipedia + nitelikli Türkçe metin tokenı)
   2) temiz_tr_val.u16    (~1M tutulan temiz Türkçe doğrulama tokenı)
   3) sohbet_sft_egitim.npz & sohbet_sft_val.npz:
@@ -25,12 +25,14 @@ import time
 import numpy as np
 from huggingface_hub import hf_hub_download
 
-sys.path.insert(0, r"E:\code\turkce_llm\tok")
+CINAR_DIR = os.path.dirname(os.path.abspath(__file__))
+EKIN_DIR = os.environ.get("CINAR_EKIN", os.path.join(CINAR_DIR, "extras", "tok"))
+sys.path.insert(0, EKIN_DIR)
 from ekintok import Tokenizer  # noqa: E402
 
-VERI_DIR = r"E:\cinar_veri"
-BUYUK_YOL = r"D:\kok_veri\buyuk.u16"
-TOK_YOL = r"E:\code\turkce_llm\tok\t4\a8b.ekt"
+VERI_DIR = os.environ.get("CINAR_CHAT_DATA", os.path.join(CINAR_DIR, "data", "chat"))
+BUYUK_YOL = os.environ.get("CINAR_CORPUS", os.path.join(VERI_DIR, "buyuk.u16"))
+TOK_YOL = os.path.join(EKIN_DIR, "t4", "a8b.ekt")
 
 V_SOHBET = 64064
 SORU_TOK = 64020

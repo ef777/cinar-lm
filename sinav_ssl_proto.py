@@ -1,29 +1,7 @@
-"""ÇINAR — Milestone D: Etiketsiz / Öz-Denetimli ProtoCE (SSL-ProtoCE).
+"""Next-token prototype loss with optional entropy filtering.
 
-Bilimsel soru:
-v2.7'deki ProtoCE ara adım etiketi istemese ve çıkarımda 0 ek parametre/adaptör bıraksa da,
-eğitimde `=` (64001) konumunu ve 6 sınıf etiketini (64010..64015) biliyordu.
-Peki TÜM görev işaretçilerini (`equal=64001`), TÜM sınıf listesini (`first_label`, `num_classes`)
-ve TÜM görev bilgisini TAMAMEN SİLERSEK ne olur?
-
-İki tamamen kör, %100 görev-bağımsız öz-denetimli (SSL) mekanizma denenir:
-  D1 · `ssl_nexttok` (Kör Sonraki-Token Eşdeğerlik LOO ProtoCE):
-       Yığındaki TÜM (B*T = 2.048) konumlara (Türkçe metin + herhangi dizi, hiçbir ayrım olmadan!)
-       yalnız standart sonraki-token kimliğine (tokens[b, t+1]) bakılır. Aynı yığında en az 2 kez
-       geçen TÜM ham token kimlikleri aktif sınıf sayılır ve sınıf-dengeli (her benzersiz token türüne
-       eşit ağırlıklı) Leave-One-Out Öklidyen ProtoCE uygulanır.
-       -> Görev işareti YOK, '=' maskesi YOK, sınıf listesi YOK, çıkarım adaptörü YOK!
-
-  D2 · `ssl_nexttok_saf_tr` (Saf Doğal Türkçe Dil Modelinde Kör SSL-ProtoCE):
-       Hiç S3 verisi olmadan yalnız 64K doğal Türkçe metinde `ssl_nexttok` vs kontrol kıyaslaması
-       (doğal Türkçe BPB ve b[0].lie temsili üzerine etkisi).
-
-  D3 · `ssl_nexttok_tau08` (Yumuşak sıcaklık tau=0.08 + proto_w=0.5 ablasyonu):
-       ~200 aktif Türkçe + sembolik token sınıfında sıcaklık duyarlılığı kontrolü.
-
-Karşılaştırma referansları (aynı V=64.064, 2.000 adım, eğitim <=8 hamle):
-  - Kontrol (ProtoCE yok, v26):   256h = %11.7, TR BPB = 1.7970
-  - Gözetimli ProtoCE (v27):      256h = %100.0, TR BPB = 1.8028
+The loss has no fixed S3 label lookup or equals mask. The mixed-task generator
+still supplies move symbols, the equals delimiter and answer tokens.
 """
 import argparse
 import json
@@ -38,13 +16,13 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 CINAR_DIR = os.path.dirname(os.path.abspath(__file__))
-CIKTI_DIR = r"E:\cinar_cikti"
+CIKTI_DIR = os.environ.get("CINAR_OUTPUT", os.path.join(CINAR_DIR, "checkpoints"))
 sys.path.insert(0, CINAR_DIR)
 
 from katmanlar import Muon  # noqa: E402
-from sinav_v24_kesin import (  # noqa: E402
+from s3_model import (  # noqa: E402
     BAS, ESIT, SON, S3_CIK_OFSET, S3_GIR_OFSET, V_TEMIZ,
-    CinarV24Model, s3_yigini,
+    CinarS3Model, s3_yigini,
 )
 from sinav_v27_proto import s3_tam_dizi  # noqa: E402
 
@@ -179,12 +157,12 @@ def olc_v27_tarzi(M, web, pb, dev):
 
 def kos_ssl(kol_ad, proto_w=0.5, tau=0.04, max_cnt=48, saf_turkce=False, ent_esik=None, ent_alt=0.02, adim=2000, tohum=0, cihaz="xpu", kaydet=True):
     dev = torch.device(cihaz)
-    with np.load(r"E:\code\dusun\veri\dusun_veri.npz") as z:
+    with np.load(os.environ.get("CINAR_DATA", os.path.join(CINAR_DIR, "data", "dusun_veri.npz"))) as z:
         D, web, pb = z["egitim"], z["web"].astype(np.int64), z["bayt"].astype(np.int64)
 
     torch.manual_seed(tohum)
     rr = random.Random(tohum)
-    M = CinarV24Model(
+    M = CinarS3Model(
         V=V_TEMIZ, d=256, n=4, h=4, T_max=280, hg=8,
         omurga="cinar", kapi_kipi="ikili", kapi_bias=-3.0, aci_olcek=1.0, durum_sifir=False,
     ).to(dev)
@@ -231,7 +209,7 @@ def kos_ssl(kol_ad, proto_w=0.5, tau=0.04, max_cnt=48, saf_turkce=False, ent_esi
         if proto_w > 0.0:
             pm = None
             if ent_esik is not None:
-                # 100% öz-denetimli entropi kapısı (görev işareti YOK, yalnız modelin kendi kestirim belirsizliği!):
+                # Entropi maskesi. Durumlar gerçek sonraki token kimliğine göre gruplanır.:
                 with torch.no_grad():
                     lp = F.log_softmax(lg.detach().float(), dim=-1)
                     ent = -(lp.exp() * lp).sum(-1)                   # (B, T)
@@ -293,7 +271,7 @@ def kos_ssl(kol_ad, proto_w=0.5, tau=0.04, max_cnt=48, saf_turkce=False, ent_esi
 
 def duman_testi():
     torch.manual_seed(0)
-    m = CinarV24Model(V=V_TEMIZ, d=64, n=2, h=4, T_max=128, hg=4, omurga="cinar", kapi_kipi="ikili", kapi_bias=-3.0)
+    m = CinarS3Model(V=V_TEMIZ, d=64, n=2, h=4, T_max=128, hg=4, omurga="cinar", kapi_kipi="ikili", kapi_bias=-3.0)
     sb = [None]
     hk = m.b[0].lie.register_forward_hook(lambda mod, inp, out: sb.__setitem__(0, out[1]))
     x = torch.cat([torch.randint(0, 200, (2, 65)), s3_yigini(2, random.Random(3), T=64, uz=8)], dim=0)

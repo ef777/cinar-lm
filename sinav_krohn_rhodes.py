@@ -37,11 +37,11 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 CINAR_DIR = os.path.dirname(os.path.abspath(__file__))
-CIKTI_DIR = r"E:\cinar_cikti"
+CIKTI_DIR = os.environ.get("CINAR_OUTPUT", os.path.join(CINAR_DIR, "checkpoints"))
 sys.path.insert(0, CINAR_DIR)
 
 from katmanlar import Muon, CiftHafizaBlok  # noqa: E402
-from sinav_v24_kesin import CinarV24Model, CinarV24HafizaBlok  # noqa: E402
+from s3_model import CinarS3Model, CinarS3HafizaBlok  # noqa: E402
 
 K_DURUM = 27
 S_BAS = 0 * 9 + 1 * 3 + 2  # (a=0, b=1, c=2) -> 5
@@ -192,7 +192,7 @@ def kos_kr(ad, omurga="cinar", proto_w=1.0, adim=3000, d=256, n=4, hg=16, max_uz
     CIK_OFSET = 64     # 64..90 (27 durum)
     V = 256
 
-    M = CinarV24Model(
+    M = CinarS3Model(
         V=V, d=d, n=n, h=4, T_max=300, hg=hg,
         omurga=omurga, kapi_kipi="yok", aci_olcek=1.0, durum_sifir=False,
     ).to(dev)
@@ -228,7 +228,7 @@ def kos_kr(ad, omurga="cinar", proto_w=1.0, adim=3000, d=256, n=4, hg=16, max_uz
         z = M.gom(x) * 8.0
         w_din = (4 if random.random() < 0.25 else random.choice([4, 8, 16])) if (omurga == "cinar" and M.training) else 8
         for b in M.b:
-            if isinstance(b, (CinarV24HafizaBlok, CiftHafizaBlok)):
+            if isinstance(b, (CinarS3HafizaBlok, CiftHafizaBlok)):
                 z = b(z)
             else:
                 z = b(z, M.co[:L], M.si[:L], w_dinamik=w_din, tumu_ayni=True)
@@ -265,7 +265,10 @@ def kos_kr(ad, omurga="cinar", proto_w=1.0, adim=3000, d=256, n=4, hg=16, max_uz
         M.eval()
         out = {}
         for L in uzunluklar:
-            g = torch.Generator().manual_seed(700000 + L * 97 + (hash(kip) & 0xFFFF))
+            # Explicit offsets keep the new test sample stable between Python processes.
+            # The original published run used Python hash(kip), which varied by process.
+            offset = {"mixed": 1, "carry": 2, "overwrite": 3, "branch": 4}[kip]
+            g = torch.Generator().manual_seed(700000 + L * 97 + offset)
             ops, y = kr_op_ornekle(n_ornek, L, g, kip=kip)
             xt = torch.cat([torch.full((n_ornek, 1), BAS), ops + GIR_OFSET, torch.full((n_ornek, 1), ESIT)], dim=1)
             dogru = 0

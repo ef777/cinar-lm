@@ -1,0 +1,62 @@
+[
+  {
+    "soru": "Türkiye Cumhuriyeti hangi şehirden yönetilir? Sadece şehir adını yaz.",
+    "beklenen": "Ankara",
+    "yanit": "Bu bir şehir, nüfus açısından ülkenin nüfusu yaklaşık 4.5 milyondur."
+  },
+  {
+    "soru": "Osmanlılar İstanbul’u hangi yılda fethetti? Yalnızca yılı yaz.",
+    "beklenen": "1453",
+    "yanit": "Bu gece, 13. yüzyılda yaşamış olan eski kaledir."
+  },
+  {
+    "soru": "Güneş çevresinde dönen gezegenlerden boyutu en büyük olan hangisidir?",
+    "beklenen": "Jüpiter",
+    "yanit": "Güneşte bulunan gezegenlerden en büyük olan gezegenlerden biridir."
+  },
+  {
+    "soru": "Türkiye sınırları içinde yüzölçümü en büyük gölün adını yaz.",
+    "beklenen": "Van Gölü",
+    "yanit": "- Yenilenebilir enerji - Yenilenebilir enerjiye yatırım - Yenilenebilir enerji - Emisyon - Sürdürülebilir enerji - Enerji - Verimliliği - Çevresel enerji"
+  },
+  {
+    "soru": "Birinci kartta mor, ikinci kartta sarı yazıyor. İkinci kartta ne yazıyor?",
+    "beklenen": "sarı",
+    "yanit": "Birinci kartta kırmızı kartta sarın."
+  },
+  {
+    "soru": "Zarf önce Ece’deydi. Ece zarfı Can’a verdi, Can da Gül’e verdi. Zarf en son kimde?",
+    "beklenen": "Gül",
+    "yanit": "Bu bir... Bu mesaj, Can da Gül'e ne dedi?"
+  },
+  {
+    "soru": "Bir notta oda 17 yazıyordu. Düzeltilmiş notta oda 24 yazıyor. Güncel oda numarası nedir?",
+    "beklenen": "24",
+    "yanit": "Bu notta oda 15.000 dolar."
+  },
+  {
+    "soru": "Pazartesi herkes evden çalışıyor. Sadece Deniz ofise gidiyor. Pazartesi ofise kim gidecek?",
+    "beklenen": "Deniz",
+    "yanit": "Bu gece, Cumartesi ofisine bağlı."
+  },
+  {
+    "soru": "Soldan sağa A B C dizili üç fincan var. İlk ikisi, ardından son ikisi yer değiştiriyor. Yeni sırayı üç harfle yaz.",
+    "beklenen": "BCA",
+    "yanit": "Bu iki fincan kahve içiyor."
+  },
+  {
+    "soru": "Soldan sağa A B C dizili üç fincan var. Önce son ikisi, sonra ilk ikisi yer değiştiriyor. Yeni sırayı üç harfle yaz.",
+    "beklenen": "CAB",
+    "yanit": "Bu bir sağa A B B B C C C B B E C C G C C E C G G C G E C E E E C B E E G C E G G G E"
+  },
+  {
+    "soru": "Bir kutuda yedi kalem var. Üçünü çıkarınca kutuda kaç kalem kalır?",
+    "beklenen": "4",
+    "yanit": "Bir kutuda beş kalem, kağıt, kağıt ve kağıt."
+  },
+  {
+    "soru": "Kırmızı anahtar solda, mavi anahtar sağda. Yerlerini iki kez değiştiriyorum. Solda hangi renk var?",
+    "beklenen": "kırmızı",
+    "yanit": "Kırmızı anahtar, turuncu ve mor gibi renk paleti ile mavi bir tonda boyanmıştır."
+  }
+]

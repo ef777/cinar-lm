@@ -1,17 +1,7 @@
-"""ÇINAR-Sohbet (Milestone C): Sabit O(1) Bellekli ~55M Türkçe Sohbet & Soru-Cevap Modeli.
+"""Turkish pretraining and answer-only fine-tuning for the 59M and 150M models.
 
-İki aşamalı temiz eğitim hattı (tek Intel Arc A770 16GB):
-  1) Temiz Ön-Eğitim (--asama on_egitim):
-       55M temiz Wikipedia/Türkçe derlem (%92) + temiz Türkçe Q&A (%8 orta-eğitim karışımı),
-       ~24.6M-32.8M token, Muon + AdamW, tutulan temiz_tr_val.u16 BPB ölçümü.
-       -> E:/cinar_cikti/cinar_sohbet_base.pt
-  2) Türkçe Soru-Cevap SFT (--asama sft):
-       Yalnız <|cevap|> ... <|son|> tokenları üzerinde maskeli çapraz entropi (soru maskeli),
-       Turkish-Alpaca + Wikipedia-TR-QA + Turkish-Instructions + 3-bardak doğal dil mantık.
-       -> E:/cinar_cikti/cinar_sohbet_sft.pt
-  3) Canlı Sohbet & Soru-Cevap Doğrulaması (--asama test):
-       12 gerçek Türkçe tarih/coğrafya/bilim/yapay zeka/sohbet/3-bardak sorusuna canlı cevap
-       üretir ve düzenlenmemiş çıktıları kos/cinar_sohbet_ornekler.json'a kaydeder.
+One Q&A row per optimizer update is mixed into pretraining. The original
+12 prompts are demonstrations with substantial overlap with training.
 """
 import argparse
 import json
@@ -26,13 +16,14 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 CINAR_DIR = os.path.dirname(os.path.abspath(__file__))
-CIKTI_DIR = r"E:\cinar_cikti"
-VERI_DIR = r"E:\cinar_veri"
-TOK_YOL = r"E:\code\turkce_llm\tok\t4\a8b.ekt"
-sys.path[:0] = [CINAR_DIR, r"E:\code\turkce_llm\tok"]
+CIKTI_DIR = os.environ.get("CINAR_OUTPUT", os.path.join(CINAR_DIR, "checkpoints"))
+VERI_DIR = os.environ.get("CINAR_CHAT_DATA", os.path.join(CINAR_DIR, "data", "chat"))
+EKIN_DIR = os.environ.get("CINAR_EKIN", os.path.join(CINAR_DIR, "extras", "tok"))
+TOK_YOL = os.path.join(EKIN_DIR, "t4", "a8b.ekt")
+sys.path[:0] = [CINAR_DIR, EKIN_DIR]
 
 from katmanlar import Muon, Norm, KademeliDikkatBlok  # noqa: E402
-from sinav_v24_kesin import CinarV24HafizaBlok  # noqa: E402
+from s3_model import CinarS3HafizaBlok  # noqa: E402
 
 V_SOHBET = 64064
 SORU_TOK = 64020
@@ -56,7 +47,7 @@ class CinarSohbetModel(nn.Module):
         bl = []
         for i in range(n):
             if i % 2 == 0:
-                bl.append(CinarV24HafizaBlok(d, hg=hg, kapi_kipi="ikili", kapi_bias=-3.0, aci_olcek=1.0))
+                bl.append(CinarS3HafizaBlok(d, hg=hg, kapi_kipi="ikili", kapi_bias=-3.0, aci_olcek=1.0))
             else:
                 bl.append(KademeliDikkatBlok(d, h=h, tam=False, w_varsayilan=w_pencere))
         self.b = nn.ModuleList(bl)
@@ -67,7 +58,7 @@ class CinarSohbetModel(nn.Module):
     def durum_sayisi(self):
         top = 0
         for b in self.b:
-            if isinstance(b, CinarV24HafizaBlok):
+            if isinstance(b, CinarS3HafizaBlok):
                 top += b.durum_boyutu()
             else:
                 top += 2 * self.w_pencere * self.d
@@ -77,7 +68,7 @@ class CinarSohbetModel(nn.Module):
         L = x.shape[1]
         z = self.gom(x) * math.sqrt(self.d) * 0.5
         for b in self.b:
-            if isinstance(b, CinarV24HafizaBlok):
+            if isinstance(b, CinarS3HafizaBlok):
                 z = b(z)
             else:
                 z = b(z, self.co[:L], self.si[:L], w_dinamik=self.w_pencere, tumu_ayni=True)
@@ -183,7 +174,7 @@ def on_egitim(ad="cinar_sohbet", adim=2800, B=12, T=256, grad_accum=2, d=512, n=
     eg_arr = np.memmap(os.path.join(VERI_DIR, "temiz_tr_egitim.u16"), dtype=np.uint16, mode="r")
     val_arr = np.memmap(os.path.join(VERI_DIR, "temiz_tr_val.u16"), dtype=np.uint16, mode="r")
     sft_duz, sft_of, _ = sft_yukle(os.path.join(VERI_DIR, "sohbet_sft_egitim.npz"))
-    with np.load(r"E:\code\dusun\veri\dusun_veri.npz") as z:
+    with np.load(os.environ.get("CINAR_DATA", os.path.join(CINAR_DIR, "data", "dusun_veri.npz"))) as z:
         pb = z["bayt"].astype(np.int64)
 
     M = CinarSohbetModel(V=V_SOHBET, d=d, n=n, h=h, hg=hg, T_max=512, w_pencere=64).to(dev)
@@ -204,7 +195,7 @@ def on_egitim(ad="cinar_sohbet", adim=2800, B=12, T=256, grad_accum=2, d=512, n=
 
         loss_acc = 0.0
         for ga in range(grad_accum):
-            # %90 temiz Wikipedia/Türkçe + %10 Q&A orta-eğitim karışımı:
+            # Her güncellemede tek soru-cevap satırı, kalan satırlar derlemden:
             b_qa = 1 if (ga == 0) else 0
             b_tr = B - b_qa
             starts = [rng.randrange(0, len(eg_arr) - T - 2) for _ in range(b_tr)]
@@ -253,7 +244,7 @@ def sft_egitim(ad="cinar_sohbet", base_yol=None, adim=1400, B=16, grad_accum=1, 
     if base_yol is None:
         base_yol = os.path.join(CIKTI_DIR, f"{ad}_base.pt")
 
-    ck = torch.load(base_yol, map_location="cpu", weights_only=False)
+    ck = torch.load(base_yol, map_location="cpu", weights_only=True)
     cfg = ck["cfg"]
     M = CinarSohbetModel(**cfg).to(dev)
     M.load_state_dict(ck["model"])
@@ -353,7 +344,7 @@ def canli_test(ad="cinar_sohbet", sft_yol=None, cihaz="cpu"):
     dev = torch.device(cihaz)
     if sft_yol is None:
         sft_yol = os.path.join(CIKTI_DIR, f"{ad}_sft.pt")
-    ck = torch.load(sft_yol, map_location="cpu", weights_only=False)
+    ck = torch.load(sft_yol, map_location="cpu", weights_only=True)
     M = CinarSohbetModel(**ck["cfg"]).to(dev)
     M.load_state_dict(ck["model"])
     M.eval()

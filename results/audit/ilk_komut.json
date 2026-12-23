@@ -1,0 +1,54 @@
+{
+  "64": {
+    "kr_cinar_kontrol_t0": {
+      "A": 265,
+      "ABC": 261,
+      "A_triplets": 85,
+      "ABC_triplets": 83
+    },
+    "kr_cinar_proto_t0": {
+      "A": 270,
+      "ABC": 257,
+      "A_triplets": 90,
+      "ABC_triplets": 83
+    },
+    "kr_dp_proto_t0": {
+      "A": 270,
+      "ABC": 222,
+      "A_triplets": 90,
+      "ABC_triplets": 67
+    },
+    "kr_duz_proto_t0": {
+      "A": 270,
+      "ABC": 167,
+      "A_triplets": 90,
+      "ABC_triplets": 48
+    }
+  },
+  "256": {
+    "kr_cinar_kontrol_t0": {
+      "A": 240,
+      "ABC": 210,
+      "A_triplets": 60,
+      "ABC_triplets": 52
+    },
+    "kr_cinar_proto_t0": {
+      "A": 268,
+      "ABC": 229,
+      "A_triplets": 88,
+      "ABC_triplets": 71
+    },
+    "kr_dp_proto_t0": {
+      "A": 238,
+      "ABC": 125,
+      "A_triplets": 64,
+      "ABC_triplets": 28
+    },
+    "kr_duz_proto_t0": {
+      "A": 132,
+      "ABC": 73,
+      "A_triplets": 0,
+      "ABC_triplets": 0
+    }
+  }
+}
