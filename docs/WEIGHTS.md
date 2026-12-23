@@ -121,3 +121,18 @@ python verify_weights.py --directory checkpoints
 | [cinar_150m_akil_v2_sft.pt](https://github.com/ef777/cinar-lm/releases/download/v3.1-akil/cinar_150m_akil_v2_sft.pt) | 782.7 | `9e0e176eae78` | [JSON](../results/muhakeme_150m_akil_v2_rapor.json) |
 | [baz_duz_150m_akil_sft.pt](https://github.com/ef777/cinar-lm/releases/download/v3.1-akil/baz_duz_150m_akil_sft.pt) | 789.5 | `32a88bac9fe8` | [JSON](../results/muhakeme_duz_150m_akil_rapor.json) |
 | [baz_melez_dp_150m_akil_sft.pt](https://github.com/ef777/cinar-lm/releases/download/v3.1-akil/baz_melez_dp_150m_akil_sft.pt) | 755.6 | `179e59b8432c` | [JSON](../results/muhakeme_dp_150m_akil_rapor.json) |
+
+---
+
+## v3.2 Cartan–Dieudonné Geometri: `S5` (3 Tohum, `8.192h`) & `S6` (`720` Durum, 2 Tohum) (`v3.2-geometri`, 6 dosya / files)
+
+[GitHub Release (`v3.2-geometri`)](https://github.com/ef777/cinar-lm/releases/tag/v3.2-geometri) · [v3.2 SHA-256](../results/weights_v32_sha256.txt)
+
+| İndir / Download | MiB | SHA-256 · 12 | Kayıt / Record |
+|---|---:|---|---|
+| [s5_geom_cinar_so6_hp1_t0.pt](https://github.com/ef777/cinar-lm/releases/download/v3.2-geometri/s5_geom_cinar_so6_hp1_t0.pt) | 11.33 | `61e6aab1d852` | [JSON](../results/s5_geom_cinar_so6_hp1_t0.json) · [CPU 8192h](../results/s5_cpu_8192_replay.json) |
+| [s5_geom_cinar_so6_hp1_t1.pt](https://github.com/ef777/cinar-lm/releases/download/v3.2-geometri/s5_geom_cinar_so6_hp1_t1.pt) | 11.33 | `08fe73f97479` | [JSON](../results/s5_geom_cinar_so6_hp1_t1.json) |
+| [s5_geom_cinar_so6_hp1_t2.pt](https://github.com/ef777/cinar-lm/releases/download/v3.2-geometri/s5_geom_cinar_so6_hp1_t2.pt) | 11.33 | `b35940ad664b` | [JSON](../results/s5_geom_cinar_so6_hp1_t2.json) |
+| [s6_geom_cinar_s6_eksen_so7_t0.pt](https://github.com/ef777/cinar-lm/releases/download/v3.2-geometri/s6_geom_cinar_s6_eksen_so7_t0.pt) | 12.74 | `5c239e838056` | [JSON](../results/s6_geom_cinar_s6_eksen_so7_t0.json) |
+| [s6_geom_cinar_s6_eksen_so7_t1.pt](https://github.com/ef777/cinar-lm/releases/download/v3.2-geometri/s6_geom_cinar_s6_eksen_so7_t1.pt) | 12.74 | `a4592da6c0e5` | [JSON](../results/s6_geom_cinar_s6_eksen_so7_t1.json) |
+| [s6_geom_dp_s6_v2_t0.pt](https://github.com/ef777/cinar-lm/releases/download/v3.2-geometri/s6_geom_dp_s6_v2_t0.pt) | 14.92 | `71294e27445e` | [JSON](../results/s6_geom_dp_s6_v2_t0.json) |

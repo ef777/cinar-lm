@@ -254,54 +254,76 @@ def card_3_256_ssl():
 
 
 def card_4_s5_1024():
-    s5_c = rec("s5_cinar_gen5_t0")
+    s5_g = [rec(f"s5_geom_cinar_so6_hp1_t{i}") for i in (0, 1, 2)]
+    s5_cpu = rec("s5_cpu_8192_replay")
     s5_d = rec("s5_dp_gen5_t0")
+    s5_old = rec("s5_cinar_gen5_t0")
     s5_t = rec("s5_duz_gen5_t0")
-    ls5 = [1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024]
-
-    def xy(r, k):
-        res = r["son"]["res"]
-        xs = [L for L in ls5 if str(L) in res]
-        return xs, [res[str(L)][k] for L in xs]
+    s6_c = [rec(f"s6_geom_cinar_s6_eksen_so7_t{i}") for i in (0, 1)]
+    s6_d = rec("s6_geom_dp_s6_v2_t0")
+    s6_no = rec("s6_geom_cinar_s6_so7_hp1_v2_t0")
 
     fig, ax = new_card(
-        "120 Durumlu NC1-Tam S5 Grubu & Mekanistik Ağırlık İncelemesi",
-        "1.024 ardışık hamle sonra %97,1 parite.",
-        "Barrington Teoremi'ndeki ilk NC1-tam permütasyon grubunda sıfır ara etiketle kendiliğinden Coxeter keşfi.",
-        "Ağırlık incelemesi (s5_cinar_gen5_t0.pt): 10/16 kafada Q(s_i)^2 = I_5 hatası 0,0022–0,0048 RMS · Eğitim ≤16 hamle.",
-        w=11.5, h=6.6,
+        "v3.2 Cartan–Dieudonné Anchored HP-SO(m) · S5 (120) & S6 (720 Durum)",
+        "S5: 4.096 hamlede %100. S6 (720 durum): 1.024h %95,6.",
+        "Sıfır gömülü kuralla 14×–42× küçük sabit bellekte (576 / 784 float) ve O(log₂ T) paralel taramayla DeltaProduct'ı ezdi.",
+        "S5 t0 CPU: 4.096h %100 · 8.192h %98,4 (512×!) · S6 Coxeter: id=0,0001, inv=0,0000.",
+        w=11.5, h=6.7,
     )
 
-    ax1 = fig.add_axes([0.075, 0.18, 0.39, 0.51])
+    # Left: S5 (120 states) 1..8192 moves
+    ls5 = [1, 4, 16, 32, 64, 128, 256, 512, 1024, 2048]
+    y_s5_mean = [np.mean([r["son"]["res"][str(L)]["tam"] for r in s5_g]) for L in ls5]
+    ls5_t0 = [1, 4, 16, 32, 64, 128, 256, 512, 1024, 2048, 4096, 8192]
+    y_s5_t0 = [s5_g[0]["son"]["res"][str(L)]["tam"] for L in ls5] + [s5_cpu["results"]["4096"]["pct"], s5_cpu["results"]["8192"]["pct"]]
+    ls5_d = [1, 4, 16, 32, 64, 128, 256, 512, 1024]
+    y_s5_d = [s5_d["son"]["res"][str(L)]["tam"] for L in ls5_d]
+    y_s5_old = [s5_old["son"]["res"][str(L)]["tam"] for L in ls5_d]
+    y_s5_t = [s5_t["son"]["res"][str(L)]["tam"] for L in ls5_d]
+
+    ax1 = fig.add_axes([0.072, 0.18, 0.40, 0.505])
     ax1.axvspan(0.9, 16.5, color=BG_MINT, alpha=0.9)
-    ax1.axhline(50.0, color="#9CA3AF", ls=":", lw=1.1, label="Rastgele parite (%50)")
-    ax1.plot(*xy(s5_c, "parite"), "-o", color=TEAL, lw=2.6, ms=5.0, label="ÇINAR SO(5) (1024h: %97,1)")
-    ax1.plot(*xy(s5_d, "parite"), "-s", color=AMBER, lw=2.2, ms=4.8, label="DeltaProduct (1024h: %53,3)")
-    ax1.plot(*xy(s5_t, "parite"), ":d", color=MUTED, lw=1.6, ms=4.4, label="Transformer (32h: %47,5)")
+    ax1.plot(ls5_t0, y_s5_t0, "-o", color=TEAL, lw=2.6, ms=4.8, label="ÇINAR HP-SO(6) t0 (4096h:%100 · 8192h:%98,4)")
+    ax1.plot(ls5, y_s5_mean, "--D", color=EMERALD, lw=2.0, ms=4.2, label="ÇINAR HP-SO(6) 3-tohum ort. (2048h:%96,1)")
+    ax1.plot(ls5_d, y_s5_d, "-s", color=AMBER, lw=2.1, ms=4.4, label="DeltaProduct (8192 float · 1024h:%15,4)")
+    ax1.plot(ls5_d, y_s5_old, ":^", color=BLUE, lw=1.4, ms=3.8, label="Eski ÇINAR Givens SO(5) (256h:%2,9)")
+    ax1.plot(ls5_d, y_s5_t, ":d", color=MUTED, lw=1.3, ms=3.6, label="Transformer (32h:%0,8)")
     ax1.set_xscale("log", base=2)
-    ax1.set_xticks([1, 4, 16, 64, 256, 1024]); ax1.set_xticklabels(["1", "4", "16", "64", "256", "1024"], fontsize=8.2)
-    ax1.set_ylim(42, 105)
-    ax1.set_title("1.024 Hamle Parite Korunumu (64× Eğitim!)", fontsize=9.8, fontweight="bold", fontfamily="DejaVu Serif", pad=6)
-    ax1.set_ylabel("Parite Doğruluğu (%)", fontsize=8.8, fontweight="bold")
-    ax1.set_xlabel("Hamle Sayısı (log2)", fontsize=8.5, color=SLATE)
+    ax1.set_xticks([1, 16, 64, 256, 1024, 4096, 8192])
+    ax1.set_xticklabels(["1", "16", "64", "256", "1K", "4K", "8K"], fontsize=7.8)
+    ax1.set_ylim(-3, 108)
+    ax1.set_title("S5 (120 Durum · Eğitim ≤16 · 512× Genelleme!)", fontsize=9.3, fontweight="bold", fontfamily="DejaVu Serif", pad=6)
+    ax1.set_ylabel("Tam Doğruluk (%)", fontsize=8.8, fontweight="bold")
+    ax1.set_xlabel("Hamle Sayısı (log2)", fontsize=8.4, color=SLATE)
     ax1.grid(True, alpha=0.25, lw=0.6)
     ax1.spines["top"].set_visible(False); ax1.spines["right"].set_visible(False)
-    ax1.legend(loc="lower left", fontsize=7.6, framealpha=0.95)
+    ax1.legend(loc="lower left", fontsize=6.5, framealpha=0.95)
 
-    ax2 = fig.add_axes([0.555, 0.18, 0.39, 0.51])
-    ax2.axvspan(0.9, 16.5, color=BG_MINT, alpha=0.9)
-    ax2.plot(*xy(s5_d, "tam"), "-s", color=AMBER, lw=2.3, ms=4.8, label="DeltaProduct + ProtoCE (256h: %83,3)")
-    ax2.plot(*xy(s5_c, "tam"), "-o", color=TEAL, lw=2.5, ms=5.0, label="ÇINAR SO(5) + ProtoCE (32h: %91,7)")
-    ax2.plot(*xy(s5_t, "tam"), ":d", color=MUTED, lw=1.6, ms=4.4, label="Transformer + ProtoCE (32h: %0,8)")
+    # Right: S6 (720 states) 1..2048 moves
+    ls6 = [1, 4, 16, 32, 64, 128, 256, 512, 1024, 2048]
+    y_s6_c = [np.mean([r["son"]["res"][str(L)]["tam"] for r in s6_c]) for L in ls6]
+    y_s6_p = [np.mean([r["son"]["res"][str(L)]["parite"] for r in s6_c]) for L in ls6]
+    y_s6_d = [s6_d["son"]["res"][str(L)]["tam"] for L in ls6]
+    y_s6_no = [s6_no["son"]["res"][str(L)]["tam"] for L in ls6]
+
+    ax2 = fig.add_axes([0.552, 0.18, 0.40, 0.505])
+    ax2.axvspan(0.9, 20.5, color=BG_MINT, alpha=0.9)
+    ax2.plot(ls6, y_s6_p, ":", color=EMERALD, lw=1.8, label="ÇINAR S6 Parite (2048h: %99,8!)")
+    ax2.plot(ls6, y_s6_c, "-o", color=TEAL, lw=2.6, ms=4.8, label="ÇINAR Anchored HP-SO(7) 2-tohum (784 float!)")
+    ax2.plot(ls6, y_s6_d, "-s", color=AMBER, lw=2.2, ms=4.5, label="DeltaProduct S6 (32.768 float · 42× büyük!)")
+    ax2.plot(ls6, y_s6_no, "--v", color=BLUE, lw=1.5, ms=4.0, label="ÇINAR eksensiz ablasyon (256h: %0,8)")
+    ax2.annotate("1024h: %95,6\nvs DP %25,4 (3,8×!)", xy=(1024, 95.63), xytext=(120, 42),
+                 arrowprops=dict(arrowstyle="->", color=TEAL, lw=1.1), fontsize=7.5, fontweight="bold", color=TEAL)
     ax2.set_xscale("log", base=2)
-    ax2.set_xticks([1, 4, 16, 64, 256, 1024]); ax2.set_xticklabels(["1", "4", "16", "64", "256", "1024"], fontsize=8.2)
+    ax2.set_xticks([1, 4, 16, 64, 256, 1024, 2048])
+    ax2.set_xticklabels(["1", "4", "16", "64", "256", "1K", "2K"], fontsize=7.8)
     ax2.set_ylim(-3, 108)
-    ax2.set_title("Saf S5 Tam 120-Durum Doğruluğu (Şans %0,83)", fontsize=9.8, fontweight="bold", fontfamily="DejaVu Serif", pad=6)
-    ax2.set_ylabel("Tam 120-Durum Doğruluğu (%)", fontsize=8.8, fontweight="bold")
-    ax2.set_xlabel("Hamle Sayısı (log2)", fontsize=8.5, color=SLATE)
+    ax2.set_title("S6 (720 Durum · Şans %0,14 · Eğitim ≤20)", fontsize=9.3, fontweight="bold", fontfamily="DejaVu Serif", pad=6)
+    ax2.set_ylabel("Tam 720-Durum Doğruluğu (%)", fontsize=8.8, fontweight="bold")
+    ax2.set_xlabel("Hamle Sayısı (log2)", fontsize=8.4, color=SLATE)
     ax2.grid(True, alpha=0.25, lw=0.6)
     ax2.spines["top"].set_visible(False); ax2.spines["right"].set_visible(False)
-    ax2.legend(loc="lower left", fontsize=7.5, framealpha=0.95)
+    ax2.legend(loc="lower left", fontsize=6.6, framealpha=0.95)
 
     fig.savefig(OUT / "card_4_s5_1024_parite.png", dpi=160)
     plt.close(fig)

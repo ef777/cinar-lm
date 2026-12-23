@@ -1,8 +1,8 @@
 ![ÇINAR · Bakır gövdeli, turkuaz yapraklı çınar ağacı](assets/cinar.png)
 
-# ÇINAR · Sabit Bellekli Geometrik Dil ve Muhakeme Mimarisi (v3.1)
+# ÇINAR · Sabit Bellekli Geometrik Dil ve Muhakeme Mimarisi (v3.2)
 
-[Türkçe Makale (PDF)](docs/CINAR_Teknik_Rapor_TR.pdf) · [English Paper (PDF)](docs/CINAR_Technical_Report_EN.pdf) · [English Summary](#en) · [Ölçümler & Tablolar](#results) · [Yolculuk (v1 → v3.1)](#journey) · [Ağırlıklar (40 Dosya)](docs/WEIGHTS.md)
+[Türkçe Makale (PDF)](docs/CINAR_Teknik_Rapor_TR.pdf) · [English Paper (PDF)](docs/CINAR_Technical_Report_EN.pdf) · [English Summary](#en) · [Ölçümler & Tablolar](#results) · [Tarihsel Yolculuk (v1 → v3.2)](#journey) · [Ağırlıklar (46 Dosya)](docs/WEIGHTS.md)
 
 ---
 
@@ -20,8 +20,9 @@ Bunun sebebi tek bir eğitim hatası değil, iki temel matematiksel duvardır:
 
 Tek bir ev ekran kartı (**Intel Arc A770 16GB**) üzerinde sıfırdan tasarlanan **ÇINAR**, her katmanda yalnızca **sabit $O(1)$ boyutlu Tam-Matris $SO(5)$ Lie-grubu geometrik belleği**, **İkili İçerik Kapısı**, **4-Kafalı Seyrek Hipokamp** ve **%100 etiketsiz entropi-kapılı `SSL-ProtoCE`** kaybını birleştirerek bu iki duvarı aynı gövdede kırar:
 
-- **8 hamleyle öğrenip 256 hamlede `%100,0` (`32×` genelleme):** Hiç ara adım etiketi ve çıkarım adaptörü olmadan, gerçek 64K Türkçe dil modeli içinde 3 bağımsız tohumda **`360/360`** ve yeni işlemci testinde **`512/512`** (`DeltaProduct: 122/512`, `Transformer: 90/512`) — üstelik **`=` işaretini ve tüm sınıf etiketlerini eğitimden silseniz bile** entropi-kapılı `SSL-ProtoCE` (`H < 1,95`) yine **256 hamlede `%100,0`** verir.
-- **1.024 hamle sonra bile kırılmayan cebirsel bellek (`64×` genelleme):** 120 durumlu $\mathsf{NC}^1$-tam $S_5$ grubunda `SO(5)` matrisleri Coxeter grup ilişkilerini ağırlıklarda kendiliğinden keşfeder ve 1.024 ardışık çarpımda **`%97,1` parite** korur.
+- **120-Durumlu $\mathsf{NC}^1$-Tam $S_5$'te `4.096` hamlede `%100,0` (`256×`), `8.192` hamlede `%98,44` (`512×`!) — `DeltaProduct`'ı 6× geçtik (`v3.2`):** Yeni **Cartan–Dieudonné Çift-Householder `HP-SO(6) k=1` + Kafa-Başına `ProtoCE`** çekirdeğimiz yalnız `≤16` hamleyle eğitilip, **0 gömülü kural** ve **`576` float sabit bellekle** (`DeltaProduct`'tan `14×` küçük, `O(log₂ T)` paralel tarama!) **3/3 bağımsız tohumda** `2.048` hamlede **`%96,11` ortalama** (`Tohum 0`: `4.096h = %100,0`, **`8.192h = %98,44`**!) aldı (`DeltaProduct 1.024h: %15,4`).
+- **720-Durumlu $S_6$'da `512` hamlede `%100,0`, `1.024` hamlede `%95,63` (`Parite %100`), `42×` küçük bellekle (`v3.2`):** **Öğrenilebilir Kafa Ekseni (`Anchored HP-SO(7)`, `v_t = norm(r_h + Δv_t)`)** ile **2/2 bağımsız tohumda** yalnız `784` float bellek (`DeltaProduct: 32.768` — `42×` küçük!) ve `0` gömülü kuralla (`inv = 0,0000`, `id = 0,0001`, `comm = 0,0035`, `braid = 0,0093`!) `1.024h`'de **`%95,63` vs `DeltaProduct %25,42`** (`3,8×` yüksek!), `2.048h`'de **`%77,29` vs `%10,42`** (`7,4×` yüksek!) elde ettik!
+- **64K Gerçek Türkçe LM + `S3` (`8 → 256` hamle `%100,0`, etiketsiz bile):** 3 bağımsız tohumda **`360/360`** ve CPU'da **`512/512`** (`DeltaProduct: 122/512`, `Transformer: 90/512`) — üstelik **`=` işaretini ve tüm sınıf etiketlerini eğitimden silseniz bile** entropi-kapılı `SSL-ProtoCE` (`H < 1,95`) yine **256 hamlede `%100,0`** verir.
 - **150M ölçekte eşit bütçeli Transformer'ı (`-0,0630 BPB`, `111×` küçük bellek) VE DeltaProduct'ı (`-0,0738 BPB`, `1,7×` hızlı paralel tarama) geçer; sıfır-CoT doğal Türkçe durum takibinde `20×–60×` büyük devleri geride bırakır:** `151,85M` parametreli `ÇINAR-150M`, eşit `34,41M` token bütçesinde hem Tam-Dikkat `Transformer-150M`'i (`1,4649`, SFT `5,3720`) hem `DeltaProduct-150M`'i (`1,4757`, SFT `5,3930`) açık ara geçerken (`1,4019`, SFT `4,9475`); yazmaç izlemede **`%90,0`** ile 6 modelin tamamını (`Transformer %30`, `DeltaProduct %25`, `Qwen-3B %25`, `Bilge-9B %5`), 5-nesnede (`4h: %79,2`, `OOD 16h: %5,0`) ise **`Qwen2.5-3B (%0)`**, **`TÜBİTAK Bilge-9B (%0)`** ve **`Transformer-150M (OOD 16h: %0)`** modellerini geride bırakır.
 
 ![ÇINAR-150M vs Qwen2.5-3B ve TÜBİTAK Bilge-9B · Sıfır-CoT Doğal Türkçe 5-Bardak ve Yazmaç Kıyaslaması](assets/card_1_bilge_qwen_150m.png)
@@ -76,8 +77,9 @@ This failure reflects two fundamental walls in modern language models:
 
 Designed from scratch on a **single consumer GPU (Intel Arc A770 16GB)**, **ÇINAR** breaks both walls inside one constant-memory (`O(1)`) architecture combining a **Full-Matrix $SO(5)$ Givens Parallel Group Scan**, **Dual Content-Aware Gating**, a **4-Head Sparse Hippocampus**, and **100% label-free entropy-gated `SSL-ProtoCE`**:
 
-- **Trained on `≤8` moves → `100.0%` at `256` moves (`32×` extrapolation):** Zero intermediate labels and zero inference adapters inside a real 64K Turkish LM — **`360/360` across 3 seeds** and **`512/512` on fresh CPU replay** (`DeltaProduct: 122/512`, `Transformer: 90/512`). Even after **stripping the `=` marker and every class ID completely**, entropy-gated `SSL-ProtoCE` (`H < 1.95`) still achieves **`100.0%` at `256` moves**.
-- **Algebraic memory holding across `1,024` consecutive moves (`64×` extrapolation):** On 120-state $\mathsf{NC}^1$-complete $S_5$, ÇINAR's $SO(5)$ matrices spontaneously discover Coxeter group relations from final-answer supervision alone, holding **`97.1%` parity** after 1,024 matrix multiplications.
+- **120-State $\mathsf{NC}^1$-Complete $S_5$: `100.0%` at `4,096` moves (`256×`), `98.44%` at `8,192` moves (`512×`!) (`v3.2`):** Trained on `≤16` moves with **zero hardcoded rules**, our **Cartan–Dieudonné `HP-SO(6) k=1` + Per-Head `ProtoCE`** scan (`576` floats — `14×` smaller than DeltaProduct, `O(log₂ T)` parallel!) reaches **`96.11%` 3-seed mean at `2,048` moves** (`Seed 0`: `4,096h = 100.0%`, **`8,192h = 98.44%`**) vs. `DeltaProduct 1,024h: 15.4%`.
+- **720-State $S_6$ (`0.14%` chance): `100.0%` at `1..512` moves, `95.63%` at `1,024` moves (`100%` parity), `42×` smaller state (`v3.2`):** Using a learnable head anchor axis (**`Anchored HP-SO(7)`**, `v_t = norm(r_h + Δv_t)`, only `784` floats vs. DeltaProduct's `32,768`), **2/2 independent seeds** spontaneously discover exact $S_6$ Coxeter relations (`inv=0.0000`, `id=0.0001`, `comm=0.0035`, `braid=0.0093`) and beat DeltaProduct by **`3.8×` at `1,024` moves (`95.63%` vs. `25.42%`)** and **`7.4×` at `2,048` moves (`77.29%` vs. `10.42%`)**!
+- **Joint 64K Turkish + $S_3$ (`≤8` → `256` moves `100.0%`, even 100% label-free):** **`360/360` across 3 seeds** and **`512/512` on fresh CPU replay** (`DeltaProduct: 122/512`, `Transformer: 90/512`); stripping `=` and all class IDs via entropy-gated `SSL-ProtoCE` (`H < 1.95`) still reaches **`100.0%` at `256` moves**.
 - **Beats equal-budget `Transformer-150M` (`111×` smaller state) AND `20×–60×` larger LLMs:** At `151.85M` parameters, `ÇINAR-150M` beats an equal `34.41M`-token Full-Attention `Transformer-150M` by **`-0.0630 BPB`** (`1.4019` vs. `1.4649`), while outperforming **`20×` larger `Qwen2.5-3B`** and **`60×` larger `TÜBİTAK Bilge-9B`** on zero-CoT natural-Turkish 5-cup (`79.2%` vs. `0%`) and register tracking (`90.0%` vs. `5–25%`).
 
 ### Headline Results
@@ -141,17 +143,24 @@ Eğitim en fazla **8 hamle**, ara adım etiketi **yok**, çıkarım adaptörü *
 | [DeltaProduct + ProtoCE](results/kr_dp_proto_t0.json) | **`97.0`** | `48.1` | `21.9` | `87.0` (`100.0`) | **`27.8`** | `4.8` |
 | [Transformer + ProtoCE](results/kr_duz_proto_t0.json) | `84.1` | `15.9` | `8.9` | `58.9` (`100.0`) | `10.0` | `3.7` |
 
-### 4 · 120-Durumlu `S5` ($\mathsf{NC}^1$-Tam) & Resmi 4-Set Türkçe Dil Modeli
+### 4 · 120-Durumlu `S5` (`8.192` Hamle!) & 720-Durumlu `S6` (`2.048` Hamle!) — `v3.2` Geometrik Atılım
 
-![120 Durumlu NC1-Tam S5 Grubu · 1.024 Hamlede %97,1 Parite Korunumu](assets/card_4_s5_1024_parite.png)
+![120-Durumlu S5 (4.096h %100 / 8.192h %98,4) ve 720-Durumlu S6 (1.024h %95,6) · ÇINAR vs DeltaProduct](assets/card_4_s5_1024_parite.png)
 
-| `S5` Model + ProtoCE (`max_uz=16`, şans `%0,83`) | `16h` | `32h` | `64h` | `128h` | `256h` | `512h` | `1024h` | **Parite @ 1024** |
+| Grup & Model (`0` gömülü kural, `O(log₂ T)` vs `O(T)`) | Bellek | `16h` | `64h` | `256h` | `512h` | **`1.024h`** | **`2.048h`** | **`4.096h / 8.192h`** |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| [**ÇINAR**](results/s5_cinar_gen5_t0.json) | `100` | `91.67` | `52.50` | `15.00` | `2.92` | `1.25` | `2.08` | **`97.08`** |
-| [DeltaProduct](results/s5_dp_gen5_t0.json) | `100` | `100` | **`99.58`** | `93.75` | `83.33` | `55.42` | **`15.42`** | `53.33` |
-| [Transformer](results/s5_duz_gen5_t0.json) | `94.58` | `0.83` | `0.42` | `0.42` | `0.42` | `0.42` | `0.83` | `57.92` |
+| **`S5` ÇINAR `HP-SO(6) k=1` (3 tohum ort.)** ([t0](results/s5_geom_cinar_so6_hp1_t0.json)·[t1](results/s5_geom_cinar_so6_hp1_t1.json)·[t2](results/s5_geom_cinar_so6_hp1_t2.json)) | **`576` (`14×↓`)** | **`100`** | **`99.0`** | **`94.7`** | **`95.8`** | **`95.41`** | **`96.11`** | **`100.0 / 98.44`** *(CPU t0)* |
+| `S5` DeltaProduct + ProtoCE ([JSON](results/s5_dp_gen5_t0.json)) | `8.192` | `100` | `99.6` | `83.3` | `55.4` | `15.42` *(P:53)* | — | — |
+| `S5` ÇINAR `HP-SO(5) k=2` / `Givens PH` *(ablasyon)* ([hp2](results/s5_geom_cinar_so5_hp2_t0.json)·[gph](results/s5_geom_cinar_so5_givens_ph_t0.json)) | `400` | `99.2/100` | `7.9/26.3` | `0.4/0.8` | `0.0/0.4` | `0.4/0.8` | `0.0/1.3` | — |
+| `S5` Eski ÇINAR Givens `SO(5)` ([JSON](results/s5_cinar_gen5_t0.json)) | `800` | `100` | `52.5` | `2.9` | `1.3` | `2.08` *(P:97.1)* | — | — |
+| `S5` Transformer + ProtoCE ([JSON](results/s5_duz_gen5_t0.json)) | `524K` | `94.6` | `0.4` | `0.4` | `0.4` | `0.83` | — | — |
+| **`S6` (`720` durum) ÇINAR `Anchored HP-SO(7)` (2 tohum ort.)** ([t0](results/s6_geom_cinar_s6_eksen_so7_t0.json)·[t1](results/s6_geom_cinar_s6_eksen_so7_t1.json)) | **`784` (`42×↓`)** | **`100`** | **`99.8`** | **`99.8`** | **`100.0`** | **`95.63`** *(P:100)* | **`77.29`** *(P:99.8)* | — |
+| `S6` (`720` durum) DeltaProduct + ProtoCE ([JSON](results/s6_geom_dp_s6_v2_t0.json)) | `32.768` | `100` | `97.9` | `88.8` | `63.8` | `25.42` *(P:48.8)* | `10.42` *(P:52.9)* | — |
+| `S6` ÇINAR `HP-SO(7)` *(eksensiz ablasyon)* ([JSON](results/s6_geom_cinar_s6_so7_hp1_v2_t0.json)) | `784` | `100` | `68.8` | `0.8` | `0.8` | `0.0` | `0.0` | — |
 
-*(Yalnız `L≤2` gören `120×120` sıfır-atış [ÇINAR](results/s5_cinar_tam120_L2_t0.json): `4h = %90,8`, `8h = %65,4`, `16h = %42,1`, `32h = %16,3`.)*
+*(CPU `8.192`-hamle kayıt: [s5_cpu_8192_replay.json](results/s5_cpu_8192_replay.json). Yalnız `L≤2` gören `120×120` sıfır-atış [ÇINAR](results/s5_cinar_tam120_L2_t0.json): `4h = %90,8`, `8h = %65,4`, `16h = %42,1`.)*
+
+### 5 · Resmi 4-Set Türkçe Dil Modeli & Gradyansız Hızlı Bellek
 
 | Resmi 4-Set Türkçe LM (`d=192, n=6, 6,14M tok`, BPB ↓) | Web | Wiki | Haber | Bozuk | Bellek (`T=256 / 1024`) |
 |---|---:|---:|---:|---:|---:|
@@ -162,20 +171,21 @@ Eğitim en fazla **8 hamle**, ara adım etiketi **yok**, çıkarım adaptörü *
 
 <a id="journey"></a>
 
-## Neler Yaptık? · Araştırma Yolculuğu (`v1 → v3.1`)
+## Neler Yaptık? · Tarihsel Araştırma Yolculuğu (`v1 → v3.2`)
 
 1. **`v1` (Seri Korteks→Hipokamp):** Ayrı algoritmik testlerde `c_to_h` seri bağlantısı 64 hamlelik `S3`'te `%80,1` (DeltaProduct `%35,9`) ve `MQAR kv64`'te `%96,8` (DeltaProduct `%73,4`) aldı.
 2. **`v2.1 → v2.4` (Tam-Matris `SO(5)` + İkili İçerik Kapısı):** Doğal Türkçeye sızan Haar dönüş gürültüsü (`BPB 1,9808`) ve gizli `durum_ek` gradyan sızıntısı (`0,1724`) iki bağımsız içerik kapısıyla (`cik_kapi`, `hipo_kapi`, kapalı başlangıç `-3,0`) `0,00e+00` sızıntıya indirilip Türkçe BPB açığı tamamen kapatıldı.
 3. **`v2.5 → v2.6` (Yanlışlanan Hipotezler):** `π`-ölçekleme yanlışlandı (`acilar.json`); saf sınıf-içi varyans kaybının (`within`) ana mimaride `lam(=)=0,0070 → I_5` çöküşüne yol açtığı teşhis edildi.
-4. **`v2.7` (Çöküşsüz Leave-One-Out `ProtoCE` & `S5`):** Cebirsel LOO metrik çapraz entropisi çöküşü kalıcı kapattı (`256h: 360/360`, CPU `512/512`, `0` çıkarım adaptörü) ve 120 durumlu `S5`'te hem ÇINAR'ı (`1024h` parite `%97,1`) hem DeltaProduct'ı açarak genel bir $\mathsf{NC}^1$ eğitim kaybı olduğunu kanıtladı.
+4. **`v2.7` (Çöküşsüz Leave-One-Out `ProtoCE` & İlk `S5`):** Cebirsel LOO metrik çapraz entropisi çöküşü kalıcı kapattı (`256h: 360/360`, CPU `512/512`, `0` çıkarım adaptörü) ve ilk `S5` testinde `1.024h` `%97,1` pariteye ulaşıldı.
 5. **`v3.0` (Krohn–Rhodes & %100 Etiketsiz `SSL-ProtoCE`):** Tersinir olmayan `SET` + `IF` program izlemede ÇINAR 256 komutta `%50,4` / `OVR64 %97,4` aldı; görev işaretçisiz entropi-kapılı `SSL-ProtoCE (H < 1,95)` ise 256 hamlede `%100`'ü tamamen öz-denetimli açtı.
-6. **`v3.1` (`59M → 151,85M` Ölçeklenme, Post-Attention `SO(5)` & `Bilge-9B`/`Qwen-3B` Kıyası):** `151,85M` ölçekte `Transformer-150M`'i `-0,029` → `-0,051 BPB` geçen gövde üzerinde, `v1` ağırlık denetimiyle doğal dil hamle öbeklerinin dikkat-öncesi `b[0].lie`'de çözülemediği bulunup `SSL-ProtoCE` dikkat-sonrası **`b[2].lie + b[4].lie`** katmanlarına taşındı (`v2`: `val_BPB = 1,4019`, 5-Nesne `4h = %79,2`, `Bilge-9B %0`, `Qwen-3B %0`).
+6. **`v3.1` (`151,85M` 6-Model Kıyaslaması & Post-Attention `SO(5)`):** Eşit `34,41M` token bütçesinde hem `Transformer-150M`'i (`-0,0630 BPB`, `111×` küçük bellek) hem `DeltaProduct-150M`'i (`-0,0738 BPB`, `1,7×` hızlı) geçip `1,4019 BPB` / `4,95 SFT` ve `%90` yazmaç lideri oldu; sıfır-CoT doğal Türkçe 5-nesnede (`%79,2`) `20×` `Qwen-3B` ve `60×` `Bilge-9B`'yi (`%0`) geride bıraktı.
+7. **`v3.2` (Cartan–Dieudonné `Anchored HP-SO(m)` + Kafa-Başına `ProtoCE` — `S5` `8.192h` & `S6` `720`-Durum Kırılımı!):** Spektral ağırlık denetimi eski global `ProtoCE`'deki `15/16` kafa serbest-binişini ve $SO(n)$'deki rank-4 optimizasyon engelini açığa çıkardı. $S_n \hookrightarrow SO(n+1)$ ($P \oplus \det P$) için tek çift izometrik yansıma (`Q_t = H(u_t) H(norm(r_h + Δv_t))`, `sv = 1,000000`, `O(log₂ T)` paralel tarama!) + Kafa-Başına `ProtoCE` ile **`S5` 3/3 tohumda `2.048h: %96,1` (CPU `4.096h: %100,0`, `8.192h: %98,44`!)** ve **`720`-durumlu `S6` 2/2 tohumda `1..512h: %100,0`, `1.024h: %95,63` (`Parite %100`), `2.048h: %77,29`** ile `DeltaProduct`'ı `14×–42×` küçük bellekle ezip geçti!
 
 ---
 
 ## Kod, Doğrulama ve Ağırlıklar / Code & Reproduction
 
-[Çalıştırma Kılavuzu](docs/RUNNING.md) · [v2.7 Release (22 Ağırlık)](https://github.com/ef777/cinar-lm/releases/tag/v2.7-final) · [v3.0 Extensions (14 Ağırlık)](https://github.com/ef777/cinar-lm/releases/tag/v3.0-extensions) · [v3.1 Akıl 150M (4 Ağırlık)](https://github.com/ef777/cinar-lm/releases/tag/v3.1-akil) · [SHA-256 (v2.7)](results/weights_sha256.txt) · [SHA-256 (v3.0)](results/weights_v30_sha256.txt) · [SHA-256 (v3.1)](results/weights_v31_sha256.txt)
+[Çalıştırma Kılavuzu](docs/RUNNING.md) · [v2.7 (22 Ağırlık)](https://github.com/ef777/cinar-lm/releases/tag/v2.7-final) · [v3.0 (14 Ağırlık)](https://github.com/ef777/cinar-lm/releases/tag/v3.0-extensions) · [v3.1 Akıl 150M (4 Ağırlık)](https://github.com/ef777/cinar-lm/releases/tag/v3.1-akil) · [v3.2 Geometri S5/S6 (6 Ağırlık)](https://github.com/ef777/cinar-lm/releases/tag/v3.2-geometri) · [SHA-256 (v2.7)](results/weights_sha256.txt) · [v3.0](results/weights_v30_sha256.txt) · [v3.1](results/weights_v31_sha256.txt) · [v3.2](results/weights_v32_sha256.txt)
 
 ```bash
 python -m pip install -r requirements.txt
@@ -190,4 +200,4 @@ gh release download v2.7-final -p v27_proto_000_05_t0.pt -D checkpoints
 python evaluate_s3.py checkpoints/v27_proto_000_05_t0.pt --lengths 256 --split cinar_release_check_01 --count 512
 ```
 
-[Model](s3_model.py) · [SO(5) Scan](lie_tarama.py) · [ProtoCE](sinav_v27_proto.py) · [Controls](sinav_v27_bazlar.py) · [S5](sinav_s5_kesin.py) · [Krohn–Rhodes](sinav_krohn_rhodes.py) · [SSL-ProtoCE](sinav_ssl_proto.py) · [59M/150M Sohbet](cinar_sohbet.py) · [150M-Akıl v2](cinar_150m_akil_v2.py) · [150M Bazlar](baz_150m_akil.py) · [Qwen-3B Baz](qwen_3b_baz_test.py) · [Bilge-9B Baz](bilge_9b_baz_test.py) · [7-Kategori Sınav](muhakeme_150m_test.py) · [Türkçe LM](cinar.py) · [Hızlı Bellek](hizli_bellek.py)
+[Model](s3_model.py) · [SO(5) Scan](lie_tarama.py) · [S5/S6 HP-SO(m)](sinav_s5_s6_geometri.py) · [ProtoCE](sinav_v27_proto.py) · [Controls](sinav_v27_bazlar.py) · [S5](sinav_s5_kesin.py) · [Krohn–Rhodes](sinav_krohn_rhodes.py) · [SSL-ProtoCE](sinav_ssl_proto.py) · [59M/150M Sohbet](cinar_sohbet.py) · [150M-Akıl v2](cinar_150m_akil_v2.py) · [150M Bazlar](baz_150m_akil.py) · [Qwen-3B Baz](qwen_3b_baz_test.py) · [Bilge-9B Baz](bilge_9b_baz_test.py) · [7-Kategori Sınav](muhakeme_150m_test.py) · [Türkçe LM](cinar.py) · [Hızlı Bellek](hizli_bellek.py)
