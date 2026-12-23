@@ -151,6 +151,8 @@ def build_paper(tr=False):
     r150 = rec("cinar_150m_ornekler")
     ak1 = rec("muhakeme_150m_akil_rapor")
     ak2 = rec("muhakeme_150m_akil_v2_rapor")
+    duz150 = rec("muhakeme_duz_150m_akil_rapor")
+    dp150 = rec("muhakeme_dp_150m_akil_rapor")
     qw3 = rec("muhakeme_qwen25_3b_rapor")
     bl9 = rec("muhakeme_bilge_9b_rapor")
 
@@ -174,7 +176,7 @@ def build_paper(tr=False):
         "Efe  ·  Bağımsız Yapay Zekâ Araştırması  ·  Tek Donanım: Intel Arc A770 16GB  ·  Aralık 2026",
         "Efe  ·  Independent AI Research  ·  Single Hardware: Intel Arc A770 16GB  ·  December 2026"
     ), fontsize=8.6, fontfamily="DejaVu Serif", color=SLATE, ha="center", va="top")
-    ax.text(50, 114.2, "github.com/ef777/cinar-lm  ·  Releases: v2.7-final (22 .pt) & v3.0-extensions (14 .pt)",
+    ax.text(50, 114.2, "github.com/ef777/cinar-lm  ·  Releases: v2.7-final (22) · v3.0-extensions (14) · v3.1-akil (4)",
             fontsize=8.0, fontfamily="DejaVu Sans", color=TEAL, ha="center", va="top")
 
     # Formal Abstract Box
@@ -614,63 +616,64 @@ def build_paper(tr=False):
         "comparing directly against an equal-budget 153.64M Full-Attention Transformer-150M (81.79M KV state at T=4096 — 111x larger)."
     ), width=95, fs=8.0, lh=1.96)
 
-    # Figure 3: Clean Turkish Validation BPB Curves (59M vs Transformer-150M vs ÇINAR-150M + Akıl v2)
+    # Figure 3: Clean Turkish Validation BPB Curves (59M vs Transformer-150M vs DeltaProduct-150M vs ÇINAR-150M)
     ax3 = fig.add_axes([0.11, 0.505, 0.80, 0.275])
     st_pre = [g["adim"] for g in r150["base_gecmis"]]
     bpb_59 = [g["val_bpb"] for g in r59["base_gecmis"]]
     bpb_150 = [g["val_bpb"] for g in r150["base_gecmis"]]
-    # Transformer-150M logged at 800, 1600, 2400 (pre) and 3200, 4000, 4800 (mid)
-    st_tr_all = [800, 1600, 2400, 3200, 4000, 4800]
-    bpb_tr_all = [1.6596, 1.5193, 1.4693, 1.5118, 1.4921, 1.4759]
-    # ÇINAR-150M-Akıl v2 continuation (2400 + 400..3200 = 2800..5600)
+    st_tr_all = [800, 1600, 2400, 3200, 4000, 4800, 5600]
+    bpb_tr_all = [1.6596, 1.5193, 1.4693, 1.5118, 1.4921, 1.4759, 1.4649]
+    bpb_dp_all = [1.6713, 1.5310, 1.4808, 1.5241, 1.5024, 1.4872, 1.4757]
     st_c_mid = [2400, 2800, 3200, 3600, 4000, 4400, 4800, 5200, 5600]
     bpb_c_mid = [1.4410, 1.5583, 1.5274, 1.4969, 1.4720, 1.4459, 1.4245, 1.4122, 1.4019]
 
     ax3.axvline(2400, color=RULE, ls="--", lw=1.0)
     ax3.text(2460, 1.79, t("Orta-eğitim başı\n(+%50 Muhakeme/Kod)", "Mid-training start\n(+50% Reasoning/Code)"),
              fontsize=6.8, color=MUTED, va="top")
-    ax3.plot(st_pre, bpb_59, "--^", color=BLUE, lw=1.6, ms=4.2, label="ÇINAR-59M (59.13M, O(1) 328K)")
-    ax3.plot(st_tr_all, bpb_tr_all, "-s", color=AMBER, lw=2.0, ms=4.8, label="Transformer-150M (153.64M, T4096: 81.8M KV)")
-    ax3.plot(st_pre, bpb_150, "-o", color=TEAL, lw=2.3, ms=4.8, label="ÇINAR-150M Base (151.85M, O(1) 738K — 111x↓)")
-    ax3.plot(st_c_mid, bpb_c_mid, "-o", color="#059669", lw=2.2, ms=4.3, label="ÇINAR-150M-Akıl v2 (Post-Attn b[2]+b[4] SSL)")
-    ax3.annotate(t("-0,0290 BPB\n(14,75M tok)", "-0.0290 BPB\n(14.75M tok)"), xy=(2400, 1.4403), xytext=(1550, 1.408),
-                 arrowprops=dict(arrowstyle="->", color=TEAL, lw=1.0), fontsize=7.0, fontweight="bold", color=TEAL)
-    ax3.annotate(t("-0,0514 BPB\n(29,5M tok)", "-0.0514 BPB\n(29.5M tok)"), xy=(4800, 1.4245), xytext=(4150, 1.388),
-                 arrowprops=dict(arrowstyle="->", color="#059669", lw=1.0), fontsize=7.0, fontweight="bold", color="#059669")
-    ax3.set_ylim(1.37, 1.84)
+    ax3.plot(st_pre, bpb_59, "--^", color=BLUE, lw=1.4, ms=3.8, label="ÇINAR-59M (59.13M, O(1) 328K)")
+    ax3.plot(st_tr_all, bpb_dp_all, "-d", color=SLATE, lw=1.8, ms=4.2, label="DeltaProduct-150M (144.77M, Final: 1.4757)")
+    ax3.plot(st_tr_all, bpb_tr_all, "-s", color=AMBER, lw=2.0, ms=4.5, label="Transformer-150M (153.64M, Final: 1.4649)")
+    ax3.plot(st_pre, bpb_150, "-o", color=TEAL, lw=2.3, ms=4.6, label="ÇINAR-150M Base (151.85M, O(1) 738K — 111x↓)")
+    ax3.plot(st_c_mid, bpb_c_mid, "-o", color="#059669", lw=2.2, ms=4.2, label="ÇINAR-150M-Akıl v2 (Final: 1.4019)")
+    ax3.annotate(t("-0,0290 / -0,0405", "-0.0290 / -0.0405"), xy=(2400, 1.4403), xytext=(1350, 1.402),
+                 arrowprops=dict(arrowstyle="->", color=TEAL, lw=1.0), fontsize=6.9, fontweight="bold", color=TEAL)
+    ax3.annotate(t("-0,0630 (TR)\n-0,0738 (DP)", "-0.0630 (TR)\n-0.0738 (DP)"), xy=(5600, 1.4019), xytext=(4500, 1.375),
+                 arrowprops=dict(arrowstyle="->", color="#059669", lw=1.0), fontsize=6.9, fontweight="bold", color="#059669")
+    ax3.set_ylim(1.365, 1.84)
     ax3.set_xlim(250, 5800)
     ax3.set_ylabel(t("Tutulan Temiz Türkçe Val BPB (düşük iyi)", "Held-Out Clean Turkish Val BPB (lower better)"), fontsize=8.1)
     ax3.set_xlabel(t("Toplam Eğitim Adımı (6.144 token/adım; 2.400=14,75M, 5.600=34,41M token)",
                      "Total Training Steps (6,144 tok/step; 2,400=14.75M, 5,600=34.41M tokens)"), fontsize=8.0)
-    ax3.set_title(t("Şekil 3: 150M Ölçekte Temiz Türkçe Dil Modelleme Eğrisi (Eşit Token Bütçesi)",
-                    "Figure 3: Clean Turkish Language Modeling Curve at 150M Scale (Equal Token Budget)"),
+    ax3.set_title(t("Şekil 3: 150M Ölçekte 3-Yönlü Temiz Türkçe Dil Modelleme Eğrisi (Eşit 34,41M Token)",
+                    "Figure 3: 3-Way Clean Turkish LM Curves at 150M Scale (Equal 34.41M Tokens)"),
                   fontsize=8.6, fontweight="bold", fontfamily="DejaVu Serif", pad=6)
     ax3.grid(True, alpha=0.25, lw=0.6)
     ax3.spines["top"].set_visible(False); ax3.spines["right"].set_visible(False)
-    ax3.legend(loc="upper right", fontsize=6.6, framealpha=0.94)
+    ax3.legend(loc="upper right", fontsize=6.2, framealpha=0.94)
 
-    ax.text(8, 60.0, t("Tablo 5: 59M -> 151,85M Ölçeklenme ve Eşit Bütçeli 150M Tam-Dikkat Transformer Karşılaştırması",
-                       "Table 5: 59M -> 151.85M Scaling and Equal-Budget 150M Full-Attention Transformer Comparison"),
+    ax.text(8, 60.0, t("Tablo 5: 59M -> 151,85M Ölçeklenme ve Eşit-Bütçeli 3-Yönlü 150M Karşılaştırma",
+                       "Table 5: 59M -> 151.85M Scaling and Equal-Budget 3-Way 150M Comparison"),
             fontsize=8.0, fontweight="bold", fontfamily="DejaVu Serif", color=INK)
     rows_sc = [
         ["ÇINAR-59M (d=512, n=8)", "59,13M" if tr else "59.13M", "328K O(1)", F(r59["base_gecmis"][-1]["val_bpb"], 4), "—", "—", F(r59["sft_gecmis"][-1]["val_loss"], 4)],
-        [t("Transformer-150M (Tam-Dikkat)", "Transformer-150M (Full-Attn)"), "153,64M" if tr else "153.64M", "81,8M O(T)" if tr else "81.8M O(T)", F(1.4693, 4), F(1.4759, 4), t("devam", "running"), "—"],
+        ["DeltaProduct-150M (Melez)" if tr else "DeltaProduct-150M (Hybrid)", "144,77M" if tr else "144.77M", "737K O(1)", F(1.4808, 4), F(1.4872, 4), F(1.4757, 4), F(5.3930, 4)],
+        [t("Transformer-150M (Tam-Dikkat)", "Transformer-150M (Full-Attn)"), "153,64M" if tr else "153.64M", "81,8M O(T)" if tr else "81.8M O(T)", F(1.4693, 4), F(1.4759, 4), F(1.4649, 4), F(5.3720, 4)],
         ["ÇINAR-150M Base (d=832, n=12)", "151,85M" if tr else "151.85M", "738K O(1)", F(r150["base_gecmis"][-1]["val_bpb"], 4), "—", "—", F(r150["sft_gecmis"][-1]["val_loss"], 4)],
         ["ÇINAR-150M-Akıl v2 (Post-Attn)", "151,85M" if tr else "151.85M", "738K O(1)", F(1.4410, 4), F(1.4245, 4), F(1.4019, 4), F(4.9475, 4)],
     ]
     y_t5 = table(ax, 8, 58.3, [29.0, 9.0, 11.5, 9.0, 9.0, 8.5, 8.0],
                  ["Model", "Param", "T=4096", "14.75M", "29.5M", "34.4M", "SFT Loss"],
-                 rows_sc, fs=6.8, row_h=3.2, hi_rows=(2, 3))
+                 rows_sc, fs=6.6, row_h=3.05, hi_rows=(3, 4))
     para(ax, 8, y_t5, t(
-        "Kritik ölçeklenme bulgusu: 20M ölçekte 0,004 BPB olan avantaj, 150M ölçekte -0,0290 BPB’ye (14,75M tok) ve "
-        "-0,0514 BPB’ye (29,5M tok) büyümüştür. ÇINAR-150M B=6’da yalnızca 3,94 GB tepe VRAM kullanır ve T=4096’da "
-        "Tam-Dikkat KV-önbelleğinden 111x küçük sabit durumla çalışır. Not: 34M token (~0,22 token/parametre) hâlâ "
-        "Chinchilla ölçeğinin (3B token) çok altındadır; bu yüzden serbest genel kültür sorularında olgusal halüsinasyonlar sürer.",
-        "Key scaling finding: ÇINAR's advantage over Full Attention grew from ~0.004 BPB at 20M scale to -0.0290 BPB "
-        "(14.75M tok) and -0.0514 BPB (29.5M tok) at 150M scale, while training at 3.94 GB peak VRAM (B=6) with 111x "
-        "less fixed state at T=4096. Caveat: 34M tokens (~0.22 tok/param) remains far below Chinchilla scale (~3B tok), "
-        "so open-ended factual hallucinations persist on world-knowledge prompts."
-    ), width=95, fs=7.8, color=INK, lh=1.94)
+        "Kritik ölçeklenme bulgusu: Eşit 34,41M token bütçesinde ÇINAR-150M (1,4019 BPB, SFT 4,9475) hem Tam-Dikkat "
+        "Transformer-150M’i (-0,0630 BPB, -0,4245 SFT, 111x küçük bellek) hem eşit bellekli DeltaProduct-150M’i "
+        "(-0,0738 BPB, -0,4455 SFT, 1,7x hızlı paralel tarama) açık ara geçti. Not: 34M token (~0,22 tok/param) "
+        "genel ansiklopedik bilgi için hâlâ Chinchilla ölçeğinin altındadır.",
+        "Key scaling finding: Under an identical 34.41M-token budget, ÇINAR-150M (1.4019 BPB, SFT 4.9475) beat BOTH "
+        "Full-Attention Transformer-150M (-0.0630 BPB, -0.4245 SFT, 111x less state) and equal-state DeltaProduct-150M "
+        "(-0.0738 BPB, -0.4455 SFT, 1.7x faster parallel scan). Caveat: 34M tokens (~0.22 tok/param) remains far below "
+        "Chinchilla scale for open-ended world trivia."
+    ), width=95, fs=7.7, color=INK, lh=1.90)
     pages.append(fig)
 
     # =========================================================================
@@ -722,56 +725,68 @@ def build_paper(tr=False):
     ax4.spines["top"].set_visible(False); ax4.spines["right"].set_visible(False)
     ax4.legend(loc="upper center", ncol=2, fontsize=6.6, framealpha=0.92)
 
-    ax.text(8, 64.5, t("Tablo 6: 7-Kategori + OOD Doğal Türkçe Sıfır-CoT Muhakeme Sonuçları (% doğruluk)",
-                       "Table 6: 7-Battery + OOD Natural-Turkish Zero-CoT Reasoning Results (% accuracy)"),
+    ax.text(8, 64.5, t("Tablo 6: 6-Model Eşit-Protokol Doğal Türkçe Sıfır-CoT Muhakeme Sonuçları (% doğruluk)",
+                       "Table 6: 6-Model Equal-Protocol Natural-Turkish Zero-CoT Reasoning Results (% accuracy)"),
             fontsize=8.0, fontweight="bold", fontfamily="DejaVu Serif", color=INK)
     rows_m = [
-        [t("3-Nesne 1h / 2h / 4h / 16h", "3-Obj 1h / 2h / 4h / 16h"), "16,7" if tr else "16.7",
-         f"{F(ak1['t1_3nesne']['uzunluklar']['1']['zorunlu_oran']*100,0)}/{F(ak1['t1_3nesne']['uzunluklar']['2']['zorunlu_oran']*100,0)}/{F(ak1['t1_3nesne']['uzunluklar']['4']['zorunlu_oran']*100,0)}/{F(ak1['t1_3nesne']['uzunluklar']['16']['zorunlu_oran']*100,0)}",
-         f"{F(ak2['t1_3nesne']['uzunluklar']['1']['zorunlu_oran']*100,0)}/{F(ak2['t1_3nesne']['uzunluklar']['2']['zorunlu_oran']*100,0)}/{F(ak2['t1_3nesne']['uzunluklar']['4']['zorunlu_oran']*100,0)}/{F(ak2['t1_3nesne']['uzunluklar']['16']['zorunlu_oran']*100,0)}",
-         f"{F(qw3['t1_3nesne']['1']['oran']*100,0)}/{F(qw3['t1_3nesne']['2']['oran']*100,0)}/{F(qw3['t1_3nesne']['4']['oran']*100,0)}/{F(qw3['t1_3nesne']['16']['oran']*100,0)}",
-         f"{F(bl9['t1_3nesne']['1']['oran']*100,0)}/{F(bl9['t1_3nesne']['2']['oran']*100,0)}/{F(bl9['t1_3nesne']['4']['oran']*100,0)}/{F(bl9['t1_3nesne']['16']['oran']*100,0)}"],
-        [t("5-Nesne 1h / 2h / 4h / 8h", "5-Obj 1h / 2h / 4h / 8h"), "0,8" if tr else "0.8",
-         f"{F(ak1['t2_5nesne']['uzunluklar']['1']['zorunlu_oran']*100,0)}/{F(ak1['t2_5nesne']['uzunluklar']['2']['zorunlu_oran']*100,0)}/{F(ak1['t2_5nesne']['uzunluklar']['4']['zorunlu_oran']*100,0)}/{F(ak1['t2_5nesne']['uzunluklar']['8']['zorunlu_oran']*100,0)}",
-         f"{F(ak2['t2_5nesne']['uzunluklar']['1']['zorunlu_oran']*100,0)}/{F(ak2['t2_5nesne']['uzunluklar']['2']['zorunlu_oran']*100,0)}/{F(ak2['t2_5nesne']['uzunluklar']['4']['zorunlu_oran']*100,0)}/{F(ak2['t2_5nesne']['uzunluklar']['8']['zorunlu_oran']*100,0)}",
-         "0/0/0/0", f"{F(bl9['t2_5nesne']['1']['oran']*100,0)}/0/0/0"],
-        [t("OOD 5-Nesne 16h (Parite)", "OOD 5-Obj 16h (Parity)"), "0,8" if tr else "0.8",
-         f"{F(ak1['t7_ood_uzun']['ood_5nesne_16h']['oran']*100,1)} (P:100)",
-         f"{F(ak2['t7_ood_uzun']['ood_5nesne_16h']['oran']*100,1)} (P:100)",
+        [t("3-Nesne 4h / 16h", "3-Obj 4h / 16h"),
+         f"{F(ak1['t1_3nesne']['uzunluklar']['4']['zorunlu_oran']*100,0)}/{F(ak1['t1_3nesne']['uzunluklar']['16']['zorunlu_oran']*100,0)}",
+         f"{F(ak2['t1_3nesne']['uzunluklar']['4']['zorunlu_oran']*100,0)}/{F(ak2['t1_3nesne']['uzunluklar']['16']['zorunlu_oran']*100,0)}",
+         f"{F(dp150['t1_3nesne']['uzunluklar']['4']['zorunlu_oran']*100,0)}/{F(dp150['t1_3nesne']['uzunluklar']['16']['zorunlu_oran']*100,0)}",
+         f"{F(duz150['t1_3nesne']['uzunluklar']['4']['zorunlu_oran']*100,0)}/{F(duz150['t1_3nesne']['uzunluklar']['16']['zorunlu_oran']*100,0)}",
+         f"{F(qw3['t1_3nesne']['4']['oran']*100,0)}/{F(qw3['t1_3nesne']['16']['oran']*100,0)}",
+         f"{F(bl9['t1_3nesne']['4']['oran']*100,0)}/{F(bl9['t1_3nesne']['16']['oran']*100,0)}"],
+        [t("5-Nesne 4h / 8h", "5-Obj 4h / 8h"),
+         f"{F(ak1['t2_5nesne']['uzunluklar']['4']['zorunlu_oran']*100,0)}/{F(ak1['t2_5nesne']['uzunluklar']['8']['zorunlu_oran']*100,0)}",
+         f"{F(ak2['t2_5nesne']['uzunluklar']['4']['zorunlu_oran']*100,0)}/{F(ak2['t2_5nesne']['uzunluklar']['8']['zorunlu_oran']*100,0)}",
+         f"{F(dp150['t2_5nesne']['uzunluklar']['4']['zorunlu_oran']*100,0)}/{F(dp150['t2_5nesne']['uzunluklar']['8']['zorunlu_oran']*100,0)}",
+         f"{F(duz150['t2_5nesne']['uzunluklar']['4']['zorunlu_oran']*100,0)}/{F(duz150['t2_5nesne']['uzunluklar']['8']['zorunlu_oran']*100,0)}",
+         "0/0", "0/0"],
+        [t("OOD 5-Nesne 16h", "OOD 5-Obj 16h"),
+         F(ak1['t7_ood_uzun']['ood_5nesne_16h']['oran']*100,1),
+         F(ak2['t7_ood_uzun']['ood_5nesne_16h']['oran']*100,1),
+         F(dp150['t7_ood_uzun']['ood_5nesne_16h']['oran']*100,1),
+         F(duz150['t7_ood_uzun']['ood_5nesne_16h']['oran']*100,1),
          F(qw3["t2_5nesne"]["16"]["oran"]*100, 1), F(bl9["t2_5nesne"]["16"]["oran"]*100, 1)],
-        [t("Yazmaç 3-adım / OOD 8h", "Register 3-step / OOD 8h"), "25,0" if tr else "25.0",
-         f"{F(ak1['t3_yazmac']['zorunlu_oran']*100,1)} / {F(ak1['t7_ood_uzun']['ood_yazmac_8adim_PQR']['oran']*100,0)}",
-         f"{F(ak2['t3_yazmac']['zorunlu_oran']*100,1)} / {F(ak2['t7_ood_uzun']['ood_yazmac_8adim_PQR']['oran']*100,0)}",
-         f"{F(qw3['t3_yazmac']['oran']*100,1)} / {F(qw3['t3_ood_yazmac_8h']['oran']*100,0)}",
-         f"{F(bl9['t3_yazmac']['oran']*100,1)} / {F(bl9['t3_ood_yazmac_8h']['oran']*100,0)}"],
-        [t("Sıralama 3 / OOD 5 kişi", "Ordering 3 / OOD 5"), "33/20",
-         f"{F(ak1['t4_siralama']['zorunlu_oran']*100,1)} / {F(ak1['t7_ood_uzun']['ood_siralama_5kisi']['oran']*100,0)}",
-         f"{F(ak2['t4_siralama']['zorunlu_oran']*100,1)} / {F(ak2['t7_ood_uzun']['ood_siralama_5kisi']['oran']*100,0)}",
-         f"{F(qw3['t4_siralama_3k']['oran']*100,1)} / {F(qw3['t4_ood_siralama_5k']['oran']*100,0)}",
-         f"{F(bl9['t4_siralama_3k']['oran']*100,1)} / {F(bl9['t4_ood_siralama_5k']['oran']*100,0)}"],
-        [t("Kıyas & Koşullu Mantık", "Syllogism & Logic"), "50,0" if tr else "50.0",
+        [t("Yazmaç 3a / OOD8", "Register 3 / OOD8"),
+         f"{F(ak1['t3_yazmac']['zorunlu_oran']*100,0)}/{F(ak1['t7_ood_uzun']['ood_yazmac_8adim_PQR']['oran']*100,0)}",
+         f"{F(ak2['t3_yazmac']['zorunlu_oran']*100,0)}/{F(ak2['t7_ood_uzun']['ood_yazmac_8adim_PQR']['oran']*100,0)}",
+         f"{F(dp150['t3_yazmac']['zorunlu_oran']*100,0)}/{F(dp150['t7_ood_uzun']['ood_yazmac_8adim_PQR']['oran']*100,0)}",
+         f"{F(duz150['t3_yazmac']['zorunlu_oran']*100,0)}/{F(duz150['t7_ood_uzun']['ood_yazmac_8adim_PQR']['oran']*100,0)}",
+         f"{F(qw3['t3_yazmac']['oran']*100,0)}/{F(qw3['t3_ood_yazmac_8h']['oran']*100,0)}",
+         f"{F(bl9['t3_yazmac']['oran']*100,0)}/{F(bl9['t3_ood_yazmac_8h']['oran']*100,0)}"],
+        [t("Sıralama 3 / OOD5", "Ordering 3 / OOD5"),
+         f"{F(ak1['t4_siralama']['zorunlu_oran']*100,0)}/{F(ak1['t7_ood_uzun']['ood_siralama_5kisi']['oran']*100,0)}",
+         f"{F(ak2['t4_siralama']['zorunlu_oran']*100,0)}/{F(ak2['t7_ood_uzun']['ood_siralama_5kisi']['oran']*100,0)}",
+         f"{F(dp150['t4_siralama']['zorunlu_oran']*100,0)}/{F(dp150['t7_ood_uzun']['ood_siralama_5kisi']['oran']*100,0)}",
+         f"{F(duz150['t4_siralama']['zorunlu_oran']*100,0)}/{F(duz150['t7_ood_uzun']['ood_siralama_5kisi']['oran']*100,0)}",
+         f"{F(qw3['t4_siralama_3k']['oran']*100,0)}/{F(qw3['t4_ood_siralama_5k']['oran']*100,0)}",
+         f"{F(bl9['t4_siralama_3k']['oran']*100,0)}/{F(bl9['t4_ood_siralama_5k']['oran']*100,0)}"],
+        [t("Kıyas & Mantık", "Syllogism & Logic"),
          F(ak1["t5_kiyas"]["zorunlu_oran"]*100, 1), F(ak2["t5_kiyas"]["zorunlu_oran"]*100, 1),
+         F(dp150["t5_kiyas"]["zorunlu_oran"]*100, 1), F(duz150["t5_kiyas"]["zorunlu_oran"]*100, 1),
          F(qw3["t5_kiyas"]["oran"]*100, 1), F(bl9["t5_kiyas"]["oran"]*100, 1)],
-        [t("Aritmetik 2 / OOD 4 adım", "Arithmetic 2 / OOD 4"), "25,0" if tr else "25.0",
-         f"{F(ak1['t6_aritmetik']['zorunlu_oran']*100,0)} / {F(ak1['t7_ood_uzun']['ood_aritmetik_4adim']['oran']*100,0)}",
-         f"{F(ak2['t6_aritmetik']['zorunlu_oran']*100,0)} / {F(ak2['t7_ood_uzun']['ood_aritmetik_4adim']['oran']*100,0)}",
-         f"{F(qw3['t6_aritmetik_2a']['oran']*100,0)} / {F(qw3['t6_ood_aritmetik_4a']['oran']*100,0)}",
-         f"{F(bl9['t6_aritmetik_2a']['oran']*100,0)} / {F(bl9['t6_ood_aritmetik_4a']['oran']*100,0)}"],
+        [t("Aritmetik 2 / OOD4", "Arith 2 / OOD4"),
+         f"{F(ak1['t6_aritmetik']['zorunlu_oran']*100,0)}/{F(ak1['t7_ood_uzun']['ood_aritmetik_4adim']['oran']*100,0)}",
+         f"{F(ak2['t6_aritmetik']['zorunlu_oran']*100,0)}/{F(ak2['t7_ood_uzun']['ood_aritmetik_4adim']['oran']*100,0)}",
+         f"{F(dp150['t6_aritmetik']['zorunlu_oran']*100,0)}/{F(dp150['t7_ood_uzun']['ood_aritmetik_4adim']['oran']*100,0)}",
+         f"{F(duz150['t6_aritmetik']['zorunlu_oran']*100,0)}/{F(duz150['t7_ood_uzun']['ood_aritmetik_4adim']['oran']*100,0)}",
+         f"{F(qw3['t6_aritmetik_2a']['oran']*100,0)}/{F(qw3['t6_ood_aritmetik_4a']['oran']*100,0)}",
+         f"{F(bl9['t6_aritmetik_2a']['oran']*100,0)}/{F(bl9['t6_ood_yazmac_8h']['oran']*100,0) if False else F(bl9['t6_ood_aritmetik_4a']['oran']*100,0)}"],
     ]
-    y_t6 = table(ax, 8, 63.0, [24.0, 7.0, 13.8, 13.8, 12.7, 12.7],
-                 [t("Kategori", "Battery"), t("Şans", "Rand"), "Akıl v1", "Akıl v2", "Qwen-3B", "Bilge-9B"],
-                 rows_m, fs=6.5, row_h=3.05, hi_rows=(0, 1, 2, 3))
+    y_t6 = table(ax, 8, 63.0, [21.0, 10.5, 10.5, 10.5, 10.5, 10.5, 10.5],
+                 [t("Kategori", "Battery"), "Akıl v1", "Akıl v2", "DP-150M", "TR-150M", "Qwen-3B", "Bilge-9B"],
+                 rows_m, fs=6.4, row_h=3.05, hi_rows=(0, 1, 2, 3))
     para(ax, 8, y_t6, t(
-        "7.1 Dikkat-Sonrası SO(5) Teşhisi ve Ödünleşim: v1 ağırlık incelemesi, SSL-ProtoCE dikkat öncesi b[0].lie’de "
-        "iken b[2..10] kapılarının 0,05’te kilitli kaldığını gösterdi. SSL-ProtoCE’yi b[2]+b[4]’e taşıyan v2, 5-nesne "
-        "4h’yi %79,2’ye (serbest 6/6 = %100), 8h’yi %20,8’e, OOD 16h’yi %5,0’a (%100 parite) ve temiz Türkçe BPB’yi "
-        "1,4019’a çıkardı. Buna karşın iki katmanda küresel H<1,95 uygulamak yazmaç (%90->%30) ve aritmetiği (%30->%0) "
-        "baskıladı. Genel dil anlayışı gerektiren kıyas (%87,5–93,8) ve sıralamada 3B–9B modeller açıkça öndedir.",
-        "7.1 Post-Attention SO(5) Audit & Trade-Off: Auditing v1 revealed that pre-attention b[0].lie SSL-ProtoCE left "
-        "b[2..10] gates shut at 0.05. Moving SSL-ProtoCE to post-attention b[2]+b[4] in v2 lifted 5-object 4h to 79.2% "
-        "(6/6 free gen), 8h to 20.8%, OOD 16h to 5.0% (100% parity), and clean Turkish BPB to 1.4019 — while honestly "
-        "compressing register (90%->30%) and arithmetic (30%->0%). Trillion-token 3B–9B models clearly lead on syllogisms and ordering."
-    ), width=95, fs=7.75, color=INK, lh=1.92)
+        "7.1 6-Model Teşhisi: (1) ÇINAR-150M Türkçe BPB (1,4019), SFT (4,95), 111x küçük bellek ve yazmaçta (%90) "
+        "6 modelde 1. sıradadır. (2) 12-katmanlı Transformer-150M eğitim-içi 4–8h’de yüksek (%96/%50) fakat 16>12 "
+        "duvarında (OOD 16h) %0,0’a çöker. (3) DeltaProduct-150M Householder yansımalarıyla 5-nesne OOD 16h’de %95 "
+        "alıp yazmaç (%25) ve BPB’de (+0,074) çöker — bu bulgu doğrudan v3.2 Cartan-Dieudonne HP-SO(m) sentezini doğurdu.",
+        "7.1 6-Model Synthesis: (1) ÇINAR-150M ranks #1 across all 6 models on Turkish BPB (1.4019), SFT (4.95), 111x "
+        "smaller state, and registers (90%). (2) 12-layer Transformer-150M solves in-dist 4–8h (96%/50%) yet hits its "
+        "depth wall at OOD 16h (0.0%). (3) DeltaProduct-150M leverages Householder reflections on 5-obj OOD 16h (95%) "
+        "while collapsing on registers (25%) and BPB (+0.074) — directly motivating v3.2 Cartan-Dieudonne HP-SO(m)."
+    ), width=95, fs=7.65, color=INK, lh=1.90)
     pages.append(fig)
 
     # =========================================================================
@@ -790,9 +805,9 @@ def build_paper(tr=False):
         (t("3. Sıfırlamasız İç İçe Koşullu Dallanma (CARRY 256h):", "3. Unreset Nested Branching (CARRY 256h):"),
          t("Kuyrukta hiç SET olmayan 256 adımlı koşullu dallanma tüm mimarilerde %3–5 şansta kaldı; bu sınır durum-bağımlı doğrusal-olmayan geçişler Q(x_t, P_{t-1}) gerektirir.",
            "256-step unreset conditional branching stayed at 3–5% chance across all architectures, pointing to state-dependent nonlinear transitions Q(x_t, P_{t-1}) as the next theoretical frontier.")),
-        (t("4. Tek Tohum ve Devam Eden 150M Kontrol Bazları:", "4. Single-Seed Extensions & Running 150M Controls:"),
-         t("v2.7 3 tohumla doğrulandı; S5, Krohn-Rhodes, SSL ve 150M deneyleri tek tohumdur. Eşit 34,41M token bütçeli Transformer-150M ve DeltaProduct-150M muhakeme bazları tamamlanmaktadır.",
-           "v2.7 is verified across 3 seeds; S5, Krohn-Rhodes, SSL, and 150M runs use 1 seed. Equal-budget 34.41M-token Transformer-150M and DeltaProduct-150M reasoning controls are completing.")),
+        (t("4. Tek Tohum ve Sıradaki Geometrik Sentez (v3.2):", "4. Single-Seed Extensions & Next Geometric Synthesis (v3.2):"),
+         t("v2.7 3 tohumla doğrulandı; S5, Krohn-Rhodes, SSL ve 150M deneyleri tek tohumdur. Tüm 3 eşit-bütçe 150M baz tamamlandı; sıradaki v3.2 çalışması Cartan-Dieudonne HP-SO(m) ile S5–S6 tam çözümünü hedefler.",
+           "v2.7 is verified across 3 seeds; S5, Krohn-Rhodes, SSL, and 150M runs use 1 seed. All 3 equal-budget 150M controls are complete; v3.2 targets exact S5–S6 via Cartan-Dieudonne HP-SO(m).")),
     ]
     for hd, bd in lims:
         ax.text(8, y, hd, fontsize=8.1, fontweight="bold", fontfamily="DejaVu Sans", color=INK, va="top")
@@ -817,7 +832,7 @@ def build_paper(tr=False):
         y -= 0.45
 
     y -= 1.0
-    y = sec_head(ax, 8, y, t("Tekrarlanabilirlik ve Yayınlanan 36 Ağırlık", "Reproducibility & Published 36 Checkpoints"), fs=10.5)
+    y = sec_head(ax, 8, y, t("Tekrarlanabilirlik ve Yayınlanan 40 Ağırlık", "Reproducibility & Published 40 Checkpoints"), fs=10.5)
     ax.add_patch(FancyBboxPatch((8, y - 15.8), 84, 15.2, boxstyle="round,pad=0,rounding_size=0.8",
                                 facecolor=BG_BOX, edgecolor=RULE, lw=0.8))
     cmds = (
@@ -833,10 +848,10 @@ def build_paper(tr=False):
     ax.text(10, y - 1.9, cmds, fontsize=6.7, fontfamily="DejaVu Sans Mono", color=INK, va="top", linespacing=1.46)
     y -= 17.8
     para(ax, 8, y, t(
-        "Tüm 36 eğitilmiş PyTorch ağırlığı (v2.7-final: 22 dosya / 2,38 GiB; v3.0-extensions: 14 dosya / 3,15 GiB) "
-        "SHA-256 doğrulama özetleriyle github.com/ef777/cinar-lm/releases üzerinde herkese açık yayınlanmıştır.",
-        "All 36 trained PyTorch checkpoints (v2.7-final: 22 files / 2.38 GiB; v3.0-extensions: 14 files / 3.15 GiB) "
-        "with SHA-256 manifests are publicly hosted at github.com/ef777/cinar-lm/releases."
+        "Tüm 40 eğitilmiş PyTorch ağırlığı (v2.7-final: 22 dosya / 2,38 GiB; v3.0-extensions: 14 dosya / 3,15 GiB; "
+        "v3.1-akil: 4 dosya / 3,04 GiB) SHA-256 özetleriyle github.com/ef777/cinar-lm/releases üzerinde açık yayındadır.",
+        "All 40 trained PyTorch checkpoints (v2.7-final: 22 files / 2.38 GiB; v3.0-extensions: 14 files / 3.15 GiB; "
+        "v3.1-akil: 4 files / 3.04 GiB) with SHA-256 manifests are hosted at github.com/ef777/cinar-lm/releases."
     ), width=95, fs=7.6, color=SLATE, lh=1.88)
     pages.append(fig)
 

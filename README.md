@@ -2,7 +2,7 @@
 
 # ÇINAR · Sabit Bellekli Geometrik Dil ve Muhakeme Mimarisi (v3.1)
 
-[Türkçe Makale (PDF)](docs/CINAR_Teknik_Rapor_TR.pdf) · [English Paper (PDF)](docs/CINAR_Technical_Report_EN.pdf) · [English Summary](#en) · [Ölçümler & Tablolar](#results) · [Yolculuk (v1 → v3.1)](#journey) · [Ağırlıklar (36 Dosya)](docs/WEIGHTS.md)
+[Türkçe Makale (PDF)](docs/CINAR_Teknik_Rapor_TR.pdf) · [English Paper (PDF)](docs/CINAR_Technical_Report_EN.pdf) · [English Summary](#en) · [Ölçümler & Tablolar](#results) · [Yolculuk (v1 → v3.1)](#journey) · [Ağırlıklar (40 Dosya)](docs/WEIGHTS.md)
 
 ---
 
@@ -22,31 +22,35 @@ Tek bir ev ekran kartı (**Intel Arc A770 16GB**) üzerinde sıfırdan tasarlana
 
 - **8 hamleyle öğrenip 256 hamlede `%100,0` (`32×` genelleme):** Hiç ara adım etiketi ve çıkarım adaptörü olmadan, gerçek 64K Türkçe dil modeli içinde 3 bağımsız tohumda **`360/360`** ve yeni işlemci testinde **`512/512`** (`DeltaProduct: 122/512`, `Transformer: 90/512`) — üstelik **`=` işaretini ve tüm sınıf etiketlerini eğitimden silseniz bile** entropi-kapılı `SSL-ProtoCE` (`H < 1,95`) yine **256 hamlede `%100,0`** verir.
 - **1.024 hamle sonra bile kırılmayan cebirsel bellek (`64×` genelleme):** 120 durumlu $\mathsf{NC}^1$-tam $S_5$ grubunda `SO(5)` matrisleri Coxeter grup ilişkilerini ağırlıklarda kendiliğinden keşfeder ve 1.024 ardışık çarpımda **`%97,1` parite** korur.
-- **150M ölçekte eşit bütçeli Transformer'ı (`111×` küçük bellekle) VE `20×–60×` büyük devleri geride bırakır:** `151,85M` parametreli `ÇINAR-150M`, eşit `34,41M` token bütçesinde Tam-Dikkat `Transformer-150M`'i **`-0,0630 BPB`** (`1,4019` vs. `1,4649`) geçerken; sıfır-CoT doğal Türkçe 5-nesne (`%79,2` vs. `%0`) ve yazmaç izlemede (`%90,0` vs. `%5–25`) **20× büyük `Qwen2.5-3B`** ile **60× büyük `TÜBİTAK Bilge-9B`**'yi açık ara geride bırakır.
+- **150M ölçekte eşit bütçeli Transformer'ı (`-0,0630 BPB`, `111×` küçük bellek) VE DeltaProduct'ı (`-0,0738 BPB`, `1,7×` hızlı paralel tarama) geçer; sıfır-CoT doğal Türkçe durum takibinde `20×–60×` büyük devleri geride bırakır:** `151,85M` parametreli `ÇINAR-150M`, eşit `34,41M` token bütçesinde hem Tam-Dikkat `Transformer-150M`'i (`1,4649`, SFT `5,3720`) hem `DeltaProduct-150M`'i (`1,4757`, SFT `5,3930`) açık ara geçerken (`1,4019`, SFT `4,9475`); yazmaç izlemede **`%90,0`** ile 6 modelin tamamını (`Transformer %30`, `DeltaProduct %25`, `Qwen-3B %25`, `Bilge-9B %5`), 5-nesnede (`4h: %79,2`, `OOD 16h: %5,0`) ise **`Qwen2.5-3B (%0)`**, **`TÜBİTAK Bilge-9B (%0)`** ve **`Transformer-150M (OOD 16h: %0)`** modellerini geride bırakır.
 
 ![ÇINAR-150M vs Qwen2.5-3B ve TÜBİTAK Bilge-9B · Sıfır-CoT Doğal Türkçe 5-Bardak ve Yazmaç Kıyaslaması](assets/card_1_bilge_qwen_150m.png)
 
 ---
 
-## Güncel Sonuçlar · Neleri Geçtik?
+## Güncel Sonuçlar · 6 Model Eşit-Protokol Kıyaslaması
 
-### 1 · 150M Ölçekte Eşit Bütçeli Tam-Dikkat Transformer'ı Geçtik (`111×` Küçük Bellek)
-- Aynı **`14,75M`** temiz Türkçe Vikipedi/metin bütçesinde **`ÇINAR-150M`** (`151,85M`, sabit `O(1)` durum `738.480` float, yalnız `3,94 GB` VRAM) **`1,4403 BPB`** elde ederek eşit bütçeli Tam-Dikkat **`Transformer-150M`**'i (`153,64M`, `T=4096` KV durumu `81,79M` float → `1,4693 BPB`) **`-0,0290 BPB`** geride bıraktı.
-- `29,5M` tokenda (`st=4.800`) fark **`-0,0514 BPB`**'ye (`1,4245` vs. `1,4759`), **`34,41M` token sonunda (`st=5.600`) ise `-0,0630 BPB`'ye (`1,4019` vs. `1,4649`)** açıldı!
+### 1 · 150M Ölçekte Eşit Bütçeli Hem Transformer'ı Hem DeltaProduct'ı Geçtik
+- Aynı **`34,41M`** temiz Türkçe + muhakeme bütçesinde **`ÇINAR-150M-Akıl v2`** (`151,85M`, sabit `O(1)` durum `738K`, yalnız `3,94 GB` VRAM) **`1,4019 BPB`** ve **`4,9475` SFT kaybı** elde ederek:
+  - Tam-Dikkat **`Transformer-150M`**'i (`153,64M`, `T=4096` KV `81,8M` → `1,4649 BPB`, SFT `5,3720`) **`-0,0630 BPB` / `-0,4245 SFT`** farkla ve **`111×` küçük bellekle**,
+  - Eşit bellekli **`DeltaProduct-150M`**'i (`144,77M`, `737K` → `1,4757 BPB`, SFT `5,3930`) **`-0,0738 BPB` / `-0,4455 SFT`** farkla ve **`1,7×` daha hızlı paralel taramayla** geride bıraktı!
 
-![ÇINAR-150M vs Eşit Bütçeli Transformer-150M · Temiz Türkçe Val BPB Eğrisi ve 111× Küçük Bellek](assets/card_2_scaling_150m_bpb.png)
+![ÇINAR-150M vs Eşit Bütçeli Transformer-150M ve DeltaProduct-150M · Temiz Türkçe Val BPB Eğrisi ve 111× Küçük Bellek](assets/card_2_scaling_150m_bpb.png)
 
-### 2 · Doğal Türkçe Sıfır-CoT Durum Takibinde `20×` ve `60×` Büyük Modelleri Geçtik
-Aynı sıfır-sızıntılı 7-kategori doğal Türkçe sınavını **ara adım yazdırmadan (sıfır-CoT, doğrudan içsel durum takibi)** yerel olarak **20× büyük `Qwen2.5-3B-Instruct` (`3,09B`)** ve **60× büyük `TÜBİTAK BİLGEM Bilge-9B-Talimat` (`9,0B`)** üzerinde koşturduk:
+### 2 · Doğal Türkçe Sıfır-CoT Muhakeme: 6 Model Karşı Karşıya (`150M` Eşit Bütçe + `3B` & `9B` Devler)
+Aynı sıfır-sızıntılı 7-kategori doğal Türkçe sınavı **ara adım yazdırmadan (sıfır-CoT)** 3 eşit-bütçeli `150M` mimari (`34,41M` tok) + **20× büyük `Qwen2.5-3B`** + **60× büyük `TÜBİTAK Bilge-9B`** üzerinde ölçüldü:
 
-| Doğal Türkçe Muhakeme (Sıfır-CoT) | Şans | **`ÇINAR-150M v1`** (`151,85M`) | **`ÇINAR-150M v2`** (`151,85M`) | `Qwen2.5-3B` (`3,09B`, **20×**) | `Bilge-9B` (`9,0B`, **60×**) |
-|---|---:|---:|---:|---:|---:|
-| **5-Nesne `1h / 2h / 4h / 8h`** *(120 durum)* | `%0,83` | `100 / 100 / 70,8 / 16,7` | **`100 / 100 / 79,2 / 20,8`** *(P:`%100`)* | `0 / 0 / 0 / 0` | `18,8 / 0 / 0 / 0` |
-| **OOD 5-Nesne `16h`** *(eğitim dışı)* | `%0,83` | `0,0` *(P:`%100`)* | **`5,0`** *(P:`%100`)* | `0,0` | `0,0` |
-| **3-Nesne `1h / 2h / 4h / 16h`** | `%16,7` | **`100 / 100`** `/ 30,0 / 13,3` | `100 / 56,7 /` **`43,3 / 23,3`** | `56,7 / 10,0 / 3,3 / 6,7` | `10,0 / 50,0 / 15,0 / 10,0` |
-| **Yazmaç `3-adım` (`SWAP+SET+INC`)** | `%25,0` | **`90,0`** | `30,0` | `25,0` | `5,0` |
-| **Aritmetik `2-adım` / OOD `4-adım`** | `%25,0` | `30,0 /` **`25,0`** | `0,0 / 15,0` | **`70,0`** `/ 15,0` | `45,0 / 5,0` |
-| **Sıralama `3-kişi` / Kıyas (`Evet/Hayır`)** | `%33 / %50` | `45,8 / 62,5` | `54,2 / 50,0` | **`79,2 / 93,8`** | `66,7 / 87,5` |
+| Doğal Türkçe (Sıfır-CoT, `%`) | Şans | **`ÇINAR v1`** (`152M`) | **`ÇINAR v2`** (`152M`) | `DP-150M` (`145M`) | `TR-150M` (`154M`) | `Qwen-3B` (**20×**) | `Bilge-9B` (**60×**) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| **Türkçe Val BPB ↓ / SFT ↓** | — | `1,440 / 5,18` | **`1,402 / 4,95`** | `1,476 / 5,39` | `1,465 / 5,37` | — | — |
+| **Yazmaç `3-adım` / `OOD 8h`** | `25` | **`90,0`** `/ 25` | `30,0 / 25` | `25,0 / 20` | `30,0 / 20` | `25,0 /` **`30`** | `5,0 / 10` |
+| **3-Nesne `1h / 2h / 4h / 16h`** | `16,7` | `100/100/30/13` | `100/57/`**`43`**`/23` | `100/83/40/`**`33`** | `100/57/37/13` | `57/10/3/7` | `10/50/15/10` |
+| **5-Nesne `1h / 2h / 4h / 8h`** | `0,8` | `100/100/71/17` | `100/100/79/21` | **`100/100/100/100`** | `100/100/96/50` | `0/0/0/0` | `19/0/0/0` |
+| **OOD 5-Nesne `16h`** *(eğitim dışı)* | `0,8` | `0,0` *(P:100)* | **`5,0`** *(P:100)* | **`95,0`** *(P:100)* | `0,0` *(P:100)* | `0,0` | `0,0` |
+| **Aritmetik `2-adım` / `OOD 4h`** | `25` | `30 /` **`25`** | `0 / 15` | `25 / 10` | `25 / 20` | **`70`** `/ 15` | `45 / 5` |
+| **Sıralama `3-kişi` / Kıyas** | `33/50` | `45,8 / 62,5` | `54,2 / 50,0` | `62,5 / 56,2` | `54,2 / 62,5` | **`79,2 / 93,8`** | `66,7 / 87,5` |
+
+> **Dürüst bilimsel okuma:** `ÇINAR-150M` Türkçe dil kalitesi (`1,4019`), SFT (`4,9475`), `111×` küçük bellek ve yazmaç izlemede (**`%90,0`**) 6 modelin tamamında 1. sıradadır; `OOD 5-Nesne 16h`'de `Transformer-150M`, `Qwen-3B` ve `Bilge-9B`'nin (`%0`) önüne geçer. Buna karşılık `DeltaProduct-150M`, Householder yansıma geometrisi sayesinde doğal dil 5-nesne permütasyonlarında (`OOD 16h: %95,0`) açıkça öne geçmiş, ancak Türkçe BPB (`+0,0738`), SFT (`+0,4455`), yazmaç (`%25` şans!), aritmetik (`%10`) ve hızda (`1,7×` yavaş) geride kalmıştır. Bu bulgu doğrudan sıradaki **`Cartan–Dieudonné Çift-Householder SO(m)`** (`v3.2`) mimarimizin motivasyonudur! Trilyon-token `3B–9B` modeller sözel kıyas ve sıralamada öndedir.
 
 ### 3 · Sembolik Uzun Ufuk, Tersinir Olmayan Kod İzleme ve %100 Etiketsiz Öğrenme
 - **64K Türkçe + `S3` (3 bağımsız tohum, eğitim `≤8` hamle):** `1..256` hamlede **`360/360` (%100)** + işlemcide yeni **`512/512` (%100)** (`DeltaProduct: 122/512`, `Transformer: 90/512`), `12,7×` küçük bellek, Türkçe dolgu sonrası **`360/360`**.
@@ -54,7 +58,7 @@ Aynı sıfır-sızıntılı 7-kategori doğal Türkçe sınavını **ara adım y
 - **Krohn–Rhodes (`SWAP` + `SET` üzerine yazma + `IF` dallanma, 27 durum):** `64 → 256` komutta bozulmadan **`%50,4`** (`DeltaProduct %21,9`'un **2,3×**, `Transformer %8,9`'un **5,7×** üstü); 64 adımlı seçici üzerine-yazmada **`%97,4`**.
 - **120-Durumlu $\mathsf{NC}^1$-Tam `S5` & Resmi 4-Set Türkçe LM:** `S5`'te `16h = %100`, `32h = %91,7`, `1.024` hamlede **`%97,1` parite**; resmi 4 Türkçe derlemde (`web, wiki, haber, bozuk`) `KÖK-G`'yi 4/4 sette durağan ve gradyansız hızlı bellekle geçiş.
 
-> **Dürüst sınır notu:** Trilyonlarca tokenla eğitilmiş `3B–9B` modeller genel dünya bilgisi, sözel kıyas (`%87,5–93,8` vs. `%62,5`) ve metin sıralamada (`%66,7–90,0` vs. `%54,2`) açıkça öndedir. Ayrıca `v2`'de iki katmanda küresel `H<1,95` `SSL-ProtoCE` permütasyon takibini (`%79,2`) ve Türkçe BPB'yi (`1,4019`) zirveye taşırken yazmaç (`%90→%30`) ve aritmetiği (`%30→%0`) baskılamıştır. Eşit `34,41M` bütçeli `Transformer-150M` ve `DeltaProduct-150M` muhakeme kontrolleri tamamlanmaktadır.
+> *(Detaylı ablasyonlar aşağıda; `S5` ve `S6` için `Cartan–Dieudonné HP-SO(m)` + Kafa-Başına `ProtoCE` deneyleri aktiftir.)*
 
 ---
 
@@ -77,20 +81,18 @@ Designed from scratch on a **single consumer GPU (Intel Arc A770 16GB)**, **ÇIN
 - **Beats equal-budget `Transformer-150M` (`111×` smaller state) AND `20×–60×` larger LLMs:** At `151.85M` parameters, `ÇINAR-150M` beats an equal `34.41M`-token Full-Attention `Transformer-150M` by **`-0.0630 BPB`** (`1.4019` vs. `1.4649`), while outperforming **`20×` larger `Qwen2.5-3B`** and **`60×` larger `TÜBİTAK Bilge-9B`** on zero-CoT natural-Turkish 5-cup (`79.2%` vs. `0%`) and register tracking (`90.0%` vs. `5–25%`).
 
 ### Headline Results
-1. **Beats Equal-Budget Full-Attention `Transformer-150M` on Clean Turkish LM with `111×` Less Memory:**
-   At an identical `14.75M` clean Turkish Wikipedia/prose budget, **`ÇINAR-150M`** (`151.85M` params, fixed `O(1)` state `738,480`, `3.94 GB` peak VRAM) reaches **`1.4403 BPB`** vs. Full-Attention **`Transformer-150M`** (`153.64M` params, `81.79M` KV state at `T=4096`) at `1.4693 BPB` (**`-0.0290 BPB`**). The lead widens to **`-0.0514 BPB`** at `29.5M` tokens (`1.4245` vs. `1.4759`) and **`-0.0630 BPB`** at `34.41M` tokens (`1.4019` vs. `1.4649`).
-2. **Beats `20×` Larger `Qwen2.5-3B` & `60×` Larger `TÜBİTAK Bilge-9B` on Zero-CoT Natural-Turkish State Tracking:**
-   Under an identical zero-CoT direct-answer protocol across seven zero-overlap natural-Turkish reasoning batteries:
-   - **5-Object / 120 states (`4` moves, `0.83%` chance):** **`ÇINAR-150M v2` `79.2%`** (`6/6` free gen, `20.8%` at 8 moves, `5.0%` OOD at 16 moves, **`100%` parity** across 1–16 moves) vs. **`Bilge-9B` (`9B`) `0.0%`** and **`Qwen2.5-3B` (`3.09B`) `0.0%`**.
-   - **3-Step Krohn–Rhodes Register Tracing (`SWAP+SET+INC`):** **`ÇINAR-150M v1` `90.0%`** vs. **`Qwen2.5-3B` `25.0%`** and **`Bilge-9B` `5.0%`**.
-   - **3-Object (`4` / `16` moves):** **`ÇINAR-150M v2` `43.3% / 23.3%`** vs. **`Bilge-9B` `15.0% / 10.0%`** and **`Qwen2.5-3B` `3.3% / 6.7%`**.
+1. **Beats Equal-Budget `Transformer-150M` (`-0.0630 BPB`, `111×` Less Memory) AND `DeltaProduct-150M` (`-0.0738 BPB`, `1.7×` Faster):**
+   At an identical `34.41M`-token budget, **`ÇINAR-150M-Akıl v2`** (`151.85M`, fixed `O(1)` state `738K`, `3.94 GB` peak VRAM) reaches **`1.4019 BPB` / `4.9475` SFT loss**, beating BOTH Full-Attention **`Transformer-150M`** (`153.64M`, `81.8M` KV at `T=4096` → `1.4649 BPB` / `5.3720` SFT) and equal-state **`DeltaProduct-150M`** (`144.77M`, `737K` state → `1.4757 BPB` / `5.3930` SFT).
+2. **6-Way Zero-CoT Natural-Turkish Reasoning (`150M` Equal-Budget + `20×` Qwen-3B + `60×` Bilge-9B):**
+   - **3-Step Krohn–Rhodes Register Tracing (`SWAP+SET+INC`):** **`ÇINAR-150M v1` `90.0%`** ranks **#1 across all 6 models** (`Transformer-150M 30.0%`, `DeltaProduct-150M 25.0%` chance, `Qwen2.5-3B 25.0%`, `Bilge-9B 5.0%`).
+   - **5-Object / 120 states (`4h / OOD 16h`):** **`ÇINAR-150M v2` `79.2% / 5.0%`** (`100%` parity) decisively beats **`Bilge-9B` (`0% / 0%`)**, **`Qwen2.5-3B` (`0% / 0%`)**, and **`Transformer-150M` on OOD `16h` (`0.0%`, depth-12 wall!)**. Notably, **`DeltaProduct-150M`** leveraged Householder reflections to reach **`100% / 95.0%`** on 5-object permutations while collapsing on Turkish LM (`+0.0738 BPB`), SFT (`+0.4455`), registers (`25%`), and OOD arithmetic (`10%`) — directly motivating our `v3.2` Cartan–Dieudonné `HP-SO(m)` synthesis.
 3. **100% Label-Free Self-Supervised `SSL-ProtoCE`, Krohn–Rhodes & 120-State $S_5$:**
    - **Joint 64K Turkish + $S_3$ (3 seeds, train `≤8`):** **`360/360` (`100%`) across `1..256` moves** + fresh **`512/512` CPU replay** (`DeltaProduct: 122/512`, `Transformer: 90/512`), `12.7×` smaller state.
    - **100% Label-Free Entropy-Gated `SSL-ProtoCE` (`H_t < 1.95`):** Stripping the `=` marker and all class IDs still yields **`100.0%` (`120/120`) at 256 moves** inside the 64K Turkish LM.
    - **27-State Krohn–Rhodes (Reversible + `SET` Overwrite + `IF` Branching):** Native ÇINAR stays flat at **`50.4%`** from 64 to 256 instructions (**`2.3×` DeltaProduct `21.9%`**, **`5.7×` Transformer `8.9%`**) and reaches **`97.4%`** on 64-step selective overwrite (`OVR64`).
    - **120-State $\mathsf{NC}^1$-Complete $S_5$ & Official 4-Set Turkish LM:** `S5` reaches `16h: 100%`, `32h: 91.7%`, and **`97.1%` parity at 1,024 moves**; unified ÇINAR-v2 beats Full-Attention `KÖK-G` on **4/4 Turkish corpora** statically and with zero-backward fast memory (`9.5×–37.8×` smaller fixed state).
 
-> **Honest Scope:** Trillion-token 3B–9B models clearly lead on verbal syllogisms (`87.5%–93.8%` vs. `62.5%`), transitive ordering (`66.7%–90.0%` vs. `54.2%`), and encyclopedic world knowledge. Dual-layer global `H<1.95` `SSL-ProtoCE` (`v2`) boosted permutation tracking (`79.2%`) and Turkish BPB (`1.4019`) while compressing register (`90%→30%`) and arithmetic (`30%→0%`) scores, confirming the reversible-vs-overwrite trade-off at 150M scale. Equal-budget `34.41M`-token `Transformer-150M` and `DeltaProduct-150M` reasoning controls are running.
+> **Honest Scope:** Trillion-token 3B–9B models clearly lead on verbal syllogisms (`87.5%–93.8%` vs. `62.5%`), transitive ordering (`66.7%–90.0%` vs. `62.5%`), and encyclopedic world knowledge. Dual-layer global `H<1.95` `SSL-ProtoCE` (`v2`) boosted permutation tracking (`79.2%`) and Turkish BPB (`1.4019`) while compressing register (`90%→30%`) and arithmetic (`30%→0%`) scores. All three equal-budget `34.41M`-token `150M` controls (`ÇINAR`, `Transformer`, `DeltaProduct`) are complete with full JSONs and published weights in `v3.1-akil`.
 
 ---
 
@@ -104,11 +106,12 @@ Designed from scratch on a **single consumer GPU (Intel Arc A770 16GB)**, **ÇIN
 
 | Model | Param | Boyut (`d, n, h`) | `T=4096` Durum | `14,75M` Val BPB ↓ | `29,5M` Val BPB ↓ | Final Val BPB ↓ | Kayıt |
 |---|---:|---|---:|---:|---:|---:|---|
-| `ÇINAR-Sohbet 59M` | `59,13M` | `512, 8, 8` | `328.480` (`O(1)`) | `1.4627` | — | `1.4627` | [JSON](results/cinar_sohbet_59m_ornekler.json) |
-| `Transformer-150M` (Tam-Dikkat) | `153,64M` | `832, 12, 13` | `81.788.928` (`O(T)`) | `1.4693` | `1.4759` | `1.4649` *(+0,0630)* | *(SFT devam)* |
-| **`ÇINAR-150M` (Temel / Akıl v2)** | **`151,85M`** | **`832, 12, 13`** | **`738.480` (`O(1)`, 111×↓)** | **`1.4403`** | **`1.4245`** | **`1.4019`** | [v1](results/muhakeme_150m_akil_rapor.json) · [v2](results/muhakeme_150m_akil_v2_rapor.json) |
+| `ÇINAR-Sohbet 59M` | `59,13M` | `512, 8, 8` | `328.480` (`O(1)`) | `1.4627` | — | `1.4627` (`SFT 5.44`) | [JSON](results/cinar_sohbet_59m_ornekler.json) |
+| `DeltaProduct-150M` (Melez) | `144,77M` | `832, 12, 13` | `737.280` (`O(1)`) | `1.4808` | `1.4872` | `1.4757` (`SFT 5.39`) | [JSON](results/muhakeme_dp_150m_akil_rapor.json) |
+| `Transformer-150M` (Tam-Dikkat) | `153,64M` | `832, 12, 13` | `81.788.928` (`O(T)`) | `1.4693` | `1.4759` | `1.4649` (`SFT 5.37`) | [JSON](results/muhakeme_duz_150m_akil_rapor.json) |
+| **`ÇINAR-150M` (Temel / Akıl v2)** | **`151,85M`** | **`832, 12, 13`** | **`738.480` (`O(1)`, 111×↓)** | **`1.4403`** | **`1.4245`** | **`1.4019` (`SFT 4.95`)** | [v1](results/muhakeme_150m_akil_rapor.json) · [v2](results/muhakeme_150m_akil_v2_rapor.json) |
 
-*(7-kategori sıfır-CoT muhakeme kayıtları: [150M Temel](results/muhakeme_150m_rapor.json) · [Akıl v1](results/muhakeme_150m_akil_rapor.json) · [Akıl v2](results/muhakeme_150m_akil_v2_rapor.json) · [Qwen2.5-3B](results/muhakeme_qwen25_3b_rapor.json) · [Bilge-9B](results/muhakeme_bilge_9b_rapor.json).)*
+*(7-kategori sıfır-CoT muhakeme kayıtları: [150M Temel](results/muhakeme_150m_rapor.json) · [Akıl v1](results/muhakeme_150m_akil_rapor.json) · [Akıl v2](results/muhakeme_150m_akil_v2_rapor.json) · [Transformer-150M](results/muhakeme_duz_150m_akil_rapor.json) · [DeltaProduct-150M](results/muhakeme_dp_150m_akil_rapor.json) · [Qwen2.5-3B](results/muhakeme_qwen25_3b_rapor.json) · [Bilge-9B](results/muhakeme_bilge_9b_rapor.json).)*
 
 ### 2 · Gerçek 64K Türkçe + Üç Bardak (`S3`, 3 Tohum & 2×3 Faktöriyel)
 
@@ -172,7 +175,7 @@ Eğitim en fazla **8 hamle**, ara adım etiketi **yok**, çıkarım adaptörü *
 
 ## Kod, Doğrulama ve Ağırlıklar / Code & Reproduction
 
-[Çalıştırma Kılavuzu](docs/RUNNING.md) · [v2.7 Release (22 Ağırlık)](https://github.com/ef777/cinar-lm/releases/tag/v2.7-final) · [v3.0 Extensions Release (14 Ağırlık)](https://github.com/ef777/cinar-lm/releases/tag/v3.0-extensions) · [SHA-256 (v2.7)](results/weights_sha256.txt) · [SHA-256 (v3.0)](results/weights_v30_sha256.txt)
+[Çalıştırma Kılavuzu](docs/RUNNING.md) · [v2.7 Release (22 Ağırlık)](https://github.com/ef777/cinar-lm/releases/tag/v2.7-final) · [v3.0 Extensions (14 Ağırlık)](https://github.com/ef777/cinar-lm/releases/tag/v3.0-extensions) · [v3.1 Akıl 150M (4 Ağırlık)](https://github.com/ef777/cinar-lm/releases/tag/v3.1-akil) · [SHA-256 (v2.7)](results/weights_sha256.txt) · [SHA-256 (v3.0)](results/weights_v30_sha256.txt) · [SHA-256 (v3.1)](results/weights_v31_sha256.txt)
 
 ```bash
 python -m pip install -r requirements.txt

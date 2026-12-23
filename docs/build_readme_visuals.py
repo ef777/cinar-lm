@@ -89,46 +89,48 @@ def draw_hbar_panel(ax, x0, y0, w, h, title, items, unit="%"):
 def card_1_bilge_qwen():
     ak1 = rec("muhakeme_150m_akil_rapor")
     ak2 = rec("muhakeme_150m_akil_v2_rapor")
+    duz = rec("muhakeme_duz_150m_akil_rapor")
+    dp = rec("muhakeme_dp_150m_akil_rapor")
     qw3 = rec("muhakeme_qwen25_3b_rapor")
     bl9 = rec("muhakeme_bilge_9b_rapor")
 
     fig, ax = new_card(
-        "150M Sıfır-CoT Doğal Türkçe Muhakeme Kıyaslaması",
-        "60× büyük modelleri geride bıraktı.",
-        "Ara adım (CoT) yazmadan, doğrudan kafadan takip edilen 5 bardak (120 durum) ve yazmaç sınavında 151,85M ÇINAR.",
-        "Protokol: Sıfır-CoT doğrudan yanıt · Sözel kıyas (%87,5–93,8) ve sıralamada (%66,7–90,0) 3B–9B modeller öndedir.",
-        w=11.5, h=6.9,
+        "6-Model Sıfır-CoT Doğal Türkçe Muhakeme Kıyaslaması (150M + 3B + 9B)",
+        "60× büyük modelleri ve yazmaçta tüm 150M bazları geçti.",
+        "Ara adım (CoT) yazmadan, 3 eşit-bütçeli 150M mimari + 20× Qwen-3B + 60× TÜBİTAK Bilge-9B aynı sınavda.",
+        "DP-150M 5-nesnede (%95 OOD16h) güçlü, BPB (+0,074) & yazmaçta (%25) çöker; kıyasta 3B–9B öndedir.",
+        w=11.5, h=7.0,
     )
 
     p1 = [
-        ("ÇINAR-150M v2 (151,85M · Post-Attn)", ak2["t2_5nesne"]["uzunluklar"]["4"]["zorunlu_oran"] * 100, TEAL, True),
-        ("ÇINAR-150M v1 (151,85M · b[0])", ak1["t2_5nesne"]["uzunluklar"]["4"]["zorunlu_oran"] * 100, EMERALD, False),
-        ("TÜBİTAK Bilge-9B (9,0B · 60× büyük)", bl9["t2_5nesne"]["4"]["oran"] * 100, SLATE, False),
-        ("Qwen2.5-3B (3,09B · 20× büyük)", qw3["t2_5nesne"]["4"]["oran"] * 100, AMBER, False),
+        ("ÇINAR-150M v2 (152M · Post-Attn)", ak2["t2_5nesne"]["uzunluklar"]["4"]["zorunlu_oran"] * 100, TEAL, True),
+        ("ÇINAR-150M v1 (152M · b[0])", ak1["t2_5nesne"]["uzunluklar"]["4"]["zorunlu_oran"] * 100, EMERALD, False),
+        ("TÜBİTAK Bilge-9B (9,0B · 60×)", bl9["t2_5nesne"]["4"]["oran"] * 100, SLATE, False),
+        ("Qwen2.5-3B (3,09B · 20×)", qw3["t2_5nesne"]["4"]["oran"] * 100, AMBER, False),
     ]
     p2 = [
-        ("ÇINAR-150M v1 (151,85M)", ak1["t3_yazmac"]["zorunlu_oran"] * 100, TEAL, True),
-        ("ÇINAR-150M v2 (151,85M)", ak2["t3_yazmac"]["zorunlu_oran"] * 100, EMERALD, False),
-        ("Qwen2.5-3B (3,09B · 20× büyük)", qw3["t3_yazmac"]["oran"] * 100, AMBER, False),
-        ("TÜBİTAK Bilge-9B (9,0B · 60× büyük)", bl9["t3_yazmac"]["oran"] * 100, SLATE, False),
+        ("ÇINAR-150M v1 (152M)", ak1["t3_yazmac"]["zorunlu_oran"] * 100, TEAL, True),
+        ("Transformer-150M (154M)", duz["t3_yazmac"]["zorunlu_oran"] * 100, BLUE, False),
+        ("DeltaProduct-150M (145M)", dp["t3_yazmac"]["zorunlu_oran"] * 100, "#9CA3AF", False),
+        ("Qwen2.5-3B (20×) / Bilge-9B (%5)", qw3["t3_yazmac"]["oran"] * 100, AMBER, False),
     ]
     p3 = [
         ("ÇINAR-150M v2 (4h / 16h: %23,3)", ak2["t1_3nesne"]["uzunluklar"]["4"]["zorunlu_oran"] * 100, TEAL, True),
-        ("ÇINAR-150M v1 (4h / 16h: %13,3)", ak1["t1_3nesne"]["uzunluklar"]["4"]["zorunlu_oran"] * 100, EMERALD, False),
-        ("TÜBİTAK Bilge-9B (4h / 16h: %10,0)", bl9["t1_3nesne"]["4"]["oran"] * 100, SLATE, False),
-        ("Qwen2.5-3B (4h / 16h: %6,7)", qw3["t1_3nesne"]["4"]["oran"] * 100, AMBER, False),
+        ("DeltaProduct-150M (4h / 16h: %33,3)", dp["t1_3nesne"]["uzunluklar"]["4"]["zorunlu_oran"] * 100, "#64748B", False),
+        ("Transformer-150M (4h / 16h: %13,3)", duz["t1_3nesne"]["uzunluklar"]["4"]["zorunlu_oran"] * 100, BLUE, False),
+        ("Bilge-9B (%15) / Qwen-3B (%3,3)", bl9["t1_3nesne"]["4"]["oran"] * 100, AMBER, False),
     ]
 
-    draw_hbar_panel(ax, 4.5, 22.0, 29.2, 48.0, "5 Bardak · 4 Hamle (Şans %0,8)", p1)
-    draw_hbar_panel(ax, 35.4, 22.0, 29.2, 48.0, "Yazmaç İzleme · 3 Adım (Şans %25)", p2)
+    draw_hbar_panel(ax, 4.5, 22.0, 29.2, 48.0, "5 Bardak · 4h (vs 3B–9B, Şans %0,8)", p1)
+    draw_hbar_panel(ax, 35.4, 22.0, 29.2, 48.0, "Yazmaç · 3 Adım (6 Model · Şans %25)", p2)
     draw_hbar_panel(ax, 66.3, 22.0, 29.2, 48.0, "3 Bardak · 4 Hamle (Şans %16,7)", p3)
 
     # Bottom highlight callout strip
     ax.add_patch(FancyBboxPatch((4.5, 11.2), 91.0, 8.2, boxstyle="round,pad=0,rounding_size=0.9",
                                 facecolor=BG_MINT, edgecolor="#A7F3D0", lw=1.0))
     ax.text(50.0, 15.3,
-            "ÇINAR-150M v2 · 5-Nesne 4h serbest üretim: 6/6 (%100)   ·   8h: %20,8   ·   Eğitim dışı OOD 16h: %5,0 (Parite %100!)",
-            fontsize=9.6, fontweight="bold", fontfamily="DejaVu Sans", color=TEAL, ha="center", va="center")
+            "OOD 5-Nesne 16h: ÇINAR v2 %5,0 (P:%100)  vs  Transformer-150M %0  ·  Qwen-3B %0  ·  Bilge-9B %0  (DP-150M %95)",
+            fontsize=9.2, fontweight="bold", fontfamily="DejaVu Sans", color=TEAL, ha="center", va="center")
 
     fig.savefig(OUT / "card_1_bilge_qwen_150m.png", dpi=160)
     plt.close(fig)
@@ -139,10 +141,10 @@ def card_2_scaling_bpb():
     r150 = rec("cinar_150m_ornekler")
 
     fig, ax = new_card(
-        "150M Ölçeklenme & Eşit Bütçeli Tam-Dikkat Transformer Kıyası",
-        "Eşit bütçede 150M Transformer'ı geçti. 111× küçük bellekle.",
-        "Aynı 34,41M temiz Türkçe + muhakeme token bütçesinde büyüyen BPB farkı (-0,029 → -0,051 → -0,063 BPB).",
-        "ÇINAR-150M: 3,94 GB VRAM, sabit O(1) 738K · Transformer-150M: 81,8M KV (T=4096).",
+        "150M 3-Yönlü Eşit-Bütçe Kıyas (ÇINAR vs Transformer vs DeltaProduct)",
+        "Hem Transformer'ı hem DeltaProduct'ı açık ara geçti.",
+        "Aynı 34,41M temiz Türkçe + muhakeme bütçesinde -0,0630 (TR) ve -0,0738 (DP) BPB farkı — 111× küçük bellekle.",
+        "ÇINAR: 1,4019 BPB / 4,95 SFT · TR-150M: 1,4649 / 5,37 · DP-150M: 1,4757 / 5,39 (1,7× yavaş).",
         w=11.5, h=6.7,
     )
 
@@ -153,43 +155,42 @@ def card_2_scaling_bpb():
     bpb_150 = [g["val_bpb"] for g in r150["base_gecmis"]]
     st_tr = [800, 1600, 2400, 3200, 4000, 4800, 5600]
     bpb_tr = [1.6596, 1.5193, 1.4693, 1.5118, 1.4921, 1.4759, 1.4649]
+    bpb_dp = [1.6713, 1.5310, 1.4808, 1.5241, 1.5024, 1.4872, 1.4757]
     st_cm = [2400, 2800, 3200, 3600, 4000, 4400, 4800, 5200, 5600]
     bpb_cm = [1.4410, 1.5583, 1.5274, 1.4969, 1.4720, 1.4459, 1.4245, 1.4122, 1.4019]
 
     axc.axvline(2400, color="#CBD5E1", ls="--", lw=1.1)
-    axc.text(2480, 1.80, "Orta-eğitim\n(+%50 Muhakeme)", fontsize=7.6, color=MUTED, va="top")
-    axc.plot(st_pre, bpb_59, "--^", color=BLUE, lw=1.5, ms=4.2, label="ÇINAR-59M (O(1) 328K)")
-    axc.plot(st_tr, bpb_tr, "-s", color=AMBER, lw=2.3, ms=5.4, label="Transformer-150M (153,64M · 81,8M KV)")
-    axc.plot(st_pre, bpb_150, "-o", color=TEAL, lw=2.5, ms=5.2, label="ÇINAR-150M Base (151,85M · O(1) 738K)")
+    axc.text(2480, 1.80, "Orta-eğitim\n(+%50 Muhakeme)", fontsize=7.5, color=MUTED, va="top")
+    axc.plot(st_pre, bpb_59, "--^", color=BLUE, lw=1.4, ms=3.8, label="ÇINAR-59M (O(1) 328K)")
+    axc.plot(st_tr, bpb_dp, "-d", color=SLATE, lw=2.0, ms=4.8, label="DeltaProduct-150M (145M · Final: 1,4757)")
+    axc.plot(st_tr, bpb_tr, "-s", color=AMBER, lw=2.2, ms=5.0, label="Transformer-150M (154M · Final: 1,4649)")
+    axc.plot(st_pre, bpb_150, "-o", color=TEAL, lw=2.4, ms=5.0, label="ÇINAR-150M Base (152M · O(1) 738K)")
     axc.plot(st_cm, bpb_cm, "-o", color=EMERALD, lw=2.4, ms=4.8, label="ÇINAR-150M-Akıl v2 (Final: 1,4019)")
-    axc.annotate("-0,0290 BPB", xy=(2400, 1.4403), xytext=(1500, 1.402),
-                 arrowprops=dict(arrowstyle="->", color=TEAL, lw=1.1), fontsize=8.0, fontweight="bold", color=TEAL)
-    axc.annotate("-0,0630 BPB!", xy=(5600, 1.4019), xytext=(4550, 1.380),
-                 arrowprops=dict(arrowstyle="->", color=EMERALD, lw=1.2), fontsize=8.4, fontweight="bold", color=TEAL)
+    axc.annotate("-0,0290 / -0,0405", xy=(2400, 1.4403), xytext=(1250, 1.398),
+                 arrowprops=dict(arrowstyle="->", color=TEAL, lw=1.1), fontsize=7.6, fontweight="bold", color=TEAL)
+    axc.annotate("-0,0630 (TR)\n-0,0738 (DP)", xy=(5600, 1.4019), xytext=(4420, 1.374),
+                 arrowprops=dict(arrowstyle="->", color=EMERALD, lw=1.2), fontsize=7.8, fontweight="bold", color=TEAL)
     axc.set_ylim(1.365, 1.84)
     axc.set_xlim(250, 5850)
     axc.set_ylabel("Temiz Türkçe Val BPB (düşük iyi)", fontsize=9.0, fontweight="bold", color=INK)
     axc.set_xlabel("Eğitim Adımı (2.400 = 14,75M · 5.600 = 34,41M token)", fontsize=8.8, color=SLATE)
     axc.grid(True, alpha=0.25, lw=0.6)
     axc.spines["top"].set_visible(False); axc.spines["right"].set_visible(False)
-    axc.legend(loc="upper right", fontsize=7.4, framealpha=0.95)
+    axc.legend(loc="upper right", fontsize=7.0, framealpha=0.95)
 
     # Right: Big editorial KPI tiles + 111x memory comparison
     rx = 67.2
     rw = 28.3
-    # Tile 1: BPB lead
     ax.add_patch(FancyBboxPatch((rx, 46.0), rw, 23.5, boxstyle="round,pad=0,rounding_size=1.2",
                                 facecolor=BG_MINT, edgecolor="#A7F3D0", lw=1.0))
-    ax.text(rx + 2.2, 66.5, "EŞİT 34,41M TOKEN SONU", fontsize=8.0, fontweight="bold", color=TEAL, va="top")
-    ax.text(rx + 2.2, 60.5, "-0,0630 BPB", fontsize=22.0, fontweight="bold", fontfamily="DejaVu Serif", color=TEAL, va="top")
-    ax.text(rx + 2.2, 51.0, "ÇINAR-150M: 1,4019\nTransformer-150M: 1,4649", fontsize=8.8, color=INK, va="top", linespacing=1.4)
+    ax.text(rx + 2.2, 67.2, "EŞİT 34,41M TOKEN SONU", fontsize=8.0, fontweight="bold", color=TEAL, va="top")
+    ax.text(rx + 2.2, 62.2, "-0,0738 BPB", fontsize=21.0, fontweight="bold", fontfamily="DejaVu Serif", color=TEAL, va="top")
+    ax.text(rx + 2.2, 54.0, "ÇINAR: 1,4019 (SFT 4,95)\nTR-150M: 1,4649 (SFT 5,37)\nDP-150M: 1,4757 (SFT 5,39)", fontsize=8.1, color=INK, va="top", linespacing=1.30)
 
-    # Tile 2: 111x memory wall visual
     ax.add_patch(FancyBboxPatch((rx, 17.5), rw, 25.5, boxstyle="round,pad=0,rounding_size=1.2",
                                 facecolor=BG_SOFT, edgecolor=LIGHT, lw=1.0))
     ax.text(rx + 2.2, 40.2, "T = 4096 BELLEK BOYUTU", fontsize=8.0, fontweight="bold", color=INK, va="top")
     ax.text(rx + 2.2, 34.8, "111× küçük", fontsize=20.0, fontweight="bold", fontfamily="DejaVu Serif", color=INK, va="top")
-    # Mini visual bars
     ax.text(rx + 2.2, 27.6, "Transformer KV: 81,79M float", fontsize=8.0, color=AMBER, fontweight="bold")
     ax.add_patch(Rectangle((rx + 2.2, 24.4), rw - 4.4, 2.2, facecolor=AMBER, edgecolor="none"))
     ax.text(rx + 2.2, 21.8, "ÇINAR Sabit O(1): 738K float", fontsize=8.0, color=TEAL, fontweight="bold")

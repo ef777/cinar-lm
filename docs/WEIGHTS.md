@@ -108,3 +108,16 @@ python verify_weights.py --directory checkpoints
 | [cinar_sohbet_59m_sft.pt](https://github.com/ef777/cinar-lm/releases/download/v3.0-extensions/cinar_sohbet_59m_sft.pt) | 350.7 | `02f98fc99dc1` | [JSON](../results/cinar_sohbet_59m_ornekler.json) |
 | [cinar_150m_base.pt](https://github.com/ef777/cinar-lm/releases/download/v3.0-extensions/cinar_150m_base.pt) | 782.7 | `0d4c8861363a` | [JSON](../results/cinar_150m_ornekler.json) |
 | [cinar_150m_sft.pt](https://github.com/ef777/cinar-lm/releases/download/v3.0-extensions/cinar_150m_sft.pt) | 782.7 | `ab51745f7540` | [JSON](../results/cinar_150m_ornekler.json) |
+
+---
+
+## v3.1 150M Muhakeme & Eşit-Bütçe Kontrol Bazları (`v3.1-akil`, 4 dosya / files)
+
+[GitHub Release (`v3.1-akil`)](https://github.com/ef777/cinar-lm/releases/tag/v3.1-akil) · [v3.1 SHA-256](../results/weights_v31_sha256.txt)
+
+| İndir / Download | MiB | SHA-256 · 12 | Kayıt / Record |
+|---|---:|---|---|
+| [cinar_150m_akil_sft.pt](https://github.com/ef777/cinar-lm/releases/download/v3.1-akil/cinar_150m_akil_sft.pt) | 782.7 | `3e07446802e3` | [JSON](../results/muhakeme_150m_akil_rapor.json) |
+| [cinar_150m_akil_v2_sft.pt](https://github.com/ef777/cinar-lm/releases/download/v3.1-akil/cinar_150m_akil_v2_sft.pt) | 782.7 | `9e0e176eae78` | [JSON](../results/muhakeme_150m_akil_v2_rapor.json) |
+| [baz_duz_150m_akil_sft.pt](https://github.com/ef777/cinar-lm/releases/download/v3.1-akil/baz_duz_150m_akil_sft.pt) | 789.5 | `32a88bac9fe8` | [JSON](../results/muhakeme_duz_150m_akil_rapor.json) |
+| [baz_melez_dp_150m_akil_sft.pt](https://github.com/ef777/cinar-lm/releases/download/v3.1-akil/baz_melez_dp_150m_akil_sft.pt) | 755.6 | `179e59b8432c` | [JSON](../results/muhakeme_dp_150m_akil_rapor.json) |
