@@ -21,7 +21,7 @@ if REPO_DIR not in sys.path:
     sys.path.insert(0, REPO_DIR)
 
 from katmanlar import Muon  # noqa: E402
-from research.v4.p1_monoid.models import P1MonoidModel, active_per_head_proto_ce  # noqa: E402
+from research.v4.p1_monoid.models import P1MonoidModel, active_per_head_proto_ce, hamming_isometry_loss  # noqa: E402
 from research.v4.p1_monoid.tasks import SPLIT_SEED_OFFSETS, TnGenerator  # noqa: E402
 
 
@@ -122,7 +122,7 @@ def train_p1(args: argparse.Namespace) -> dict:
         m=m_dim,
         hg=args.hg,
         T_max=max(args.eval_max_len + 64, 1088),
-        swa_w=8,
+        swa_w=args.swa_w,
     ).to(dev)
 
     # Fair optimizer setup: Muon on 2D non-embedding non-recurrent-core weights + AdamW on rest
@@ -173,9 +173,12 @@ def train_p1(args: argparse.Namespace) -> dict:
             for pg in o.param_groups:
                 pg["lr"] = pg["lr0"] * mult
 
-        # Short curriculum for first 20% of steps (L=1..5) then full 1..max_train_len
-        if step <= int(args.steps * 0.20):
-            L = 1 + (step - 1) % min(5, args.max_train_len)
+        # Short curriculum for first 25% of steps (L=2..6) so all defining monoid relations have dense collisions,
+        # then for large monoids (n>=6) keep 40% short collision batches mixed with full 1..max_train_len!
+        if step <= int(args.steps * 0.25):
+            L = 2 + (step - 1) % min(5, max(1, args.max_train_len - 1))
+        elif args.n >= 6 and (step % 5 in (0, 1)):
+            L = 2 + (step - 1) % 5
         else:
             L = 1 + (step - 1) % args.max_train_len
 
@@ -186,7 +189,7 @@ def train_p1(args: argparse.Namespace) -> dict:
             seed=train_base + step,
             regime=("random_init" if use_init else "rank_stratified"),
             include_init=use_init,
-            ensure_pairs=(args.proto_w > 0.0 and L >= 2),
+            ensure_pairs=((args.proto_w > 0.0 or args.eq_w > 0.0) and L >= 2),
         )
         xb = batch.tokens.to(dev)
         yb = batch.targets.to(dev)
@@ -197,9 +200,38 @@ def train_p1(args: argparse.Namespace) -> dict:
         ce = F.cross_entropy(logits.reshape(-1, args.n), yb.reshape(-1))
         pce = ce.new_zeros(())
         win = ce.new_zeros(())
-        if args.proto_w > 0.0 and state_last is not None and L >= 2:
-            pce, win = active_per_head_proto_ce(state_last, kb, args.hg, m_dim, tau=args.tau)
-        loss = ce + args.proto_w * pce
+        if (args.proto_w > 0.0 or args.eq_w > 0.0) and state_last is not None and L >= 2:
+            # For cinar_dual under eq_w (monoid equivalence pull), apply to the monoid half-heads cleanly
+            if args.arch == "cinar_dual" and args.eq_w > 0.0 and args.proto_w == 0.0:
+                B_s = state_last.shape[0]
+                s_mon = state_last.view(B_s, args.hg, m_dim * m_dim)[:, args.hg // 2 :, :].reshape(B_s, -1)
+                pce, win = active_per_head_proto_ce(s_mon, kb, args.hg // 2, m_dim, tau=args.tau)
+            else:
+                pce, win = active_per_head_proto_ce(state_last, kb, args.hg, m_dim, tau=args.tau)
+        iso_loss = ce.new_zeros(())
+        if args.iso_w > 0.0 and state_last is not None and L >= 2:
+            if args.arch == "cinar_dual":
+                B_s = state_last.shape[0]
+                s_mon = state_last.view(B_s, args.hg, m_dim * m_dim)[:, args.hg // 2 :, :].reshape(B_s, -1)
+                iso_loss = hamming_isometry_loss(s_mon, yb, args.hg // 2, m_dim)
+            else:
+                iso_loss = hamming_isometry_loss(state_last, yb, args.hg, m_dim)
+        ent_loss = ce.new_zeros(())
+        if args.ent_w > 0.0:
+            ents = [
+                getattr(b.core, "_last_col_entropy", None)
+                for b in model.blocks
+                if hasattr(b, "core") and getattr(b.core, "_last_col_entropy", None) is not None
+            ]
+            if ents:
+                ramp = min(1.0, max(0.0, (step - 250) / 400.0))
+                ent_loss = ramp * (sum(ents) / len(ents))
+        # Self-gated equivalence pull: full strength while CE >= 0.05, automatically turns off as CE -> 0 (zero collapse!)
+        if args.eq_anneal:
+            eq_cur = args.eq_w * min(1.0, float(ce.detach().item()) / 0.05)
+        else:
+            eq_cur = args.eq_w
+        loss = ce + args.proto_w * pce + eq_cur * win + args.iso_w * iso_loss + args.ent_w * ent_loss
 
         if not torch.isfinite(loss):
             for o in opts:
@@ -244,7 +276,8 @@ def train_p1(args: argparse.Namespace) -> dict:
             pass
 
     os.makedirs(args.out_dir, exist_ok=True)
-    tag = f"p1_t{args.n}_{args.arch}_pw{str(args.proto_w).replace('.','')}_s{args.seed}"
+    suf = f"_{args.tag_suffix}" if args.tag_suffix else ""
+    tag = f"p1_t{args.n}_{args.arch}_pw{str(args.proto_w).replace('.','')}_s{args.seed}{suf}"
     pt_path = os.path.join(args.ckpt_dir, f"{tag}.pt")
     os.makedirs(args.ckpt_dir, exist_ok=True)
     torch.save({"state_dict": {k: v.cpu() for k, v in model.state_dict().items()}, "args": vars(args)}, pt_path)
@@ -298,11 +331,17 @@ if __name__ == "__main__":
     ap.add_argument("--heads", type=int, default=4)
     ap.add_argument("--m", type=int, default=0, help="Matrix state dim (0 -> n+1)")
     ap.add_argument("--hg", type=int, default=8)
+    ap.add_argument("--swa_w", type=int, default=4)
+    ap.add_argument("--tag_suffix", default="")
     ap.add_argument("--steps", type=int, default=1500)
     ap.add_argument("--batch_size", type=int, default=128)
     ap.add_argument("--max_train_len", type=int, default=16)
     ap.add_argument("--lr", type=float, default=3e-3)
     ap.add_argument("--proto_w", type=float, default=1.0)
+    ap.add_argument("--eq_w", type=float, default=0.0, help="Within-class equivalence pull (no Hamming distortion)")
+    ap.add_argument("--eq_anneal", action="store_true", help="Linearly anneal eq_w to 0 at 60% of training")
+    ap.add_argument("--iso_w", type=float, default=0.0, help="Metric-preserving Hamming-Isometry semigroup loss")
+    ap.add_argument("--ent_w", type=float, default=0.0, help="Column-entropy sharpness toward 0/1 vertices of S_m")
     ap.add_argument("--tau", type=float, default=0.04)
     ap.add_argument("--include_init", action="store_true")
     ap.add_argument("--seed", type=int, default=0)

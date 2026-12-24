@@ -1,0 +1,114 @@
+{
+  "cinar_sympnet": {
+    "params": 8706,
+    "elapsed_s": 24.3,
+    "rollout_500_dt005": {
+      "phase_rms_end": 0.237,
+      "phase_rms_mean": 3.84398,
+      "energy_drift_med": 0.00612,
+      "energy_drift_p95": 724.17173
+    },
+    "rollout_1000_dt005": {
+      "phase_rms_end": 0.46382,
+      "phase_rms_mean": 6.39487,
+      "energy_drift_med": 0.00612,
+      "energy_drift_p95": 3415.53622
+    },
+    "OOD_dt010_500": {
+      "phase_rms_end": 1.04512,
+      "phase_rms_mean": 6.19597,
+      "energy_drift_med": 0.05393,
+      "energy_drift_p95": 1989.39043
+    },
+    "OOD_high_amp_500": {
+      "phase_rms_end": 228.50597,
+      "phase_rms_mean": 111.64942,
+      "energy_drift_med": 26350.43502,
+      "energy_drift_p95": 28099.49111
+    }
+  },
+  "hnn_rk4": {
+    "params": 4417,
+    "elapsed_s": 28.9,
+    "rollout_500_dt005": {
+      "phase_rms_end": 0.96956,
+      "phase_rms_mean": 1.84845,
+      "energy_drift_med": 0.02986,
+      "energy_drift_p95": 14.14746
+    },
+    "rollout_1000_dt005": {
+      "phase_rms_end": 1.4213,
+      "phase_rms_mean": 2.02573,
+      "energy_drift_med": 0.02986,
+      "energy_drift_p95": 14.14746
+    },
+    "OOD_dt010_500": {
+      "phase_rms_end": 1.41801,
+      "phase_rms_mean": 2.01945,
+      "energy_drift_med": 0.03606,
+      "energy_drift_p95": 14.12817
+    },
+    "OOD_high_amp_500": {
+      "phase_rms_end": 33.4451,
+      "phase_rms_mean": 25.46579,
+      "energy_drift_med": 638.43133,
+      "energy_drift_p95": 1428.90701
+    }
+  },
+  "pure_so2_ortho": {
+    "params": 322,
+    "elapsed_s": 15.3,
+    "rollout_500_dt005": {
+      "phase_rms_end": 1.85287,
+      "phase_rms_mean": 2.04274,
+      "energy_drift_med": 1.04419,
+      "energy_drift_p95": 2.49456
+    },
+    "rollout_1000_dt005": {
+      "phase_rms_end": 2.02277,
+      "phase_rms_mean": 2.17986,
+      "energy_drift_med": 1.04419,
+      "energy_drift_p95": 2.49456
+    },
+    "OOD_dt010_500": {
+      "phase_rms_end": 1.80715,
+      "phase_rms_mean": 2.25113,
+      "energy_drift_med": 1.04162,
+      "energy_drift_p95": 2.49454
+    },
+    "OOD_high_amp_500": {
+      "phase_rms_end": 5.16406,
+      "phase_rms_mean": 3.01038,
+      "energy_drift_med": 2.20688,
+      "energy_drift_p95": 4.80789
+    }
+  },
+  "mlp_direct": {
+    "params": 4546,
+    "elapsed_s": 15.6,
+    "rollout_500_dt005": {
+      "phase_rms_end": 0.74997,
+      "phase_rms_mean": 0.80994,
+      "energy_drift_med": 0.6007,
+      "energy_drift_p95": 6.10791
+    },
+    "rollout_1000_dt005": {
+      "phase_rms_end": 1.36152,
+      "phase_rms_mean": 1.30158,
+      "energy_drift_med": 0.77922,
+      "energy_drift_p95": 6.57318
+    },
+    "OOD_dt010_500": {
+      "phase_rms_end": 4.62564,
+      "phase_rms_mean": 4.15697,
+      "energy_drift_med": 15.85386,
+      "energy_drift_p95": 19.08694
+    },
+    "OOD_high_amp_500": {
+      "phase_rms_end": 3.97569,
+      "phase_rms_mean": 3.50889,
+      "energy_drift_med": 13.04597,
+      "energy_drift_p95": 14.91212
+    }
+  }
+}

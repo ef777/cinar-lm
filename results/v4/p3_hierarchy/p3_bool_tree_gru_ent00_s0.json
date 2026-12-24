@@ -1,0 +1,111 @@
+{
+  "task": "bool_tree",
+  "mod": 7,
+  "arch": "gru",
+  "ent_w": 0.0,
+  "seed": 0,
+  "params": 199938,
+  "state_bytes": 1024,
+  "stack_cap": 72,
+  "elapsed_s": 142.8,
+  "history": [
+    {
+      "step": 500,
+      "ce": 2e-05,
+      "sharp": 0.0,
+      "val": {
+        "depth_4": {
+          "exact": 100.0,
+          "n": 128
+        },
+        "depth_8": {
+          "exact": 90.62,
+          "n": 128
+        },
+        "depth_16": {
+          "exact": 71.88,
+          "n": 128
+        }
+      }
+    },
+    {
+      "step": 1000,
+      "ce": 1e-05,
+      "sharp": 0.0,
+      "val": {
+        "depth_4": {
+          "exact": 100.0,
+          "n": 128
+        },
+        "depth_8": {
+          "exact": 89.84,
+          "n": 128
+        },
+        "depth_16": {
+          "exact": 71.88,
+          "n": 128
+        }
+      }
+    },
+    {
+      "step": 1500,
+      "ce": 0.0,
+      "sharp": 0.0,
+      "val": {
+        "depth_4": {
+          "exact": 100.0,
+          "n": 128
+        },
+        "depth_8": {
+          "exact": 90.62,
+          "n": 128
+        },
+        "depth_16": {
+          "exact": 71.88,
+          "n": 128
+        }
+      }
+    },
+    {
+      "step": 2000,
+      "ce": 0.0,
+      "sharp": 0.0,
+      "val": {
+        "depth_4": {
+          "exact": 100.0,
+          "n": 128
+        },
+        "depth_8": {
+          "exact": 90.62,
+          "n": 128
+        },
+        "depth_16": {
+          "exact": 71.88,
+          "n": 128
+        }
+      }
+    }
+  ],
+  "final_eval": {
+    "depth_4": {
+      "exact": 100.0,
+      "n": 512
+    },
+    "depth_8": {
+      "exact": 89.45,
+      "n": 512
+    },
+    "depth_16": {
+      "exact": 75.78,
+      "n": 512
+    },
+    "depth_32": {
+      "exact": 73.83,
+      "n": 512
+    },
+    "depth_64": {
+      "exact": 77.54,
+      "n": 512
+    }
+  }
+}

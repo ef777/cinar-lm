@@ -1,0 +1,105 @@
+{
+  "arch": "cinar_recurrent",
+  "supervision": "intermediate",
+  "seed": 0,
+  "params": 139683,
+  "state_bytes_32": 12288,
+  "elapsed_s": 153.6,
+  "eval": {
+    "IID_N12_d4": {
+      "by_step": {
+        "1": 50.0,
+        "2": 50.0,
+        "4": 99.8,
+        "8": 100.0,
+        "16": 100.0,
+        "32": 100.0,
+        "64": 100.0
+      },
+      "adaptive_halt": {
+        "exact": 98.24,
+        "avg_steps": 3.52
+      },
+      "fixed_point_halt": {
+        "exact": 50.0,
+        "avg_steps": 1.0
+      }
+    },
+    "OOD_N24_d12": {
+      "by_step": {
+        "1": 50.0,
+        "2": 50.0,
+        "4": 79.88,
+        "8": 74.02,
+        "16": 99.8,
+        "32": 99.8,
+        "64": 99.8
+      },
+      "adaptive_halt": {
+        "exact": 85.74,
+        "avg_steps": 4.37
+      },
+      "fixed_point_halt": {
+        "exact": 50.0,
+        "avg_steps": 1.0
+      }
+    },
+    "OOD_N32_d16": {
+      "by_step": {
+        "1": 50.0,
+        "2": 50.0,
+        "4": 75.98,
+        "8": 71.88,
+        "16": 99.61,
+        "32": 99.8,
+        "64": 99.8
+      },
+      "adaptive_halt": {
+        "exact": 83.79,
+        "avg_steps": 4.28
+      },
+      "fixed_point_halt": {
+        "exact": 65.43,
+        "avg_steps": 10.47
+      }
+    },
+    "OOD_N48_d24": {
+      "by_step": {
+        "1": 50.0,
+        "2": 50.0,
+        "4": 72.07,
+        "8": 66.8,
+        "16": 67.77,
+        "32": 99.8,
+        "64": 99.8
+      },
+      "adaptive_halt": {
+        "exact": 83.79,
+        "avg_steps": 3.83
+      },
+      "fixed_point_halt": {
+        "exact": 78.32,
+        "avg_steps": 20.9
+      }
+    },
+    "OOD_Easy_N32_d2": {
+      "by_step": {
+        "1": 50.0,
+        "2": 50.0,
+        "4": 99.8,
+        "8": 99.8,
+        "16": 99.8,
+        "32": 99.8,
+        "64": 99.8
+      },
+      "adaptive_halt": {
+        "exact": 99.8,
+        "avg_steps": 3.36
+      },
+      "fixed_point_halt": {
+        "exact": 64.65,
+        "avg_steps": 9.48
+      }
+    }
+  }
+}

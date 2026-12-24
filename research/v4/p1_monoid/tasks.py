@@ -301,7 +301,7 @@ class TnGenerator:
         if regime == "multi_path_equiv" or ensure_pairs:
             # Generate pairs of DISTINCT sequences that produce the SAME final function f_L!
             # Method: generate a large pool at length L, group by exact key, pick pairs with ops1 != ops2.
-            pool_n = max(batch_size * 4, 256 if n == 3 else (768 if n == 4 else 1536))
+            pool_n = max(batch_size * 4, 256 if n == 3 else (768 if n == 4 else (1536 if n == 5 else 2048)))
             by_key: Dict[int, List[Tuple[Tuple[int, ...], List[int], Tuple[int, ...]]]] = {}
             for idx in range(pool_n):
                 tr = 1 + (idx % n)

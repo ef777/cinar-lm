@@ -1,0 +1,111 @@
+{
+  "arch": "pure_so4",
+  "seed": 0,
+  "params": 11940,
+  "state_bytes": 256,
+  "elapsed_s": 61.2,
+  "eval": {
+    "iid": {
+      "16": {
+        "rot_med_deg": 43.2981,
+        "rot_p95_deg": 126.9564,
+        "trans_med_l2": 0.42004,
+        "trans_p95_l2": 0.86174,
+        "trans_rel_med": 0.13444,
+        "point_l2_med": 1.08537
+      },
+      "64": {
+        "rot_med_deg": 60.5041,
+        "rot_p95_deg": 140.0486,
+        "trans_med_l2": 1.94759,
+        "trans_p95_l2": 5.35472,
+        "trans_rel_med": 0.3502,
+        "point_l2_med": 2.29243
+      },
+      "256": {
+        "rot_med_deg": 86.2845,
+        "rot_p95_deg": 165.906,
+        "trans_med_l2": 7.25238,
+        "trans_p95_l2": 19.98507,
+        "trans_rel_med": 0.62266,
+        "point_l2_med": 7.31132
+      },
+      "1024": {
+        "rot_med_deg": 129.7799,
+        "rot_p95_deg": 175.2753,
+        "trans_med_l2": 23.81044,
+        "trans_p95_l2": 45.13525,
+        "trans_rel_med": 0.97781,
+        "point_l2_med": 24.03272
+      }
+    },
+    "unseen_angle_scale_ood": {
+      "16": {
+        "rot_med_deg": 109.3815,
+        "rot_p95_deg": 172.6103,
+        "trans_med_l2": 6.82177,
+        "trans_p95_l2": 14.03776,
+        "trans_rel_med": 0.7622,
+        "point_l2_med": 7.15912
+      },
+      "64": {
+        "rot_med_deg": 132.6958,
+        "rot_p95_deg": 175.1491,
+        "trans_med_l2": 18.50686,
+        "trans_p95_l2": 34.13127,
+        "trans_rel_med": 1.01439,
+        "point_l2_med": 18.18064
+      },
+      "256": {
+        "rot_med_deg": 130.0719,
+        "rot_p95_deg": 176.8262,
+        "trans_med_l2": 36.85842,
+        "trans_p95_l2": 67.26178,
+        "trans_rel_med": 1.00295,
+        "point_l2_med": 36.86359
+      },
+      "1024": {
+        "rot_med_deg": 134.5719,
+        "rot_p95_deg": 176.1779,
+        "trans_med_l2": 73.79081,
+        "trans_p95_l2": 139.64354,
+        "trans_rel_med": 1.00074,
+        "point_l2_med": 74.04901
+      }
+    },
+    "inverse_cancel": {
+      "16": {
+        "rot_med_deg": 16.9487,
+        "rot_p95_deg": 32.8529,
+        "trans_med_l2": 1.01663,
+        "trans_p95_l2": 2.25724,
+        "trans_rel_med": 1.32091,
+        "point_l2_med": 1.17778
+      },
+      "64": {
+        "rot_med_deg": 32.2318,
+        "rot_p95_deg": 62.0724,
+        "trans_med_l2": 2.03262,
+        "trans_p95_l2": 3.89908,
+        "trans_rel_med": 2.75945,
+        "point_l2_med": 2.29545
+      },
+      "256": {
+        "rot_med_deg": 45.3775,
+        "rot_p95_deg": 89.4164,
+        "trans_med_l2": 3.90408,
+        "trans_p95_l2": 6.40072,
+        "trans_rel_med": 4.78556,
+        "point_l2_med": 3.95795
+      },
+      "1024": {
+        "rot_med_deg": 60.3215,
+        "rot_p95_deg": 139.4992,
+        "trans_med_l2": 4.55784,
+        "trans_p95_l2": 6.65141,
+        "trans_rel_med": 5.97739,
+        "point_l2_med": 4.72801
+      }
+    }
+  }
+}

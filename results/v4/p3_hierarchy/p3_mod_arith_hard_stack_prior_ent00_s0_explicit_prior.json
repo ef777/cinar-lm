@@ -1,0 +1,211 @@
+{
+  "task": "mod_arith",
+  "mod": 7,
+  "arch": "hard_stack_prior",
+  "ent_w": 0.0,
+  "seed": 0,
+  "params": 137191,
+  "state_bytes": 13824,
+  "stack_cap": 72,
+  "elapsed_s": 203.1,
+  "history": [
+    {
+      "step": 500,
+      "ce": 0.0076,
+      "sharp": 1.0,
+      "val": {
+        "depth_4": {
+          "exact": 80.47,
+          "n": 128
+        },
+        "depth_8": {
+          "exact": 63.28,
+          "n": 128
+        },
+        "depth_16": {
+          "exact": 63.28,
+          "n": 128
+        },
+        "fixed61_depth4": {
+          "exact": 50.78,
+          "n": 128
+        },
+        "fixed61_depth8": {
+          "exact": 57.81,
+          "n": 128
+        },
+        "fixed61_depth15": {
+          "exact": 70.31,
+          "n": 128
+        },
+        "d16_spine_left": {
+          "exact": 51.56,
+          "n": 128
+        },
+        "d16_spine_right": {
+          "exact": 47.66,
+          "n": 128
+        }
+      }
+    },
+    {
+      "step": 1000,
+      "ce": 0.00138,
+      "sharp": 1.0,
+      "val": {
+        "depth_4": {
+          "exact": 99.22,
+          "n": 128
+        },
+        "depth_8": {
+          "exact": 98.44,
+          "n": 128
+        },
+        "depth_16": {
+          "exact": 92.97,
+          "n": 128
+        },
+        "fixed61_depth4": {
+          "exact": 97.66,
+          "n": 128
+        },
+        "fixed61_depth8": {
+          "exact": 98.44,
+          "n": 128
+        },
+        "fixed61_depth15": {
+          "exact": 94.53,
+          "n": 128
+        },
+        "d16_spine_left": {
+          "exact": 91.41,
+          "n": 128
+        },
+        "d16_spine_right": {
+          "exact": 96.88,
+          "n": 128
+        }
+      }
+    },
+    {
+      "step": 1500,
+      "ce": 0.00104,
+      "sharp": 1.0,
+      "val": {
+        "depth_4": {
+          "exact": 99.22,
+          "n": 128
+        },
+        "depth_8": {
+          "exact": 99.22,
+          "n": 128
+        },
+        "depth_16": {
+          "exact": 94.53,
+          "n": 128
+        },
+        "fixed61_depth4": {
+          "exact": 98.44,
+          "n": 128
+        },
+        "fixed61_depth8": {
+          "exact": 100.0,
+          "n": 128
+        },
+        "fixed61_depth15": {
+          "exact": 96.09,
+          "n": 128
+        },
+        "d16_spine_left": {
+          "exact": 96.09,
+          "n": 128
+        },
+        "d16_spine_right": {
+          "exact": 97.66,
+          "n": 128
+        }
+      }
+    },
+    {
+      "step": 2000,
+      "ce": 0.0001,
+      "sharp": 1.0,
+      "val": {
+        "depth_4": {
+          "exact": 100.0,
+          "n": 128
+        },
+        "depth_8": {
+          "exact": 100.0,
+          "n": 128
+        },
+        "depth_16": {
+          "exact": 94.53,
+          "n": 128
+        },
+        "fixed61_depth4": {
+          "exact": 99.22,
+          "n": 128
+        },
+        "fixed61_depth8": {
+          "exact": 100.0,
+          "n": 128
+        },
+        "fixed61_depth15": {
+          "exact": 96.88,
+          "n": 128
+        },
+        "d16_spine_left": {
+          "exact": 95.31,
+          "n": 128
+        },
+        "d16_spine_right": {
+          "exact": 98.44,
+          "n": 128
+        }
+      }
+    }
+  ],
+  "final_eval": {
+    "depth_4": {
+      "exact": 99.8,
+      "n": 512
+    },
+    "depth_8": {
+      "exact": 99.02,
+      "n": 512
+    },
+    "depth_16": {
+      "exact": 97.27,
+      "n": 512
+    },
+    "depth_32": {
+      "exact": 95.9,
+      "n": 512
+    },
+    "depth_64": {
+      "exact": 95.51,
+      "n": 512
+    },
+    "fixed61_depth4": {
+      "exact": 99.22,
+      "n": 256
+    },
+    "fixed61_depth8": {
+      "exact": 99.61,
+      "n": 256
+    },
+    "fixed61_depth15": {
+      "exact": 97.66,
+      "n": 256
+    },
+    "d16_spine_left": {
+      "exact": 94.14,
+      "n": 256
+    },
+    "d16_spine_right": {
+      "exact": 98.83,
+      "n": 256
+    }
+  }
+}

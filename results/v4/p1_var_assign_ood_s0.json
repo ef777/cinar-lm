@@ -1,0 +1,62 @@
+{
+  "slot_monoid_router": {
+    "params": 9474,
+    "elapsed_s": 51.4,
+    "eval": {
+      "IID_K4_V6_L16": {
+        "exact": 100.0,
+        "reg_acc": 100.0
+      },
+      "OOD_Len_L64": {
+        "exact": 100.0,
+        "reg_acc": 100.0
+      },
+      "OOD_Len_L256": {
+        "exact": 100.0,
+        "reg_acc": 100.0
+      },
+      "OOD_UnseenVals_6to9_L64": {
+        "exact": 100.0,
+        "reg_acc": 100.0
+      },
+      "OOD_UnseenRegs_K6_L64": {
+        "exact": 100.0,
+        "reg_acc": 100.0
+      },
+      "OOD_Both_K6_V6to9_L256": {
+        "exact": 100.0,
+        "reg_acc": 100.0
+      }
+    }
+  },
+  "baseline_gru": {
+    "params": 190400,
+    "elapsed_s": 49.5,
+    "eval": {
+      "IID_K4_V6_L16": {
+        "exact": 100.0,
+        "reg_acc": 100.0
+      },
+      "OOD_Len_L64": {
+        "exact": 100.0,
+        "reg_acc": 100.0
+      },
+      "OOD_Len_L256": {
+        "exact": 100.0,
+        "reg_acc": 100.0
+      },
+      "OOD_UnseenVals_6to9_L64": {
+        "exact": 0.0,
+        "reg_acc": 0.0
+      },
+      "OOD_UnseenRegs_K6_L64": {
+        "exact": 1.17,
+        "reg_acc": 63.93
+      },
+      "OOD_Both_K6_V6to9_L256": {
+        "exact": 0.0,
+        "reg_acc": 2.73
+      }
+    }
+  }
+}

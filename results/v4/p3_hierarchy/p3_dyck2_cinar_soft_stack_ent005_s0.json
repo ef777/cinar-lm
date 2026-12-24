@@ -1,0 +1,92 @@
+{
+  "task": "dyck2",
+  "mod": 7,
+  "arch": "cinar_soft_stack",
+  "ent_w": 0.05,
+  "seed": 0,
+  "params": 100264,
+  "state_bytes": 9472,
+  "stack_cap": 72,
+  "elapsed_s": 366.4,
+  "history": [
+    {
+      "step": 500,
+      "ce": 0.0,
+      "sharp": 0.9981,
+      "val": {
+        "depth_4": {
+          "exact": 100.0,
+          "n": 128
+        },
+        "depth_8": {
+          "exact": 99.22,
+          "n": 128
+        },
+        "depth_16": {
+          "exact": 99.22,
+          "n": 128
+        }
+      }
+    },
+    {
+      "step": 1000,
+      "ce": 0.0,
+      "sharp": 0.9999,
+      "val": {
+        "depth_4": {
+          "exact": 100.0,
+          "n": 128
+        },
+        "depth_8": {
+          "exact": 100.0,
+          "n": 128
+        },
+        "depth_16": {
+          "exact": 100.0,
+          "n": 128
+        }
+      }
+    },
+    {
+      "step": 1500,
+      "ce": 0.0,
+      "sharp": 0.9998,
+      "val": {
+        "depth_4": {
+          "exact": 100.0,
+          "n": 128
+        },
+        "depth_8": {
+          "exact": 100.0,
+          "n": 128
+        },
+        "depth_16": {
+          "exact": 100.0,
+          "n": 128
+        }
+      }
+    }
+  ],
+  "final_eval": {
+    "depth_4": {
+      "exact": 100.0,
+      "n": 512
+    },
+    "depth_8": {
+      "exact": 100.0,
+      "n": 512
+    },
+    "depth_16": {
+      "exact": 100.0,
+      "n": 512
+    },
+    "depth_32": {
+      "exact": 99.8,
+      "n": 512
+    },
+    "depth_64": {
+      "exact": 99.8,
+      "n": 512
+    }
+  }
+}

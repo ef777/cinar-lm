@@ -149,7 +149,7 @@ class ColumnStochasticMonoidCore(nn.Module):
         self.m, self.hg = int(m), int(hg)
         # m*m transition logits + m per-column update gates alpha_t (selectively update 1 col for merge, 2 for swap, m for reset!)
         self.proj = nn.Linear(d, hg * (m * m + m), bias=True)
-        self.log_temp = nn.Parameter(torch.full((1, hg, 1, 1, 1), -1.0))
+        self.log_temp = nn.Parameter(torch.full((1, hg, 1, 1, 1), -2.5))
         with torch.no_grad():
             self.proj.bias.zero_()
             bi = self.proj.bias.view(hg, m * m + m)
@@ -166,9 +166,11 @@ class ColumnStochasticMonoidCore(nn.Module):
         raw = p[..., : self.m * self.m].view(B, self.hg, L, self.m, self.m)
         alpha = torch.sigmoid(p[..., self.m * self.m :]).unsqueeze(-2)  # (B, hg, L, 1, m) per-column gate!
         I_m = torch.eye(self.m, device=x.device, dtype=torch.float32).view(1, 1, 1, self.m, self.m)
-        inv_t = 1.0 + 11.0 * torch.sigmoid(self.log_temp)
+        inv_t = 1.0 + 23.0 * torch.sigmoid(self.log_temp)
         P_target = F.softmax(inv_t * raw, dim=-2)
         A = (1.0 - alpha) * I_m + alpha * P_target
+        # Column entropy H(A) >= 0; equals 0 iff every column is an exact 0/1 extreme point of S_m!
+        self._last_col_entropy = -(A * (A.clamp_min(1e-7)).log()).sum(dim=-2).mean()
         return A
 
     def forward(self, x: torch.Tensor, return_state: bool = False):
@@ -208,6 +210,7 @@ class DualSemigroupCore(nn.Module):
         B, L, _ = x.shape
         M_o, C_o, _ = self.ortho.operators(x)
         A_m = self.monoid.operators(x)
+        self._last_col_entropy = self.monoid._last_col_entropy
         # Fuse both head groups into ONE single O(log2 T) parallel scan call!
         M = torch.cat([M_o, A_m], dim=1)                             # (B, hg, L, m, m)
         C = torch.cat([C_o, torch.zeros_like(A_m)], dim=1)
@@ -387,7 +390,7 @@ def active_per_head_proto_ce(
         logits_p = (-d2_loo / tau) * valid_cls + (1.0 - valid_cls) * (-1e4)
         logp = F.log_softmax(logits_p, dim=-1)
         pce = (-(hot * logp).sum(-1) * sample_ok).sum() / sample_ok.sum().clamp_min(1.0)
-        win = (d2 * hot).sum() / hot.sum().clamp_min(1.0)
+        win = ((d2 * hot).sum(-1) * sample_ok).sum() / sample_ok.sum().clamp_min(1.0)
         return pce, win
 
     if D == hg * m * m:
@@ -402,3 +405,39 @@ def active_per_head_proto_ce(
     # Normalize flat hidden state (GRU/DP/Transformer) for fair Euclidean ProtoCE
     h_norm = state.float() / state.float().pow(2).mean(-1, keepdim=True).add(1e-6).sqrt() * math.sqrt(1.0 / m)
     return _one_space(h_norm)
+
+
+def hamming_isometry_loss(
+    state: torch.Tensor,
+    targets: torch.Tensor,
+    hg: int,
+    m: int,
+) -> torch.Tensor:
+    """Zero-Distortion Hamming Anti-Collapse Hinge Loss (basis-invariant, 0 hardcoded rules).
+
+    Penalizes ONLY when distinct functions (y_i != y_j) get closer than their exact S_m distance
+        d2_true(y_i, y_j) = (2 / m^2) * Hamming(y_i, y_j).
+    Paired with eq_w * win (linear pull on y_i == y_j) and ent_w * H(A_t):
+    - Exact 0/1 monoid vertices achieve global minimum 0.000000 with ZERO Hamming distortion.
+    - Constant-matrix collapse (d2_pred -> 0) incurs large linear penalty -> 100% impossible!
+    """
+    B, D = state.shape
+    ham = (targets.unsqueeze(1) != targets.unsqueeze(0)).float().sum(dim=-1)
+    d2_true = (2.0 / float(m * m)) * ham
+    diff_mask = (ham > 0).float()
+    denom = diff_mask.sum().clamp_min(1.0)
+
+    if D == hg * m * m:
+        heads = state.float().view(B, hg, m * m)
+        loss_s = state.new_zeros(())
+        for hi in range(hg):
+            h_i = heads[:, hi, :]
+            h2 = h_i.square().mean(-1, keepdim=True)
+            d2_pred = (h2 + h2.T - 2.0 * (h_i @ h_i.T) / float(m * m)).clamp_min(0.0)
+            loss_s = loss_s + (F.relu(d2_true - d2_pred) * diff_mask).sum() / denom
+        return loss_s / hg
+
+    h_norm = state.float() / state.float().pow(2).mean(-1, keepdim=True).add(1e-6).sqrt() * math.sqrt(1.0 / m)
+    h2 = h_norm.square().mean(-1, keepdim=True)
+    d2_pred = (h2 + h2.T - 2.0 * (h_norm @ h_norm.T) / float(h_norm.shape[-1])).clamp_min(0.0)
+    return (F.relu(d2_true - d2_pred) * diff_mask).sum() / denom
