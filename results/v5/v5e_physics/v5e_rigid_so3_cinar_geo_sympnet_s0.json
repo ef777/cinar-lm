@@ -1,0 +1,22 @@
+{
+  "system": "rigid_so3",
+  "model": "cinar_geo_sympnet",
+  "seed": 0,
+  "device": "xpu",
+  "params": 4611,
+  "state_bytes": 12,
+  "steps": 1200,
+  "elapsed_s": 42.4,
+  "eval_500step": {
+    "iid": {
+      "traj_mse_500": 0.007299,
+      "dT_mean_500": 0.001292,
+      "dLnorm_mean_500": 0.0
+    },
+    "ood": {
+      "traj_mse_500": 0.801331,
+      "dT_mean_500": 0.03639,
+      "dLnorm_mean_500": 0.0
+    }
+  }
+}

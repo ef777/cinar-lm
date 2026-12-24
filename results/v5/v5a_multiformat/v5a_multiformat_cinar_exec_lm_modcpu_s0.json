@@ -1,0 +1,16 @@
+{
+  "model": "cinar_exec_lm",
+  "seed": 0,
+  "params": 290857,
+  "elapsed_s": 475.6,
+  "final_eval": {
+    "python_iid": 15.23,
+    "python_ood_len32": 6.25,
+    "python_ood_num": 3.12,
+    "python_ood_struct": 3.91,
+    "turkish_iid": 16.8,
+    "turkish_ood_len32": 6.25,
+    "turkish_ood_num": 3.12,
+    "turkish_ood_struct": 3.91
+  }
+}

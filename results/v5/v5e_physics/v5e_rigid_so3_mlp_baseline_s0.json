@@ -1,0 +1,22 @@
+{
+  "system": "rigid_so3",
+  "model": "mlp_baseline",
+  "seed": 0,
+  "device": "xpu",
+  "params": 4611,
+  "state_bytes": 12,
+  "steps": 1200,
+  "elapsed_s": 18.8,
+  "eval_500step": {
+    "iid": {
+      "traj_mse_500": 0.041435,
+      "dT_mean_500": 0.022558,
+      "dLnorm_mean_500": 0.029997
+    },
+    "ood": {
+      "traj_mse_500": 1.004697,
+      "dT_mean_500": 0.39822,
+      "dLnorm_mean_500": 0.209776
+    }
+  }
+}

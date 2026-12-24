@@ -1,0 +1,16 @@
+{
+  "task": "linear_eq",
+  "model": "cinar_ce_only",
+  "seed": 0,
+  "device": "xpu",
+  "params": 145763,
+  "state_bytes": 768,
+  "steps": 1500,
+  "elapsed_s": 62.0,
+  "final_scores": {
+    "iid": 58.98,
+    "ood_sym": 34.57,
+    "ood_coeff": 6.25,
+    "ood_tree": 6.45
+  }
+}

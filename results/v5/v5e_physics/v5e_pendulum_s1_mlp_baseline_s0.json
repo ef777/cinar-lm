@@ -1,0 +1,22 @@
+{
+  "system": "pendulum_s1",
+  "model": "mlp_baseline",
+  "seed": 0,
+  "device": "xpu",
+  "params": 4482,
+  "state_bytes": 8,
+  "steps": 1200,
+  "elapsed_s": 18.2,
+  "eval_500step": {
+    "iid": {
+      "traj_s1_mse_500": 0.045092,
+      "dE_mean_500": 0.015547,
+      "dE_max_500": 0.033829
+    },
+    "ood": {
+      "traj_s1_mse_500": 11.88638,
+      "dE_mean_500": 1.142177,
+      "dE_max_500": 2.501938
+    }
+  }
+}

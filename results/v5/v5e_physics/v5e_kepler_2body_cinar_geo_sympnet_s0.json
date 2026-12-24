@@ -1,0 +1,22 @@
+{
+  "system": "kepler_2body",
+  "model": "cinar_geo_sympnet",
+  "seed": 0,
+  "device": "xpu",
+  "params": 4482,
+  "state_bytes": 16,
+  "steps": 1200,
+  "elapsed_s": 100.0,
+  "eval_500step": {
+    "iid": {
+      "traj_mse_500": 0.812649,
+      "dE_mean_500": 0.003184,
+      "dLz_mean_500": 0.0
+    },
+    "ood": {
+      "traj_mse_500": 5.403941,
+      "dE_mean_500": 0.356267,
+      "dLz_mean_500": 1e-06
+    }
+  }
+}

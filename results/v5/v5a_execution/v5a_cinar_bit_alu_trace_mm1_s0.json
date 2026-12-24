@@ -1,0 +1,88 @@
+{
+  "model": "cinar_bit_alu",
+  "sup_mode": "trace",
+  "trace_active": true,
+  "include_mul_mod": true,
+  "seed": 0,
+  "device": "cpu",
+  "params": 62660,
+  "state_bytes_R4": 448,
+  "state_bytes_R16": 1024,
+  "steps": 1200,
+  "elapsed_s": 241.1,
+  "final_scores": {
+    "iid": 56.84,
+    "ood_len32": 43.36,
+    "ood_len64": 41.99,
+    "ood_len256": 45.7,
+    "ood_regs8": 72.27,
+    "ood_regs16": 88.87,
+    "ood_num": 39.84,
+    "ood_struct": 8.2,
+    "ood_combined": 8.98
+  },
+  "op_diagnostics_iid": {
+    "SET": 99.7,
+    "COPY": 88.9,
+    "SWAP": 70.4,
+    "ADD": 58.6,
+    "SUB": 56.0,
+    "ADDI": 30.8,
+    "MUL": 37.9,
+    "MOD": 73.7,
+    "IF_GT": 100.0,
+    "IF_EQ": 100.0,
+    "ELSE": 96.9,
+    "ENDIF": 100.0
+  },
+  "history": [
+    {
+      "step": 400,
+      "sn": 76.5,
+      "ce": 1.6105,
+      "scores": {
+        "iid": 50.0,
+        "ood_len32": 38.28,
+        "ood_len64": 38.28,
+        "ood_len256": 37.5,
+        "ood_regs8": 70.31,
+        "ood_regs16": 87.5,
+        "ood_num": 31.25,
+        "ood_struct": 6.25,
+        "ood_combined": 15.62
+      }
+    },
+    {
+      "step": 800,
+      "sn": 153.8,
+      "ce": 1.319,
+      "scores": {
+        "iid": 57.03,
+        "ood_len32": 40.62,
+        "ood_len64": 40.62,
+        "ood_len256": 39.06,
+        "ood_regs8": 72.66,
+        "ood_regs16": 92.97,
+        "ood_num": 32.81,
+        "ood_struct": 6.25,
+        "ood_combined": 4.69
+      }
+    },
+    {
+      "step": 1200,
+      "sn": 241.1,
+      "ce": 1.0699,
+      "scores": {
+        "iid": 56.84,
+        "ood_len32": 43.36,
+        "ood_len64": 41.99,
+        "ood_len256": 45.7,
+        "ood_regs8": 72.27,
+        "ood_regs16": 88.87,
+        "ood_num": 39.84,
+        "ood_struct": 8.2,
+        "ood_combined": 8.98
+      }
+    }
+  ]
+}

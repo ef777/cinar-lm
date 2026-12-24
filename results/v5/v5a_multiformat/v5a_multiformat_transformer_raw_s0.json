@@ -1,0 +1,16 @@
+{
+  "model": "transformer_raw",
+  "seed": 0,
+  "params": 548928,
+  "elapsed_s": 54.4,
+  "final_eval": {
+    "python_iid": 15.62,
+    "python_ood_len32": 7.81,
+    "python_ood_num": 1.17,
+    "python_ood_struct": 5.08,
+    "turkish_iid": 14.45,
+    "turkish_ood_len32": 7.81,
+    "turkish_ood_num": 1.95,
+    "turkish_ood_struct": 6.64
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "model": "transformer",
+  "seed": 0,
+  "device": "xpu",
+  "params": 118416,
+  "state_bytes": 49152,
+  "steps": 2000,
+  "elapsed_s": 49.1,
+  "final_scores": {
+    "iid": 96.68,
+    "ood_single_long": 17.38,
+    "ood_comp3": 55.47,
+    "ood_comp4": 29.88,
+    "ood_comp8": 25.0,
+    "ood_comp16": 18.36
+  },
+  "eval_wall_ms": {
+    "iid": 37.24,
+    "ood_single_long": 43.24,
+    "ood_comp3": 36.08,
+    "ood_comp4": 37.31,
+    "ood_comp8": 41.31,
+    "ood_comp16": 47.36
+  },
+  "expert_calls_per_tok": {
+    "iid": 1.0,
+    "ood_single_long": 1.0,
+    "ood_comp3": 1.0,
+    "ood_comp4": 1.0,
+    "ood_comp8": 1.0,
+    "ood_comp16": 1.0
+  },
+  "router_confusion_comp4": [
+    [
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0
+    ]
+  ],
+  "causal_ablation": {}
+}

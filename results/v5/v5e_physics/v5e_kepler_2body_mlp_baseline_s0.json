@@ -1,0 +1,22 @@
+{
+  "system": "kepler_2body",
+  "model": "mlp_baseline",
+  "seed": 0,
+  "device": "xpu",
+  "params": 4740,
+  "state_bytes": 16,
+  "steps": 1200,
+  "elapsed_s": 18.8,
+  "eval_500step": {
+    "iid": {
+      "traj_mse_500": 17.874115,
+      "dE_mean_500": 18.453453,
+      "dLz_mean_500": 33.470005
+    },
+    "ood": {
+      "traj_mse_500": 43.292866,
+      "dE_mean_500": 44.738853,
+      "dLz_mean_500": 81.865273
+    }
+  }
+}

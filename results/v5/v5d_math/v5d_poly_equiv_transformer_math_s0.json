@@ -1,0 +1,16 @@
+{
+  "task": "poly_equiv",
+  "model": "transformer_math",
+  "seed": 0,
+  "device": "xpu",
+  "params": 122642,
+  "state_bytes": 81920,
+  "steps": 1500,
+  "elapsed_s": 41.0,
+  "final_scores": {
+    "iid": 58.4,
+    "ood_sym": 60.35,
+    "ood_coeff": 51.37,
+    "ood_tree": 50.0
+  }
+}

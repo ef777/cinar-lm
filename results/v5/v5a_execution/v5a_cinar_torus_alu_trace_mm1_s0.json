@@ -1,0 +1,88 @@
+{
+  "model": "cinar_torus_alu",
+  "sup_mode": "trace",
+  "trace_active": true,
+  "include_mul_mod": true,
+  "seed": 0,
+  "device": "cpu",
+  "params": 38213,
+  "state_bytes_R4": 448,
+  "state_bytes_R16": 1024,
+  "steps": 1200,
+  "elapsed_s": 140.8,
+  "final_scores": {
+    "iid": 57.42,
+    "ood_len32": 44.92,
+    "ood_len64": 46.88,
+    "ood_len256": 46.88,
+    "ood_regs8": 73.83,
+    "ood_regs16": 90.43,
+    "ood_num": 14.45,
+    "ood_struct": 7.23,
+    "ood_combined": 1.56
+  },
+  "op_diagnostics_iid": {
+    "SET": 99.7,
+    "COPY": 95.7,
+    "SWAP": 92.6,
+    "ADD": 37.1,
+    "SUB": 64.0,
+    "ADDI": 44.4,
+    "MUL": 23.1,
+    "MOD": 83.3,
+    "IF_GT": 100.0,
+    "IF_EQ": 88.9,
+    "ELSE": 100.0,
+    "ENDIF": 100.0
+  },
+  "history": [
+    {
+      "step": 400,
+      "sn": 45.5,
+      "ce": 1.7607,
+      "scores": {
+        "iid": 42.97,
+        "ood_len32": 34.38,
+        "ood_len64": 35.16,
+        "ood_len256": 35.94,
+        "ood_regs8": 61.72,
+        "ood_regs16": 86.72,
+        "ood_num": 14.06,
+        "ood_struct": 6.25,
+        "ood_combined": 3.12
+      }
+    },
+    {
+      "step": 800,
+      "sn": 88.9,
+      "ce": 1.6816,
+      "scores": {
+        "iid": 50.0,
+        "ood_len32": 41.41,
+        "ood_len64": 43.75,
+        "ood_len256": 42.19,
+        "ood_regs8": 69.53,
+        "ood_regs16": 89.06,
+        "ood_num": 15.62,
+        "ood_struct": 11.72,
+        "ood_combined": 0.0
+      }
+    },
+    {
+      "step": 1200,
+      "sn": 140.8,
+      "ce": 0.9489,
+      "scores": {
+        "iid": 57.42,
+        "ood_len32": 44.92,
+        "ood_len64": 46.88,
+        "ood_len256": 46.88,
+        "ood_regs8": 73.83,
+        "ood_regs16": 90.43,
+        "ood_num": 14.45,
+        "ood_struct": 7.23,
+        "ood_combined": 1.56
+      }
+    }
+  ]
+}

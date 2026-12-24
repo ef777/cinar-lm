@@ -1,0 +1,41 @@
+{
+  "variant": "transformer",
+  "seed": 0,
+  "device": "xpu",
+  "steps": 1000,
+  "memory_profile_256": {
+    "params_total": 21221376,
+    "params_v4_added": 0,
+    "fixed_core_bytes": 0,
+    "dynamic_stack_bytes": 0,
+    "attention_kv_bytes_at_L": 3145728,
+    "total_state_bytes_at_L": 3145728,
+    "dynamic_exec_bytes": 0
+  },
+  "peak_train_vram_mb": 3852.9,
+  "elapsed_s": 214.8,
+  "tok_per_s": 19067.4,
+  "val_bpb": 2.0578,
+  "nl_iid": {
+    "nl_perm": 36.0,
+    "nl_vars": 16.0,
+    "nl_arith": 16.0,
+    "nl_bool": 72.0,
+    "nl_geom": 20.0,
+    "nl_graph": 76.0,
+    "avg": 39.33,
+    "latency_ms_per_q": 60.17
+  },
+  "nl_ood": {
+    "nl_perm": 0.0,
+    "nl_vars": 8.0,
+    "nl_arith": 20.0,
+    "nl_bool": 60.0,
+    "nl_geom": 24.0,
+    "nl_graph": 0.0,
+    "avg": 18.67,
+    "latency_ms_per_q": 96.6
+  },
+  "code_exec_iid": 35.0,
+  "code_exec_ood": 17.5
+}

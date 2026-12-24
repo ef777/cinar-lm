@@ -1,0 +1,22 @@
+{
+  "system": "pendulum_s1",
+  "model": "cinar_geo_sympnet",
+  "seed": 0,
+  "device": "xpu",
+  "params": 4866,
+  "state_bytes": 8,
+  "steps": 1200,
+  "elapsed_s": 92.7,
+  "eval_500step": {
+    "iid": {
+      "traj_s1_mse_500": 0.023695,
+      "dE_mean_500": 0.001994,
+      "dE_max_500": 0.004295
+    },
+    "ood": {
+      "traj_s1_mse_500": 5.955644,
+      "dE_mean_500": 3.066722,
+      "dE_max_500": 6.856906
+    }
+  }
+}

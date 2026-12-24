@@ -1,0 +1,175 @@
+{
+  "checkpoint_path": "E:\\cinar_cikti\\v5\\cinar_160m_v5.pt",
+  "sha256": "006c9d0384b45fcb4e1a44bf00ff61359883496f6499f22983348df55e690938",
+  "params": 161295435,
+  "memory_profile_256": {
+    "params_total": 161295435,
+    "params_v4_added": 8362517,
+    "fixed_core_bytes": 400384,
+    "dynamic_stack_bytes": 1152,
+    "attention_kv_bytes_at_L": 2555904,
+    "total_state_bytes_at_L": 2957664,
+    "dynamic_exec_bytes": 224
+  },
+  "step0_bpb": 1.6033,
+  "final_val_bpb": 1.6034,
+  "peak_train_vram_mb": 6455.0,
+  "elapsed_s": 3680.6,
+  "code_iid": {
+    "code_exec": 25.0,
+    "code_gen": 100.0,
+    "code_algo": 100.0,
+    "code_fix": 75.0,
+    "avg": 75.0,
+    "latency_ms_per_q": 4125.62,
+    "samples": {
+      "code_exec": {
+        "prompt": "Aşağıdaki Python kodunun çıktısı nedir? Sadece çıktı değerini yaz.\nxs = [-1, -2, 1, 6]\nprint(sum(x for x in xs if x > 2))",
+        "target": "6",
+        "pred": "7",
+        "passed": false,
+        "reason": "got=7!=6"
+      },
+      "code_gen": {
+        "prompt": "Python'da `def f(xs):` fonksiyonunu yaz: `xs` listesinde 3 ile tam bölünen eleman sayısını döndürsün.",
+        "target": "def f(xs):\n    return sum(1 for x in xs if x % 3 == 0)",
+        "pred": "def f(xs):\n    return sum(1 for x in xs if x % 3 == 0)",
+        "passed": true,
+        "reason": "ok"
+      },
+      "code_algo": {
+        "prompt": "Algoritma yaz: Python'da `def coz(xs):` fonksiyonu `xs` listesinin kesin olarak artan (her eleman bir öncekinden büyük) olup olmadığını True/False döndürsün.",
+        "target": "def coz(xs):\n    for i in range(1, len(xs)):\n        if xs[i] <= xs[i - 1]:\n            return False\n    return True",
+        "pred": "def coz(xs):\n    for i in range(1, len(xs)):\n        if xs[i] <= xs[i - 1]:\n            return False\n    return True",
+        "passed": true,
+        "reason": "ok"
+      },
+      "code_fix": {
+        "prompt": "Aşağıdaki Python fonksiyonundaki hatayı düzelt (metnin palindrom olup olmadığını döndürmeli ama yanlış dilimleme yapıyor). Sadece düzeltilmiş fonksiyonu yaz:\ndef f(s):\n    return s == s[1:]",
+        "target": "def f(s):\n    return s == s[::-1]",
+        "pred": "def f(s):\n    return s == s[::-1]",
+        "passed": true,
+        "reason": "ok"
+      }
+    }
+  },
+  "code_ood": {
+    "code_exec": 4.17,
+    "code_gen": 25.0,
+    "code_algo": 16.67,
+    "code_fix": 29.17,
+    "avg": 18.75,
+    "latency_ms_per_q": 4009.18,
+    "samples": {
+      "code_exec": {
+        "prompt": "Aşağıdaki Python kodunun çıktısı nedir? Sadece çıktı değerini yaz.\nxs = [10, -3, 3, -3, 11, 7]\nprint(sum(1 for x in xs if x % 2 == 0))",
+        "target": "1",
+        "pred": "2",
+        "passed": false,
+        "reason": "got=2!=1"
+      },
+      "code_gen": {
+        "prompt": "Python'da `def coz(n):` fonksiyonunu yaz: `n` çift ise `n // 2`, tek ise `4 * n + 3` döndürsün.",
+        "target": "def coz(n):\n    return n // 2 if n % 2 == 0 else 4 * n + 3",
+        "pred": "def coz(n):\n    return n // 2 if n % 2 == 0 else 4 * n + 3",
+        "passed": true,
+        "reason": "ok"
+      },
+      "code_algo": {
+        "prompt": "Algoritma yaz: Python'da `def algo(s):` fonksiyonu `s` metnindeki `()`, `[]`, `{}` parantezlerinin dengeli olup olmadığını (True/False) yığın kullanarak döndürsün.",
+        "target": "def algo(s):\n    es = {')': '(', ']': '[', '}': '{'}\n    st = []\n    for c in s:\n        if c in '([{':\n            st.append(c)\n        elif c in es:\n            if not st or st.pop() != es[c]:\n                return Fa",
+        "pred": "def coz(i * i for i in range(1, len(i * i)): if i % 2 == 0)",
+        "passed": false,
+        "reason": "syntax/exec:SyntaxError"
+      },
+      "code_fix": {
+        "prompt": "Aşağıdaki Python fonksiyonundaki hatayı düzelt (9 ve daha büyük elemanların sayısını bulmalı ama yanlış karşılaştırma yapıyor). Sadece düzeltilmiş fonksiyonu yaz:\ndef fix(xs):\n    c = 0\n    for x in xs:\n        if x < 9:",
+        "target": "def fix(xs):\n    c = 0\n    for x in xs:\n        if x >= 9:\n            c += 1\n    return c",
+        "pred": "def f(xs):\n    c = 0\n    for x in xs:\n        if x >= 9:\n            c += 1\n    return c",
+        "passed": false,
+        "reason": "missing_fn"
+      }
+    }
+  },
+  "nl_ood": {
+    "nl_perm": 0.0,
+    "nl_vars": 28.0,
+    "nl_arith": 12.0,
+    "nl_bool": 72.0,
+    "nl_geom": 32.0,
+    "nl_graph": 48.0,
+    "avg": 32.0,
+    "latency_ms_per_q": 354.68
+  },
+  "v32_regression": {
+    "3_nesne_k4_mc": 23.33,
+    "3_nesne_k8_mc": 16.67,
+    "3_nesne_k16_mc": 30.0,
+    "5_nesne_k4_mc": 79.17,
+    "5_nesne_k4_parite": 100.0,
+    "5_nesne_k8_mc": 25.0,
+    "5_nesne_k8_parite": 100.0,
+    "yazmac_mc": 25.0,
+    "yazmac_serbest": 20.0
+  },
+  "k_curve_nl_ood": {
+    "k0": 1.11,
+    "k1": 28.89,
+    "k2": 32.22,
+    "k4": 34.44
+  },
+  "history": [
+    {
+      "step": 200,
+      "phase": "JOINT",
+      "sn": 513.7,
+      "val_bpb": 1.612,
+      "code_iid": {
+        "code_exec": 18.75,
+        "code_gen": 100.0,
+        "code_algo": 100.0,
+        "code_fix": 100.0,
+        "avg": 79.69
+      }
+    },
+    {
+      "step": 400,
+      "phase": "JOINT",
+      "sn": 1034.3,
+      "val_bpb": 1.6103,
+      "code_iid": {
+        "code_exec": 25.0,
+        "code_gen": 100.0,
+        "code_algo": 100.0,
+        "code_fix": 81.25,
+        "avg": 76.56
+      }
+    },
+    {
+      "step": 600,
+      "phase": "JOINT",
+      "sn": 1554.1,
+      "val_bpb": 1.6022,
+      "code_iid": {
+        "code_exec": 37.5,
+        "code_gen": 100.0,
+        "code_algo": 100.0,
+        "code_fix": 81.25,
+        "avg": 79.69
+      }
+    },
+    {
+      "step": 800,
+      "phase": "JOINT",
+      "sn": 2211.0,
+      "val_bpb": 1.5973,
+      "code_iid": {
+        "code_exec": 25.0,
+        "code_gen": 100.0,
+        "code_algo": 100.0,
+        "code_fix": 75.0,
+        "avg": 75.0
+      }
+    }
+  ]
+}

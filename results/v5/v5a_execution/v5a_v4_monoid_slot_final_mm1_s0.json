@@ -1,0 +1,75 @@
+{
+  "model": "v4_monoid_slot",
+  "sup_mode": "final",
+  "trace_active": false,
+  "include_mul_mod": true,
+  "seed": 0,
+  "device": "cpu",
+  "params": 72872,
+  "state_bytes_R4": 1024,
+  "state_bytes_R16": 1024,
+  "steps": 1200,
+  "elapsed_s": 83.0,
+  "final_scores": {
+    "iid": 16.02,
+    "ood_len32": 21.68,
+    "ood_len64": 33.59,
+    "ood_len256": 31.25,
+    "ood_regs8": 20.51,
+    "ood_regs16": 31.84,
+    "ood_num": 11.33,
+    "ood_struct": 4.69,
+    "ood_combined": 1.95
+  },
+  "op_diagnostics_iid": {},
+  "history": [
+    {
+      "step": 400,
+      "sn": 25.2,
+      "ce": 2.7083,
+      "scores": {
+        "iid": 13.28,
+        "ood_len32": 20.31,
+        "ood_len64": 30.47,
+        "ood_len256": 31.25,
+        "ood_regs8": 11.72,
+        "ood_regs16": 24.22,
+        "ood_num": 11.72,
+        "ood_struct": 3.91,
+        "ood_combined": 3.12
+      }
+    },
+    {
+      "step": 800,
+      "sn": 50.9,
+      "ce": 2.7956,
+      "scores": {
+        "iid": 17.97,
+        "ood_len32": 20.31,
+        "ood_len64": 30.47,
+        "ood_len256": 31.25,
+        "ood_regs8": 21.09,
+        "ood_regs16": 36.72,
+        "ood_num": 12.5,
+        "ood_struct": 3.91,
+        "ood_combined": 3.12
+      }
+    },
+    {
+      "step": 1200,
+      "sn": 83.0,
+      "ce": 2.8098,
+      "scores": {
+        "iid": 16.02,
+        "ood_len32": 21.68,
+        "ood_len64": 33.59,
+        "ood_len256": 31.25,
+        "ood_regs8": 20.51,
+        "ood_regs16": 31.84,
+        "ood_num": 11.33,
+        "ood_struct": 4.69,
+        "ood_combined": 1.95
+      }
+    }
+  ]
+}

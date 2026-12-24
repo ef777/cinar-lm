@@ -1,0 +1,16 @@
+{
+  "task": "poly_equiv",
+  "model": "cinar_semantic_proto",
+  "seed": 0,
+  "device": "xpu",
+  "params": 142562,
+  "state_bytes": 768,
+  "steps": 1500,
+  "elapsed_s": 193.0,
+  "final_scores": {
+    "iid": 63.28,
+    "ood_sym": 64.65,
+    "ood_coeff": 54.88,
+    "ood_tree": 48.24
+  }
+}

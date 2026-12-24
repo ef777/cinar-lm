@@ -1,0 +1,27 @@
+{
+  "task": "shortest_path",
+  "model": "fixed_depth_ctrl",
+  "seed": 0,
+  "device": "xpu",
+  "params": 325891,
+  "state_bytes_n24": 12288,
+  "steps": 1500,
+  "elapsed_s": 85.0,
+  "final_eval": {
+    "iid_easy": {
+      "acc": 100.0,
+      "avg_k": 4.0,
+      "ms": 66.91
+    },
+    "ood_d6_10": {
+      "acc": 0.0,
+      "avg_k": 4.0,
+      "ms": 69.43
+    },
+    "ood_d12_16": {
+      "acc": 0.0,
+      "avg_k": 4.0,
+      "ms": 70.29
+    }
+  }
+}

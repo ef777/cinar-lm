@@ -1,0 +1,22 @@
+{
+  "device": "xpu",
+  "n_graph": 100,
+  "variants": {
+    "transformer": {
+      "nl_graph_fixed_iid": 53.0,
+      "nl_graph_fixed_ood": 0.0
+    },
+    "cinar_v32": {
+      "nl_graph_fixed_iid": 53.0,
+      "nl_graph_fixed_ood": 0.0
+    },
+    "cinar_v4_monslot": {
+      "nl_graph_fixed_iid": 53.0,
+      "nl_graph_fixed_ood": 23.0
+    },
+    "cinar_v4_full": {
+      "nl_graph_fixed_iid": 53.0,
+      "nl_graph_fixed_ood": 41.0
+    }
+  }
+}

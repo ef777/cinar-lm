@@ -1,0 +1,41 @@
+{
+  "variant": "cinar_v5_full",
+  "seed": 0,
+  "device": "xpu",
+  "steps": 1000,
+  "memory_profile_256": {
+    "params_total": 23124287,
+    "params_v4_added": 951701,
+    "fixed_core_bytes": 201152,
+    "dynamic_stack_bytes": 1152,
+    "attention_kv_bytes_at_L": 393216,
+    "total_state_bytes_at_L": 595744,
+    "dynamic_exec_bytes": 224
+  },
+  "peak_train_vram_mb": 4889.0,
+  "elapsed_s": 672.9,
+  "tok_per_s": 6086.9,
+  "val_bpb": 2.0544,
+  "nl_iid": {
+    "nl_perm": 48.0,
+    "nl_vars": 4.0,
+    "nl_arith": 12.0,
+    "nl_bool": 72.0,
+    "nl_geom": 12.0,
+    "nl_graph": 60.0,
+    "avg": 34.67,
+    "latency_ms_per_q": 252.23
+  },
+  "nl_ood": {
+    "nl_perm": 0.0,
+    "nl_vars": 20.0,
+    "nl_arith": 20.0,
+    "nl_bool": 44.0,
+    "nl_geom": 28.0,
+    "nl_graph": 40.0,
+    "avg": 25.33,
+    "latency_ms_per_q": 285.61
+  },
+  "code_exec_iid": 37.5,
+  "code_exec_ood": 7.5
+}

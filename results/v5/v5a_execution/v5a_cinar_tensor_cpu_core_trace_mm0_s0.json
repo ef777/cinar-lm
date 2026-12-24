@@ -1,0 +1,102 @@
+{
+  "model": "cinar_tensor_cpu_core",
+  "sup_mode": "trace",
+  "trace_active": true,
+  "include_mul_mod": false,
+  "seed": 0,
+  "device": "cpu",
+  "params": 4048,
+  "state_bytes_R4": 320,
+  "state_bytes_R16": 896,
+  "steps": 2000,
+  "elapsed_s": 461.1,
+  "final_scores": {
+    "iid": 96.48,
+    "ood_len32": 79.1,
+    "ood_len64": 61.33,
+    "ood_len256": 54.3,
+    "ood_regs8": 98.24,
+    "ood_regs16": 97.07,
+    "ood_num": 83.79,
+    "ood_struct": 58.2,
+    "ood_combined": 42.19
+  },
+  "op_diagnostics_iid": {
+    "SET": 100.0,
+    "COPY": 97.9,
+    "SWAP": 98.8,
+    "ADD": 98.8,
+    "SUB": 97.0,
+    "ADDI": 95.9,
+    "IF_GT": 100.0,
+    "IF_EQ": 100.0,
+    "ELSE": 100.0,
+    "ENDIF": 100.0
+  },
+  "history": [
+    {
+      "step": 500,
+      "sn": 108.8,
+      "ce": 0.6599,
+      "scores": {
+        "iid": 92.19,
+        "ood_len32": 63.28,
+        "ood_len64": 57.81,
+        "ood_len256": 59.38,
+        "ood_regs8": 94.53,
+        "ood_regs16": 93.75,
+        "ood_num": 78.91,
+        "ood_struct": 47.66,
+        "ood_combined": 37.5
+      }
+    },
+    {
+      "step": 1000,
+      "sn": 217.1,
+      "ce": 0.521,
+      "scores": {
+        "iid": 96.88,
+        "ood_len32": 74.22,
+        "ood_len64": 68.75,
+        "ood_len256": 64.06,
+        "ood_regs8": 97.66,
+        "ood_regs16": 95.31,
+        "ood_num": 81.25,
+        "ood_struct": 56.25,
+        "ood_combined": 40.62
+      }
+    },
+    {
+      "step": 1500,
+      "sn": 325.5,
+      "ce": 0.4481,
+      "scores": {
+        "iid": 94.53,
+        "ood_len32": 67.19,
+        "ood_len64": 63.28,
+        "ood_len256": 56.25,
+        "ood_regs8": 96.88,
+        "ood_regs16": 95.31,
+        "ood_num": 80.47,
+        "ood_struct": 55.47,
+        "ood_combined": 45.31
+      }
+    },
+    {
+      "step": 2000,
+      "sn": 461.1,
+      "ce": 0.4588,
+      "scores": {
+        "iid": 96.48,
+        "ood_len32": 79.1,
+        "ood_len64": 61.33,
+        "ood_len256": 54.3,
+        "ood_regs8": 98.24,
+        "ood_regs16": 97.07,
+        "ood_num": 83.79,
+        "ood_struct": 58.2,
+        "ood_combined": 42.19
+      }
+    }
+  ]
+}
