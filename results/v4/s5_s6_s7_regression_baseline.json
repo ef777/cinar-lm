@@ -1,0 +1,182 @@
+{
+  "verified_at": "2026-12-24 14:06:14",
+  "device": "cpu",
+  "n_per_len": 64,
+  "checkpoints": {
+    "S5_best": {
+      "path": "E:\\cinar_cikti\\s5_geom_cinar_so6_hp1_t0.pt",
+      "sha256": "61e6aab1d8523f996e8d1e3d8e924dc0d1be333799eb25502a393273c68f4015",
+      "N": 5,
+      "K": 120,
+      "params": 2967248,
+      "state_floats": 576,
+      "state_bytes_fp32": 2304,
+      "ayar": {
+        "ad": "cinar_so6_hp1",
+        "N": 5,
+        "omurga": "cinar",
+        "m": 6,
+        "hg": 8,
+        "param_kipi": "hp",
+        "k_cift": 1,
+        "kafa_basi": true,
+        "d": 256,
+        "n": 4,
+        "max_uz": 16,
+        "tohum": 0
+      },
+      "eval": {
+        "16": {
+          "exact": 100.0,
+          "parity": 100.0
+        },
+        "64": {
+          "exact": 100.0,
+          "parity": 100.0
+        },
+        "256": {
+          "exact": 100.0,
+          "parity": 100.0
+        },
+        "1024": {
+          "exact": 100.0,
+          "parity": 100.0
+        }
+      }
+    },
+    "S6_best": {
+      "path": "E:\\cinar_cikti\\s6_geom_cinar_s6_eksen_so7_t1.pt",
+      "sha256": "a4592da6c0e5e3d24368fd5b6729c1e705eca45cbcd54ce36d2f338a21d519a2",
+      "N": 6,
+      "K": 720,
+      "params": 3336032,
+      "state_floats": 784,
+      "state_bytes_fp32": 3136,
+      "ayar": {
+        "ad": "cinar_s6_eksen_so7",
+        "N": 6,
+        "omurga": "cinar",
+        "m": 7,
+        "hg": 8,
+        "param_kipi": "hp_eksen",
+        "k_cift": 1,
+        "kafa_basi": true,
+        "d": 256,
+        "n": 4,
+        "max_uz": 20,
+        "tohum": 1
+      },
+      "eval": {
+        "16": {
+          "exact": 100.0,
+          "parity": 100.0
+        },
+        "64": {
+          "exact": 100.0,
+          "parity": 100.0
+        },
+        "256": {
+          "exact": 100.0,
+          "parity": 100.0
+        },
+        "1024": {
+          "exact": 96.88,
+          "parity": 100.0
+        }
+      }
+    },
+    "S7_best": {
+      "path": "E:\\cinar_cikti\\s7_geom_cinar_s7_polar_spring_t0.pt",
+      "sha256": "4210e62a435bbfdbc0c30b008859220bb96e3c167e3ec450a49efd0b3c58014e",
+      "N": 7,
+      "K": 5040,
+      "params": 10350624,
+      "state_floats": 1024,
+      "state_bytes_fp32": 4096,
+      "ayar": {
+        "ad": "cinar_s7_polar_spring",
+        "N": 7,
+        "omurga": "cinar",
+        "m": 8,
+        "hg": 8,
+        "param_kipi": "hp_polar",
+        "k_cift": 1,
+        "kafa_basi": true,
+        "d": 384,
+        "n": 4,
+        "h": 6,
+        "max_uz": 28,
+        "dv_max": 0.5,
+        "tohum": 0
+      },
+      "eval": {
+        "16": {
+          "exact": 100.0,
+          "parity": 100.0
+        },
+        "64": {
+          "exact": 98.44,
+          "parity": 98.44
+        },
+        "256": {
+          "exact": 92.19,
+          "parity": 95.31
+        },
+        "512": {
+          "exact": 87.5,
+          "parity": 93.75
+        },
+        "1024": {
+          "exact": 92.19,
+          "parity": 95.31
+        }
+      }
+    },
+    "S7_dp": {
+      "path": "E:\\cinar_cikti\\s7_geom_dp_s7_t0.pt",
+      "sha256": "b0a99c70388a48555b87997f6cb6958120d293dc66de57ee952451837e118307",
+      "N": 7,
+      "K": 5040,
+      "params": 11042448,
+      "state_floats": 32768,
+      "state_bytes_fp32": 131072,
+      "ayar": {
+        "ad": "dp_s7",
+        "N": 7,
+        "omurga": "dp",
+        "m": 8,
+        "hg": 8,
+        "param_kipi": "hp",
+        "k_cift": 1,
+        "kafa_basi": true,
+        "d": 384,
+        "n": 4,
+        "h": 6,
+        "max_uz": 28,
+        "tohum": 0
+      },
+      "eval": {
+        "16": {
+          "exact": 100.0,
+          "parity": 100.0
+        },
+        "64": {
+          "exact": 96.88,
+          "parity": 96.88
+        },
+        "256": {
+          "exact": 90.62,
+          "parity": 92.19
+        },
+        "512": {
+          "exact": 87.5,
+          "parity": 87.5
+        },
+        "1024": {
+          "exact": 82.81,
+          "parity": 84.38
+        }
+      }
+    }
+  }
+}
