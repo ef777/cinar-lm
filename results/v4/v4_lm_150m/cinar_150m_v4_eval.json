@@ -1,0 +1,214 @@
+{
+  "checkpoint": "E:\\cinar_cikti\\cinar_150m_v4_sft.pt",
+  "v4_cfg": {
+    "V": 64064,
+    "d": 832,
+    "n": 12,
+    "h": 13,
+    "hg": 8,
+    "T_max": 512,
+    "w_pencere": 64,
+    "hp_katmanlar": [
+      2,
+      4
+    ],
+    "hp_m": 6,
+    "backbone": "cinar_v4",
+    "use_monoid": true,
+    "use_slot": true,
+    "use_stack": true,
+    "use_think": true,
+    "stack_cap": 12,
+    "k_think": 2,
+    "v4_gate_bias": -2.5
+  },
+  "tokens_seen": 3481600,
+  "elapsed_s": 2076.6,
+  "tok_per_s": 1676.6,
+  "peak_vram_mb": 6463.1,
+  "memory_profile_256": {
+    "params_total": 160508212,
+    "params_v4_added": 8335796,
+    "fixed_core_bytes": 400384,
+    "dynamic_stack_bytes": 1152,
+    "attention_kv_bytes_at_L": 2555904,
+    "total_state_bytes_at_L": 2957440
+  },
+  "v32_baseline": {
+    "val_bpb": 1.6445,
+    "v32_regression": {
+      "3_nesne_k4_mc": 23.33,
+      "3_nesne_k8_mc": 16.67,
+      "3_nesne_k16_mc": 10.0,
+      "5_nesne_k4_mc": 95.83,
+      "5_nesne_k4_parite": 100.0,
+      "5_nesne_k8_mc": 25.0,
+      "5_nesne_k8_parite": 100.0,
+      "yazmac_mc": 40.0,
+      "yazmac_serbest": 25.0
+    },
+    "nl_iid": {
+      "nl_perm": 0.0,
+      "nl_vars": 0.0,
+      "nl_arith": 2.86,
+      "nl_bool": 0.0,
+      "nl_geom": 0.0,
+      "nl_graph": 0.0,
+      "avg": 0.48,
+      "latency_ms_per_q": 1021.88
+    },
+    "nl_ood": {
+      "nl_perm": 0.0,
+      "nl_vars": 0.0,
+      "nl_arith": 0.0,
+      "nl_bool": 0.0,
+      "nl_geom": 0.0,
+      "nl_graph": 0.0,
+      "avg": 0.0,
+      "latency_ms_per_q": 1065.73
+    }
+  },
+  "v4_150m": {
+    "val_bpb": 1.5934,
+    "v32_regression": {
+      "3_nesne_k4_mc": 16.67,
+      "3_nesne_k8_mc": 10.0,
+      "3_nesne_k16_mc": 20.0,
+      "5_nesne_k4_mc": 58.33,
+      "5_nesne_k4_parite": 100.0,
+      "5_nesne_k8_mc": 25.0,
+      "5_nesne_k8_parite": 100.0,
+      "yazmac_mc": 20.0,
+      "yazmac_serbest": 10.0
+    },
+    "nl_iid": {
+      "nl_perm": 53.33,
+      "nl_vars": 30.0,
+      "nl_arith": 10.0,
+      "nl_bool": 63.33,
+      "nl_geom": 20.0,
+      "nl_graph": 56.67,
+      "avg": 38.89,
+      "latency_ms_per_q": 332.05
+    },
+    "nl_ood": {
+      "nl_perm": 0.0,
+      "nl_vars": 16.67,
+      "nl_arith": 26.67,
+      "nl_bool": 76.67,
+      "nl_geom": 3.33,
+      "nl_graph": 56.67,
+      "avg": 30.0,
+      "latency_ms_per_q": 353.02
+    },
+    "think_curve_ood": {
+      "0": 4.67,
+      "1": 30.67,
+      "2": 29.33,
+      "4": 30.67
+    }
+  },
+  "history": [
+    {
+      "phase": "init",
+      "step": 0,
+      "val_bpb": 1.6445
+    },
+    {
+      "phase": "p1",
+      "step": 150,
+      "sn": 166.8,
+      "val_bpb": 1.6099,
+      "iid": {
+        "nl_perm": 10.0,
+        "nl_vars": 0.0,
+        "nl_arith": 0.0,
+        "nl_bool": 35.0,
+        "nl_geom": 25.0,
+        "nl_graph": 45.0,
+        "avg": 19.17,
+        "latency_ms_per_q": 346.57
+      }
+    },
+    {
+      "phase": "p1",
+      "step": 250,
+      "sn": 289.4,
+      "val_bpb": 1.6011,
+      "iid": {
+        "nl_perm": 20.0,
+        "nl_vars": 10.0,
+        "nl_arith": 20.0,
+        "nl_bool": 65.0,
+        "nl_geom": 25.0,
+        "nl_graph": 45.0,
+        "avg": 30.83,
+        "latency_ms_per_q": 338.67
+      }
+    },
+    {
+      "phase": "p2",
+      "step": 150,
+      "sn": 516.3,
+      "val_bpb": 1.6116,
+      "iid": {
+        "nl_perm": 5.0,
+        "nl_vars": 15.0,
+        "nl_arith": 15.0,
+        "nl_bool": 35.0,
+        "nl_geom": 20.0,
+        "nl_graph": 45.0,
+        "avg": 22.5,
+        "latency_ms_per_q": 335.1
+      }
+    },
+    {
+      "phase": "p2",
+      "step": 300,
+      "sn": 742.2,
+      "val_bpb": 1.6044,
+      "iid": {
+        "nl_perm": 10.0,
+        "nl_vars": 10.0,
+        "nl_arith": 15.0,
+        "nl_bool": 85.0,
+        "nl_geom": 10.0,
+        "nl_graph": 55.0,
+        "avg": 30.83,
+        "latency_ms_per_q": 331.91
+      }
+    },
+    {
+      "phase": "p2",
+      "step": 450,
+      "sn": 968.2,
+      "val_bpb": 1.5971,
+      "iid": {
+        "nl_perm": 30.0,
+        "nl_vars": 20.0,
+        "nl_arith": 15.0,
+        "nl_bool": 90.0,
+        "nl_geom": 40.0,
+        "nl_graph": 45.0,
+        "avg": 40.0,
+        "latency_ms_per_q": 333.55
+      }
+    },
+    {
+      "phase": "p2",
+      "step": 600,
+      "sn": 1214.2,
+      "val_bpb": 1.5934,
+      "iid": {
+        "nl_perm": 53.33,
+        "nl_vars": 30.0,
+        "nl_arith": 10.0,
+        "nl_bool": 63.33,
+        "nl_geom": 20.0,
+        "nl_graph": 56.67,
+        "avg": 38.89,
+        "latency_ms_per_q": 333.79
+      }
+    }
+  ]
+}

@@ -1,0 +1,219 @@
+{
+  "checkpoint": "E:\\cinar_cikti\\cinar_150m_v4_code.pt",
+  "tokens_seen": 2048000,
+  "elapsed_s": 2468.8,
+  "tok_per_s": 829.6,
+  "peak_vram_mb": 6353.6,
+  "memory_profile_256": {
+    "params_total": 160508212,
+    "params_v4_added": 8335796,
+    "fixed_core_bytes": 400384,
+    "dynamic_stack_bytes": 1152,
+    "attention_kv_bytes_at_L": 2555904,
+    "total_state_bytes_at_L": 2957440
+  },
+  "v32_baseline": {
+    "code_iid": {
+      "code_exec": 0.0,
+      "code_gen": 0.0,
+      "code_algo": 0.0,
+      "code_fix": 0.0,
+      "avg": 0.0,
+      "latency_ms_per_q": 4620.76,
+      "samples": {
+        "code_exec": {
+          "prompt": "Aşağıdaki Python kodunun çıktısı nedir? Sadece çıktı değerini yaz.\nxs = [-1, -2, 1, 6]\nprint(sum(x for x in xs if x > 2))",
+          "target": "6",
+          "pred": "def is_numbers(arr):",
+          "passed": false,
+          "reason": "got=def!=6"
+        },
+        "code_gen": {
+          "prompt": "Python'da `def f(n):` fonksiyonunu yaz: `n` çift ise `n // 2`, tek ise `5 * n + 2` döndürsün.",
+          "target": "def f(n):\n    return n // 2 if n % 2 == 0 else 5 * n + 2",
+          "pred": "def printf(n): if (n): if (n): if (n): if (n): if (n): if (n): if (n): if (n): if (n): if (n): if",
+          "passed": false,
+          "reason": "syntax/exec:SyntaxError"
+        },
+        "code_algo": {
+          "prompt": "Algoritma yaz: Python'da `def coz(xs):` fonksiyonu `xs` listesindeki en büyük ikinci benzersiz sayıyı, 2'den az benzersiz eleman varsa None döndürsün.",
+          "target": "def coz(xs):\n    u = sorted(set(xs))\n    return None if len(u) < 2 else u[-2]",
+          "pred": "def is_numbers(numbers): # Sıralanmış sayıdır",
+          "passed": false,
+          "reason": "syntax/exec:IndentationError"
+        },
+        "code_fix": {
+          "prompt": "Aşağıdaki Python fonksiyonundaki hatayı düzelt (n faktöriyel (n!) hesaplamalı ama bir eksik çarpıyor). Sadece düzeltilmiş fonksiyonu yaz:\ndef f(n):\n    r = 1\n    for i in range(1, n):\n        r *= i\n    return r",
+          "target": "def f(n):\n    r = 1\n    for i in range(1, n + 1):\n        r *= i\n    return r",
+          "pred": "Bu fonksiyon, n = 1/2 + n = 1/2 + n = 1/2 + n = 1/2 + n = 1/2 + n = 1/2 + n = 1/2 + n = 1/2 + n = 1/2",
+          "passed": false,
+          "reason": "syntax/exec:SyntaxError"
+        }
+      }
+    },
+    "code_ood": {
+      "code_exec": 0.0,
+      "code_gen": 0.0,
+      "code_algo": 0.0,
+      "code_fix": 0.0,
+      "avg": 0.0,
+      "latency_ms_per_q": 5257.18,
+      "samples": {
+        "code_exec": {
+          "prompt": "Aşağıdaki Python kodunun çıktısı nedir? Sadece çıktı değerini yaz.\nxs = [10, -3, 3, -3, 11, 7]\nprint(sum(1 for x in xs if x % 2 == 0))",
+          "target": "1",
+          "pred": "def is_num_num_num",
+          "passed": false,
+          "reason": "got=def!=1"
+        },
+        "code_gen": {
+          "prompt": "Python'da `def islem(xs):` fonksiyonunu yaz: `xs` listesindeki pozitif sayıları 4 ile çarpıp negatifleri 0 yapan yeni liste döndürsün.",
+          "target": "def islem(xs):\n    return [x * 4 if x > 0 else 0 for x in xs]",
+          "pred": "def is_h_h_h_h_h_h_h_h_h_h_h_h_h_h_h_h_h_h_h_h_h_h_h",
+          "passed": false,
+          "reason": "syntax/exec:SyntaxError"
+        },
+        "code_algo": {
+          "prompt": "Algoritma yaz: Python'da `def algo(xs):` fonksiyonu `xs` listesindeki en büyük ikinci benzersiz sayıyı, 2'den az benzersiz eleman varsa None döndürsün.",
+          "target": "def algo(xs):\n    u = sorted(set(xs))\n    return None if len(u) < 2 else u[-2]",
+          "pred": "def is_h_h_h_h_h_h_h_h_h_h_h_h_h_h_h_h_h_h_h_h_h_h_h_h_h_h_h_h_h_h_h_h_h_h_h_h_h_h_h_h_h_h_h_h_h_h_h_h_h_h_h_h_h_h_h",
+          "passed": false,
+          "reason": "syntax/exec:SyntaxError"
+        },
+        "code_fix": {
+          "prompt": "Aşağıdaki Python fonksiyonundaki hatayı düzelt (yalnızca çift sayıları döndürmeli ama tek sayıları döndürüyor). Sadece düzeltilmiş fonksiyonu yaz:\ndef tamir(xs):\n    return [x for x in xs if x % 2 == 1]",
+          "target": "def tamir(xs):\n    return [x for x in xs if x % 2 == 0]",
+          "pred": "def is_numbers(arr): if x % 2 == 0: return True",
+          "passed": false,
+          "reason": "syntax/exec:SyntaxError"
+        }
+      }
+    }
+  },
+  "v4_150m_code": {
+    "val_bpb": 1.6083,
+    "code_iid": {
+      "code_exec": 30.0,
+      "code_gen": 100.0,
+      "code_algo": 100.0,
+      "code_fix": 100.0,
+      "avg": 82.5,
+      "latency_ms_per_q": 4468.46,
+      "samples": {
+        "code_exec": {
+          "prompt": "Aşağıdaki Python kodunun çıktısı nedir? Sadece çıktı değerini yaz.\nxs = [-1, -2, 1, 6]\nprint(sum(x for x in xs if x > 2))",
+          "target": "6",
+          "pred": "30",
+          "passed": false,
+          "reason": "got=30!=6"
+        },
+        "code_gen": {
+          "prompt": "Python'da `def f(xs):` fonksiyonunu yaz: `xs` listesinde 5 ile tam bölünen eleman sayısını döndürsün.",
+          "target": "def f(xs):\n    return sum(1 for x in xs if x % 5 == 0)",
+          "pred": "def f(xs):\n    return sum(1 for x in xs if x % 5 == 0)",
+          "passed": true,
+          "reason": "ok"
+        },
+        "code_algo": {
+          "prompt": "Algoritma yaz: Python'da `def coz(xs):` fonksiyonu `xs` listesindeki en büyük ikinci benzersiz sayıyı, 2'den az benzersiz eleman varsa None döndürsün.",
+          "target": "def coz(xs):\n    u = sorted(set(xs))\n    return None if len(u) < 2 else u[-2]",
+          "pred": "def coz(xs):\n    u = sorted(set(xs))\n    return None if len(u) < 2 else u[-2]",
+          "passed": true,
+          "reason": "ok"
+        },
+        "code_fix": {
+          "prompt": "Aşağıdaki Python fonksiyonundaki hatayı düzelt (n faktöriyel (n!) hesaplamalı ama bir eksik çarpıyor). Sadece düzeltilmiş fonksiyonu yaz:\ndef f(n):\n    r = 1\n    for i in range(1, n):\n        r *= i\n    return r",
+          "target": "def f(n):\n    r = 1\n    for i in range(1, n + 1):\n        r *= i\n    return r",
+          "pred": "def f(n):\n    r = 1\n    for i in range(1, n + 1):\n        r *= i\n    return r",
+          "passed": true,
+          "reason": "ok"
+        }
+      }
+    },
+    "code_ood": {
+      "code_exec": 10.0,
+      "code_gen": 35.0,
+      "code_algo": 30.0,
+      "code_fix": 25.0,
+      "avg": 25.0,
+      "latency_ms_per_q": 4690.59,
+      "samples": {
+        "code_exec": {
+          "prompt": "Aşağıdaki Python kodunun çıktısı nedir? Sadece çıktı değerini yaz.\nxs = [10, -3, 3, -3, 11, 7]\nprint(sum(1 for x in xs if x % 2 == 0))",
+          "target": "1",
+          "pred": "2",
+          "passed": false,
+          "reason": "got=2!=1"
+        },
+        "code_gen": {
+          "prompt": "Python'da `def islem(n):` fonksiyonunu yaz: `n` çift ise `n // 2`, tek ise `5 * n + 5` döndürsün.",
+          "target": "def islem(n):\n    return n // 2 if n % 2 == 0 else 5 * n + 5",
+          "pred": "def coz(n):\n    return n // 2 if n % 2 == 0 else 5 * n + 5",
+          "passed": false,
+          "reason": "missing_fn"
+        },
+        "code_algo": {
+          "prompt": "Algoritma yaz: Python'da `def bul(xs):` fonksiyonu `xs` listesinin kesin olarak artan (her eleman bir öncekinden büyük) olup olmadığını True/False döndürsün.",
+          "target": "def bul(xs):\n    for i in range(1, len(xs)):\n        if xs[i] <= xs[i - 1]:\n            return False\n    return True",
+          "pred": "def coz(xs):\n    for i in range(1, len(xs)):\n        if xs[i] <= xs[i - 1]:\n            return False\n    return True",
+          "passed": false,
+          "reason": "missing_fn"
+        },
+        "code_fix": {
+          "prompt": "Aşağıdaki Python fonksiyonundaki hatayı düzelt (yalnızca çift sayıları döndürmeli ama tek sayıları döndürüyor). Sadece düzeltilmiş fonksiyonu yaz:\ndef duzelt(xs):\n    return [x for x in xs if x % 2 == 1]",
+          "target": "def duzelt(xs):\n    return [x for x in xs if x % 2 == 0]",
+          "pred": "def duzelt(xs):\n    return [x for x in xs if x % 2 == 0]",
+          "passed": true,
+          "reason": "ok"
+        }
+      }
+    },
+    "nl_ood_retention": {
+      "nl_perm": 0.0,
+      "nl_vars": 8.0,
+      "nl_arith": 24.0,
+      "nl_bool": 56.0,
+      "nl_geom": 12.0,
+      "nl_graph": 40.0,
+      "avg": 23.33,
+      "latency_ms_per_q": 377.24
+    },
+    "v32_regression": {
+      "3_nesne_k4_mc": 13.33,
+      "3_nesne_k8_mc": 16.67,
+      "3_nesne_k16_mc": 26.67,
+      "5_nesne_k4_mc": 66.67,
+      "5_nesne_k4_parite": 100.0,
+      "5_nesne_k8_mc": 12.5,
+      "5_nesne_k8_parite": 100.0,
+      "yazmac_mc": 20.0,
+      "yazmac_serbest": 15.0
+    }
+  },
+  "history": [
+    {
+      "step": 250,
+      "sn": 591.2,
+      "val_bpb": 1.6144,
+      "code_iid": {
+        "code_exec": 18.75,
+        "code_gen": 100.0,
+        "code_algo": 100.0,
+        "code_fix": 100.0,
+        "avg": 79.69
+      }
+    },
+    {
+      "step": 500,
+      "sn": 1247.0,
+      "val_bpb": 1.6033,
+      "code_iid": {
+        "code_exec": 30.0,
+        "code_gen": 100.0,
+        "code_algo": 100.0,
+        "code_fix": 100.0,
+        "avg": 82.5
+      }
+    }
+  ]
+}

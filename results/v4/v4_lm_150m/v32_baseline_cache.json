@@ -1,0 +1,34 @@
+{
+  "val_bpb": 1.6445,
+  "v32_regression": {
+    "3_nesne_k4_mc": 23.33,
+    "3_nesne_k8_mc": 16.67,
+    "3_nesne_k16_mc": 10.0,
+    "5_nesne_k4_mc": 95.83,
+    "5_nesne_k4_parite": 100.0,
+    "5_nesne_k8_mc": 25.0,
+    "5_nesne_k8_parite": 100.0,
+    "yazmac_mc": 40.0,
+    "yazmac_serbest": 25.0
+  },
+  "nl_iid": {
+    "nl_perm": 0.0,
+    "nl_vars": 0.0,
+    "nl_arith": 2.86,
+    "nl_bool": 0.0,
+    "nl_geom": 0.0,
+    "nl_graph": 0.0,
+    "avg": 0.48,
+    "latency_ms_per_q": 1021.88
+  },
+  "nl_ood": {
+    "nl_perm": 0.0,
+    "nl_vars": 0.0,
+    "nl_arith": 0.0,
+    "nl_bool": 0.0,
+    "nl_geom": 0.0,
+    "nl_graph": 0.0,
+    "avg": 0.0,
+    "latency_ms_per_q": 1065.73
+  }
+}

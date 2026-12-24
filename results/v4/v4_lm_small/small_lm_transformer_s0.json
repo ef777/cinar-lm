@@ -1,0 +1,87 @@
+{
+  "variant": "transformer",
+  "seed": 0,
+  "device": "xpu",
+  "steps": 1200,
+  "tokens_seen": 3686400,
+  "elapsed_s": 308.2,
+  "tok_per_s": 11961.1,
+  "peak_vram_mb": 2934.4,
+  "memory_profile_256": {
+    "params_total": 21221376,
+    "params_v4_added": 0,
+    "fixed_core_bytes": 0,
+    "dynamic_stack_bytes": 0,
+    "attention_kv_bytes_at_L": 3145728,
+    "total_state_bytes_at_L": 3145728
+  },
+  "val_bpb_final": 2.0404,
+  "eval_iid": {
+    "nl_perm": 62.5,
+    "nl_vars": 15.0,
+    "nl_arith": 7.5,
+    "nl_bool": 92.5,
+    "nl_geom": 25.0,
+    "nl_graph": 100.0,
+    "avg": 50.42,
+    "latency_ms_per_q": 61.61
+  },
+  "eval_ood": {
+    "nl_perm": 0.0,
+    "nl_vars": 17.5,
+    "nl_arith": 15.0,
+    "nl_bool": 50.0,
+    "nl_geom": 20.0,
+    "nl_graph": 0.0,
+    "avg": 17.08,
+    "latency_ms_per_q": 100.11
+  },
+  "think_curve_ood": {},
+  "history": [
+    {
+      "step": 400,
+      "sn": 101.0,
+      "val_bpb": 2.1481,
+      "iid": {
+        "nl_perm": 20.0,
+        "nl_vars": 15.0,
+        "nl_arith": 5.0,
+        "nl_bool": 80.0,
+        "nl_geom": 10.0,
+        "nl_graph": 100.0,
+        "avg": 38.33,
+        "latency_ms_per_q": 86.24
+      }
+    },
+    {
+      "step": 800,
+      "sn": 192.3,
+      "val_bpb": 2.0719,
+      "iid": {
+        "nl_perm": 35.0,
+        "nl_vars": 15.0,
+        "nl_arith": 10.0,
+        "nl_bool": 80.0,
+        "nl_geom": 20.0,
+        "nl_graph": 100.0,
+        "avg": 43.33,
+        "latency_ms_per_q": 82.03
+      }
+    },
+    {
+      "step": 1200,
+      "sn": 284.2,
+      "val_bpb": 2.0404,
+      "iid": {
+        "nl_perm": 62.5,
+        "nl_vars": 15.0,
+        "nl_arith": 7.5,
+        "nl_bool": 92.5,
+        "nl_geom": 25.0,
+        "nl_graph": 100.0,
+        "avg": 50.42,
+        "latency_ms_per_q": 61.61
+      }
+    }
+  ]
+}

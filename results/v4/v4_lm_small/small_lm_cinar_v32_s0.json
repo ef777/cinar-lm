@@ -1,0 +1,87 @@
+{
+  "variant": "cinar_v32",
+  "seed": 0,
+  "device": "xpu",
+  "steps": 1200,
+  "tokens_seen": 3686400,
+  "elapsed_s": 615.7,
+  "tok_per_s": 5987.3,
+  "peak_vram_mb": 3261.4,
+  "memory_profile_256": {
+    "params_total": 21953248,
+    "params_v4_added": 0,
+    "fixed_core_bytes": 199360,
+    "dynamic_stack_bytes": 0,
+    "attention_kv_bytes_at_L": 393216,
+    "total_state_bytes_at_L": 592576
+  },
+  "val_bpb_final": 2.0282,
+  "eval_iid": {
+    "nl_perm": 67.5,
+    "nl_vars": 12.5,
+    "nl_arith": 7.5,
+    "nl_bool": 92.5,
+    "nl_geom": 25.0,
+    "nl_graph": 100.0,
+    "avg": 50.83,
+    "latency_ms_per_q": 207.89
+  },
+  "eval_ood": {
+    "nl_perm": 0.0,
+    "nl_vars": 12.5,
+    "nl_arith": 15.0,
+    "nl_bool": 72.5,
+    "nl_geom": 25.0,
+    "nl_graph": 0.0,
+    "avg": 20.83,
+    "latency_ms_per_q": 260.95
+  },
+  "think_curve_ood": {},
+  "history": [
+    {
+      "step": 400,
+      "sn": 175.8,
+      "val_bpb": 2.1364,
+      "iid": {
+        "nl_perm": 15.0,
+        "nl_vars": 5.0,
+        "nl_arith": 5.0,
+        "nl_bool": 85.0,
+        "nl_geom": 10.0,
+        "nl_graph": 100.0,
+        "avg": 36.67,
+        "latency_ms_per_q": 202.99
+      }
+    },
+    {
+      "step": 800,
+      "sn": 349.1,
+      "val_bpb": 2.0598,
+      "iid": {
+        "nl_perm": 45.0,
+        "nl_vars": 25.0,
+        "nl_arith": 5.0,
+        "nl_bool": 90.0,
+        "nl_geom": 20.0,
+        "nl_graph": 100.0,
+        "avg": 47.5,
+        "latency_ms_per_q": 206.36
+      }
+    },
+    {
+      "step": 1200,
+      "sn": 553.1,
+      "val_bpb": 2.0282,
+      "iid": {
+        "nl_perm": 67.5,
+        "nl_vars": 12.5,
+        "nl_arith": 7.5,
+        "nl_bool": 92.5,
+        "nl_geom": 25.0,
+        "nl_graph": 100.0,
+        "avg": 50.83,
+        "latency_ms_per_q": 207.89
+      }
+    }
+  ]
+}

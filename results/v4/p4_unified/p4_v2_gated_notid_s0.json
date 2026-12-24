@@ -1,0 +1,54 @@
+{
+  "arch": "cinar_unified_v2_gated",
+  "use_task_id": false,
+  "seed": 0,
+  "params": {
+    "total": 622702,
+    "shared_core": 611116,
+    "adapters": 11586
+  },
+  "elapsed_s": 610.1,
+  "grad_conflict_s5_t4": [
+    {
+      "step": 300,
+      "cos_s5_t4": -0.0048
+    },
+    {
+      "step": 1000,
+      "cos_s5_t4": -0.0071
+    },
+    {
+      "step": 1600,
+      "cos_s5_t4": -0.0351
+    }
+  ],
+  "final_eval": {
+    "S5": {
+      "16": 99.61,
+      "64": 96.09,
+      "256": 87.11
+    },
+    "T4": {
+      "16": 100.0,
+      "64": 80.86,
+      "256": 42.97
+    },
+    "SO3_deg": {
+      "16": 0.1378,
+      "64": 0.2923,
+      "256": 0.6761
+    },
+    "Dyck2": {
+      "4": 100.0,
+      "16": 100.0,
+      "32": 100.0
+    },
+    "UNSEEN_Comp1_Dyck16_Gates_SO3_64": {
+      "median_deg": 0.0,
+      "acc_under_2deg": 100.0
+    },
+    "UNSEEN_Comp2_T4_64_Dispatches_S5_64": {
+      "exact": 91.02
+    }
+  }
+}

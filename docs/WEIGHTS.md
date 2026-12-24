@@ -136,3 +136,18 @@ python verify_weights.py --directory checkpoints
 | [s6_geom_cinar_s6_eksen_so7_t0.pt](https://github.com/ef777/cinar-lm/releases/download/v3.2-geometri/s6_geom_cinar_s6_eksen_so7_t0.pt) | 12.74 | `5c239e838056` | [JSON](../results/s6_geom_cinar_s6_eksen_so7_t0.json) |
 | [s6_geom_cinar_s6_eksen_so7_t1.pt](https://github.com/ef777/cinar-lm/releases/download/v3.2-geometri/s6_geom_cinar_s6_eksen_so7_t1.pt) | 12.74 | `a4592da6c0e5` | [JSON](../results/s6_geom_cinar_s6_eksen_so7_t1.json) |
 | [s6_geom_dp_s6_v2_t0.pt](https://github.com/ef777/cinar-lm/releases/download/v3.2-geometri/s6_geom_dp_s6_v2_t0.pt) | 14.92 | `71294e27445e` | [JSON](../results/s6_geom_dp_s6_v2_t0.json) |
+
+---
+
+## v4.0 Çok-Cebirli Dil Modeli & Kod Muhakemesi (`v4.0-lm-code`, 6 dosya / files)
+
+[GitHub Release (`v4.0-lm-code`)](https://github.com/ef777/cinar-lm/releases/tag/v4.0-lm-code) · [v4.0 SHA-256](../results/weights_v4_sha256.txt) · [v4-LM & Kod Raporu](../research/v4/V4_LM_INTEGRATION_REPORT.md)
+
+| İndir / Download | MiB | SHA-256 · 12 | Açıklama & Kayıt / Notes & Record |
+|---|---:|---|---|
+| [cinar_150m_v4_sft.pt](https://github.com/ef777/cinar-lm/releases/download/v4.0-lm-code/cinar_150m_v4_sft.pt) | 815.68 | `171369495803` | `160.5M` ÇINAR v4-LM (`val_BPB 1.5934`, NL IID `38.9%` / OOD `30.0%`, `k_think +26` pts) · [JSON](../results/v4/v4_lm_150m/cinar_150m_v4_eval.json) |
+| [cinar_150m_v4_code.pt](https://github.com/ef777/cinar-lm/releases/download/v4.0-lm-code/cinar_150m_v4_code.pt) | 815.68 | `6d33637c37c9` | `160.5M` ÇINAR v4-Code (`val_BPB 1.6083`, Code IID `82.5%` / OOD `25.0%`, `3N k16 26.7%`) · [JSON](../results/v4/v4_lm_code/cinar_150m_v4_code_eval.json) |
+| [small_lm_cinar_v4_full_s0.pt](https://github.com/ef777/cinar-lm/releases/download/v4.0-lm-code/small_lm_cinar_v4_full_s0.pt) | 149.95 | `99dfec3e41c3` | `22.9M` Small LM Full v4 (`BPB 2.0362`, OOD `22.5%`, `nl_vars OOD 30.0%`) · [JSON](../results/v4/v4_lm_small/small_lm_cinar_v4_full_s0.json) |
+| [small_lm_cinar_v4_monslot_s0.pt](https://github.com/ef777/cinar-lm/releases/download/v4.0-lm-code/small_lm_cinar_v4_monslot_s0.pt) | 147.34 | `42d74ff359b4` | `22.2M` Small LM + P1 MonoidSlot (`BPB 2.0285`, `nl_vars OOD 22.5%`) · [JSON](../results/v4/v4_lm_small/small_lm_cinar_v4_monslot_s0.json) |
+| [small_lm_cinar_v32_s0.pt](https://github.com/ef777/cinar-lm/releases/download/v4.0-lm-code/small_lm_cinar_v32_s0.pt) | 146.34 | `3ac57248b346` | `22.0M` Small LM V3.2 Control (`BPB 2.0282`, OOD `20.8%`) · [JSON](../results/v4/v4_lm_small/small_lm_cinar_v32_s0.json) |
+| [small_lm_transformer_s0.pt](https://github.com/ef777/cinar-lm/releases/download/v4.0-lm-code/small_lm_transformer_s0.pt) | 143.53 | `5de5ed66cc59` | `21.2M` Small LM Transformer Control (`BPB 2.0404`, OOD `17.1%`, `5.3×` state) · [JSON](../results/v4/v4_lm_small/small_lm_transformer_s0.json) |
