@@ -32,30 +32,56 @@ from katmanlar import Norm, KademeliDikkatBlok, CiftHafizaBlok, Muon  # noqa: E4
 from lie_tarama import paralel_matris_tarama, sirali_matris_tarama, givens_so5_kur  # noqa: E402
 
 
-def householder_pair_so(vec, m, k_cift, eksen=None):
-    """vec: (B, hg, L, 2*k_cift*m) -> Q: (B, hg, L, m, m) in SO(m).
+def householder_pair_so(vec, m, k_cift, eksen=None, polar=False, sabit_eksen=False, dv_max=0.5):
+    """vec: (B, hg, L, n_geom) -> Q: (B, hg, L, m, m) in SO(m).
 
     Her çift H(u) H(v) = (I - 2 u u^T)(I - 2 v v^T):
       - det(H(u) H(v)) = (-1)(-1) = +1  (kesin SO(m))
       - Tüm tekil değerler = 1.000000   (sıfır özdeğer erimesi!)
-      - eksen (hg, m) verilirse: v_t = norm(r_h + 0.5 * dv / sqrt(||dv||^2 + 1)) -> üçgen eşitsizliğiyle
-        ||r_h + dv_sinirli|| >= 0.50 KESİN GARANTİLİ (sıfıra yaklaşma ve NaN imkânsız!).
+      - eksen (hg, m) verilirse: v_t = norm(r_h + dv_max * dv / sqrt(||dv||^2 + 1)) -> ||r_h + dv_s|| >= 1-dv_max (NaN imkânsız!).
+      - polar=True (Polar Anchored HP-SO(m)): u_t = norm(cos(theta)*v_t + sin(theta)*w_perp_hat),
+        theta = (pi/2)*sigmoid(a_t) -> ||H(u)H(v)-I||_F^2 = 8 sin^2(theta) tüm (0, pi/2) boyunca kesin eyer-noktasız!
+      - sabit_eksen=True: v_t = r_h (dv=0).
     """
     B, hg, L, _ = vec.shape
-    v = vec.float().view(B, hg, L, 2 * k_cift, m)
-    if eksen is not None:
+    if polar:
+        assert eksen is not None
         r = F.normalize(eksen.float(), dim=-1, eps=1e-4).view(1, hg, 1, m)
+        stride = (m + 1) if sabit_eksen else (2 * m + 1)
+        p = vec.float().view(B, hg, L, k_cift, stride)
         v_list = []
-        for j in range(2 * k_cift):
-            if j % 2 == 1:
-                dv = v[..., j, :]
-                dv_s = 0.5 * dv / (dv.square().sum(-1, keepdim=True) + 1.0).sqrt()
-                v_list.append(F.normalize(r + dv_s, dim=-1, eps=1e-4))
+        for j in range(k_cift):
+            w_raw = p[..., j, :m]
+            if sabit_eksen:
+                v_hat = r.expand(B, hg, L, m)
+                a_t = p[..., j, m : m + 1]
             else:
-                v_list.append(F.normalize(v[..., j, :], dim=-1, eps=1e-4))
+                dv = p[..., j, m : 2 * m]
+                a_t = p[..., j, 2 * m : 2 * m + 1]
+                dv_s = dv_max * dv / (dv.square().sum(-1, keepdim=True) + 1.0).sqrt()
+                v_hat = F.normalize(r + dv_s, dim=-1, eps=1e-4)
+            w_perp = w_raw - (w_raw * v_hat).sum(-1, keepdim=True) * v_hat
+            w_hat = w_perp / (w_perp.square().sum(-1, keepdim=True) + 1e-6).sqrt()
+            theta = (0.5 * math.pi) * torch.sigmoid(a_t)
+            u_hat = F.normalize(torch.cos(theta) * v_hat + torch.sin(theta) * w_hat, dim=-1, eps=1e-4)
+            v_list.append(u_hat)
+            v_list.append(v_hat)
         u = torch.stack(v_list, dim=3)
     else:
-        u = F.normalize(v, dim=-1, eps=1e-4)
+        v = vec.float().view(B, hg, L, 2 * k_cift, m)
+        if eksen is not None:
+            r = F.normalize(eksen.float(), dim=-1, eps=1e-4).view(1, hg, 1, m)
+            v_list = []
+            for j in range(2 * k_cift):
+                if j % 2 == 1:
+                    dv = v[..., j, :]
+                    dv_s = dv_max * dv / (dv.square().sum(-1, keepdim=True) + 1.0).sqrt()
+                    v_list.append(F.normalize(r + dv_s, dim=-1, eps=1e-4))
+                else:
+                    v_list.append(F.normalize(v[..., j, :], dim=-1, eps=1e-4))
+            u = torch.stack(v_list, dim=3)
+        else:
+            u = F.normalize(v, dim=-1, eps=1e-4)
     I_m = torch.eye(m, device=vec.device, dtype=torch.float32).view(1, 1, 1, m, m)
     Q = None
     for j in range(2 * k_cift):
@@ -68,23 +94,28 @@ def householder_pair_so(vec, m, k_cift, eksen=None):
 class LieTaramaGenel(nn.Module):
     """Genel Tam-Matris SO(m) Paralel Grup Taraması (Givens SO(5), HP SO(m), veya Öğrenilebilir Eksenli HP-SO(m))."""
 
-    def __init__(self, d, m=6, hg=8, param_kipi="hp", k_cift=1, reset_kapisi=True):
+    def __init__(self, d, m=6, hg=8, param_kipi="hp", k_cift=1, reset_kapisi=True, dv_max=0.5):
         super().__init__()
         self.m = int(m)
         self.hg = int(hg)
         self.param_kipi = param_kipi
         self.k_cift = int(k_cift)
         self.reset_kapisi = bool(reset_kapisi)
+        self.dv_max = float(dv_max)
         if param_kipi == "givens":
             assert m == 5, "givens kipi m=5 (SO(5)) için tanımlıdır"
             self.n_geom = 10
         elif param_kipi in ("hp", "hp_eksen"):
             self.n_geom = 2 * self.k_cift * self.m
+        elif param_kipi == "hp_polar":
+            self.n_geom = self.k_cift * (2 * self.m + 1)
+        elif param_kipi == "hp_polar_r":
+            self.n_geom = self.k_cift * (self.m + 1)
         else:
             raise ValueError(f"Bilinmeyen param_kipi: {param_kipi}")
         self.blok_kanal = self.n_geom + (1 if reset_kapisi else 0)
         self.proj = nn.Linear(d, hg * self.blok_kanal, bias=True)
-        if param_kipi == "hp_eksen":
+        if param_kipi in ("hp_eksen", "hp_polar", "hp_polar_r"):
             # Her kafa için rastgele başlatılmış öğrenilebilir birim eksen r_h in S^{m-1} (0 gömülü kural!)
             self.eksen = nn.Parameter(F.normalize(torch.randn(hg, m), dim=-1))
         else:
@@ -93,9 +124,27 @@ class LieTaramaGenel(nn.Module):
             self.proj.bias.zero_()
             if param_kipi == "hp_eksen":
                 # v_t = norm(r_h + dv_t) -> dv_t sıfır başlasın ki her kafa başta ortak eksenle hizalansın
+                # u_t yanlılığı +1.0*r_h: ||H(u)H(r)-I||^2 = 8(1-(u^T r)^2) eyer noktasını (u^T r=0) kırar (0 gömülü kural!)
                 w_v = self.proj.weight.view(hg, self.blok_kanal, d)
+                bi_u = self.proj.bias.view(hg, self.blok_kanal)
+                for j in range(0, 2 * self.k_cift, 2):
+                    bi_u[:, j * m : (j + 1) * m].copy_(1.0 * self.eksen)
                 for j in range(1, 2 * self.k_cift, 2):
                     w_v[:, j * m : (j + 1) * m, :].mul_(0.05)
+            elif param_kipi == "hp_polar":
+                # dv_t sıfır başlasın (ortak eksen hizası); a_t=-0.3 -> theta~38° (45° hızı + I_m eğilimi!)
+                w_v = self.proj.weight.view(hg, self.blok_kanal, d)
+                bi_p = self.proj.bias.view(hg, self.blok_kanal)
+                stride = 2 * m + 1
+                for j in range(self.k_cift):
+                    w_v[:, j * stride + m : j * stride + 2 * m, :].mul_(0.05)
+                    bi_p[:, j * stride + 2 * m] = -0.3
+            elif param_kipi == "hp_polar_r":
+                # Paylaşılan eksen r_h (dv=0 -> eksen bölünmesi yok); a_t=-1.5 -> theta~16° (tüm kafalar id=I_m'ye kayar!)
+                bi_p = self.proj.bias.view(hg, self.blok_kanal)
+                stride = m + 1
+                for j in range(self.k_cift):
+                    bi_p[:, j * stride + m] = -1.5
             if reset_kapisi:
                 bi = self.proj.bias.view(hg, self.blok_kanal)
                 bi[:, -1] = torch.linspace(2.5, 5.5, hg)
@@ -110,8 +159,21 @@ class LieTaramaGenel(nn.Module):
         p = self.proj(x).view(B, L, self.hg, self.blok_kanal).transpose(1, 2).float()
         if self.param_kipi == "givens":
             Q = givens_so5_kur(p[..., :10])
+            self._son_dv_reg = None
         else:
-            Q = householder_pair_so(p[..., :self.n_geom], self.m, self.k_cift, eksen=self.eksen)
+            Q = householder_pair_so(
+                p[..., :self.n_geom], self.m, self.k_cift, eksen=self.eksen,
+                polar=(self.param_kipi in ("hp_polar", "hp_polar_r")),
+                sabit_eksen=(self.param_kipi == "hp_polar_r"),
+                dv_max=self.dv_max,
+            )
+            if self.param_kipi == "hp_polar":
+                p_g = p[..., :self.n_geom].view(B, self.hg, L, self.k_cift, 2 * self.m + 1)
+                dv = p_g[..., self.m : 2 * self.m]
+                dv_s = self.dv_max * dv / (dv.square().sum(-1, keepdim=True) + 1.0).sqrt()
+                self._son_dv_reg = dv_s.square().mean()
+            else:
+                self._son_dv_reg = None
         I_m = torch.eye(self.m, device=x.device, dtype=torch.float32).view(1, 1, 1, self.m, self.m)
         if self.reset_kapisi:
             lam = torch.sigmoid(p[..., -1:]).unsqueeze(-1)
@@ -134,10 +196,10 @@ class LieTaramaGenel(nn.Module):
 
 
 class GeomHafizaBlok(nn.Module):
-    def __init__(self, d, m=6, hg=8, param_kipi="hp", k_cift=1, reset_kapisi=True):
+    def __init__(self, d, m=6, hg=8, param_kipi="hp", k_cift=1, reset_kapisi=True, dv_max=0.5):
         super().__init__()
         self.n1 = Norm(d)
-        self.lie = LieTaramaGenel(d, m=m, hg=hg, param_kipi=param_kipi, k_cift=k_cift, reset_kapisi=reset_kapisi)
+        self.lie = LieTaramaGenel(d, m=m, hg=hg, param_kipi=param_kipi, k_cift=k_cift, reset_kapisi=reset_kapisi, dv_max=dv_max)
         self.n2 = Norm(d)
         dh = int(d * 8 // 3)
         self.g = nn.Linear(d, dh, bias=False)
@@ -156,7 +218,7 @@ class GeomHafizaBlok(nn.Module):
 
 
 class CinarGeomModel(nn.Module):
-    def __init__(self, V=1024, d=256, n=4, h=4, T_max=2080, omurga="cinar", m=6, hg=8, param_kipi="hp", k_cift=1, reset_kapisi=True):
+    def __init__(self, V=1024, d=256, n=4, h=4, T_max=2080, omurga="cinar", m=6, hg=8, param_kipi="hp", k_cift=1, reset_kapisi=True, dv_max=0.5):
         super().__init__()
         self.d, self.n, self.omurga, self.m, self.hg = d, n, omurga, m, hg
         self.gom = nn.Embedding(V, d)
@@ -168,7 +230,7 @@ class CinarGeomModel(nn.Module):
             elif omurga == "dp":
                 bloks.append(CiftHafizaBlok(d, tur="delta") if idx % 2 == 0 else KademeliDikkatBlok(d, h=h, tam=False, w_varsayilan=8))
             else:
-                bloks.append(GeomHafizaBlok(d, m=m, hg=hg, param_kipi=param_kipi, k_cift=k_cift, reset_kapisi=reset_kapisi) if idx % 2 == 0 else KademeliDikkatBlok(d, h=h, tam=False, w_varsayilan=8))
+                bloks.append(GeomHafizaBlok(d, m=m, hg=hg, param_kipi=param_kipi, k_cift=k_cift, reset_kapisi=reset_kapisi, dv_max=dv_max) if idx % 2 == 0 else KademeliDikkatBlok(d, h=h, tam=False, w_varsayilan=8))
         self.b = nn.ModuleList(bloks)
         self.s = Norm(d)
         self.cik = nn.Linear(d, V, bias=False)
@@ -184,15 +246,18 @@ class CinarGeomModel(nn.Module):
             return sum(b.durum_boyutu() for b in self.b if isinstance(b, CiftHafizaBlok))
         return self.n * 2 * 256 * self.d
 
-    def forward_son(self, x):
+    def forward_son(self, x, tum_s=False):
         L = x.shape[1]
         z = self.gom(x) * 8.0
-        son_s = None
+        son_s = [] if tum_s else None
         for idx, b in enumerate(self.b):
             if isinstance(b, GeomHafizaBlok):
-                if idx == 0:
-                    z, s0 = b(z, durum_dondur=True)
-                    son_s = s0[:, -1]
+                if tum_s or idx == 0:
+                    z, si = b(z, durum_dondur=True)
+                    if tum_s:
+                        son_s.append(si[:, -1])
+                    else:
+                        son_s = si[:, -1]
                 else:
                     z = b(z)
             elif isinstance(b, CiftHafizaBlok):
@@ -229,9 +294,11 @@ def sn_kur(N):
 
 
 def proto_ce_oklid_loo(h, y, K, tau=0.04):
-    """Tek uzay Öklidyen LOO ProtoCE: h (B, D), y (B,) in 0..K-1."""
+    """Tek uzay Öklidyen LOO ProtoCE: h (B, D), y (B,) in 0..K-1 (aktif sınıflar üzerinde tam eşdeğer & hızlı)."""
     B, D = h.shape
-    hot = F.one_hot(y, K).float()
+    uniq, y_loc = torch.unique(y, return_inverse=True)
+    K_loc = uniq.numel()
+    hot = F.one_hot(y_loc, K_loc).float()
     n = hot.sum(0)
     centers = (hot.T @ h) / n.clamp_min(1.0)[:, None]
     h2 = h.square().mean(-1, keepdim=True)
@@ -292,7 +359,8 @@ def coxeter_denetle(M, N, GIR_OFSET=16):
 
 
 def kos_grup(ad, N=5, omurga="cinar", m=6, hg=8, param_kipi="hp", k_cift=1, kafa_basi=True,
-             adim=6000, d=256, n=4, max_uz=16, lr=3e-3, proto_w=1.5, tau=0.04, kisa_oran=0.17, tohum=0, cihaz="xpu"):
+             adim=6000, d=256, n=4, h=4, max_uz=16, lr=3e-3, proto_w=1.5, tau=0.04, kisa_oran=0.17,
+             dv_max=0.5, dv_reg=0.0, tum_katman_proto=False, tohum=0, cihaz="xpu"):
     dev = torch.device(cihaz)
     if cihaz == "xpu":
         torch.xpu.set_per_process_memory_fraction(0.60)
@@ -302,11 +370,11 @@ def kos_grup(ad, N=5, omurga="cinar", m=6, hg=8, param_kipi="hp", k_cift=1, kafa
     BAS, ESIT = 1, 2
     GIR_OFSET = 16
     CIK_OFSET = 64
-    V = CIK_OFSET + K + 32                                           # S5: 216, S6: 816
+    V = CIK_OFSET + K + 32                                           # S5: 216, S6: 816, S7: 5136
 
     M = CinarGeomModel(
-        V=V, d=d, n=n, h=4, T_max=2080, omurga=omurga,
-        m=m, hg=hg, param_kipi=param_kipi, k_cift=k_cift, reset_kapisi=True,
+        V=V, d=d, n=n, h=h, T_max=2080, omurga=omurga,
+        m=m, hg=hg, param_kipi=param_kipi, k_cift=k_cift, reset_kapisi=True, dv_max=dv_max,
     ).to(dev)
 
     # DP için ham q^T S kancası:
@@ -329,7 +397,7 @@ def kos_grup(ad, N=5, omurga="cinar", m=6, hg=8, param_kipi="hp", k_cift=1, kafa
 
     def yigin_uret(L, g, sinif_basi=4, havuz=None):
         if havuz is None:
-            havuz = 3072 if N == 5 else 8192
+            havuz = 3072 if N == 5 else (8192 if N == 6 else 16384)
         e = torch.randint(N, (havuz, L), generator=g)
         s = torch.zeros(havuz, dtype=torch.long)
         for j in range(L):
@@ -343,7 +411,7 @@ def kos_grup(ad, N=5, omurga="cinar", m=6, hg=8, param_kipi="hp", k_cift=1, kafa
                 secilen.append((cls_v, idx_r))
         ok_idx = [r for cls_v, r in secilen if sayac[cls_v] >= 2]
         if len(ok_idx) > max_b:
-            # S_6'da (720 sınıf) sınıf çeşitliliğini koruyarak en fazla max_b örnek al (en az 2/sınıf!)
+            # S_6/S_7'de sınıf çeşitliliğini koruyarak en fazla max_b örnek al (en az 2/sınıf!)
             by_cls = {}
             for cls_v, r in secilen:
                 if sayac[cls_v] >= 2:
@@ -364,16 +432,31 @@ def kos_grup(ad, N=5, omurga="cinar", m=6, hg=8, param_kipi="hp", k_cift=1, kafa
         xt = torch.cat([torch.full((len(sel), 1), BAS), e_s + GIR_OFSET, torch.full((len(sel), 1), ESIT)], dim=1)
         return xt.to(dev), s_s.to(dev)
 
+    def yigin_olc_iid(L, g, adet=240):
+        e = torch.randint(N, (adet, L), generator=g)
+        s = torch.zeros(adet, dtype=torch.long)
+        for j in range(L):
+            s = gen_tab[s, e[:, j]]
+        xt = torch.cat([torch.full((adet, 1), BAS), e + GIR_OFSET, torch.full((adet, 1), ESIT)], dim=1)
+        return xt.to(dev), s.to(dev)
+
     @torch.no_grad()
     def olc(uzunluklar, parca=32):
         M.eval()
         sonuc = {}
         for L in uzunluklar:
-            xt, y = yigin_uret(L, torch.Generator().manual_seed(91000 + N * 1000 + L), sinif_basi=2, havuz=(2048 if N == 5 else 4096))
-            if len(y) > 240:
-                xt, y = xt[:240], y[:240]
+            if cihaz == "xpu" and L >= 512:
+                torch.xpu.empty_cache()
+            p_cur = min(parca, 4 if L >= 1024 else (8 if L >= 512 else parca))
+            g_eval = torch.Generator().manual_seed(91000 + N * 1000 + L)
+            if N >= 7:
+                xt, y = yigin_olc_iid(L, g_eval, adet=240)
+            else:
+                xt, y = yigin_uret(L, g_eval, sinif_basi=2, havuz=(2048 if N == 5 else 4096))
+                if len(y) > 240:
+                    xt, y = xt[:240], y[:240]
             tam_d, par_d, top = 0, 0, len(y)
-            for xx, yy in zip(xt.split(parca), y.split(parca)):
+            for xx, yy in zip(xt.split(p_cur), y.split(p_cur)):
                 lg, _ = M.forward_son(xx)
                 tah = lg.argmax(-1)
                 tah_k = lg[:, CIK_OFSET : CIK_OFSET + K].argmax(-1)
@@ -382,6 +465,18 @@ def kos_grup(ad, N=5, omurga="cinar", m=6, hg=8, param_kipi="hp", k_cift=1, kafa
             sonuc[str(L)] = {"tam": round(100.0 * tam_d / top, 2), "parite": round(100.0 * par_d / top, 2)}
         M.train()
         return sonuc
+
+    os.makedirs(os.path.join(CINAR_DIR, "kos"), exist_ok=True)
+    os.makedirs(CIKTI_DIR, exist_ok=True)
+    pt_yol = os.path.join(CIKTI_DIR, f"s{N}_geom_{ad}_t{tohum}.pt")
+
+    def _kaydet():
+        torch.save(
+            {"m": {k: v.cpu() for k, v in M.state_dict().items()},
+             "ayar": {"ad": ad, "N": N, "omurga": omurga, "m": m, "hg": hg, "param_kipi": param_kipi,
+                      "k_cift": k_cift, "kafa_basi": kafa_basi, "d": d, "n": n, "h": h, "max_uz": max_uz, "dv_max": dv_max, "tohum": tohum}},
+            pt_yol,
+        )
 
     t0 = time.time()
     rng = torch.Generator().manual_seed(tohum + 777)
@@ -401,22 +496,35 @@ def kos_grup(ad, N=5, omurga="cinar", m=6, hg=8, param_kipi="hp", k_cift=1, kafa
                     pg["lr"] = pg["lr0"] * carpan
 
             if i <= int(adim * kisa_oran):
-                L = 1 + (i - 1) % min(5, max_uz)
+                L = 1 + (i - 1) % min(6 if N >= 7 else 5, max_uz)
             else:
                 L = 1 + (i - 1) % max_uz
 
-            xt, y = yigin_uret(L, rng, sinif_basi=(4 if N == 5 else 3))
+            xt, y = yigin_uret(L, rng, sinif_basi=(4 if N == 5 else (3 if N == 6 else 2)))
             dp_durum[0] = None
-            logits, s_son = M.forward_son(xt)
+            logits, s_son = M.forward_son(xt, tum_s=(tum_katman_proto and omurga == "cinar"))
             ce = F.cross_entropy(logits.float(), y + CIK_OFSET)
             if omurga == "cinar":
-                if kafa_basi:
-                    pce, win, bet = proto_ce_kafa_basi(s_son, y, K, hg, m, tau=tau)
-                else:
-                    pce, win, bet = proto_ce_oklid_loo(s_son.float(), y, K, tau=tau)
+                s_list = s_son if isinstance(s_son, list) else [s_son]
+                pce, win, bet = 0.0, 0.0, 0.0
+                for s_k in s_list:
+                    if kafa_basi:
+                        pk, wk, bk = proto_ce_kafa_basi(s_k, y, K, hg, m, tau=tau)
+                    else:
+                        pk, wk, bk = proto_ce_oklid_loo(s_k.float(), y, K, tau=tau)
+                    pce = pce + pk
+                    win = win + wk
+                    bet = bet + bk
+                pce, win, bet = pce / len(s_list), win / len(s_list), bet / len(s_list)
             else:
                 pce, win, bet = proto_ce_oklid_loo(dp_durum[0], y, K, tau=tau)
-            loss = ce + proto_w * pce
+            # L=1'de grup bileşimi yok; yalnız sabit eksende (hp_polar_r) L=1 ProtoCE kapatılır
+            eff_pw = 0.0 if (N >= 7 and L == 1 and param_kipi == "hp_polar_r") else proto_w
+            loss = ce + eff_pw * pce
+            if dv_reg > 0.0 and omurga == "cinar":
+                regs = [b.lie._son_dv_reg for b in M.b if isinstance(b, GeomHafizaBlok) and getattr(b.lie, "_son_dv_reg", None) is not None]
+                if regs:
+                    loss = loss + dv_reg * (sum(regs) / len(regs))
             if not torch.isfinite(loss):
                 for o in opts:
                     o.zero_grad(set_to_none=True)
@@ -432,6 +540,8 @@ def kos_grup(ad, N=5, omurga="cinar", m=6, hg=8, param_kipi="hp", k_cift=1, kafa
                 o.zero_grad(set_to_none=True)
 
             if i % 500 == 0 or i == adim:
+                if i == adim:
+                    _kaydet()
                 uzs = (1, 4, 16, 32, 64, 128, 256, 512, 1024, 2048) if i == adim else (1, 8, 16, 32, 64, 256)
                 res = olc(uzs, parca=24 if i == adim else 32)
                 cx = coxeter_denetle(M, N, GIR_OFSET)
@@ -445,15 +555,7 @@ def kos_grup(ad, N=5, omurga="cinar", m=6, hg=8, param_kipi="hp", k_cift=1, kafa
         if hook is not None:
             hook.remove()
 
-    os.makedirs(os.path.join(CINAR_DIR, "kos"), exist_ok=True)
-    os.makedirs(CIKTI_DIR, exist_ok=True)
-    pt_yol = os.path.join(CIKTI_DIR, f"s{N}_geom_{ad}_t{tohum}.pt")
-    torch.save(
-        {"m": {k: v.cpu() for k, v in M.state_dict().items()},
-         "ayar": {"ad": ad, "N": N, "omurga": omurga, "m": m, "hg": hg, "param_kipi": param_kipi,
-                  "k_cift": k_cift, "kafa_basi": kafa_basi, "d": d, "n": n, "max_uz": max_uz, "tohum": tohum}},
-        pt_yol,
-    )
+    _kaydet()
     rapor = {
         "ad": ad, "N": N, "K": K, "omurga": omurga, "m": m, "hg": hg, "param_kipi": param_kipi,
         "k_cift": k_cift, "kafa_basi": kafa_basi, "adim": adim, "max_uz": max_uz, "tohum": tohum,
@@ -469,7 +571,7 @@ def kos_grup(ad, N=5, omurga="cinar", m=6, hg=8, param_kipi="hp", k_cift=1, kafa
 
 def kendi_test_cpu():
     torch.manual_seed(0)
-    for m, k_cift, kipi in [(5, 2, "hp"), (6, 1, "hp"), (7, 1, "hp_eksen"), (8, 1, "hp_eksen")]:
+    for m, k_cift, kipi in [(5, 2, "hp"), (6, 1, "hp"), (7, 1, "hp_eksen"), (8, 1, "hp_eksen"), (8, 1, "hp_polar"), (8, 1, "hp_polar_r")]:
         lt = LieTaramaGenel(d=64, m=m, hg=4, param_kipi=kipi, k_cift=k_cift, reset_kapisi=False)
         x = torch.randn(2, 65, 64, requires_grad=True)
         M, C, Q = lt.operator_kur(x)
@@ -484,7 +586,8 @@ def kendi_test_cpu():
         print(f"OK {kipi}-SO({m}) k={k_cift}: sv=[{sv.min():.6f},{sv.max():.6f}] max|det-1|={(det-1).abs().max():.2e} scan_diff={fark:.2e}")
     K5, t5, _ = sn_kur(5)
     K6, t6, _ = sn_kur(6)
-    print(f"OK Group tables: S5 K={K5} {tuple(t5.shape)}, S6 K={K6} {tuple(t6.shape)}")
+    K7, t7, _ = sn_kur(7)
+    print(f"OK Group tables: S5 K={K5} {tuple(t5.shape)}, S6 K={K6} {tuple(t6.shape)}, S7 K={K7} {tuple(t7.shape)}")
 
 
 if __name__ == "__main__":
@@ -495,15 +598,21 @@ if __name__ == "__main__":
     ap.add_argument("--omurga", default="cinar", choices=["cinar", "dp", "duz"])
     ap.add_argument("--m", type=int, default=6)
     ap.add_argument("--hg", type=int, default=8)
-    ap.add_argument("--param_kipi", default="hp", choices=["hp", "hp_eksen", "givens"])
+    ap.add_argument("--param_kipi", default="hp", choices=["hp", "hp_eksen", "hp_polar", "hp_polar_r", "givens"])
     ap.add_argument("--k_cift", type=int, default=1)
     ap.add_argument("--global_proto", action="store_true")
     ap.add_argument("--adim", type=int, default=6000)
+    ap.add_argument("--d", type=int, default=256)
+    ap.add_argument("--n", type=int, default=4)
+    ap.add_argument("--h", type=int, default=4)
     ap.add_argument("--max_uz", type=int, default=16)
     ap.add_argument("--lr", type=float, default=3e-3)
     ap.add_argument("--proto_w", type=float, default=1.5)
     ap.add_argument("--tau", type=float, default=0.04)
     ap.add_argument("--kisa_oran", type=float, default=0.17)
+    ap.add_argument("--dv_max", type=float, default=0.5)
+    ap.add_argument("--dv_reg", type=float, default=0.0)
+    ap.add_argument("--tum_katman_proto", action="store_true")
     ap.add_argument("--tohum", type=int, default=0)
     ap.add_argument("--cihaz", default="xpu")
     a = ap.parse_args()
@@ -512,6 +621,7 @@ if __name__ == "__main__":
     else:
         kos_grup(
             ad=a.ad, N=a.N, omurga=a.omurga, m=a.m, hg=a.hg, param_kipi=a.param_kipi,
-            k_cift=a.k_cift, kafa_basi=(not a.global_proto), adim=a.adim, max_uz=a.max_uz,
-            lr=a.lr, proto_w=a.proto_w, tau=a.tau, kisa_oran=a.kisa_oran, tohum=a.tohum, cihaz=a.cihaz,
+            k_cift=a.k_cift, kafa_basi=(not a.global_proto), adim=a.adim, d=a.d, n=a.n, h=a.h,
+            max_uz=a.max_uz, lr=a.lr, proto_w=a.proto_w, tau=a.tau, kisa_oran=a.kisa_oran,
+            dv_max=a.dv_max, dv_reg=a.dv_reg, tum_katman_proto=a.tum_katman_proto, tohum=a.tohum, cihaz=a.cihaz,
         )
