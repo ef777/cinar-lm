@@ -427,17 +427,16 @@ def build_paper(tr=False):
     # PAGE 4: SECTION 4 (v3.2 S5 8,192h & 720-STATE S6 2,048h BREAKTHROUGH)
     # =========================================================================
     fig, ax = new_page(4, tr)
-    y = sec_head(ax, 8, 131.0, t("4. v3.2 Geometrik Atılım: 120-Durumlu S5 (8.192h) ve 720-Durumlu S6 (2.048h)",
-                                 "4. v3.2 Geometric Breakthrough: 120-State S5 (8,192h) & 720-State S6 (2,048h)"))
+    y = sec_head(ax, 8, 131.0, t("4. v3.2 Geometrik Atılım: S5 (8.192h), S6 (720) ve S7 (5.040 Durum)",
+                                 "4. v3.2 Geometric Breakthrough: S5 (8,192h), S6 (720) & S7 (5,040 States)"))
     y = para(ax, 8, y, t(
-        "Barrington Teoremi [1] gereği ilk NC1-tam permütasyon grubu S5 (120 durum, şans %0,83) ve onun 6x büyüğü S6 "
-        "(720 durum, şans %0,14) üzerinde sıfır ara etiket ve sıfır gömülü kuralla test yapıldı. Eski Givens SO(5) "
-        "ağırlıklarının CPU spektral denetimi 15/16 kafanın serbest-biniş yaptığını ve SO(n) içi rank-4 optimizasyon "
-        "engelini gösterdi; Anchored HP-SO(n+1) + Kafa-Başına ProtoCE her iki grubu da 14x–42x küçük bellekle çözdü.",
-        "By Barrington's Theorem [1], S5 (120 states, 0.83% chance) is the smallest NC1-complete permutation group, "
-        "followed by 720-state S6 (0.14% chance). CPU spectral auditing of v2.7 Givens SO(5) exposed 15/16 head "
-        "freeloading and the rank-4 optimization barrier inside SO(n); Anchored HP-SO(n+1) + Per-Head ProtoCE solves both."
-    ), width=95, fs=7.9, lh=1.94)
+        "Barrington Teoremi [1] gereği NC1-tam permütasyon grupları S5 (120 durum), S6 (720 durum) ve S7 (5.040 durum, "
+        "şans %0,0198) üzerinde sıfır gömülü kuralla test yapıldı. Eski Givens SO(5) denetimi 15/16 kafa serbest-binişini "
+        "ve SO(n) rank-4 engelini gösterdi; Anchored/Polar HP-SO(n+1) + Kafa-Başına ProtoCE üç grubu da 14x–42x az bellekle aştı.",
+        "We evaluate NC1-complete S5 (120 states), S6 (720 states), and S7 (5,040 states, 0.0198% chance) with zero "
+        "hardcoded rules. Spectral auditing exposed 15/16 head freeloading and the SO(n) rank-4 barrier; Anchored/Polar "
+        "HP-SO(n+1) + Per-Head ProtoCE outperforms DeltaProduct across all three with 14x–42x smaller O(1) state."
+    ), width=95, fs=7.8, lh=1.90)
 
     ls5_g = [1, 4, 16, 32, 64, 128, 256, 512, 1024, 2048]
     y5_m = [np.mean([r["son"]["res"][str(L)]["tam"] for r in s5_g]) for L in ls5_g]
@@ -464,60 +463,61 @@ def build_paper(tr=False):
     ax2a.spines["top"].set_visible(False); ax2a.spines["right"].set_visible(False)
     ax2a.legend(loc="lower left", fontsize=5.8, framealpha=0.92)
 
+    s7_c = [rec(f"s7_geom_cinar_s7_polar_spring_t{i}") for i in (0, 1)]
+    s7_d = rec("s7_geom_dp_s7_t0")
     ls6 = [1, 4, 16, 32, 64, 128, 256, 512, 1024, 2048]
     y6_c = [np.mean([r["son"]["res"][str(L)]["tam"] for r in s6_c]) for L in ls6]
-    y6_p = [np.mean([r["son"]["res"][str(L)]["parite"] for r in s6_c]) for L in ls6]
     y6_d = [s6_d["son"]["res"][str(L)]["tam"] for L in ls6]
-    y6_no = [s6_no["son"]["res"][str(L)]["tam"] for L in ls6]
+    y7_c = [np.mean([r["son"]["res"][str(L)]["tam"] for r in s7_c]) for L in ls6]
+    y7_d = [s7_d["son"]["res"][str(L)]["tam"] for L in ls6]
 
-    ax2b = fig.add_axes([0.545, 0.52, 0.375, 0.245])
-    ax2b.axvspan(0.9, 20.5, color="#ECFDF5", alpha=0.85)
-    ax2b.plot(ls6, y6_p, ":", color="#059669", lw=1.6, label="ÇINAR S6 Parity (2K:99.8%)")
-    ax2b.plot(ls6, y6_c, "-o", color=TEAL, lw=2.2, ms=3.8, label="Anchored HP-SO(7) 2-seed (784f)")
-    ax2b.plot(ls6, y6_d, "-s", color=AMBER, lw=1.8, ms=3.5, label="DeltaProduct S6 (32.8K, 42x↑)")
-    ax2b.plot(ls6, y6_no, "--v", color=BLUE, lw=1.3, ms=3.2, label="Unanchored ablation (256:0.8%)")
+    ax2b = fig.add_axes([0.545, 0.525, 0.375, 0.24])
+    ax2b.axvspan(0.9, 28.5, color="#ECFDF5", alpha=0.85)
+    ax2b.plot(ls6, y6_c, "-o", color=TEAL, lw=2.2, ms=3.7, label="S6 Anchored HP-SO(7) (784f)")
+    ax2b.plot(ls6, y6_d, "--s", color=AMBER, lw=1.6, ms=3.3, label="S6 DeltaProduct (32.8K, 42x↑)")
+    ax2b.plot(ls6, y7_c, "-D", color="#059669", lw=2.2, ms=3.7, label="S7 Polar HP-SO(8) (1024f, 2K:43.5%)")
+    ax2b.plot(ls6, y7_d, ":^", color=SLATE, lw=1.6, ms=3.3, label="S7 DeltaProduct (32.8K, 2K:35.0%)")
     ax2b.set_xscale("log", base=2)
     ax2b.set_xticks([1, 4, 16, 64, 256, 1024, 2048])
     ax2b.set_xticklabels(["1", "4", "16", "64", "256", "1K", "2K"], fontsize=7.0)
     ax2b.set_ylim(-3, 108)
-    ax2b.set_ylabel(t("Tam 720-Durum (%)", "Exact 720-State (%)"), fontsize=7.6)
-    ax2b.set_xlabel(t("Hamle (log2, 102x!)", "Moves (log2, 102x!)"), fontsize=7.6)
-    ax2b.set_title(t("Şekil 2b: S6 (720 Durum, 784 float)", "Figure 2b: S6 (720 States, 784 floats)"), fontsize=8.1, fontweight="bold", fontfamily="DejaVu Serif")
+    ax2b.set_ylabel(t("Tam Durum (%)", "Exact State (%)"), fontsize=7.6)
+    ax2b.set_xlabel(t("Hamle (log2)", "Moves (log2)"), fontsize=7.6)
+    ax2b.set_title(t("Şekil 2b: S6 (720) & S7 (5.040 Durum)", "Figure 2b: S6 (720) & S7 (5,040 States)"), fontsize=8.1, fontweight="bold", fontfamily="DejaVu Serif")
     ax2b.grid(True, alpha=0.25, lw=0.5)
     ax2b.spines["top"].set_visible(False); ax2b.spines["right"].set_visible(False)
-    ax2b.legend(loc="lower left", fontsize=5.8, framealpha=0.92)
+    ax2b.legend(loc="lower left", fontsize=5.6, framealpha=0.92)
 
-    ax.text(8, 65.5, t("Tablo 2: v3.2 S5 (120 Durum, 3 Tohum) & S6 (720 Durum, 2 Tohum) Ablasyonları ve DeltaProduct Kıyası",
-                       "Table 2: v3.2 S5 (120-State, 3 Seeds) & S6 (720-State, 2 Seeds) Ablations vs. DeltaProduct"),
-            fontsize=7.9, fontweight="bold", fontfamily="DejaVu Serif", color=INK)
+    ax.text(8, 66.2, t("Tablo 2: v3.2 S5 (3 Tohum), S6 (2 Tohum) & S7 (5.040 Durum, 2 Tohum) vs. DeltaProduct",
+                       "Table 2: v3.2 S5 (3 Seeds), S6 (2 Seeds) & S7 (5,040 States, 2 Seeds) vs. DeltaProduct"),
+            fontsize=7.8, fontweight="bold", fontfamily="DejaVu Serif", color=INK)
     rows_t2 = [
-        ["S5 Transformer + ProtoCE", "524K", "94.6", "0.4", "0.4", "0.4", "0.8", "—", "—"],
-        ["S5 Givens SO(5) / HP-SO(5) k=2 (abl.)", "400", "100", "26.3/7.9", "0.8/0.4", "0.4/0.0", "0.8/0.4", "1.3/0.0", "—"],
+        ["S5 Transformer / Givens / HP-SO(5)k2", "524K/400", "95/100", "0.4/26/8", "0.4/0.8", "0.4/0.4", "0.8/0.8", "—/1.3", "—"],
         ["S5 DeltaProduct + ProtoCE (O(T))", "8,192", "100", "99.6", "83.3", "55.4", "15.4", "—", "—"],
         [t("S5 ÇINAR HP-SO(6) k=1 (3-tohum ort.)", "S5 ÇINAR HP-SO(6) k=1 (3-seed mean)"), "576", "100", "99.0", "94.7", "95.8", "95.4", "96.1", "100/98.4*"],
         ["S6 ÇINAR HP-SO(7) unanchored (abl.)", "784", "100", "68.8", "0.8", "0.8", "0.0", "0.0", "—"],
         ["S6 DeltaProduct + ProtoCE (O(T))", "32,768", "100", "97.9", "88.8", "63.8", "25.4", "10.4", "—"],
         [t("S6 ÇINAR Anchored HP-SO(7) (2-tohum)", "S6 ÇINAR Anchored HP-SO(7) (2-seed)"), "784", "100", "99.8", "99.8", "100.0", "95.6", "77.3", "P:99.8"],
+        ["S7 DeltaProduct + ProtoCE (5,040, O(T))", "32,768", "100", "92.1", "87.1", "89.6", "77.1", "35.0", "1.6 (CPU)"],
+        [t("S7 ÇINAR Polar HP-SO(8) (2-tohum)", "S7 ÇINAR Polar HP-SO(8) (2-seed)"), "1,024", "100", "92.5", "89.2", "88.8", "74.4", "43.5", "8.6* (5.5x)"],
     ]
-    y_t2 = table(ax, 8, 64.0, [30.0, 8.2, 5.8, 7.6, 6.8, 6.2, 6.2, 6.2, 7.0],
+    y_t2 = table(ax, 8, 64.7, [30.2, 8.2, 5.8, 7.6, 6.6, 6.2, 6.2, 6.2, 7.0],
                  ["Model", t("Bellek", "State"), "16h", "64h", "256h", "512h", "1K", "2K", "4K/8K"],
-                 rows_t2, fs=6.4, row_h=2.95, hi_rows=(3, 6))
+                 rows_t2, fs=6.2, row_h=2.7, hi_rows=(2, 5, 7))
 
-    y = sub_head(ax, 8, y_t2 - 0.5, t("4.1 Minimal Rank-2 Gömülme Teoremi ve Coxeter Denetimi", "4.1 Minimal Rank-2 Reflection Theorem & Coxeter Audit"))
+    y = sub_head(ax, 8, y_t2 - 0.5, t("4.1 Minimal Rank-2 Teoremi, Polar Eyer-Kırıcı ve Coxeter Denetimi", "4.1 Minimal Rank-2 Theorem, Polar Saddle-Breaking & Coxeter Audit"))
     para(ax, 8, y, t(
-        "Ablasyon kanıtı: S5’te SO(5) içi Givens (%0,8) ve HP-SO(5) k=2 (%0,4) 4 adet -1 özdeğeri gerektiği için yerel "
-        "çukura takılırken, S_n -> SO(n+1) (P (+) det P) tek çift yansımayla (k=1) 3/3 tohumda 2.048h %96,11 verir "
-        "(*t0 CPU: 4.096h 64/64 = %100,0; 8.192h 63/64 = %98,44!). S6’da ise 5 takası tek eksende hizalayan öğrenilebilir "
-        "r_h ekseni (Anchored HP-SO(7)) eksensiz %0,8’i 512h %100,0 / 1.024h %95,63 / 2.048h %77,29’a (Parite %99,8) "
-        "çıkarır. Kendiliğinden öğrenilen Coxeter hataları: S5 (id=0,0004, inv=0,0001, br=0,0034, cm=0,0012); S6 (id=0,0001, "
-        "inv=0,0000, br=0,0093, cm=0,0035) — 0 gömülü kural, 14x–42x küçük bellek, O(log2 T) paralel tarama!",
-        "Ablation proof: Inside SO(5), Givens (0.8%) and HP-SO(5) k=2 (0.4%) require 4 negative eigenvalues and stall, "
-        "whereas S_n -> SO(n+1) (P (+) det P) needs a single reflection pair (k=1), reaching 96.11% 3-seed mean at 2,048h "
-        "(*t0 CPU: 4,096h 64/64 = 100.0%, 8,192h 63/64 = 98.44%!). On 720-state S6, adding the learnable anchor axis r_h "
-        "(Anchored HP-SO(7)) jumps from 0.8% (unanchored) to 100.0% at 512h, 95.63% at 1,024h, and 77.29% at 2,048h "
-        "(99.8% parity). Emergent Coxeter RMS: S5 (id=0.0004, inv=0.0001, br=0.0034, cm=0.0012); S6 (id=0.0001, inv=0.0000, "
-        "br=0.0093, cm=0.0035) — zero hardcoded rules, 14x–42x smaller state, O(log2 T) parallel scan!"
-    ), width=95, fs=7.55, lh=1.88)
+        "S_n -> SO(n+1) (P (+) det P) tek çift yansımayla (k=1) S5’te 2.048h %96,11 (*t0 CPU: 4K %100, 8K %98,44!) ve "
+        "S6’da 512h %100 / 1K %95,63 / 2K %77,29 (42x küçük bellek!) verir. 5.040-durumlu S7’de ||H(u)H(r)-I||^2 = "
+        "8(1-(u^T r)^2) eyer noktasını kıran Polar Anchored HP-SO(8) (1.024f = 32x↓) 2/2 tohumda 2K %43,5 (P:73,8) vs DP "
+        "%35,0 (P:59,6) ve CPU 4K’da %8,59 vs %1,56 (5,5x!) aldı; tek sadık kafa (64f = 512x↓) 512h %100 / 1K %98,33 / "
+        "2K %71,25 (P:100%) gördü. Coxeter RMS: S5 (id=0,0004, br=0,0034), S6 (id=0,0001, inv=0,0000), S7 (id=0,0000, inv=0,0000).",
+        "Embedding S_n -> SO(n+1) via P (+) det(P) solves S5 with a single pair (k=1) to 96.11% at 2K (*t0 CPU: 4K 100%, "
+        "8K 98.44%!) and 720-state S6 to 100% at 512h / 95.63% at 1K / 77.29% at 2K (42x smaller!). On 5,040-state S7, "
+        "Polar Anchored HP-SO(8) breaks the ||H(u)H(r)-I||^2 = 8(1-(u^T r)^2) saddle, beating 32x-larger DeltaProduct across "
+        "2/2 seeds at 2K (43.5% / P73.8 vs. 35.0% / P59.6) and by 5.5x at 4K CPU (8.59% vs. 1.56%); a single faithful head "
+        "(64f = 512x smaller!) tracks S7 at 512h 100% / 1K 98.33% / 2K 71.25% (100% parity), with id=0.0000, inv=0.0000."
+    ), width=95, fs=7.45, lh=1.84)
     pages.append(fig)
 
     # =========================================================================

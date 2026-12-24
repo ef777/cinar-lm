@@ -260,13 +260,14 @@ def card_4_s5_1024():
     s5_t = rec("s5_duz_gen5_t0")
     s6_c = [rec(f"s6_geom_cinar_s6_eksen_so7_t{i}") for i in (0, 1)]
     s6_d = rec("s6_geom_dp_s6_v2_t0")
-    s6_no = rec("s6_geom_cinar_s6_so7_hp1_v2_t0")
+    s7_c = [rec(f"s7_geom_cinar_s7_polar_spring_t{i}") for i in (0, 1)]
+    s7_d = rec("s7_geom_dp_s7_t0")
 
     fig, ax = new_card(
-        "v3.2 Cartan–Dieudonné Anchored HP-SO(m) · S5 (120) & S6 (720 Durum)",
-        "S5: 4.096 hamlede %100. S6 (720 durum): 1.024h %95,6.",
-        "Sıfır gömülü kuralla 14×–42× küçük sabit bellekte (576 / 784 float) ve O(log₂ T) paralel taramayla DeltaProduct'ı ezdi.",
-        "S5 t0 CPU: 4.096h %100 · 8.192h %98,4 (512×!) · S6 Coxeter: id=0,0001, inv=0,0000.",
+        "v3.2 Anchored/Polar HP-SO(n+1) · S5 (120) · S6 (720) · S7 (5.040 Durum)",
+        "S5: 8.192h %98,4 · S6: 1K %95,6 · S7 (5.040): 2K %43,5.",
+        "Sıfır gömülü kuralla 14×–42× küçük bellekte (576 / 784 / 1.024 float) ve O(log₂ T) paralel taramayla DeltaProduct'ı geçti.",
+        "S5 t0 CPU: 4K %100 · 8K %98,4 · S7 CPU 4K: %8,6 vs DP %1,6 (5,5×!) · S7 tek kafa (64f): 1K %98,3.",
         w=11.5, h=6.7,
     )
 
@@ -282,9 +283,9 @@ def card_4_s5_1024():
 
     ax1 = fig.add_axes([0.072, 0.18, 0.40, 0.505])
     ax1.axvspan(0.9, 16.5, color=BG_MINT, alpha=0.9)
-    ax1.plot(ls5_t0, y_s5_t0, "-o", color=TEAL, lw=2.6, ms=4.8, label="ÇINAR HP-SO(6) t0 (4096h:%100 · 8192h:%98,4)")
-    ax1.plot(ls5, y_s5_mean, "--D", color=EMERALD, lw=2.0, ms=4.2, label="ÇINAR HP-SO(6) 3-tohum ort. (2048h:%96,1)")
-    ax1.plot(ls5_d, y_s5_d, "-s", color=AMBER, lw=2.1, ms=4.4, label="DeltaProduct (8192 float · 1024h:%15,4)")
+    ax1.plot(ls5_t0, y_s5_t0, "-o", color=TEAL, lw=2.6, ms=4.8, label="ÇINAR HP-SO(6) t0 (4K:%100 · 8K:%98,4)")
+    ax1.plot(ls5, y_s5_mean, "--D", color=EMERALD, lw=2.0, ms=4.2, label="ÇINAR HP-SO(6) 3-tohum ort. (2K:%96,1)")
+    ax1.plot(ls5_d, y_s5_d, "-s", color=AMBER, lw=2.1, ms=4.4, label="DeltaProduct S5 (8192f · 1K:%15,4)")
     ax1.plot(ls5_d, y_s5_old, ":^", color=BLUE, lw=1.4, ms=3.8, label="Eski ÇINAR Givens SO(5) (256h:%2,9)")
     ax1.plot(ls5_d, y_s5_t, ":d", color=MUTED, lw=1.3, ms=3.6, label="Transformer (32h:%0,8)")
     ax1.set_xscale("log", base=2)
@@ -296,33 +297,35 @@ def card_4_s5_1024():
     ax1.set_xlabel("Hamle Sayısı (log2)", fontsize=8.4, color=SLATE)
     ax1.grid(True, alpha=0.25, lw=0.6)
     ax1.spines["top"].set_visible(False); ax1.spines["right"].set_visible(False)
-    ax1.legend(loc="lower left", fontsize=6.5, framealpha=0.95)
+    ax1.legend(loc="lower left", fontsize=6.4, framealpha=0.95)
 
-    # Right: S6 (720 states) 1..2048 moves
+    # Right: S6 (720 states) & S7 (5,040 states) 1..2048 moves
     ls6 = [1, 4, 16, 32, 64, 128, 256, 512, 1024, 2048]
     y_s6_c = [np.mean([r["son"]["res"][str(L)]["tam"] for r in s6_c]) for L in ls6]
-    y_s6_p = [np.mean([r["son"]["res"][str(L)]["parite"] for r in s6_c]) for L in ls6]
     y_s6_d = [s6_d["son"]["res"][str(L)]["tam"] for L in ls6]
-    y_s6_no = [s6_no["son"]["res"][str(L)]["tam"] for L in ls6]
+    y_s7_c = [np.mean([r["son"]["res"][str(L)]["tam"] for r in s7_c]) for L in ls6]
+    y_s7_d = [s7_d["son"]["res"][str(L)]["tam"] for L in ls6]
 
     ax2 = fig.add_axes([0.552, 0.18, 0.40, 0.505])
-    ax2.axvspan(0.9, 20.5, color=BG_MINT, alpha=0.9)
-    ax2.plot(ls6, y_s6_p, ":", color=EMERALD, lw=1.8, label="ÇINAR S6 Parite (2048h: %99,8!)")
-    ax2.plot(ls6, y_s6_c, "-o", color=TEAL, lw=2.6, ms=4.8, label="ÇINAR Anchored HP-SO(7) 2-tohum (784 float!)")
-    ax2.plot(ls6, y_s6_d, "-s", color=AMBER, lw=2.2, ms=4.5, label="DeltaProduct S6 (32.768 float · 42× büyük!)")
-    ax2.plot(ls6, y_s6_no, "--v", color=BLUE, lw=1.5, ms=4.0, label="ÇINAR eksensiz ablasyon (256h: %0,8)")
-    ax2.annotate("1024h: %95,6\nvs DP %25,4 (3,8×!)", xy=(1024, 95.63), xytext=(120, 42),
-                 arrowprops=dict(arrowstyle="->", color=TEAL, lw=1.1), fontsize=7.5, fontweight="bold", color=TEAL)
+    ax2.axvspan(0.9, 28.5, color=BG_MINT, alpha=0.85)
+    ax2.plot(ls6, y_s6_c, "-o", color=TEAL, lw=2.5, ms=4.6, label="S6 ÇINAR HP-SO(7) 2-tohum (784f · 1K:%95,6)")
+    ax2.plot(ls6, y_s6_d, "--s", color=AMBER, lw=1.7, ms=4.0, label="S6 DeltaProduct (32.8Kf · 1K:%25,4)")
+    ax2.plot(ls6, y_s7_c, "-D", color=EMERALD, lw=2.5, ms=4.6, label="S7 (5.040!) ÇINAR Polar HP-SO(8) (1024f · 2K:%43,5)")
+    ax2.plot(ls6, y_s7_d, ":^", color=SLATE, lw=1.8, ms=4.0, label="S7 DeltaProduct (32.8Kf · 2K:%35,0)")
+    ax2.annotate("S6 1K: %95,6\nvs DP %25,4", xy=(1024, 95.63), xytext=(110, 62),
+                 arrowprops=dict(arrowstyle="->", color=TEAL, lw=1.0), fontsize=7.2, fontweight="bold", color=TEAL)
+    ax2.annotate("S7 2K: %43,5\nvs DP %35,0 (32×↓)", xy=(2048, 43.54), xytext=(135, 36),
+                 arrowprops=dict(arrowstyle="->", color=EMERALD, lw=1.0), fontsize=7.2, fontweight="bold", color=EMERALD)
     ax2.set_xscale("log", base=2)
     ax2.set_xticks([1, 4, 16, 64, 256, 1024, 2048])
     ax2.set_xticklabels(["1", "4", "16", "64", "256", "1K", "2K"], fontsize=7.8)
     ax2.set_ylim(-3, 108)
-    ax2.set_title("S6 (720 Durum · Şans %0,14 · Eğitim ≤20)", fontsize=9.3, fontweight="bold", fontfamily="DejaVu Serif", pad=6)
-    ax2.set_ylabel("Tam 720-Durum Doğruluğu (%)", fontsize=8.8, fontweight="bold")
+    ax2.set_title("S6 (720 Durum) & S7 (5.040 Durum · Şans %0,02)", fontsize=9.1, fontweight="bold", fontfamily="DejaVu Serif", pad=6)
+    ax2.set_ylabel("Tam Durum Doğruluğu (%)", fontsize=8.8, fontweight="bold")
     ax2.set_xlabel("Hamle Sayısı (log2)", fontsize=8.4, color=SLATE)
     ax2.grid(True, alpha=0.25, lw=0.6)
     ax2.spines["top"].set_visible(False); ax2.spines["right"].set_visible(False)
-    ax2.legend(loc="lower left", fontsize=6.6, framealpha=0.95)
+    ax2.legend(loc="lower left", fontsize=6.2, framealpha=0.95)
 
     fig.savefig(OUT / "card_4_s5_1024_parite.png", dpi=160)
     plt.close(fig)

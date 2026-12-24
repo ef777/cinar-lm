@@ -1,0 +1,23 @@
+{
+  "aciklama": "S7 (5,040 durum, şans %0,0198) görülmemiş CPU tohumları (97000+L, 128 örnek/uzunluk) üzerinde 1.024h–4.096h kafa kafaya tekrar testi",
+  "egitim_max_uz": 28,
+  "egitim_adim": 10000,
+  "modeller": {
+    "cinar_s7_polar_spring_t0": {
+      "bellek_float": 1024,
+      "sonuc": {
+        "1024": {"tam": 75.0, "parite": 89.06},
+        "2048": {"tam": 41.41, "parite": 78.91},
+        "4096": {"tam": 8.59, "parite": 66.41}
+      }
+    },
+    "dp_s7_t0": {
+      "bellek_float": 32768,
+      "sonuc": {
+        "1024": {"tam": 76.56, "parite": 83.59},
+        "2048": {"tam": 27.34, "parite": 59.38},
+        "4096": {"tam": 1.56, "parite": 50.78}
+      }
+    }
+  }
+}
