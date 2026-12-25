@@ -20,7 +20,7 @@ V4'ün en büyük açığı olan **zihinsel kod yürütme (`code_exec IID 30%`, 
    - **Teorem V5-3 (Operand-B Çoklayıcı):** Öğrenilen `rhs = (1-α)b + α·imm` kapısı `ADD/SUB/ADDI` için kendiliğinden `0.0000 / 0.0000 / 1.0000` yakınsadı ve `0..63 × 0..63` (**4,096 / 4,096 çift!**) tam taramada **`ADD 100.00%`, `SUB 100.00%`, `ADDI 100.00%`** elde etti (eğitim yalnız `0..15` ile yapıldığı hâlde!).
 3. **Kabul Kapıları (Önceden Kayıtlı: `IID ≥ 95%`, `L64 ≥ 85%`, `L256 ≥ 70%`, `n=512`/rejim):**
    - **`sup=final` (SIFIR ara-durum izi süpervizyonu!):** **`IID 98.83%`, `L32 92.97%`, `L64 85.55%`, `L256 77.34%`, `R8 98.05%`, `R16 97.46%`, `NUM 92.97%`, `STR 80.08%`, `CMB 58.59%`** → **TÜM 3 KAPIDAN GEÇTİ (`PASS`)!**
-   - **3 Bağımsız Tohum Ortalaması (`sup=trace`, `s0/s1/s2`, `n=512`/rejim):** **`IID 98.18 ± 0.18%`, `L32 92.38 ± 1.31%`, `L64 79.17 ± 3.32%`, `L256 70.32 ± 3.04%`, `R8 98.70 ± 0.09%`, `R16 97.46 ± 0.00%`, `NUM 98.18 ± 0.51%`, `STR 78.84 ± 13.14%`, `CMB 67.45 ± 14.27%`** (`IID` ve `L256` **PASS**, `L64` `s1/s2` ara zirvesi `85.9%–89.1%`, son adım ortalaması `79.2%`).
+   - **3 Bağımsız Tohum Ortalaması (`sup=trace`, `s0/s1/s2`, `n=512`/rejim):** **`IID 98.18 ± 0.18%`, `L32 92.38 ± 1.31%`, `L64 79.17 ± 3.32%`, `L256 70.32 ± 3.04%`, `R8 98.70 ± 0.09%`, `R16 97.46 ± 0.00%`, `NUM 98.18 ± 0.51%`, `STR 78.84 ± 13.14%`, `CMB 67.45 ± 14.27%`** (*not: bu çekirdek `mm=0` ISA'da koşuldu; eşit-ISA Transformer kontrolü yok, bkz. §2 uyarısı*) (`IID` ve `L256` **PASS**, `L64` `s1/s2` ara zirvesi `85.9%–89.1%`, son adım ortalaması `79.2%`).
    - **Ham Python + Ham Türkçe Doğal Dil (`CinarNeuralExecLM`, Intel Arc A770 XPU, çıkarımda SIFIR ayrıştırıcı & SIFIR Python!):**
      - **`python_iid: 98.05%` vs Transformer `15.62%`** (`+82.4` puan!)
      - **`python_ood_len32: 88.67%` vs Transformer `7.81%`** (`11.4×`!)
@@ -33,17 +33,21 @@ V4'ün en büyük açığı olan **zihinsel kod yürütme (`code_exec IID 30%`, 
 
 ## 2. Pilot-1 Karşılaştırma Tablosu (Tüm Kontroller, `n = 512` / rejim)
 
+> **DÜZELTME (2026-12-25):** Bu tablonun ilk sürümünde kontrol satırlarındaki `L32/L64/L256/R8` değerleri ham JSON ile uyuşmuyordu; tüm satırlar `results/v5/v5a_execution/*.json` dosyalarından yeniden okunarak düzeltildi.
+>
+> **ÖNEMLİ KIYAS UYARISI:** İlk 7 satır (kontroller dahil) `mm=1` (MUL/MOD içeren tam ISA) ile, son iki satır (`cinar_tensor_cpu_core`) ise `mm=0` (MUL/MOD'suz, daha kolay ISA) ile koşuldu. Bu yüzden son iki satırı Transformer/GRU satırlarıyla doğrudan kıyaslamak **eşit koşullu değildir**. Eşit koşullu (`mm=1`) kıyas: `cinar_tensor_cpu` (`25.4K`p) `IID %74.2 / CMB %48.8` vs `transformer` (`299.5K`p) `IID %16.8 / CMB %0.8`. Eşit `mm=0` Transformer/GRU kontrolü **NOT RUN**.
+>
 > **Domain & Şeffaflık:** Sabit genişlikli $\mathbb{Z}_{64} = \{0..63\}$ (mod 64 taşma, `MOD 0 -> 0`). Eğitim kesinlikle `R=4` yazmaç, `L=4..16` işlem, değerler `{0..15}`, tek düzey `IF/ELSE`. OOD rejimleri: `L32/64/256` (16× uzunluk), `R8/R16/R32` (8× yazmaç), `NUM` (`16..63` değerler), `STR` (4 tutulmuş iç içe `IF/ELSE` ailesi), `CMB` (tümü birlikte!).
 
 | Model | Params | Durum (`R=4`) | Mod | IID | L32 | L64 | L256 | R8 | R16 | NUM | STR | CMB |
 |---|---:|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| `v4_monoid_slot` (`mm=1`, s0) | 72,900 | 1,024 B | final | 16.0 | 12.1 | 10.5 | 8.2 | 25.0 | 31.8 | 11.3 | 4.7 | 1.9 |
-| `gru` (`mm=1`, s0) | 236,700 | 1,024 B | final | 17.8 | 14.3 | 12.9 | 10.4 | 31.4 | 40.8 | 12.7 | 8.0 | 1.6 |
-| `transformer` (`mm=1`, s0) | 299,500 | 590,000 B | final | 16.8 | 11.7 | 10.4 | 8.6 | 9.4 | 8.4 | 12.9 | 2.5 | 0.8 |
-| `learned_soft_alu` (`mm=1`, s0) | 53,600 | 768 B | trace | 49.0 | 28.5 | 18.2 | 12.1 | 71.1 | 83.8 | 12.9 | 9.6 | 1.6 |
-| `cinar_torus_alu` (`mm=1`, s0) | 38,200 | 448 B | trace | 57.4 | 32.0 | 20.1 | 12.9 | 76.2 | 90.4 | 14.4 | 7.2 | 1.6 |
-| `cinar_bit_alu` v1 (`mm=1`, s0) | 62,700 | 448 B | final | 57.6 | 37.5 | 28.7 | 22.9 | 75.0 | 89.3 | 39.1 | 9.4 | 14.8 |
-| `cinar_tensor_cpu` Full ISA (`mm=1`, s0) | 25,400 | 320 B | trace | 74.2 | 64.5 | 55.1 | 44.3 | 96.3 | 96.9 | 71.9 | 72.5 | 48.8 |
+| `v4_monoid_slot` (`mm=1`, s0) | 72,872 | 1,024 B | final | 16.0 | 21.7 | 33.6 | 31.2 | 20.5 | 31.8 | 11.3 | 4.7 | 1.9 |
+| `gru` (`mm=1`, s0) | 236,664 | 1,024 B | final | 17.8 | 23.1 | 33.4 | 31.2 | 24.6 | 40.8 | 12.7 | 8.0 | 1.6 |
+| `transformer` (`mm=1`, s0) | 299,544 | 589,824 B | final | 16.8 | 19.1 | 27.7 | 28.1 | 9.4 | 8.4 | 12.9 | 2.5 | 0.8 |
+| `learned_soft_alu` (`mm=1`, s0) | 53,592 | 768 B | trace | 49.0 | 38.5 | 41.8 | 47.3 | 63.5 | 83.8 | 12.9 | 9.6 | 1.6 |
+| `cinar_torus_alu` (`mm=1`, s0) | 38,213 | 448 B | trace | 57.4 | 44.9 | 46.9 | 46.9 | 73.8 | 90.4 | 14.4 | 7.2 | 1.6 |
+| `cinar_bit_alu` v1 (`mm=1`, s0) | 62,660 | 448 B | final | 57.6 | 46.3 | 42.4 | 43.8 | 75.0 | 89.3 | 39.1 | 9.4 | 14.8 |
+| `cinar_tensor_cpu` Full ISA (`mm=1`, s0) | 25,398 | 320 B | trace | 74.2 | 64.1 | 56.2 | 57.0 | 89.1 | 96.9 | 71.9 | 72.5 | 48.8 |
 | **`cinar_tensor_cpu_core` v3.2 (3-tohum ort.)** | **2,813** | **320 B** | trace | **98.18** | **92.38** | **79.17** | **70.32** | **98.70** | **97.46** | **98.18** | **78.84** | **67.45** |
 | **`cinar_tensor_cpu_core` v3.2 (`sup=final`!)** | **2,813** | **320 B** | **final** | **98.83** | **92.97** | **85.55** | **77.34** | **98.05** | **97.46** | **92.97** | **80.08** | **58.59** |
 

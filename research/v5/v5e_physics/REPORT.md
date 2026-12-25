@@ -35,6 +35,8 @@
 | **`cinar_geo_sympnet` ($SO(3)$ Lie-Poisson Cayley)** | 4,611 | **0.0073** (`5.7×`!) | **0.0013** (`17.5×`!) | **0.000000** | **0.8013** | **0.0364** (`10.9×`!) | **0.000000** |
 | `mlp_baseline` (korunumsuz) | 4,611 | 0.0414 | 0.0226 | 0.0300 | 1.0047 | 0.3982 | 0.2098 |
 
+> **Şeffaflık notu:** `rigid_so3` durumu 3 boyutlu (tek sayı) olduğu için `plain_sympnet` kodda otomatik olarak `MLPPhysicsControl`'e düşer; bu nedenle `plain_sympnet` ve `mlp_baseline` satırları birebir aynıdır ve ayrı bir simplektik ablasyon değildir. Katı cisim için gerçek bir "Lie-Poisson'suz simplektik" ablasyonu **NOT RUN**.
+
 ---
 
 ## 2. Korunum Önseli vs Öğrenilen Dinamik Ayrımı (Dürüst Analiz)
