@@ -1,0 +1,15 @@
+  [CPU] 9 donmuþ V5-A tensörü yüklendi: E:\cinar_cikti\v5\v5a_execution\v5a_cinar_tensor_cpu_core_final_mm0_s0.pt
+=== V5-G bridge seed=0 dev=xpu params=14,085,673 (eðitilen 14,082,873, gömme 12,300,288) parse_w=0.0 trace_w=0.0 lit=0.0 ===
+  st=    1/1500 (    6.8s) ce=34.251 parse=0.000 | {}
+  st=  250/1500 (  846.4s) ce=3.503 parse=0.000 | {'python_iid': 14.06, 'python_len32': 12.5, 'python_struct': 4.69, 'turkish_iid': 7.81, 'turkish_len32': 1.56, 'turkish_struct': 0.0}
+Traceback (most recent call last):
+  File "C:\Users\efe\cinar-lm\research\v5\v5g_bridge\bridge.py", line 753, in <module>
+    ap.add_argument("--log_every", type=int, default=250)
+        ^^^^^^^^
+  File "C:\Users\efe\cinar-lm\research\v5\v5g_bridge\bridge.py", line 667, in train
+    g["lr"] = lr
+    ^^^^^^^^^^^^^
+  File "C:\Users\efe\cinar-lm\research\v5\v5g_bridge\bridge.py", line 589, in to_dev
+    if struct else
+           ^^^^^^^^
+RuntimeError: level_zero backend failed with error: 20 (UR_RESULT_ERROR_DEVICE_LOST)

@@ -1,0 +1,113 @@
+{
+  "python_iid": {
+    "acc": 62.5,
+    "seg_exact": 6.25,
+    "events": 1024,
+    "field_acc": {
+      "dst": 99.36,
+      "src1": 99.62,
+      "src2": 100.0,
+      "imm": 78.85,
+      "op": 79.59
+    },
+    "query_acc": 100.0,
+    "miss": {
+      "ENDIF|'r'": 66,
+      "ENDIF|'print'": 6
+    },
+    "extra": {
+      "IF_GT|'if'": 29,
+      "ELSE|'if'": 24,
+      "IF_EQ|'if'": 19,
+      "ENDIF|'r'": 1
+    },
+    "wrong_op": {
+      "ADDI->MOD": 41,
+      "SUB->MOD": 27,
+      "IF_GT->IF_EQ": 27,
+      "IF_EQ->IF_GT": 14,
+      "ELSE->IF_GT": 14,
+      "ENDIF->IF_GT": 7,
+      "ADD->MOD": 5,
+      "ENDIF->ELSE": 2
+    }
+  },
+  "python_struct": {
+    "acc": 12.5,
+    "seg_exact": 0.0,
+    "events": 1418,
+    "field_acc": {
+      "dst": 99.55,
+      "src1": 100.0,
+      "src2": 100.0,
+      "imm": 60.42,
+      "op": 58.53
+    },
+    "query_acc": 100.0,
+    "miss": {
+      "ENDIF|'r'": 148,
+      "ENDIF|'0'": 21,
+      "ENDIF|'('": 21,
+      "ENDIF|'print'": 21
+    },
+    "extra": {
+      "IF_GT|'if'": 115,
+      "ELSE|'if'": 52,
+      "IF_EQ|'if'": 2
+    },
+    "wrong_op": {
+      "ADDI->MOD": 100,
+      "IF_GT->IF_EQ": 87,
+      "SUB->MOD": 76,
+      "ELSE->IF_EQ": 42,
+      "ELSE->IF_GT": 42,
+      "IF_EQ->IF_GT": 30
+    }
+  },
+  "turkish_iid": {
+    "acc": 59.38,
+    "seg_exact": 100.0,
+    "events": 1024,
+    "field_acc": {
+      "dst": 100.0,
+      "src1": 100.0,
+      "src2": 100.0,
+      "imm": 79.02,
+      "op": 85.45
+    },
+    "query_acc": 100.0,
+    "miss": {},
+    "extra": {},
+    "wrong_op": {
+      "ADDI->MOD": 46,
+      "SUB->MOD": 41,
+      "IF_GT->IF_EQ": 34,
+      "ELSE->IF_EQ": 14,
+      "IF_EQ->IF_GT": 9,
+      "ADD->MOD": 4,
+      "ELSE->IF_GT": 1
+    }
+  },
+  "turkish_struct": {
+    "acc": 4.69,
+    "seg_exact": 100.0,
+    "events": 1402,
+    "field_acc": {
+      "dst": 100.0,
+      "src1": 100.0,
+      "src2": 100.0,
+      "imm": 59.0,
+      "op": 75.04
+    },
+    "query_acc": 100.0,
+    "miss": {},
+    "extra": {},
+    "wrong_op": {
+      "ADDI->MOD": 120,
+      "SUB->MOD": 111,
+      "IF_GT->IF_EQ": 71,
+      "IF_EQ->IF_GT": 32,
+      "ADD->MOD": 16
+    }
+  }
+}

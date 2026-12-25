@@ -1,0 +1,3 @@
+python {"heldout_countdown_swap": {"n": 130, "bridge": 86.2, "oracle": 92.3, "seg": 0.0}, "heldout_nested_clamp": {"n": 112, "bridge": 7.1, "oracle": 47.3, "seg": 0.0}, "heldout_parity_acc": {"n": 142, "bridge": 88.0, "oracle": 88.0, "seg": 100.0}, "heldout_running_max": {"n": 128, "bridge": 91.4, "oracle": 91.4, "seg": 100.0}}
+turkish {"heldout_countdown_swap": {"n": 135, "bridge": 94.8, "oracle": 94.8, "seg": 100.0}, "heldout_nested_clamp": {"n": 120, "bridge": 57.5, "oracle": 57.5, "seg": 100.0}, "heldout_parity_acc": {"n": 113, "bridge": 89.4, "oracle": 89.4, "seg": 100.0}, "heldout_running_max": {"n": 144, "bridge": 92.4, "oracle": 92.4, "seg": 100.0}}
+>>> SAVED E:\cinar_cikti\v5\v5g_bridge\v5g_bridge_v4d_noelse_s0_family.json

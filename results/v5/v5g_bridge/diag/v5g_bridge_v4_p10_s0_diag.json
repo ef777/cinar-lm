@@ -1,0 +1,105 @@
+{
+  "python_iid": {
+    "acc": 91.41,
+    "seg_exact": 100.0,
+    "events": 2048,
+    "field_acc": {
+      "dst": 100.0,
+      "src1": 100.0,
+      "src2": 100.0,
+      "imm": 100.0,
+      "op": 100.0
+    },
+    "query_acc": 100.0,
+    "miss": {},
+    "extra": {},
+    "wrong_op": {}
+  },
+  "python_len32": {
+    "acc": 78.91,
+    "seg_exact": 100.0,
+    "events": 4096,
+    "field_acc": {
+      "dst": 100.0,
+      "src1": 100.0,
+      "src2": 100.0,
+      "imm": 100.0,
+      "op": 100.0
+    },
+    "query_acc": 100.0,
+    "miss": {},
+    "extra": {},
+    "wrong_op": {}
+  },
+  "python_struct": {
+    "acc": 30.47,
+    "seg_exact": 50.78,
+    "events": 2831,
+    "field_acc": {
+      "dst": 100.0,
+      "src1": 100.0,
+      "src2": 100.0,
+      "imm": 100.0,
+      "op": 93.71
+    },
+    "query_acc": 100.0,
+    "miss": {
+      "ENDIF|'r'": 104,
+      "ENDIF|'0'": 37,
+      "ENDIF|'('": 37
+    },
+    "extra": {
+      "COPY|' if'": 8,
+      "ELSE|' if'": 5
+    },
+    "wrong_op": {}
+  },
+  "turkish_iid": {
+    "acc": 92.97,
+    "seg_exact": 100.0,
+    "events": 2048,
+    "field_acc": {
+      "dst": 100.0,
+      "src1": 100.0,
+      "src2": 100.0,
+      "imm": 100.0,
+      "op": 100.0
+    },
+    "query_acc": 100.0,
+    "miss": {},
+    "extra": {},
+    "wrong_op": {}
+  },
+  "turkish_len32": {
+    "acc": 69.53,
+    "seg_exact": 100.0,
+    "events": 4096,
+    "field_acc": {
+      "dst": 100.0,
+      "src1": 100.0,
+      "src2": 100.0,
+      "imm": 100.0,
+      "op": 100.0
+    },
+    "query_acc": 100.0,
+    "miss": {},
+    "extra": {},
+    "wrong_op": {}
+  },
+  "turkish_struct": {
+    "acc": 48.44,
+    "seg_exact": 100.0,
+    "events": 2827,
+    "field_acc": {
+      "dst": 100.0,
+      "src1": 100.0,
+      "src2": 100.0,
+      "imm": 100.0,
+      "op": 100.0
+    },
+    "query_acc": 100.0,
+    "miss": {},
+    "extra": {},
+    "wrong_op": {}
+  }
+}

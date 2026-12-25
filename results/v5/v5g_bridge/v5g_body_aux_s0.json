@@ -1,0 +1,106 @@
+{
+  "model": "body_aux",
+  "seed": 0,
+  "args": {
+    "model": "body_aux",
+    "d": 192,
+    "n": 4,
+    "steps": 1500,
+    "batch_size": 48,
+    "lr": 0.002,
+    "parse_w": 1.0,
+    "trace_w": 1.0,
+    "lit_frac": 0.0,
+    "skip": 1,
+    "n_eval": 256,
+    "len128": 1,
+    "log_every": 250,
+    "seed": 0,
+    "tag": "",
+    "cpu_core": "E:\\cinar_cikti\\v5\\v5a_execution\\v5a_cinar_tensor_cpu_core_final_mm0_s0.pt",
+    "device": "xpu",
+    "out_dir": "C:\\Users\\efe\\cinar-lm\\results\\v5\\v5g_bridge"
+  },
+  "params": 14095225,
+  "params_trainable": 14095225,
+  "params_embedding": 12300288,
+  "cpu_state_bytes": 0,
+  "elapsed_s": 198.4,
+  "history": [
+    {
+      "step": 250,
+      "sn": 36.4,
+      "python_iid": 12.5,
+      "python_len32": 10.94,
+      "python_struct": 1.56,
+      "turkish_iid": 6.25,
+      "turkish_len32": 9.38,
+      "turkish_struct": 0.0
+    },
+    {
+      "step": 500,
+      "sn": 67.0,
+      "python_iid": 18.75,
+      "python_len32": 25.0,
+      "python_struct": 4.69,
+      "turkish_iid": 17.19,
+      "turkish_len32": 15.62,
+      "turkish_struct": 1.56
+    },
+    {
+      "step": 750,
+      "sn": 96.1,
+      "python_iid": 17.19,
+      "python_len32": 25.0,
+      "python_struct": 4.69,
+      "turkish_iid": 23.44,
+      "turkish_len32": 14.06,
+      "turkish_struct": 4.69
+    },
+    {
+      "step": 1000,
+      "sn": 124.9,
+      "python_iid": 12.5,
+      "python_len32": 25.0,
+      "python_struct": 4.69,
+      "turkish_iid": 25.0,
+      "turkish_len32": 7.81,
+      "turkish_struct": 1.56
+    },
+    {
+      "step": 1250,
+      "sn": 153.6,
+      "python_iid": 18.75,
+      "python_len32": 23.44,
+      "python_struct": 4.69,
+      "turkish_iid": 26.56,
+      "turkish_len32": 12.5,
+      "turkish_struct": 3.12
+    },
+    {
+      "step": 1500,
+      "sn": 182.4,
+      "python_iid": 25.0,
+      "python_len32": 20.31,
+      "python_struct": 3.12,
+      "turkish_iid": 26.56,
+      "turkish_len32": 10.94,
+      "turkish_struct": 1.56
+    }
+  ],
+  "final_eval": {
+    "python_iid": 33.59,
+    "python_len32": 23.83,
+    "python_len64": 26.17,
+    "python_struct": 5.08,
+    "python_num": 3.12,
+    "python_len128": 21.88,
+    "turkish_iid": 33.2,
+    "turkish_len32": 19.53,
+    "turkish_len64": 21.48,
+    "turkish_struct": 4.69,
+    "turkish_num": 4.69,
+    "turkish_len128": 21.88
+  },
+  "n_eval": 256
+}

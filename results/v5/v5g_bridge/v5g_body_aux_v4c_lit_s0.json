@@ -1,0 +1,133 @@
+{
+  "model": "body_aux",
+  "seed": 0,
+  "args": {
+    "model": "body_aux",
+    "d": 192,
+    "n": 4,
+    "steps": 4000,
+    "batch_size": 48,
+    "lr": 0.002,
+    "parse_w": 1.0,
+    "ce_w": 1.0,
+    "no_else_p": 0.0,
+    "conv": 1,
+    "trace_w": 1.0,
+    "lit_frac": 0.25,
+    "ev_w": 10.0,
+    "st_gate": 0,
+    "st_from": 0.6,
+    "skip": 1,
+    "n_eval": 256,
+    "len128": 1,
+    "log_every": 500,
+    "seed": 0,
+    "tag": "_v4c_lit",
+    "cpu_core": "E:\\cinar_cikti\\v5\\v5a_execution\\v5a_cinar_tensor_cpu_core_final_mm0_s0.pt",
+    "device": "xpu",
+    "out_dir": "C:\\Users\\efe\\cinar-lm\\results\\v5\\v5g_bridge"
+  },
+  "params": 14095225,
+  "params_trainable": 14095225,
+  "params_embedding": 12300288,
+  "cpu_state_bytes": 0,
+  "elapsed_s": 522.0,
+  "history": [
+    {
+      "step": 500,
+      "sn": 65.7,
+      "python_iid": 14.06,
+      "python_len32": 17.19,
+      "python_struct": 4.69,
+      "turkish_iid": 17.19,
+      "turkish_len32": 6.25,
+      "turkish_struct": 4.69
+    },
+    {
+      "step": 1000,
+      "sn": 127.4,
+      "python_iid": 14.06,
+      "python_len32": 17.19,
+      "python_struct": 6.25,
+      "turkish_iid": 20.31,
+      "turkish_len32": 7.81,
+      "turkish_struct": 0.0
+    },
+    {
+      "step": 1500,
+      "sn": 189.6,
+      "python_iid": 23.44,
+      "python_len32": 20.31,
+      "python_struct": 4.69,
+      "turkish_iid": 21.88,
+      "turkish_len32": 17.19,
+      "turkish_struct": 1.56
+    },
+    {
+      "step": 2000,
+      "sn": 252.4,
+      "python_iid": 23.44,
+      "python_len32": 21.88,
+      "python_struct": 4.69,
+      "turkish_iid": 26.56,
+      "turkish_len32": 12.5,
+      "turkish_struct": 3.12
+    },
+    {
+      "step": 2500,
+      "sn": 314.9,
+      "python_iid": 25.0,
+      "python_len32": 23.44,
+      "python_struct": 4.69,
+      "turkish_iid": 28.12,
+      "turkish_len32": 9.38,
+      "turkish_struct": 4.69
+    },
+    {
+      "step": 3000,
+      "sn": 378.8,
+      "python_iid": 23.44,
+      "python_len32": 25.0,
+      "python_struct": 1.56,
+      "turkish_iid": 28.12,
+      "turkish_len32": 9.38,
+      "turkish_struct": 1.56
+    },
+    {
+      "step": 3500,
+      "sn": 441.7,
+      "python_iid": 26.56,
+      "python_len32": 28.12,
+      "python_struct": 6.25,
+      "turkish_iid": 23.44,
+      "turkish_len32": 9.38,
+      "turkish_struct": 0.0
+    },
+    {
+      "step": 4000,
+      "sn": 504.9,
+      "python_iid": 26.56,
+      "python_len32": 28.12,
+      "python_struct": 4.69,
+      "turkish_iid": 25.0,
+      "turkish_len32": 9.38,
+      "turkish_struct": 1.56
+    }
+  ],
+  "final_eval": {
+    "python_iid": 35.55,
+    "python_len32": 24.61,
+    "python_len64": 28.52,
+    "python_struct": 5.86,
+    "python_num": 4.69,
+    "python_len128": 25.39,
+    "turkish_iid": 31.25,
+    "turkish_len32": 21.48,
+    "turkish_len64": 24.61,
+    "turkish_struct": 4.3,
+    "turkish_num": 3.12,
+    "turkish_len128": 21.48
+  },
+  "final_eval_hard": {},
+  "n_eval": 256
+}

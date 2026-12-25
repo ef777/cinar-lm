@@ -1,0 +1,15 @@
+=== V5-G body_aux seed=0 dev=xpu params=14,095,225 (eðitilen 14,095,225, gömme 12,300,288) parse_w=1.0 trace_w=1.0 lit=0.25 ===
+C:\Users\efe\cinar-lm\research\v5\v5g_bridge\bridge.py:739: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at C:\actions-runner\_work\pytorch\pytorch\torch\csrc\autograd\generated\python_variable_methods.cpp:821.)
+  print(f"  st={st:5d}/{args.steps} ({sn:7.1f}s) ce={ce.item():.3f} parse={float(lp):.3f} | {ev}", flush=True)
+  st=    1/4000 (    3.3s) ce=4.420 parse=11.848 | {}
+  st=  500/4000 (   65.7s) ce=2.257 parse=0.015 | {'python_iid': 14.06, 'python_len32': 17.19, 'python_struct': 4.69, 'turkish_iid': 17.19, 'turkish_len32': 6.25, 'turkish_struct': 4.69}
+  st= 1000/4000 (  127.4s) ce=1.927 parse=0.003 | {'python_iid': 14.06, 'python_len32': 17.19, 'python_struct': 6.25, 'turkish_iid': 20.31, 'turkish_len32': 7.81, 'turkish_struct': 0.0}
+  st= 1500/4000 (  189.6s) ce=1.076 parse=0.002 | {'python_iid': 23.44, 'python_len32': 20.31, 'python_struct': 4.69, 'turkish_iid': 21.88, 'turkish_len32': 17.19, 'turkish_struct': 1.56}
+  st= 2000/4000 (  252.4s) ce=3.188 parse=0.004 | {'python_iid': 23.44, 'python_len32': 21.88, 'python_struct': 4.69, 'turkish_iid': 26.56, 'turkish_len32': 12.5, 'turkish_struct': 3.12}
+  st= 2500/4000 (  314.9s) ce=0.695 parse=0.001 | {'python_iid': 25.0, 'python_len32': 23.44, 'python_struct': 4.69, 'turkish_iid': 28.12, 'turkish_len32': 9.38, 'turkish_struct': 4.69}
+  st= 3000/4000 (  378.8s) ce=1.653 parse=0.001 | {'python_iid': 23.44, 'python_len32': 25.0, 'python_struct': 1.56, 'turkish_iid': 28.12, 'turkish_len32': 9.38, 'turkish_struct': 1.56}
+  st= 3500/4000 (  441.7s) ce=2.089 parse=0.001 | {'python_iid': 26.56, 'python_len32': 28.12, 'python_struct': 6.25, 'turkish_iid': 23.44, 'turkish_len32': 9.38, 'turkish_struct': 0.0}
+  st= 4000/4000 (  504.9s) ce=1.037 parse=0.001 | {'python_iid': 26.56, 'python_len32': 28.12, 'python_struct': 4.69, 'turkish_iid': 25.0, 'turkish_len32': 9.38, 'turkish_struct': 1.56}
+>>> FINAL (522.0s): {'python_iid': 35.55, 'python_len32': 24.61, 'python_len64': 28.52, 'python_struct': 5.86, 'python_num': 4.69, 'python_len128': 25.39, 'turkish_iid': 31.25, 'turkish_len32': 21.48, 'turkish_len64': 24.61, 'turkish_struct': 4.3, 'turkish_num': 3.12, 'turkish_len128': 21.48}
+>>> SAVED v5g_body_aux_v4c_lit_s0
