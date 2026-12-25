@@ -234,7 +234,7 @@ python research/v5/v5f_lm/train_v5f_160m.py --warmup_steps 150 --joint_steps 650
 
 **Ağırlıklar**
 
-- V5-161M: `cinar_160m_v5.pt` — SHA-256 `006c9d0384b45fcb4e1a44bf00ff61359883496f6499f22983348df55e690938`. Şimdilik yereldedir, GitHub Release olarak **henüz yayınlanmadı**.
+- **V5 (19 ağırlık + SHA-256 manifesti):** [**v5.0-research**](https://github.com/ef777/cinar-lm/releases/tag/v5.0-research) (`cinar_160m_v5.pt` SHA-256 `006c9d0384b45fcb4e1a44bf00ff61359883496f6499f22983348df55e690938` + 18 `v5a_*.pt` çekirdek ağırlığı · [weights_v5_sha256.txt](results/weights_v5_sha256.txt)).
 - Önceki sürümler (52 ağırlık): [v4.0-lm-code](https://github.com/ef777/cinar-lm/releases/tag/v4.0-lm-code) · [v3.2-geometri](https://github.com/ef777/cinar-lm/releases/tag/v3.2-geometri) · [v3.1-akil](https://github.com/ef777/cinar-lm/releases/tag/v3.1-akil) · [v3.0-extensions](https://github.com/ef777/cinar-lm/releases/tag/v3.0-extensions) · [v2.7-final](https://github.com/ef777/cinar-lm/releases/tag/v2.7-final) · [docs/WEIGHTS.md](docs/WEIGHTS.md)
 
 **Kod haritası:** [`research/v5/v5a_execution`](research/v5/v5a_execution/) · [`v5b_routing`](research/v5/v5b_routing/) · [`v5c_adaptive`](research/v5/v5c_adaptive/) · [`v5d_math`](research/v5/v5d_math/) · [`v5e_physics`](research/v5/v5e_physics/) · [`v5f_lm`](research/v5/v5f_lm/) · [V4 modülleri](research/v4/v4_lm/modules.py) · [V3.2 geometri](sinav_s5_s6_geometri.py)
