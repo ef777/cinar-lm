@@ -22,9 +22,9 @@ from research.v5_2.train_v52a import answer_rows, gen_correct  # noqa: E402
 OD = os.path.join(os.path.dirname(__file__), "..", "..", "..", "results", "v5_2", "p9_stream")
 
 
-def to_bf16_except_backend(M):
+def to_bf16_lm_only(M):
     for n, mod in M.named_children():
-        if n != "backend":
+        if n not in ("backend", "parser"):
             mod.to(torch.bfloat16)
     return M
 
@@ -110,11 +110,11 @@ def main():
     dev = torch.device("xpu")
     props = torch.xpu.get_device_properties(0)
     rec = {"torch": torch.__version__, "device": str(props.name), "driver": str(getattr(props, "driver_version", "?")),
-           "dtype": "bf16 ağırlık (köprü backend fp32), taramalar fp32", "chunk": 256, "model": a.model}
+           "dtype": "LM ağırlıkları bf16 + autocast; köprü (parser+backend) fp32", "chunk": 256, "model": a.model}
     arr = np.memmap(r"E:\cinar_veri\temiz_tr_val.u16", dtype=np.uint16, mode="r")
     M = load_model(a.model, dev)
     M.backend.min_events = 1
-    M = to_bf16_except_backend(M).eval()
+    M = to_bf16_lm_only(M).eval()
     torch.xpu.synchronize()
     rec["weights_mb"] = round(torch.xpu.memory_allocated() / 2 ** 20, 1)
     lengths = [int(x) for x in a.lengths.split(",")]
