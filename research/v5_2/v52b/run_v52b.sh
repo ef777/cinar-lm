@@ -7,6 +7,7 @@ PY="/e/code/turkce_llm/.venv/Scripts/python.exe -X faulthandler"
 LOG=results/v5_2/v52b/logs
 mkdir -p $LOG
 until [ -f results/v5_2/v52a/logs/queue_v52a_done.txt ]; do sleep 60; done
+until [ -f results/v5_2/p3c/p3c_b/logs/queue_p3c_b_done.txt ]; do sleep 60; done   # sıra (09:30 kararı): P3c-b önce
 until [ -f results/v5_2/v52b/core_select_val.json ]; do sleep 60; done
 CORE=E:/cinar_cikti/v5_2/$($PY -c "import json;print(json.load(open('results/v5_2/v52b/core_select_val.json',encoding='utf-8'))['selected'])").pt
 q() { local name=$1; shift; echo "[$(date '+%F %T')] START $name" >> $LOG/queue.txt; "$@" > $LOG/$name.log 2>&1; local rc=$?; echo "[$(date '+%F %T')] END $name rc=$rc" >> $LOG/queue.txt; return $rc; }

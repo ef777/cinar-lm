@@ -1,6 +1,6 @@
 # ÇINAR V5.2 — CURRENT_STATE (canlı durum belgesi)
 
-_Son güncelleme: 2026-12-26 09:10 (TSİ). Rakamlar ham JSON'dan; bu belge özet ve yön gösterir, sonuç belgesi değildir._
+_Son güncelleme: 2026-12-26 09:35 (TSİ). Rakamlar ham JSON'dan; bu belge özet ve yön gösterir, sonuç belgesi değildir._
 
 ## Dallar ve commitler (yerel; push YOK)
 - `research/v5` — V5-G kapanışı `8307aa9` (PARTIAL 4/5).
@@ -18,6 +18,7 @@ _Son güncelleme: 2026-12-26 09:10 (TSİ). Rakamlar ham JSON'dan; bu belge özet
 | **V5.2a+** (`DESIGN_v52a_plus.md`) | GPU'da (Ap_s1 bitti, evalAp_s1 → Ap_s2) | s0 doğrulama: IID %100, num_held %98; CPU val n=8 len128 Py %100. `evalAp_s0` GPU'da segfault (rc=139) → `run_v52p_fix.sh` rejim başına ayrı süreçle yeniden koşar (`PAUSE_QUEUE_FIX` ile V5.2a kuyruğundan önce). Kuyruk sonu `regress_P_s0` PAUSE kilitlenmesi düzeltildi. |
 | **P1 sözdizimi** (`p1_syntax/`) | v1 ön kayıtlı `counter` **FAIL** (s0 test 0); v2 (Ek 2) `counter2`/`counter2_ctx` s0 doğrulamada 6 rejim **%100** | 3 tohum sürüyor (CPU). |
 | **P2-W genişlik** (`p2_core/REPORT_width.md`) | **W1 PASS, W2 PASS** | Donmuş 6-bit çekirdek 6/8/12/16/24/32 bitte 0 hata; öğrenilen otomatlardan ayrık anlam çıkarıldı, sınıf-düzeyi marj sertifikası ε_R=0,013 (her genişlik/uzunluk ADD/SUB/ADDI/IF kesin; yığın/PC ampirik). |
+| **P2-S keskinleştirme** (`p2_core/REPORT_sharpen.md`) | HS **ÇÜRÜDÜ** (S1 FAIL, S2 PASS) | inv_t 12→48 V5-A len128'i iyileştirmedi (kayıp = ayrık karar hatası, sızıntı değil). Çekirdek v2 oracle tavanı val+test 14/14 hücre **%100** (len128 dahil). |
 | **P2 işlemci** (`p2_core/REPORT.md`) | **H4 FAIL** (Q1–Q3) | Başarılı başlatmada her şey %100 (L1024, derinlik 3–8); güvenilirlik ≈1/3. H1–H4 ile çizgi kapatıldı (§15); alternatifler raporda. |
 | **V5.2b** birleşik 161M (`v52b/DESIGN.md`) | Ön kayıt + kod + testler hazır; çekirdek doğrulamayla seçildi (`core_v2_p2h4_s0`) | GPU kuyruğu V5.2a kuyruğundan sonra otomatik (`run_v52b.sh`). |
 | **P3a programlanabilirlik** (`p3_program/`) | `pc` s0/s1 TEST: 10/10 rejim **%100** (it63, iç içe, dal içi döngü; durma %100; sızıntı 0); `final_only` s0/s1 val_full %100; kalan varyantlar CPU'da | Program belleği + simpleks PC + çerçeve-adresli geri kenar; öğrenilen 104 parametre (Walsh W_pc). |
@@ -26,8 +27,9 @@ _Son güncelleme: 2026-12-26 09:10 (TSİ). Rakamlar ham JSON'dan; bu belge özet
 | P4–P10 | NOT RUN | — |
 
 ## Çalışan kuyruklar
-- GPU: `run_v52p.sh` (V5.2a+) → `regress_A_s0` → `run_v52p_fix.sh` (evalAp onarımı) → `run_v52a.sh` kalanı (ön kayıtlı) → `v52b/run_v52b.sh` → `p3_program/run_p3b.sh` → `p3c/run_p3c_b.sh`.
-- CPU (boşta öncelik, maske 0xFFC): P1 (`run_p1.sh`, `run_p1_v2.sh`), P3a (`p3_program/run_p3.sh`), P3c-a (`p3c/run_p3c_a.sh`).
+- GPU: `run_v52p.sh` (V5.2a+) → `regress_A_s0` → `run_v52p_fix.sh` (evalAp onarımı; evalAp_s0 ve s1 XPU'da rc=139) → `run_v52a.sh` kalanı (ön kayıtlı) → `p3c/run_p3c_b.sh` (09:30 kararı: V5.2b/P3b'ye bağlı olmadığı için öne alındı) → `v52b/run_v52b.sh` → `p3_program/run_p3b.sh`.
+- CPU (boşta öncelik, maske 0xFFC): P1 (`run_p1.sh`, `run_p1_v2.sh`), P3a (`p3_program/run_p3.sh`), P3c-a (`p3c/run_p3c_a.sh`); P3c-a bitince `run_cpu_followup.sh` (P1 counter2_ctx s1 OOM yeniden koşusu + P3c-b CPU pilotu, commit bellek korumalı).
+- **Commit belleği:** XPU eğitim süreci ~14 GB commit tutuyor; 50,8 GB sınırda 1,5 GB'a düştü (P1 counter2_ctx s1 OOM). Yeni CPU işinden önce boş commit ≥ 5 GB beklenir.
 
 ## Sıradaki adımlar
 1. P3a sonuçları → `summarize_p3.py` → REPORT. PASS ise P3b ön kaydı: 161M köprüsü + program belleği (döngülü Python/Türkçe, `while`/`OLDUĞU SÜRECE`).
