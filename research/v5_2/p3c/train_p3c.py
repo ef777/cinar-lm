@@ -182,6 +182,7 @@ def main():
     ap.add_argument("--tag", default="")
     ap.add_argument("--lm_pres_batches", type=int, default=24)
     ap.add_argument("--n_val_full", type=int, default=64)
+    ap.add_argument("--eval_only", type=int, default=0, help="1: eğitim yok; kayıtlı ağırlıktan, eksik değerlendirme aşamalarını tamamla")
     args = ap.parse_args()
     dev = torch.device(args.device)
     bf16 = dev.type == "xpu"
@@ -209,7 +210,9 @@ def main():
     rng_neg = random.Random(D.SEED_TRAIN + 991 + 7_919 * args.seed)
     t0 = time.time()
     hist = []
-    for st in range(1, args.steps + 1):
+    run_name = f"p3c_b{args.tag}_s{args.seed}"
+    part_path = os.path.join(RES, f"{run_name}.partial.json")
+    for st in range(1, (0 if args.eval_only else args.steps) + 1):
         for o in opts.values():
             for g in o.param_groups:
                 g["lr"] = lr_at(st, args.steps, args.lr)
@@ -258,28 +261,64 @@ def main():
     el = round(time.time() - t0, 1)
     os.makedirs(RES, exist_ok=True)
     os.makedirs(OUT, exist_ok=True)
-    name = f"p3c_b{args.tag}_s{args.seed}"
-    torch.save({"P": P.state_dict(), "Pn": Pn.state_dict(), "BE": {k: v for k, v in BE.state_dict().items() if not k.startswith("prog.")},
-                "BEn": BEn.state_dict(), "args": vars(args), "lm_sha256": sha}, os.path.join(OUT, name + ".pt"))
-    out = {"phase": "P3c-b", "seed": args.seed, "args": vars(args), "params_trainable": n_par, "elapsed_s": el, "history": hist,
-           "lm_sha256": sha}
+    ck_path = os.path.join(OUT, run_name + ".pt")
+    if args.eval_only:
+        ck = torch.load(ck_path, map_location="cpu", weights_only=False)
+        P.load_state_dict(ck["P"])
+        Pn.load_state_dict(ck["Pn"])
+        BEn.load_state_dict(ck["BEn"])
+        miss, unexp = BE.load_state_dict(ck["BE"], strict=False)
+        assert not unexp and all(k.startswith("prog.") for k in miss), (miss, unexp)
+        out = json.load(open(part_path, encoding="utf-8")) if os.path.exists(part_path) else \
+            {"phase": "P3c-b", "seed": args.seed, "args": ck["args"], "params_trainable": n_par, "history": None, "lm_sha256": sha}
+        out.setdefault("eval_resumes", 0)
+        out["eval_resumes"] += 1
+        print(f"=== yalnız-değerlendirme (devam #{out['eval_resumes']}) ===", flush=True)
+    else:
+        torch.save({"P": P.state_dict(), "Pn": Pn.state_dict(), "BE": {k: v for k, v in BE.state_dict().items() if not k.startswith("prog.")},
+                    "BEn": BEn.state_dict(), "args": vars(args), "lm_sha256": sha}, ck_path)
+        out = {"phase": "P3c-b", "seed": args.seed, "args": vars(args), "params_trainable": n_par, "elapsed_s": el, "history": hist,
+               "lm_sha256": sha}
+
+    def dump_partial():
+        json.dump(out, open(part_path, "w", encoding="utf-8"), indent=1, ensure_ascii=False)
+
+    dump_partial()
     t1 = time.time()
-    out["val_full"] = evaluate(LM, P, Pn, BE, BEn, tk, dev, "val", args.n_val_full)
-    print("VAL_FULL", json.dumps(out["val_full"], ensure_ascii=False), flush=True)
+    # Aşama aşama değerlendirme (XPU segfault'una karşı): her aşamadan sonra kısmi JSON; --eval_only eksikleri tamamlar.
+    if "val_full" not in out:
+        out["val_full"] = evaluate(LM, P, Pn, BE, BEn, tk, dev, "val", args.n_val_full)
+        print("VAL_FULL", json.dumps(out["val_full"], ensure_ascii=False), flush=True)
+        dump_partial()
     if args.eval_test:
-        out["test"] = evaluate(LM, P, Pn, BE, BEn, tk, dev, "test", args.n_test)
+        out.setdefault("test", {})
+        out.setdefault("test_parts_done", [])
+        for o_ in (False, True):
+            for f in I.FAMS:
+                pk = f"{'ood' if o_ else 'iid'}_f{f}"
+                if pk in out["test_parts_done"]:
+                    continue
+                r = evaluate(LM, P, Pn, BE, BEn, tk, dev, "test", args.n_test, fams=(f,), oods=(o_,))
+                for var, m in r.items():
+                    out["test"].setdefault(var, {}).update(m)
+                out["test_parts_done"].append(pk)
+                print(f"TEST part {pk}: " + json.dumps({v: m.get(pk) for v, m in r.items()}), flush=True)
+                dump_partial()
         for k, v in out["test"].items():
             print(f"TEST {k:14s} {v}", flush=True)
-        tr = set()
-        for st in range(1, args.steps + 1, 3):
-            tr.update(it.code for it in C.train_batch_c(args.seed, st, args.batch_size, tk, args.lit_frac))
-        out["test_code_in_train_sampled"] = {f"{'ood' if o_ else 'iid'}_f{f}": sum(s.code in tr for s in I.v4_set("test", o_, f, args.n_test))
-                                             for f in I.FAMS for o_ in (False, True)}
-    if args.lm_pres_batches > 0:
+        if "test_code_in_train_sampled" not in out:
+            tr = set()
+            for st in range(1, args.steps + 1, 3):
+                tr.update(it.code for it in C.train_batch_c(args.seed, st, args.batch_size, tk, args.lit_frac))
+            out["test_code_in_train_sampled"] = {f"{'ood' if o_ else 'iid'}_f{f}": sum(s.code in tr for s in I.v4_set("test", o_, f, args.n_test))
+                                                 for f in I.FAMS for o_ in (False, True)}
+            dump_partial()
+    if args.lm_pres_batches > 0 and "lm_preservation" not in out:
         out["lm_preservation"] = lm_preservation(LM, P, BE, dev, n_batch=args.lm_pres_batches)
         print("LM_PRESERVATION", out["lm_preservation"], flush=True)
+        dump_partial()
     out["eval_elapsed_s"] = round(time.time() - t1, 1)
-    json.dump(out, open(os.path.join(RES, f"{name}.json"), "w", encoding="utf-8"), indent=1, ensure_ascii=False)
+    json.dump(out, open(os.path.join(RES, f"{run_name}.json"), "w", encoding="utf-8"), indent=1, ensure_ascii=False)
     print(f">>> P3c-b bitti ({el}s)", flush=True)
 
 

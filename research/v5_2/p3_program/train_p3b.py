@@ -134,6 +134,8 @@ def main():
     ap.add_argument("--tag", default="")
     ap.add_argument("--device", default="xpu")
     ap.add_argument("--eval_test", type=int, default=1)
+    ap.add_argument("--eval_only", type=int, default=0, help="1: eğitim yok; kayıtlı ağırlıklardan eksik test parçalarını tamamla")
+    ap.add_argument("--n_test", type=int, default=256)
     args = ap.parse_args()
     dev = torch.device(args.device)
     bf16 = dev.type == "xpu"
@@ -169,7 +171,7 @@ def main():
     rng_neg = random.Random(D.SEED_TRAIN + 377 + 9_973 * args.seed)
     t0 = time.time()
     hist = []
-    for st in range(1, args.steps + 1):
+    for st in range(1, (0 if args.eval_only else args.steps) + 1):
         for k, o in opts.items():
             for g, b0 in zip(o.param_groups, base_lr[k]):
                 g["lr"] = lr_at(st, args.steps, b0)
@@ -225,23 +227,49 @@ def main():
                 hist.append({"step": st, "sn": sn, "losses": logs, "val": ev})
     el = round(time.time() - t0, 1)
     os.makedirs(RES_DIR, exist_ok=True)
-    names = {}
-    for k, (p, be) in variants.items():
-        sd = {**{"parser." + kk: vv.detach().cpu() for kk, vv in p.state_dict().items()},
-              **{"backend." + kk: vv.detach().cpu() for kk, vv in be.state_dict().items()}}
-        name = f"p3b_{k}{args.tag}_s{args.seed}"
-        torch.save({"bridge": sd, "kind": k, "seed": args.seed, "args": vars(args), "init_from": init_name, "core": args.core,
-                    "w_pc": args.w_pc, "lm_sha256": sha}, os.path.join(OUT_W, name + ".pt"))
-        names[k] = name
-    out = {"phase": "P3b", "seed": args.seed, "args": vars(args), "params_trainable": n_par, "elapsed_s": el, "history": hist,
-           "ckpts": names, "lm_sha256": sha}
+    names = {k: f"p3b_{k}{args.tag}_s{args.seed}" for k in variants}
+    res_path = os.path.join(RES_DIR, f"p3b_train{args.tag}_s{args.seed}.json")
+    part_path = res_path.replace(".json", ".partial.json")
+    if args.eval_only:
+        for k, (p, be) in variants.items():
+            sd = torch.load(os.path.join(OUT_W, names[k] + ".pt"), map_location="cpu", weights_only=False)["bridge"]
+            if k != "noprog":          # noprog, bridge ile aynı ayrıştırıcıyı paylaşır
+                p.load_state_dict({kk[len("parser."):]: vv for kk, vv in sd.items() if kk.startswith("parser.")}, strict=True)
+            be.load_state_dict({kk[len("backend."):]: vv for kk, vv in sd.items() if kk.startswith("backend.")}, strict=True)
+        out = json.load(open(part_path, encoding="utf-8")) if os.path.exists(part_path) else \
+            {"phase": "P3b", "seed": args.seed, "args": vars(args), "params_trainable": n_par, "history": None, "ckpts": names,
+             "lm_sha256": sha}
+        out["eval_resumes"] = out.get("eval_resumes", 0) + 1
+        print(f"=== yalniz-degerlendirme (devam #{out['eval_resumes']}) ===", flush=True)
+    else:
+        for k, (p, be) in variants.items():
+            sd = {**{"parser." + kk: vv.detach().cpu() for kk, vv in p.state_dict().items()},
+                  **{"backend." + kk: vv.detach().cpu() for kk, vv in be.state_dict().items()}}
+            torch.save({"bridge": sd, "kind": k, "seed": args.seed, "args": vars(args), "init_from": init_name, "core": args.core,
+                        "w_pc": args.w_pc, "lm_sha256": sha}, os.path.join(OUT_W, names[k] + ".pt"))
+        out = {"phase": "P3b", "seed": args.seed, "args": vars(args), "params_trainable": n_par, "elapsed_s": el, "history": hist,
+               "ckpts": names, "lm_sha256": sha}
+    json.dump(out, open(part_path, "w", encoding="utf-8"), indent=2, ensure_ascii=False)
     if args.eval_test:
+        # Aşama aşama (biçim × rejim) test; her parçadan sonra kısmi JSON (XPU segfault'una karşı; --eval_only devam eder).
         t1 = time.time()
-        out["test"] = eval_p3b(LM, variants, tk, dev, "test", list(PB.REGIMES), 256, oracle_for=("bridge",))
-        out["test_elapsed_s"] = round(time.time() - t1, 1)
+        out.setdefault("test", {})
+        out.setdefault("test_parts_done", [])
+        for fmt in D.FMTS:
+            for reg in PB.REGIMES:
+                pk = f"{fmt}_{reg}"
+                if pk in out["test_parts_done"]:
+                    continue
+                r = eval_p3b(LM, variants, tk, dev, "test", [reg], args.n_test, oracle_for=("bridge",), fmts=(fmt,))
+                for var, m in r.items():
+                    out["test"].setdefault(var, {}).update(m)
+                out["test_parts_done"].append(pk)
+                print(f"TEST part {pk}: " + json.dumps({v: m.get(pk) for v, m in r.items()}), flush=True)
+                json.dump(out, open(part_path, "w", encoding="utf-8"), indent=2, ensure_ascii=False)
+        out["test_elapsed_s"] = round(out.get("test_elapsed_s", 0.0) + time.time() - t1, 1)
         for k, v in out["test"].items():
             print(f"TEST {k:14s} {v}", flush=True)
-    json.dump(out, open(os.path.join(RES_DIR, f"p3b_train{args.tag}_s{args.seed}.json"), "w", encoding="utf-8"), indent=2, ensure_ascii=False)
+    json.dump(out, open(res_path, "w", encoding="utf-8"), indent=2, ensure_ascii=False)
     print(f">>> P3b bitti ({el}s): {names}", flush=True)
 
 
