@@ -1,6 +1,6 @@
 # ÇINAR V5.2 — CURRENT_STATE (canlı durum belgesi)
 
-_Son güncelleme: 2026-12-26 10:05 (TSİ). Rakamlar ham JSON'dan; bu belge özet ve yön gösterir, sonuç belgesi değildir._
+_Son güncelleme: 2026-12-26 10:30 (TSİ). Rakamlar ham JSON'dan; bu belge özet ve yön gösterir, sonuç belgesi değildir._
 
 ## Dallar ve commitler (yerel; push YOK)
 - `research/v5` — V5-G kapanışı `8307aa9` (PARTIAL 4/5).
@@ -23,10 +23,11 @@ _Son güncelleme: 2026-12-26 10:05 (TSİ). Rakamlar ham JSON'dan; bu belge özet
 | **V5.2b** birleşik 161M (`v52b/DESIGN.md`) | Ön kayıt + kod + testler hazır; çekirdek doğrulamayla seçildi (`core_v2_p2h4_s0`) | GPU kuyruğu V5.2a kuyruğundan sonra otomatik (`run_v52b.sh`). |
 | **P3a programlanabilirlik** (`p3_program/`) | `pc` s0/s1 TEST: 10/10 rejim **%100** (it63, iç içe, dal içi döngü; durma %100; sızıntı 0); `final_only` s0/s1 val_full %100; kalan varyantlar CPU'da | Program belleği + simpleks PC + çerçeve-adresli geri kenar; öğrenilen 104 parametre (Walsh W_pc). |
 | **P3b** 161M + döngülü metin (`p3_program/DESIGN_P3b.md`) | Ön kayıt + kod + testler; GPU kuyruğu V5.2b'den sonra (`run_p3b.sh`) | `while`/`OLDUĞU SÜRECE`; kapılar B1–B6. |
-| **P3c** ISA-8 + V4 `code_exec` (`p3c/`) | P3c-a W_pc eğitimi CPU'da (3 tohum, ~11:30); P3c-b ön kayıt + kod + CPU dumanı + GPU kuyruğu (`run_p3c_b.sh`, P3b'den sonra) | 8-bit işaretli, 16 yazmaç, REM otomatı (v3 1.792/1.792), LOAD/STORE; eğitim-zamanı derleyici V4 code_exec'te %100. Kapılar K1 (OOD ≥50 ve kontrol +15) … K5. |
+| **P3c** ISA-8 + V4 `code_exec` (`p3c/`) | **P3c-a PASS** (C1–C3, 3 tohum, `REPORT_a.md`): öğrenilmiş REM 1.792/1.792, W_pc8 P3a 8 rejim ve V4 code_exec IID+OOD oracle paketlerle **%100** (durma %100). Sızıntı: iid_f3 256/256, iid_f0 ~%80, ood_f3 %27 (sızıntısız 5 küme de %100). | P3c-b (161M LM ayrıştırıcı; K1 OOD ≥50 + kontrol +15) GPU kuyruğunda V5.2a'dan sonra; CPU pilotu (doğrulama) koşuyor. P3c-b raporunda OOD sızıntısız alt küme ayrıca verilmeli. |
 | **P4 gözetim azaltma** (`p4_supervision/DESIGN.md`) | Ön kayıt + kod + testler (4/4); GPU kuyruğu P3b'den sonra (`run_p4.sh`) | V5-G ölçeği; etiket oranı f=1/0,5/0,1/0,02/0; `lab`/`self`/`evst` (yürütmeyle doğrulanmış öz-eğitim)/`final` (noalign); kapılar G4-1 cevap ≥0,9×, G4-2 doğru işlem zinciri ≥0,9×. |
 | **P6 uyarlamalı planlama** (`p6_adaptive/DESIGN.md`) | Ön kayıt + kod + testler (3/3); CPU kuyruğu P3c-a'dan sonra (`run_p6.sh`) | Tam en kısa yol mesafesi (V5-C paritesinden ayrı), erişim-bayrağı ilk-geçiş sayacı, eşit-bütçe sabit k̄ (doğrulamadan), hata enjeksiyonu + öğrenilen doğrulayıcı/yeniden hesap; kapılar G6-1 (+10), G6-2 (düzeltme ≥0,9×, bozma ≤%2). |
-| P5, P7–P10 | NOT RUN | P7 fikri: denklem → ISA-8 programı (P3c makinesi) ile `ood_coeff` duvarı; P3c-b sonucundan sonra. |
+| **P5 bileşim** (`p5_compose/DESIGN.md`) | Ön kayıt + kod + testler (3/3); CPU kuyruğu P6'dan sonra (`run_p5.sh`, 8 kol × 3 tohum) | **Modelsiz ön analiz:** V5-B C4 cevabı eğitimden yalnız %54,7 (ezber) / %73,8 (eşdeğişimli) belirlenmiş → C4 ≥ %80 katı tanımlanabilirliğin ötesinde (önceden yazıldı). H-P5: kontrollü cebirsel eylemler (çapraz op = hedef dilimin kendi grup eylemi, parametreleri diğer dilimlerden kontrol). |
+| P7–P10 | NOT RUN | P7 fikri: denklem → ISA-8 programı (P3c makinesi) ile V5-D `ood_coeff` duvarı; P3c-b sonucundan sonra. |
 
 ## Çalışan kuyruklar
 - GPU: `run_v52p.sh` (V5.2a+) → `regress_A_s0` → `run_v52p_fix.sh` (evalAp onarımı; evalAp_s0 ve s1 XPU'da rc=139) → `run_v52a.sh` kalanı (ön kayıtlı) → `p3c/run_p3c_b.sh` (09:30 kararı: V5.2b/P3b'ye bağlı olmadığı için öne alındı) → `v52b/run_v52b.sh` → `p3_program/run_p3b.sh`.
