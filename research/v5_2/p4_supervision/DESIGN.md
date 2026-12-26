@@ -1,0 +1,52 @@
+# ÇINAR V5.2 — P4: gözetim bağımlılığını azaltma — ÖN KAYIT
+
+_Yazıldı: 2026-12-26 ~10:30 (TSİ), ana koşulardan ÖNCE. Yalnız CPU duman koşuları (6 adım, d=64, n=8; sayılar kullanılmadı ve
+silindi). Değişiklikler tarihli "Ek" olur._
+
+## 1. Soru
+V5-G köprüsü (ham Python/Türkçe → 14M SWA gövde → paket → DONMUŞ V5-A çekirdeği) her eğitim programında token-düzeyi ayrıştırma
+etiketi (op/yazmaç/sabit/sorgu) kullandı (CLAUDE.md §4.8: "ağır gözetim"). Ajan belgesi P4: "%10 etiketle tam gözetimli
+doğruluğun ≥%90'ını korumak; sıfır etiket ayrı keşif hedefi; yalnız doğru cevabı değil doğru işlem zincirini de değerlendir;
+eşit bütçeli noalign kontrolü; nihai cevap kaybının işlemci üzerinden gradyanını ölç."
+
+## 2. Kurulum (V5-G v4c reçetesi, değişmeden)
+Gövde d=192, n=4 (14,1M; 12,3M gömme), donmuş V5-A çekirdeği (`v5a_cinar_tensor_cpu_core_final_mm0_s0.pt`), `conv=1`,
+`ev_w=10`, `lit_frac=0.25`, 4.000 adım, B=48, lr 2e-3, A770 XPU. Eğitim akışı tohumları 81M+, doğrulama 82M+, test 83M+
+(V5-G'den ayrık); test∩eğitim program özeti sayılır.
+
+**Etiket oranı f:** her yığında tam olarak round(f·48) program etiketli (rastgele); diğerlerinin etiketleri modele, kayba ve olay
+seçimine HİÇ ulaşmaz (yalnız ham metin + nihai cevap). Not: akış sonsuz olduğundan f=0,1 ≈ 19.200 etiketli program görür.
+
+**Etiketsiz kısım için yöntemler**
+* `lab` — yok sayılır.
+* `self` — modelin kendi argmax ayrıştırması sözde etiket (doğrulamasız öz-eğitim; "öğretmen distilasyonu"nun öğretmen=öğrenci hali).
+* `evst` — **yürütmeyle doğrulanmış öz-eğitim:** argmax + 3 örneklenmiş ayrıştırma donmuş çekirdekte koşulur; nihai cevabı doğru
+  çıkan İLK aday sözde etiket olur. Yanlış-pozitif riski: cevaplar 64 değerde, IID'de cevap=0 olasılığı %8,9 (her şey-NOP ayrıştırması
+  bu programlarda "doğrulanır"); sözde etiket hassasiyeti (gerçek zincirle tam eşleşme) eğitim boyunca ölçülür.
+* `final` — etiketsiz programlarda cevap CE'si yumuşak çekirdek üzerinden geri yayılır (f=0 → **noalign** kontrolü). Baş
+  parametrelerinde ‖∇ cevap‖ ve ‖∇ ayrıştırma‖ kaydedilir.
+
+## 3. Ölçütler (test, n=256 / rejim / biçim; rejimler iid, len32, len64, struct, num; Python ve Türkçe)
+* `hard` cevap doğruluğu (modelin argmax paketleri, model-seçimli olaylar) — birincil; `soft` da raporlanır.
+* `chain` = **doğru işlem zinciri**: tüm token'larda op, kullanılan alanlar (conv=1) ve sorgu etiketle aynı.
+* `spurious` = cevap doğru ama zincir yanlış.
+
+## 4. Koşular (öncelik sırasıyla; GPU kuyruğunun sonunda)
+3 tohum: `lab f=1,0` (referans), `lab f=0,1`, `evst f=0,1`, `self f=0,1`, `final f=0,1`.
+1 tohum (keşif, kapı dışı): `evst f=0,5`, `lab f=0,5`, `evst f=0,02`, `lab f=0,02`, `evst f=0`, `final f=0` (noalign).
+
+## 5. Ön kayıtlı kapılar
+M = {iid, len32} × {Python, Türkçe} `hard` ortalaması; Z = aynı hücrelerde `chain` ortalaması; 3 tohum, test.
+* **Yöntem seçimi (testten değil):** f=0,1 yöntemlerinden {lab, self, evst, final} doğrulama M'si en yüksek olan.
+* **G4-1** seçilen f=0,1 yönteminin M'si ≥ 0,9 × `lab f=1,0` M'si.
+* **G4-2** aynı yöntemin Z'si ≥ 0,9 × `lab f=1,0` Z'si (doğru işlem zinciri korunur).
+* **G4-3** (raporlanır) doğrulamanın değeri: `evst` − `self` (M); `final` gradyan oranı; sözde etiket hassasiyeti; spurious oranları;
+  struct/num/len64; f=0,5 / 0,02 / 0 keşif eğrisi.
+* Karar: G4-1 + G4-2 → PASS; yalnız G4-1 → PARTIAL; aksi FAIL.
+
+## 6. Önceden bilinen sınırlar
+* Sonsuz sentetik akışta "%10" hâlâ ~19K etiketli program demektir; `f=0,02` (~3.800) bu yüzden ayrıca koşulur.
+* `evst` cevap etiketini kullanır (zayıf gözetim); çıkarımda cevap, oracle veya doğrulayıcı YOK.
+* Olay seçimi eğitimde de etiketsiz programlar için yalnız modelin kendi kararıdır (`final`'de etiketli satırlarda oracle olay
+  konumları eklenir — V5-G ile aynı; etiketsiz satırlarda eklenmez).
+* Yönlendirici (router) bu kurulumda yok → "yönlendirici kullanımı" NOT RUN.
