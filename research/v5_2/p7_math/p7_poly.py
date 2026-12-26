@@ -67,9 +67,23 @@ def eval_set(split: str, regime: str, n: int = 512):
     return out
 
 
+def gen_cov(rng: random.Random) -> Tuple[str, int]:
+    """Kapsam kolu (DESIGN_P7b Ek 1): V5-D 'train' katsayı aralıkları, taraf başına 2..3 terim, dağıtma HER İKİ tarafta %50.
+    4–5 terim (ood_tree uzunluğu) eğitimde YOK."""
+    var = rng.choice(MP.TRAIN_SYMS)
+    c2, c1, c0 = rng.randint(-4, 4), rng.randint(-5, 5), rng.randint(-5, 5)
+    e1 = MP._build_quad_expr(c2, c1, c0, var, rng.choice([2, 3]), rng, use_dist=rng.random() < 0.5)
+    lb = rng.randint(0, 1)
+    if lb == 0:
+        which, delta = rng.choice([0, 1, 2]), rng.choice([-2, -1, 1, 2])
+        c2, c1, c0 = c2 + (delta if which == 2 else 0), c1 + (delta if which == 1 else 0), c0 + (delta if which == 0 else 0)
+    e2 = MP._build_quad_expr(c2, c1, c0, var, rng.choice([2, 3]), rng, use_dist=rng.random() < 0.5)
+    return f"{e1}|{e2}", lb
+
+
 def train_batch(seed: int, step: int, B: int, data: str = "v5d"):
-    rng = random.Random(TRAIN_BASE + seed * 100_000 + step)
-    return [gen("train", rng) for _ in range(B)]
+    rng = random.Random(TRAIN_BASE + seed * 100_000 + step + (50_000_000 if data == "cov" else 0))
+    return [gen("train", rng) if data == "v5d" else gen_cov(rng) for _ in range(B)]
 
 
 def _terms(e: str, off: int):

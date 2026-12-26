@@ -30,3 +30,12 @@ Gövde (gömme + nedensel evrişim + 2×GRU, d=96), E=8 yuva, **işaretli Horner
 * **G7b-3:** `alg` iid ≥ 95.
 * Karar: hepsi → PASS; G7b-2 yalnız → PARTIAL; aksi FAIL. `ood_sym` raporlanır (kapı yok; görülmemiş harf gömmeleri eğitilmemiş).
 * Sınırlar: sentetik; çözüm şeması (sıfır testi) verilir; ağır token-düzeyi gözetim.
+
+## Ek 1 — kapsam kolu (2026-12-26 ~13:40; `alg` tohum 0–1 TEST sonuçları GÖRÜLDÜKTEN SONRA; ana kapılar değişmez)
+Gözlem: `alg` ood_coeff %98,8 / %99,8 ama ood_tree %47,85 (her iki tohumda tam olarak "her zaman eşit değil" cevabı; zincir doğruluğu %0).
+Neden (önceden §2'de not edilmişti): V5-D eğitiminde E2 hiç dağıtma terimi içermez ve taraf başına 2 terim vardır; ood_tree'de E2'de
+dağıtma ve 4–5 terim var. P7a ikincil G7-4 ile aynı soru: sözdizimi eğitimde görülünce (yalnız 2–3 terim) 4–5 terime genellenir mi?
+* Veri `p7_poly.gen_cov`: V5-D katsayı aralıkları, taraf başına 2–3 terim, dağıtma HER İKİ tarafta %50; 4–5 terim YOK.
+* Kollar (3 tohum): `alg_cov`, `noproc_aux_cov` (aynı gövde + aynı yuva/okuyucu/okuryazarlık kayıpları, işlemcisiz). Diğer her şey §3 ile aynı.
+* İkincil kapı (Ek 1): `alg_cov` ood_tree ≥ 80 **ve** ood_coeff ≥ 90 **ve** ood_tree'de en iyi kontrolden (noproc_aux_cov + §4 kontrolleri) ≥ 25 puan.
+  Bu ikincil sonuç §5 kararını DEĞİŞTİRMEZ; ayrı raporlanır.
