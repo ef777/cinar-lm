@@ -1,0 +1,8 @@
+[2026-12-26 14:13:07] PAUSE kondu; regress_A_s2 bekleniyor
+[2026-12-26 14:42:30] START p8b_train_s0
+[2026-12-26 15:31:28] END p8b_train_s0 rc=0
+[2026-12-26 15:31:28] START p8b_train_s1
+[2026-12-26 15:32:12] ERKEN DURDURMA: p8b_train_s1 öldürüldü (tohum 0 VAL ood 18,75; G8b-1 3-tohum ort. ≥80 için tohum 0 test ood ≥40 gerekir). Tohum 0 testi ayrı koşulur (run_p8b_s0.sh).
+[2026-12-26 15:32:23] START p8b_eval_nlvars_s0
+[2026-12-26 15:33:34] END p8b_eval_nlvars_s0 rc=0
+[2026-12-26 15:33:34] PAUSE kaldırıldı; DONE p8b (tohum 1-2 koşulmadı: erken durdurma)

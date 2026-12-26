@@ -1,0 +1,84 @@
+{
+ "ckpt": "p8b_bridge_s0",
+ "split": "val",
+ "iid": {
+  "n": 128,
+  "gen_model": 46.88,
+  "gen_oracle_packets": 97.66,
+  "field_acc": {
+   "op": 99.9,
+   "dst": 79.07,
+   "src1": 50.16,
+   "src2": 100.0,
+   "imm": 100.0,
+   "q": 79.69
+  },
+  "field_acc_far_gt64": {
+   "op": 0.0,
+   "dst": 0.0,
+   "src1": 0.0,
+   "src2": 0.0
+  },
+  "n_far_events": 0
+ },
+ "ood": {
+  "n": 128,
+  "gen_model": 20.31,
+  "gen_oracle_packets": 98.44,
+  "field_acc": {
+   "op": 86.47,
+   "dst": 51.42,
+   "src1": 42.28,
+   "src2": 100.0,
+   "imm": 100.0,
+   "q": 17.19
+  },
+  "field_acc_far_gt64": {
+   "op": 80.88,
+   "dst": 25.0,
+   "src1": 20.65,
+   "src2": 100.0
+  },
+  "n_far_events": 136
+ },
+ "ood_len": {
+  "n": 128,
+  "gen_model": 31.25,
+  "gen_oracle_packets": 96.09,
+  "field_acc": {
+   "op": 99.35,
+   "dst": 66.13,
+   "src1": 43.32,
+   "src2": 100.0,
+   "imm": 100.0,
+   "q": 47.66
+  },
+  "field_acc_far_gt64": {
+   "op": 95.73,
+   "dst": 29.91,
+   "src1": 35.62,
+   "src2": 100.0
+  },
+  "n_far_events": 117
+ },
+ "ood_name": {
+  "n": 128,
+  "gen_model": 30.47,
+  "gen_oracle_packets": 99.22,
+  "field_acc": {
+   "op": 91.31,
+   "dst": 68.81,
+   "src1": 41.28,
+   "src2": 100.0,
+   "imm": 100.0,
+   "q": 32.81
+  },
+  "field_acc_far_gt64": {
+   "op": 0.0,
+   "dst": 0.0,
+   "src1": 0.0,
+   "src2": 0.0
+  },
+  "n_far_events": 0
+ }
+}
