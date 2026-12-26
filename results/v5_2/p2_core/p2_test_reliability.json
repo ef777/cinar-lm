@@ -1,0 +1,119 @@
+{
+ "sets": {
+  "rand_L128": 128,
+  "rand_L256": 128,
+  "rand_L1024": 128,
+  "p1_iid": 256,
+  "p1_deep": 256,
+  "p1_deep_long": 256,
+  "p1_ladder": 256,
+  "p1_cascade": 256
+ },
+ "cores": {
+  "core_v2_pr_r0_s10": {
+   "flags": {
+    "product_exec": false,
+    "local_frames": false
+   },
+   "best_step": 1000,
+   "exh64": {
+    "IF_GT_wrong_of_4096": 0,
+    "IF_EQ_wrong_of_4096": 0
+   },
+   "snap0": {
+    "rand_L128": 93.75,
+    "rand_L256": 92.97,
+    "rand_L1024": 95.31,
+    "p1_iid": 87.89,
+    "p1_deep": 42.58,
+    "p1_deep_long": 32.81,
+    "p1_ladder": 70.31,
+    "p1_cascade": 51.95
+   },
+   "snap1": {
+    "rand_L128": 100.0,
+    "rand_L256": 100.0,
+    "rand_L1024": 100.0,
+    "p1_iid": 91.8,
+    "p1_deep": 51.95,
+    "p1_deep_long": 34.77,
+    "p1_ladder": 75.39,
+    "p1_cascade": 64.84
+   },
+   "invariance_snap0": {
+    "rand_L128": 41.41,
+    "p1_deep": 38.67
+   }
+  },
+  "core_v2_pr_r2_s11": {
+   "flags": {
+    "product_exec": false,
+    "local_frames": false
+   },
+   "best_step": 2500,
+   "exh64": {
+    "IF_GT_wrong_of_4096": 0,
+    "IF_EQ_wrong_of_4096": 58
+   },
+   "snap0": {
+    "rand_L128": 100.0,
+    "rand_L256": 99.22,
+    "rand_L1024": 99.22,
+    "p1_iid": 85.55,
+    "p1_deep": 32.42,
+    "p1_deep_long": 31.64,
+    "p1_ladder": 55.08,
+    "p1_cascade": 35.55
+   },
+   "snap1": {
+    "rand_L128": 99.22,
+    "rand_L256": 100.0,
+    "rand_L1024": 99.22,
+    "p1_iid": 84.77,
+    "p1_deep": 35.16,
+    "p1_deep_long": 32.03,
+    "p1_ladder": 57.81,
+    "p1_cascade": 32.03
+   },
+   "invariance_snap0": {
+    "rand_L128": 42.97,
+    "p1_deep": 26.56
+   }
+  },
+  "core_v2_pr_r4_s12": {
+   "flags": {
+    "product_exec": false,
+    "local_frames": false
+   },
+   "best_step": 500,
+   "exh64": {
+    "IF_GT_wrong_of_4096": 0,
+    "IF_EQ_wrong_of_4096": 0
+   },
+   "snap0": {
+    "rand_L128": 100.0,
+    "rand_L256": 100.0,
+    "rand_L1024": 100.0,
+    "p1_iid": 84.77,
+    "p1_deep": 37.89,
+    "p1_deep_long": 33.59,
+    "p1_ladder": 69.92,
+    "p1_cascade": 40.62
+   },
+   "snap1": {
+    "rand_L128": 100.0,
+    "rand_L256": 100.0,
+    "rand_L1024": 100.0,
+    "p1_iid": 87.11,
+    "p1_deep": 44.53,
+    "p1_deep_long": 35.94,
+    "p1_ladder": 73.83,
+    "p1_cascade": 46.09
+   },
+   "invariance_snap0": {
+    "rand_L128": 43.75,
+    "p1_deep": 35.16
+   }
+  }
+ }
+}

@@ -22,6 +22,7 @@ def runs(s):
 
 
 def main():
+    import sys; sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser()
     ap.add_argument("--select_only", action="store_true")
     a = ap.parse_args()

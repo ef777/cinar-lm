@@ -1,0 +1,1 @@
+core_v2_pr_r0_s10,core_v2_pr_r2_s11,core_v2_pr_r4_s12
