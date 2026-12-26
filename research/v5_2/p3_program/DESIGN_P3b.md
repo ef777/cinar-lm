@@ -1,6 +1,6 @@
 # ÇINAR V5.2 — P3b: 161M LM içinde döngü yürütme — ÖN KAYIT
 
-_Yazıldı: 2026-12-26 ~08:15 TSİ, herhangi bir P3b eğitiminden ÖNCE (P3a ana koşuları sürerken). Başlatma koşulu: V5.2b kuyruğu
+_Yazıldı: 2026-12-26 08:01 TSİ (dosya oluşturma zamanı), herhangi bir P3b eğitiminden ÖNCE (P3a ana koşuları sürerken). Başlatma koşulu: V5.2b kuyruğu
 bitmiş olmalı (başlangıç ağırlıkları `v52b_bridge_s{seed}`) ve P3a kapıları değerlendirilmiş olmalı. Değişiklikler tarihli "Ek" olur._
 
 ## 1. Soru
