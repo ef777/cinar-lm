@@ -1,0 +1,166 @@
+{
+ "phase": "P5",
+ "model": "ctrl_dense",
+ "seed": 2,
+ "args": {
+  "model": "ctrl_dense",
+  "steps": 2000,
+  "batch_size": 128,
+  "lr": 0.004,
+  "gate_l1": 0.05,
+  "n_val": 256,
+  "n_test": 512,
+  "log_every": 500,
+  "seed": 2,
+  "threads": 1,
+  "tag": ""
+ },
+ "params": 31179,
+ "state_bytes": 128,
+ "train_s": 139.9,
+ "history": [
+  {
+   "step": 500,
+   "ce": 0.819,
+   "gate_mean": 0.0208,
+   "val128": {
+    "iid": 66.41,
+    "ood_comp3": 35.94,
+    "ood_comp4": 14.06,
+    "ood_walk4": 23.44
+   }
+  },
+  {
+   "step": 1000,
+   "ce": 0.6912,
+   "gate_mean": 0.0323,
+   "val128": {
+    "iid": 75.0,
+    "ood_comp3": 35.94,
+    "ood_comp4": 17.19,
+    "ood_walk4": 19.53
+   }
+  },
+  {
+   "step": 1500,
+   "ce": 0.405,
+   "gate_mean": 0.0336,
+   "val128": {
+    "iid": 82.03,
+    "ood_comp3": 35.94,
+    "ood_comp4": 25.0,
+    "ood_walk4": 20.31
+   }
+  },
+  {
+   "step": 2000,
+   "ce": 0.4739,
+   "gate_mean": 0.0223,
+   "val128": {
+    "iid": 82.81,
+    "ood_comp3": 35.16,
+    "ood_comp4": 23.44,
+    "ood_walk4": 18.75
+   }
+  }
+ ],
+ "val": {
+  "iid": 82.81,
+  "ood_single_long": 33.2,
+  "ood_comp3": 39.45,
+  "ood_comp4": 24.61,
+  "ood_comp8": 18.36,
+  "ood_comp16": 17.97,
+  "ood_walk4": 22.27,
+  "ood_walk8": 24.61
+ },
+ "test": {
+  "iid": 85.35,
+  "ood_single_long": 30.08,
+  "ood_comp3": 41.6,
+  "ood_comp4": 21.29,
+  "ood_comp8": 21.29,
+  "ood_comp16": 16.99,
+  "ood_walk4": 28.12,
+  "ood_walk8": 23.44
+ },
+ "test_wall_ms": {
+  "iid": 64.5,
+  "ood_single_long": 303.9,
+  "ood_comp3": 96.2,
+  "ood_comp4": 126.2,
+  "ood_comp8": 159.0,
+  "ood_comp16": 311.3,
+  "ood_walk4": 189.9,
+  "ood_walk8": 312.8
+ },
+ "expert_calls_per_tok": {
+  "iid": 3.0,
+  "ood_single_long": 3.0,
+  "ood_comp3": 3.0,
+  "ood_comp4": 3.0,
+  "ood_comp8": 3.0,
+  "ood_comp16": 3.0,
+  "ood_walk4": 3.0,
+  "ood_walk8": 3.0
+ },
+ "router_confusion_comp4": [
+  [
+   327,
+   340,
+   357
+  ],
+  [
+   759,
+   265,
+   0
+  ],
+  [
+   0,
+   0,
+   2048
+  ],
+  [
+   1024,
+   1024,
+   0
+  ]
+ ],
+ "expert_usage_comp4": [
+  2110,
+  1629,
+  2405
+ ],
+ "causal_ablation": {
+  "ablate_0": {
+   "ood_comp4": 22.27,
+   "ood_walk4": 30.08,
+   "ood_single_long": 33.4,
+   "drop_comp4": -0.98
+  },
+  "ablate_1": {
+   "ood_comp4": 25.39,
+   "ood_walk4": 28.12,
+   "ood_single_long": 31.05,
+   "drop_comp4": -4.1
+  },
+  "ablate_2": {
+   "ood_comp4": 13.48,
+   "ood_walk4": 21.09,
+   "ood_single_long": 11.52,
+   "drop_comp4": 7.81
+  }
+ },
+ "probes": {
+  "iid_perm": 71.09,
+  "iid_face": 77.54,
+  "iid_val": 88.67,
+  "ood_comp4_perm": 9.18,
+  "ood_comp4_face": 15.04,
+  "ood_comp4_val": 13.28,
+  "ood_walk4_perm": 20.31,
+  "ood_walk4_face": 30.66,
+  "ood_walk4_val": 18.16
+ },
+ "elapsed_s": 152.3
+}

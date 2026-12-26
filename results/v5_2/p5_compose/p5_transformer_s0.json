@@ -1,0 +1,125 @@
+{
+ "phase": "P5",
+ "model": "transformer",
+ "seed": 0,
+ "args": {
+  "model": "transformer",
+  "steps": 2000,
+  "batch_size": 128,
+  "lr": 0.004,
+  "gate_l1": 0.05,
+  "n_val": 256,
+  "n_test": 512,
+  "log_every": 500,
+  "seed": 0,
+  "threads": 1,
+  "tag": ""
+ },
+ "params": 118416,
+ "state_bytes": 49152,
+ "train_s": 78.0,
+ "history": [
+  {
+   "step": 500,
+   "ce": 0.5636,
+   "gate_mean": 0.0,
+   "val128": {
+    "iid": 76.56,
+    "ood_comp3": 49.22,
+    "ood_comp4": 30.47,
+    "ood_walk4": 22.66
+   }
+  },
+  {
+   "step": 1000,
+   "ce": 0.2393,
+   "gate_mean": 0.0,
+   "val128": {
+    "iid": 91.41,
+    "ood_comp3": 53.12,
+    "ood_comp4": 27.34,
+    "ood_walk4": 17.19
+   }
+  },
+  {
+   "step": 1500,
+   "ce": 0.1719,
+   "gate_mean": 0.0,
+   "val128": {
+    "iid": 93.75,
+    "ood_comp3": 52.34,
+    "ood_comp4": 28.12,
+    "ood_walk4": 25.0
+   }
+  },
+  {
+   "step": 2000,
+   "ce": 0.1111,
+   "gate_mean": 0.0,
+   "val128": {
+    "iid": 94.53,
+    "ood_comp3": 50.0,
+    "ood_comp4": 22.66,
+    "ood_walk4": 19.53
+   }
+  }
+ ],
+ "val": {
+  "iid": 94.53,
+  "ood_single_long": 14.45,
+  "ood_comp3": 51.95,
+  "ood_comp4": 27.34,
+  "ood_comp8": 14.84,
+  "ood_comp16": 17.58,
+  "ood_walk4": 20.7,
+  "ood_walk8": 19.92
+ },
+ "test": {
+  "iid": 95.7,
+  "ood_single_long": 16.41,
+  "ood_comp3": 54.1,
+  "ood_comp4": 26.76,
+  "ood_comp8": 17.77,
+  "ood_comp16": 16.02,
+  "ood_walk4": 28.32,
+  "ood_walk8": 18.95
+ },
+ "test_wall_ms": {
+  "iid": 40.3,
+  "ood_single_long": 182.2,
+  "ood_comp3": 56.6,
+  "ood_comp4": 70.7,
+  "ood_comp8": 93.2,
+  "ood_comp16": 189.0,
+  "ood_walk4": 109.3,
+  "ood_walk8": 186.2
+ },
+ "expert_calls_per_tok": {
+  "iid": 1.0,
+  "ood_single_long": 1.0,
+  "ood_comp3": 1.0,
+  "ood_comp4": 1.0,
+  "ood_comp8": 1.0,
+  "ood_comp16": 1.0,
+  "ood_walk4": 1.0,
+  "ood_walk8": 1.0
+ },
+ "router_confusion_comp4": [
+  [
+   0
+  ],
+  [
+   0
+  ],
+  [
+   0
+  ],
+  [
+   0
+  ]
+ ],
+ "expert_usage_comp4": [],
+ "causal_ablation": {},
+ "probes": {},
+ "elapsed_s": 79.8
+}

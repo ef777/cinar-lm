@@ -1,0 +1,167 @@
+{
+ "phase": "P5",
+ "model": "ffn_moe",
+ "seed": 0,
+ "args": {
+  "model": "ffn_moe",
+  "steps": 2000,
+  "batch_size": 128,
+  "lr": 0.004,
+  "gate_l1": 0.05,
+  "n_val": 256,
+  "n_test": 512,
+  "log_every": 500,
+  "seed": 0,
+  "threads": 1,
+  "tag": ""
+ },
+ "params": 55460,
+ "state_bytes": 192,
+ "train_s": 69.7,
+ "history": [
+  {
+   "step": 500,
+   "ce": 0.4496,
+   "gate_mean": 0.0,
+   "val128": {
+    "iid": 73.44,
+    "ood_comp3": 15.62,
+    "ood_comp4": 17.97,
+    "ood_walk4": 20.31
+   }
+  },
+  {
+   "step": 1000,
+   "ce": 0.3199,
+   "gate_mean": 0.0,
+   "val128": {
+    "iid": 79.69,
+    "ood_comp3": 20.31,
+    "ood_comp4": 24.22,
+    "ood_walk4": 14.84
+   }
+  },
+  {
+   "step": 1500,
+   "ce": 0.1101,
+   "gate_mean": 0.0,
+   "val128": {
+    "iid": 94.53,
+    "ood_comp3": 16.41,
+    "ood_comp4": 21.88,
+    "ood_walk4": 14.06
+   }
+  },
+  {
+   "step": 2000,
+   "ce": 0.0934,
+   "gate_mean": 0.0,
+   "val128": {
+    "iid": 94.53,
+    "ood_comp3": 17.19,
+    "ood_comp4": 21.09,
+    "ood_walk4": 13.28
+   }
+  }
+ ],
+ "val": {
+  "iid": 93.75,
+  "ood_single_long": 66.41,
+  "ood_comp3": 15.23,
+  "ood_comp4": 21.09,
+  "ood_comp8": 21.88,
+  "ood_comp16": 13.67,
+  "ood_walk4": 14.84,
+  "ood_walk8": 17.58
+ },
+ "test": {
+  "iid": 95.7,
+  "ood_single_long": 68.36,
+  "ood_comp3": 16.41,
+  "ood_comp4": 23.83,
+  "ood_comp8": 15.23,
+  "ood_comp16": 17.97,
+  "ood_walk4": 22.27,
+  "ood_walk8": 19.53
+ },
+ "test_wall_ms": {
+  "iid": 33.0,
+  "ood_single_long": 151.4,
+  "ood_comp3": 46.6,
+  "ood_comp4": 63.0,
+  "ood_comp8": 76.1,
+  "ood_comp16": 164.2,
+  "ood_walk4": 93.1,
+  "ood_walk8": 151.8
+ },
+ "expert_calls_per_tok": {
+  "iid": 1.0,
+  "ood_single_long": 1.0,
+  "ood_comp3": 1.0,
+  "ood_comp4": 1.0,
+  "ood_comp8": 1.0,
+  "ood_comp16": 1.0,
+  "ood_walk4": 1.0,
+  "ood_walk8": 1.0
+ },
+ "router_confusion_comp4": [
+  [
+   0,
+   667,
+   0,
+   357
+  ],
+  [
+   786,
+   0,
+   238,
+   0
+  ],
+  [
+   332,
+   346,
+   676,
+   694
+  ],
+  [
+   512,
+   0,
+   1536,
+   0
+  ]
+ ],
+ "expert_usage_comp4": [
+  1630,
+  1013,
+  2450,
+  1051
+ ],
+ "causal_ablation": {
+  "ablate_0": {
+   "ood_comp4": 23.83,
+   "ood_walk4": 26.95,
+   "ood_single_long": 36.33,
+   "drop_comp4": 0.0
+  },
+  "ablate_1": {
+   "ood_comp4": 16.02,
+   "ood_walk4": 17.58,
+   "ood_single_long": 36.52,
+   "drop_comp4": 7.81
+  },
+  "ablate_2": {
+   "ood_comp4": 29.1,
+   "ood_walk4": 23.05,
+   "ood_single_long": 31.25,
+   "drop_comp4": -5.27
+  },
+  "ablate_3": {
+   "ood_comp4": 23.44,
+   "ood_walk4": 21.68,
+   "ood_single_long": 50.98,
+   "drop_comp4": 0.39
+  }
+ },
+ "probes": {},
+ "elapsed_s": 72.7
+}
