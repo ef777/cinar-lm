@@ -1,6 +1,6 @@
 # ÇINAR V5.2 — CURRENT_STATE (canlı durum belgesi)
 
-_Son güncelleme: 2026-12-26 14:45 (TSİ). Rakamlar ham JSON'dan; bu belge özet ve yön gösterir, sonuç belgesi değildir._
+_Son güncelleme: 2026-12-26 16:40 (TSİ). Rakamlar ham JSON'dan; bu belge özet ve yön gösterir, sonuç belgesi değildir._
 
 ## Dallar ve commitler (yerel; push YOK)
 - `research/v5` — V5-G kapanışı `8307aa9` (PARTIAL 4/5).
@@ -20,6 +20,7 @@ _Son güncelleme: 2026-12-26 14:45 (TSİ). Rakamlar ham JSON'dan; bu belge özet
 | **P2-W genişlik** (`p2_core/REPORT_width.md`) | **W1 PASS, W2 PASS** | Donmuş 6-bit çekirdek 6/8/12/16/24/32 bitte 0 hata; öğrenilen otomatlardan ayrık anlam çıkarıldı, sınıf-düzeyi marj sertifikası ε_R=0,013 (her genişlik/uzunluk ADD/SUB/ADDI/IF kesin; yığın/PC ampirik). |
 | **P2-S keskinleştirme** (`p2_core/REPORT_sharpen.md`) | HS **ÇÜRÜDÜ** (S1 FAIL, S2 PASS) | inv_t 12→48 V5-A len128'i iyileştirmedi (kayıp = ayrık karar hatası, sızıntı değil). Çekirdek v2 oracle tavanı val+test 14/14 hücre **%100** (len128 dahil). |
 | **P2 işlemci** (`p2_core/REPORT.md`) | **H4 FAIL** (Q1–Q3) | Başarılı başlatmada her şey %100 (L1024, derinlik 3–8); güvenilirlik ≈1/3. H1–H4 ile çizgi kapatıldı (§15); alternatifler raporda. |
+| **P2-R güvenilirlik protokolü** (`p2_core/REPORT_reliability.md`) | **PARTIAL** (R1 2/3, R2 0/3) | Yeniden başlat + 0..15 doğrulamasıyla seç: kusursuz başlatma oranı toplam 4/15; 0..15 ölçütü 0..63'ü garanti etmedi (s11); `cf` tarifesi P1 deep %32–43. Öneri: çekirdeği bir kez 0..63 + P1 sertifikasıyla sabitle, LM tohumlarında donmuş kullan. |
 | **V5.2b** birleşik 161M (`v52b/DESIGN.md`) | Ön kayıt + kod + testler hazır; çekirdek doğrulamayla seçildi (`core_v2_p2h4_s0`) | GPU kuyruğu V5.2a kuyruğundan sonra otomatik (`run_v52b.sh`). |
 | **P3a programlanabilirlik** (`p3_program/REPORT.md`) | **PASS** (L1–L5, 3 tohum) | 104 parametrelik öğrenilmiş PC: eğitim ≤8 yineleme → it63, iç içe, dal içi döngü %100, durma %100; `final_only` (PC etiketsiz) da %100; GRU %18, tek geçiş %8 (it32). |
 | **P3b** 161M + döngülü metin (`p3_program/DESIGN_P3b.md`) | Ön kayıt + kod + testler; GPU kuyruğu V5.2b'den sonra (`run_p3b.sh`) | `while`/`OLDUĞU SÜRECE`; kapılar B1–B6. |
@@ -30,15 +31,16 @@ _Son güncelleme: 2026-12-26 14:45 (TSİ). Rakamlar ham JSON'dan; bu belge özet
 | **P7a matematik** (`p7_math/REPORT.md`) | İterasyon 1 (ön kayıtlı) **PARTIAL** (ood_coeff 73,4); **iterasyon 2 PASS** (ood_coeff **99,02** = 8-bit tavanı, 3 tohum std 0; kontroller ≤ 7,7) | V5-D linear_eq değiştirilmeden; ikincil: eğitimde dağıtma görülünce ood_tree **%100** (kontroller %15). Sürekli kontroller ayrıştırmayı %94–97 öğreniyor ama cevap %6–16 → duvar aritmetikteydi. P7b (poly_equiv) CPU'da. |
 | **P7b polinom** (`p7_math/REPORT_P7b.md`) | Ön kayıtlı **FAIL** (G7b-1/2 FAIL, G7b-3 PASS); **Ek 1 PASS** (ikincil) | `alg` ood_coeff %99,54 ama ood_tree %47,85; Ek 1 `alg_cov` (eğitimde dağıtma 2–3 terim): ood_tree **100**, ood_coeff **100** (3 tohum std 0), eşit gözetimli işlemcisiz 52,15 (+47,85). ood_sym ~%58 (görülmemiş harf) açık sınır. |
 | **P7c fizik** (`p7_math/REPORT_P7c.md`) | Ön kayıtlı **FAIL** (G7c-1..4); H-dim FAIL; **Ek 1 PASS** (ikincil) | Birim önseli `hnn_dim`: ood_par err@100 sarkaç 1,21 → **0,00575**, Kepler 1,10 → **0,123**; dE de düşük. Önsel (boyut analizi elle) — yasa keşfi değil. Kepler ood_ic / sarkaç ood_ic hâlâ zayıf. |
-| **P8a yanlış etkinlik** (`p8_integrated/DESIGN_P8a.md`) | Tanı: köprü açıkken nl_vars 28→14 (P0 ve A0; kapı yanıt konumunda 0,99, istem başına olay 0,3); kanıt kapısı k=1 ile P0: **6 alanın hepsi kapalı düzeyine döndü** (nl_vars 28/28) | CPU kuyruğu (s1, s2, A modelleri, köprü testi kapılı/kapısız) koşuyor; `summarize_p8a.py` hazır. |
-| **P8b doğal-dil nl_vars işlemciyle** (`p8_integrated/DESIGN_P8b.md`, ön kayıt `0a1d537`) | **GPU'da koşuyor** (14:42 tohum 0; 3 tohum + test + program unutma + yanlış etkinlik ~3 sa) | 161M LM tek başına NL_OOD nl_vars %28; hedef ood ≥ 80 ve +30. Varyantlar bridge/randproc/noproc_e2e/lm_only/zeroshot/oracle. |
-| **P9 bellek/akış** (`p9_stream/DESIGN_P9.md`) | **P9-1 PASS** (kesinlik); P9-2/3/4 XPU kuyruğunda (P8b'den sonra, `run_p9.sh`) | **Bulgu:** V5-F akış motoru hafıza/monoid/yığın durumlarını parçalar arasında taşımıyordu → C=1 üretim BPB +0,041 (1,7553 vs 1,7145), |Δlogit| ≤ 8,46. Yeni `exact_stream.py`: |Δlogit| ≤ 3,7e-5, BPB birebir; KV dışı durum 433 KB fp32. CPU uzun bağlam (1K/4K/16K) üretim kuyruğu BPB kesin motorda daha iyi (1,328/1,864/1,456 vs 1,425/1,978/1,541). Köprülü kesin akış + testler (116/116). |
+| **P8a yanlış etkinlik** (`p8_integrated/REPORT_P8a.md`) | **PASS** (G8a-1, G8a-2; 3 tohum) | Kanıt kapısı k=1 (elle, belgeli): NL 6 alan ort. açık 29,1 → kapılı 31,0 = kapalı; program yeteneği birebir aynı (fark 0,00). |
+| **P8b doğal-dil nl_vars** (`p8_integrated/REPORT_P8b.md`) | **FAIL** (erken durdurma; s0 test ood 28,1 vs LM 20,5; oracle paketle 96,1) | Darboğaz ad→yazmaç bağlama: dst %79 / src1 %50 (iid), tanım > 64 token uzakta %20–36. |
+| **P8b Ek 1 sembol tablosu** (`p8_integrated/DESIGN_P8b_Ek1.md`, `symtab.py`) | **GPU'da koşuyor** (16:08 tohum 0) | Öğrenilen sabit bellekli tablo (ad kimliği önseli + önek-toplam sayaç + yerel işaretçi; +34K param; akışta kesin). 250. adım doğrulama: iid **100**, ood **57,8** (P8b aynı adımda 30,5 / 14,8); noproc_e2e 28 / 20. |
+| **P9 bellek/akış** (`p9_stream/REPORT_P9.md`) | **P9-1/2/3 PASS, P9-4 FAIL** | Kesin akış motoru (V5-F motoru durum taşımıyordu; C=1 BPB 1,7553 → 1,7145). 65K XPU 353 MB sabit; KV dışı 418.604 B; köprülü akış cevapları tam geçişle birebir ama bf16 logit farkı 1,5 (fp32'de 2,7e-3). XPU üretim 6,2 tok/s < CPU 15,6. 16K–65K önek BPB kesin motorda 1,63 (eğitim uzunluğu ötesi). |
 | **P10 final** (`V5.2_FINAL.md`) | TASLAK | Faz karnesi, V6 asgari koşulları (henüz sağlanmadı), 500M planı (eğitim YOK). Demo: `research/v5_2/demo/demo_cinar.py` (LM yalnız vs LM+işlemci + komut izi). |
 
-## Çalışan kuyruklar (14:45)
-- **GPU sırası** (tek iş; `gpu_turn.wait_turn` + `results/v5_2/PAUSE_QUEUE*`): P8b (`run_p8b.sh`, şimdi) → P9 XPU (`run_p9.sh`; 65K bellek/hız + köprülü eşdeğerlik) → V5.2a kalanı (stream_s0 bekliyor, Faz B) → P3c-b → V5.2b → P3b → P4.
-- **CPU** (boşta öncelik, maske 0xFFC): P8a kuyruğu (`run_p8a.sh`; ev1 A modelleri → s1/s2 ev0 → köprü testi kapılı/kapısız).
-- **Commit belleği:** yeni CPU işinden önce boş commit ≥ 5 GB (14:43'te 12,7 GB).
+## Çalışan kuyruklar (16:40)
+- **GPU** (tek iş; `PAUSE_QUEUE`): P8b Ek 1 (`run_p8b_ek1_v2.sh`; s0 → kural: test ood < 40 ise dur; yoksa s1, s2, program unutma, yanlış etkinlik) → V5.2a Faz B (bekliyor) → P3c-b → V5.2b → P3b → P4.
+- **CPU:** boş (P8a ve P2-R bitti).
+- Bitti: P9 XPU (15:55), V5.2a stream_s0 (16:06), P8a (16:30), P2-R (16:08).
 
 ## Sıradaki adımlar
 1. P3a sonuçları → `summarize_p3.py` → REPORT. PASS ise P3b ön kaydı: 161M köprüsü + program belleği (döngülü Python/Türkçe, `while`/`OLDUĞU SÜRECE`).
