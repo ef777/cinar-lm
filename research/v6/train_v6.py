@@ -14,6 +14,8 @@ Değerlendirme (her --eval_min dakikada ve sonda):
   temiz_tam256  : temiz_tr_val'in tamamı, T=256 pencereler
   temiz_tam1024 : temiz_tr_val'in tamamı, T=1024 pencereler
   v6_val1024    : FineWeb2-HQ ayrılmış dosyası (ilk 2M token), T=1024
+Sonda ayrıca (--tok verilirse) V3.2 gerileme sınavı (3/5 nesne durum takibi + yazmaç; run_v32_regression_check ile aynı
+hesap) -> K6 kapısı (DESIGN §6, 12-27 eki).
 """
 from __future__ import annotations
 
@@ -122,6 +124,40 @@ def run_eval(M, evals: Dict, pb, dev, amp=True) -> Dict:
         key = sorted(evals)[0]
         out[f"{key}_val{tmax}"] = bpb_windows(M, evals[key][:2_000_001], pb, dev, T=tmax, B=8, amp=amp)
     return out
+
+
+def v32_suite(M, tok, dev) -> Dict:
+    """V3.2 gerileme sınavı: research/v4/v4_lm/train_150m_v4.run_v32_regression_check ile AYNI hesap ve aynı 9 sayı
+    (muhakeme_150m_test: 3 nesne tohum 3001, 5 nesne 5001, yazmaç 7001; zorunlu seçim log-olasılık)."""
+    import muhakeme_150m_test as MT
+    was = M.training
+    M.eval()
+    try:
+        r3 = MT.test_3_nesne(M, tok, dev)
+        r5 = MT.test_5_nesne(M, tok, dev)
+        ry = MT.test_yazmac_guncelleme(M, tok, dev)
+    finally:
+        M.train(was)
+    u3, u5 = r3["uzunluklar"], r5["uzunluklar"]
+    return {
+        "3_nesne_k4_mc": round(100.0 * u3["4"]["zorunlu_oran"], 2),
+        "3_nesne_k8_mc": round(100.0 * u3["8"]["zorunlu_oran"], 2),
+        "3_nesne_k16_mc": round(100.0 * u3["16"]["zorunlu_oran"], 2),
+        "5_nesne_k4_mc": round(100.0 * u5["4"]["zorunlu_oran"], 2),
+        "5_nesne_k4_parite": round(100.0 * u5["4"]["parite_oran"], 2),
+        "5_nesne_k8_mc": round(100.0 * u5["8"]["zorunlu_oran"], 2),
+        "5_nesne_k8_parite": round(100.0 * u5["8"]["parite_oran"], 2),
+        "yazmac_mc": round(100.0 * ry["zorunlu_oran"], 2),
+        "yazmac_serbest": round(100.0 * ry["serbest_oran"], 2),
+    }
+
+
+def load_tok(path: str, ekintok_dir: str = ""):
+    for d in (ekintok_dir, os.path.dirname(os.path.abspath(path))):
+        if d and d not in sys.path:
+            sys.path.insert(0, d)
+    from ekintok import Tokenizer
+    return Tokenizer(path)
 
 
 # ----------------------------------------------------------------------------- optimizasyon
@@ -401,6 +437,14 @@ def train(args) -> Dict:
     saver.save({"model": model_bf16, **result}, name, background=False)
     sha = sha256_file(os.path.join(args.local_ckpt, name))
     result["weights_sha256"] = sha
+    if args.tok:                                           # ağırlık kaydedildikten SONRA (hata ağırlığı kaybettirmez)
+        t_v = time.time()
+        try:
+            result["final_v32"] = v32_suite(M, load_tok(args.tok, args.ekintok_dir), dev)
+            log(f"V3.2 SINAVI ({time.time() - t_v:.0f} s): {result['final_v32']}", fh)
+        except Exception as e:                             # noqa: BLE001
+            result["final_v32"] = {"error": repr(e)}
+            log(f"V3.2 sınavı hata verdi: {e!r}", fh)
     with open(os.path.join(args.out, "v6_result.json"), "w", encoding="utf-8") as f:
         json.dump({**result, "hist": hist}, f, ensure_ascii=False, indent=1)
     charge()
@@ -416,6 +460,8 @@ def main(argv=None):
     ap.add_argument("--local_ckpt", default="/content/v6_ckpt" if os.path.isdir("/content") else "v6_ckpt_local")
     ap.add_argument("--val_ref", default="", help="temiz_tr_val.u16")
     ap.add_argument("--bayt", required=True, help="bayt.npy (token başına bayt; BPB için)")
+    ap.add_argument("--tok", default="", help="a8b.ekt (verilirse sonda V3.2 gerileme sınavı koşulur, K6)")
+    ap.add_argument("--ekintok_dir", default="", help="ekintok.py klasörü (varsayılan: --tok ile aynı)")
     ap.add_argument("--cfg", default="S161", choices=sorted(CFGS))
     ap.add_argument("--T", type=int, default=1024)
     ap.add_argument("--batch_tokens", type=int, default=262_144)
@@ -424,7 +470,8 @@ def main(argv=None):
     ap.add_argument("--budget_total_h", type=float, default=0.0,
                     help=">0 ise tüm oturumların toplam üst sınırı (out/butce.json'da tutulur; kopma sonrası devam güvenli)")
     ap.add_argument("--session_margin_h", type=float, default=0.1, help="oturum başı kurulum payı (bütçeden düşülür)")
-    ap.add_argument("--reserve_min", type=float, default=20.0, help="son değerlendirme + kayıt için ayrılan dakika")
+    ap.add_argument("--reserve_min", type=float, default=30.0,
+                    help="son değerlendirme + kayıt + V3.2 sınavı için ayrılan dakika")
     ap.add_argument("--decay_frac", type=float, default=0.18)
     ap.add_argument("--warmup", type=int, default=300)
     ap.add_argument("--lr_muon", type=float, default=0.02)

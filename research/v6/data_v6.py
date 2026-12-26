@@ -5,6 +5,9 @@ Kaynaklar (lisanslar HF kartlarından 2026-12-26'da doğrulandı; hepsi giriş g
   wiki  : wikimedia/wikipedia 20231101.tr       CC BY-SA 3.0 / GFDL
   edu   : HuggingFaceFW/fineweb-edu sample/10BT  ODC-By 1.0 (İngilizce)
   math  : HuggingFaceTB/finemath finemath-4plus  ODC-By 1.0 (İngilizce matematik)
+  durum : SENTETİK — V3.2'nin eğitildiği muhakeme üreteci (`cinar_150m_akil_v2.v2_muhakeme_cifti`: 3/5 bardak durum
+          takibi, yazmaç, sıralama, kıyas, aritmetik), [SORU] s [CEVAP] c [SON] biçiminde. V3.2 sınav sorularının
+          (muhakeme_150m_test: 3/5 nesne, yazmaç) birebir aynısı eğitimden ÇIKARILIR. (12-27 ön kayıt eki, DESIGN §3.1)
 
 Yalnız `text` sütunu okunur (parquet sütun izdüşümü; FineWeb2-HQ'nun gömme sütunları indirilmez).
 Adımlar: kısa belge filtresi (<200 karakter) -> tam tekrar (blake2b) -> 13-gram kirlilik filtresi
@@ -22,6 +25,7 @@ import argparse
 import hashlib
 import json
 import os
+import random
 import shutil
 import sys
 import time
@@ -36,9 +40,13 @@ SOURCES: Dict[str, Dict] = {
                  license="CC BY-SA 3.0 / GFDL"),
     "edu": dict(repo="HuggingFaceFW/fineweb-edu", pattern="sample/10BT/*.parquet", lang="en", license="ODC-By 1.0"),
     "math": dict(repo="HuggingFaceTB/finemath", pattern="finemath-4plus/*.parquet", lang="en", license="ODC-By 1.0"),
+    "durum": dict(repo="sentetik:cinar_150m_akil_v2.v2_muhakeme_cifti", pattern=None, lang="tr",
+                  license="ÇINAR projesi (sentetik üreteç)"),
 }
-DEFAULT_MIX = "fw2hq=0.87,wiki=0.06,edu=0.04,math=0.03"
-ORDER = ("wiki", "math", "edu", "fw2hq")        # küçük/kaliteli kaynaklar önce; fw2hq kalan kotayı doldurur
+DEFAULT_MIX = "fw2hq=0.86,wiki=0.06,edu=0.04,math=0.03,durum=0.01"
+ORDER = ("durum", "wiki", "math", "edu", "fw2hq")   # küçük/kaliteli kaynaklar önce; fw2hq kalan kotayı doldurur
+DURUM_SEED = 606_000                            # V3.2 eğitim (910000+) ve sınav (3001/5001/7001) tohumlarından ayrı
+REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 NG = 13
 _P = np.uint64(1000003)
 MIN_CHARS = 200
@@ -133,6 +141,54 @@ def iter_text_batches(path: str, local: bool, max_row_groups: Optional[int] = No
             yield [t for t in col if t]
 
 
+# ----------------------------------------------------------------------------- sentetik durum takibi (V3.2 üreteci)
+def v32_test_questions() -> set:
+    """V3.2 gerileme sınavının (run_v32_regression_check: 3 nesne, 5 nesne, yazmaç) TAM soru metinleri.
+    Sınavın kendi kodu çalıştırılır; yalnız puanlama/üretim çağrıları kaydediciyle değiştirilir (rng tüketimi aynı)."""
+    if REPO not in sys.path:
+        sys.path.insert(0, REPO)
+    import muhakeme_150m_test as MT
+    qs: set = set()
+    o_ap, o_cu = MT.aday_puanla, MT.cevap_uret
+    MT.aday_puanla = lambda M, tok, soru, on_ek, adaylar, dev: (qs.add(soru), (0, [0.0] * len(adaylar)))[1]
+    MT.cevap_uret = lambda *a, **k: ""
+    try:
+        for fn in (MT.test_3_nesne, MT.test_5_nesne, MT.test_yazmac_guncelleme):
+            fn(None, None, None)
+    finally:
+        MT.aday_puanla, MT.cevap_uret = o_ap, o_cu
+    return qs
+
+
+def build_durum(tok, quota: int, writer, st: Dict, seed: int = DURUM_SEED, chunk: int = 4096) -> None:
+    if REPO not in sys.path:
+        sys.path.insert(0, REPO)
+    from cinar_150m_akil_v2 import v2_muhakeme_cifti
+    from cinar_sohbet import CEVAP_TOK, SON_TOK, SORU_TOK
+    test_qs = v32_test_questions()
+    st.update(seed=seed, excluded_test=0, n_test_questions=len(test_qs), format="[0][SORU] s [CEVAP] c [SON]")
+    rng = random.Random(seed)
+    while st["tokens"] < quota:
+        pairs = []
+        while len(pairs) < chunk:
+            s_, c_ = v2_muhakeme_cifti(rng)
+            if s_ in test_qs:
+                st["excluded_test"] += 1
+                continue
+            pairs.append((s_, c_))
+        s_ids = tokenize_docs(tok, [p[0] for p in pairs])
+        c_ids = tokenize_docs(tok, [p[1] for p in pairs])
+        for a, b in zip(s_ids, c_ids):
+            arr = np.concatenate([[DOC_SEP, SORU_TOK], a, [CEVAP_TOK], b, [SON_TOK]])
+            writer.add(arr)
+            st["tokens"] += len(arr)
+            st["docs"] += 1
+            if st["tokens"] >= quota:
+                break
+    print(f"  durum: {st['tokens']/1e6:,.1f}M token, {st['docs']:,} soru-cevap; sınavla birebir aynı olduğu için atılan "
+          f"{st['excluded_test']}", flush=True)
+
+
 # ----------------------------------------------------------------------------- yazma
 class ShardWriter:
     def __init__(self, out_dir: str, tmp_dir: str, shard_tokens: int, prefix: str = "train"):
@@ -221,6 +277,9 @@ def build(args) -> Dict:
             continue
         st = stats[src] = dict(repo=SOURCES[src]["repo"], license=SOURCES[src]["license"], lang=SOURCES[src]["lang"],
                                quota=quota[src], tokens=0, docs=0, short=0, dup=0, contam=0, files=[])
+        if src == "durum":
+            build_durum(tok, quota[src], writer, st)
+            continue
         files = [f for f in list_files(src, args.local_dir) if f != val_file]
         for path in files:
             if st["tokens"] >= quota[src]:

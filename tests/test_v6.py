@@ -87,6 +87,48 @@ class TestDataPipeline(unittest.TestCase):
             shutil.rmtree(tmp, ignore_errors=True)
 
 
+@unittest.skipUnless(HAVE, "yerel tokenizer/veri yok")
+class TestDurumSource(unittest.TestCase):
+    """Ek 1: sentetik V3.2 muhakeme kaynağı — biçim, kota, sınav sorularının birebir dışlanması."""
+    def test_durum(self):
+        sys.path.insert(0, EKDIR)
+        from ekintok import Tokenizer
+        from cinar_sohbet import CEVAP_TOK, SON_TOK, SORU_TOK
+        tok = Tokenizer(TOK)
+        qs = data_v6.v32_test_questions()
+        self.assertEqual(len(qs), 221)
+        class W:
+            def __init__(self):
+                self.arrs = []
+            def add(self, a):
+                self.arrs.append(np.asarray(a))
+        w, st = W(), dict(tokens=0, docs=0)
+        data_v6.build_durum(tok, 300_000, w, st)
+        self.assertGreaterEqual(st["tokens"], 300_000)
+        self.assertGreater(st["excluded_test"], 0)
+        seen_q = set()
+        for a in w.arrs:
+            self.assertEqual((int(a[0]), int(a[1]), int(a[-1])), (0, SORU_TOK, SON_TOK))
+            c = int(np.flatnonzero(a == CEVAP_TOK)[0])
+            seen_q.add(tok.coz(a[2:c].astype(np.uint32).tolist()))
+        self.assertFalse(seen_q & qs, "sınav sorusu eğitim verisine girdi")
+        self.assertTrue(any("beş bardak" in q for q in seen_q) and any("üç bardak" in q for q in seen_q))
+        st2 = dict(tokens=0, docs=0)
+        w2 = W()
+        data_v6.build_durum(tok, 50_000, w2, st2)                      # aynı tohum -> aynı veri
+        self.assertTrue(all(np.array_equal(x, y) for x, y in zip(w.arrs, w2.arrs)))
+
+    def test_v32_suite_runs(self):
+        sys.path.insert(0, EKDIR)
+        torch.manual_seed(0)
+        M = train_v6.CinarV5LM(**{**train_v6.BASE, **train_v6.CFGS["tiny"], "T_max": 512})
+        r = train_v6.v32_suite(M, train_v6.load_tok(TOK, EKDIR), torch.device("cpu"))
+        self.assertEqual(sorted(r), sorted(["3_nesne_k4_mc", "3_nesne_k8_mc", "3_nesne_k16_mc", "5_nesne_k4_mc",
+                                            "5_nesne_k4_parite", "5_nesne_k8_mc", "5_nesne_k8_parite", "yazmac_mc",
+                                            "yazmac_serbest"]))
+        self.assertTrue(all(0.0 <= v <= 100.0 for v in r.values()))
+
+
 @unittest.skipUnless(HAVE, "yerel veri yok")
 class TestTrainResume(unittest.TestCase):
     def _data(self, d):

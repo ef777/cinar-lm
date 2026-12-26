@@ -2,6 +2,11 @@
 
 > Bu belge eğitimden **önce** yazıldı (2026-12-26). Kapılar ve ölçüm protokolü sonuçlara bakılarak değiştirilmez;
 > değişiklik gerekirse "ön kayıt dışı" diye ayrıca işaretlenir.
+>
+> **Ek 1 (2026-12-27, eğitimden ÖNCE, kullanıcı onayıyla — "ekle"):** V3.2'nin durum takibi gücünü V6'da korumak için
+> veriye %1 sentetik V3.2 muhakeme verisi (§3.1) ve ölçmek için K6 kapısı (§6) eklendi. Gerekçe: V3.2-152M'de 5 nesne
+> 4 hamle %95,8 iken V4 ince ayarında %58,3'e düştü, V5-161M'de %79,2'de kaldı; V6 sıfırdan eğitildiği için V3.2 tarifiyle
+> geri kazanmak mümkün. Hiçbir V6 sonucu görülmeden yazıldı.
 
 ## 0. Onay ve bütçe
 - Kullanıcı onayı (2026-12-26): "200 krediyle a100 gpuda egitelim", "güvenlik olarak 8 saat yap".
@@ -30,6 +35,9 @@ Toplam 161,3M parametre (gömme 53,3M, çıkışla bağlı).
 | Türkçe Vikipedi 20231101 | %6 | CC BY-SA 3.0 / GFDL |
 | FineWeb-Edu `sample/10BT` (İngilizce) | %4 | ODC-By 1.0 |
 | FineMath `finemath-4plus` (İngilizce) | %3 | ODC-By 1.0 |
+| **Sentetik V3.2 muhakeme** (Ek 1, §3.1) | **%1** | ÇINAR projesi (üreteç) |
+
+(FineWeb2-HQ payı %87 → %86 oldu; diğerleri aynı.)
 
 - Hedef 3,0 milyar token (eğitim bunun bir kısmını görebilir; pencereler tüm parçalardan rastgele örneklendiği için
   karışım oranı durma noktasından bağımsızdır).
@@ -38,6 +46,21 @@ Toplam 161,3M parametre (gömme 53,3M, çıkışla bağlı).
   hiçbir çıktısı ön-eğitime girmez.
 - V6 doğrulama: FineWeb2-HQ `tur_Latn` **son dosyası** (eğitimde hiç kullanılmaz), ilk 5M token.
 - Tokenizer: EKİN `a8b.ekt` (V=64.000), belge başına 0 belirteci (temiz_tr_* ile aynı).
+
+### 3.1 Sentetik V3.2 muhakeme verisi (Ek 1)
+- Üreteç: V3.2'nin eğitildiği `cinar_150m_akil_v2.v2_muhakeme_cifti` **değiştirilmeden** (aynı oranlar: %24 üç bardak 1–16
+  hamle, %22 beş bardak 1–12 hamle, %18 yazmaç/kod, %14 sıralama, %11 kıyas, %11 aritmetik). Tohum 606000 (V3.2 eğitim
+  910000+ ve sınav 3001/5001/7001 tohumlarından ayrı).
+- Biçim: `[0][SORU] soru [CEVAP] cevap [SON]` — V3.2 sınavının puanladığı biçimle aynı (sınav `[SORU] … [CEVAP] ön-ek`
+  bağlamında adayları log-olasılıkla puanlar).
+- **Sınav soruları çıkarılır:** V3.2 gerileme sınavının (3 nesne, 5 nesne, yazmaç) tam soru metinleri sınavın kendi kodu
+  çalıştırılarak toplanır (221 benzersiz soru) ve üretilen soru bunlardan biriyle birebir aynıysa atılır (~%9'u). Not: küçük
+  hamle sayılarında olası dizilim uzayı küçük olduğundan (ör. 5 bardak 4 hamle = 256 dizi) bu kural V6'yı V3.2'den **daha
+  zor** bir koşula sokar — V3.2 bu soruları eğitimde görmüş olabilir, V6 birebir aynısını görmez. Yazmaç sınavı eğitim
+  üretecinden farklı bir şablon kullanır.
+- 13-gram kirlilik filtresi bu kaynağa uygulanmaz (sentetik; Vikipedi/V6 doğrulama metniyle ilgisiz).
+- Bu, §7'deki "görev verisinin ön-eğitime karıştırılması" yasağının **tek ve açık istisnasıdır**: yalnız V3.2 muhakeme
+  üreteci. P-fazlarının (P3, P8b `nl_vars`, V5.2a program dili vb.) hiçbir üreteci girmez; K5 değerlendirmesi temiz kalır.
 
 ## 4. Eğitim (sabit)
 T=1024, ~262K token/adım, bf16, Muon (2B gizli matrisler, lr 0,02) + AdamW (gömme/norm lr 1,2e-3, wd 0,01;
@@ -49,6 +72,8 @@ NaN → son kayda dön, lr ×0,5 (olay olarak kaydedilir). Tek tohum (0).
 - `temiz_tam256`, `temiz_tam1024`: temiz_tr_val'in tamamı.
 - `v6_val256`, `v6_val1024`: V6 doğrulama (ilk 2M token). 161M'nin T_max=512 olduğu için kıyas **T=256** ile yapılır
   (161M bu ölçümü yerelde, aynı kodla alır).
+- V3.2 gerileme sınavı (K6): eğitim sonunda, son ağırlık kaydedildikten sonra, aynı süreçte (`--tok` verilince;
+  `reserve_min` 20 → 30 dk).
 - Uzun bağlam: P9 kesin akış motoru (`research/v5_2/p9_stream/exact_stream.py`) ile 4K–16K konum aralığında BPB,
   aynı metinde parça-sıfırlamalı motorla karşılaştırılır (yerelde A770).
 
@@ -59,12 +84,15 @@ NaN → son kayda dön, lr ×0,5 (olay olarak kaydedilir). Tek tohum (0).
 | K2 | `v6_val256`: V6 ≤ 161M − 0,10 | Genel Türkçe web metninde kazanç |
 | K3 | Kesin akış, 4K–16K konum BPB ≤ parça-sıfırlamalı motor | P9'da 161M bunu geçemedi (1,501 > 1,491); T=1024 eğitimin belleği doyumdan kurtarıp kurtarmadığı |
 | K4 | 1K→65K akışta tepe VRAM farkı ≤ 1 MB | Sabit bellek iddiasının korunması |
+| **K6 (V3.2 korunumu, Ek 1)** | V3.2 gerileme sınavı (`v32_suite` = `run_v32_regression_check` ile aynı hesap), sonda: **5 nesne 4 hamle ≥ %95,8** (V3.2-152M) **ve** 3 nesne 16 hamle ≥ %30,0 (V5-161M) **ve** yazmaç ≥ %40,0 (V3.2-152M) | V6'nın V3.2'nin durum takibi gücünü taşıdığını ölçmek; soru sayıları küçük (24 / 30 / 20 → bir soru = %4,2 / %3,3 / %5) |
 | K5 (V6-B, sonra) | P8b Ek 2 reçetesi donmuş V6 gövdesinde, 3 tohum, `nl_vars` test OOD ≥ 161M Ek 2 3-tohum ortalaması | İşlemci köprüsünün daha güçlü gövdeye taşınması |
 
-Karar: K1 tutarsa V6 "dil kalitesi PASS"; K3 ayrıca raporlanır. Ön-eğitim tek tohumdur (bütçe) — bu bir sınırlamadır ve
+Karar: K1 tutarsa V6 "dil kalitesi PASS"; K3 ayrıca raporlanır; K6 ayrı bir karar olarak raporlanır ("V3.2 korunumu
+PASS/FAIL"). Ek olarak (kapı değil) 5 nesne 8 hamle ve parite oranları, serbest üretim doğruluğu raporlanır. Ön-eğitim tek tohumdur (bütçe) — bu bir sınırlamadır ve
 raporda açıkça yazılır. K5 yerelde 3 tohumla koşulur.
 
 ## 7. Yapılmayacaklar
 - 8 sa'yi aşan A100 kullanımı; kullanıcı onayı olmadan ek kredi.
-- Test kümelerine bakarak ayar değişikliği; görev verisinin ön-eğitime karıştırılması.
+- Test kümelerine bakarak ayar değişikliği; görev verisinin ön-eğitime karıştırılması (tek istisna §3.1: V3.2 muhakeme
+  üreteci, sınav soruları birebir çıkarılarak).
 - Başarısız/yarım koşuların silinmesi (Drive'daki `train_log.txt`, `butce.json`, `v6_result.json` saklanır).

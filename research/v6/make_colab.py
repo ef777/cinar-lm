@@ -118,13 +118,14 @@ assert os.path.exists(f'{KOK}/veri/manifest.json'), 'Önce Bölüm A (veri) tama
     code("""
 # BUTCE: tüm A100 oturumlarının toplamı (saat). Kopup yeniden başlatınca kalan süre otomatik hesaplanır.
 BUTCE = 8.0
-!python research/v6/train_v6.py --data /content/veri --out $KOK/ckpt --val_ref /content/paket/ref/temiz_tr_val.u16 --bayt /content/paket/ref/bayt.npy --cfg S161 --T 1024 --hours $BUTCE --budget_total_h $BUTCE --unassign 1 2>&1 | tee -a $KOK/train_stdout.txt
+!python research/v6/train_v6.py --data /content/veri --out $KOK/ckpt --val_ref /content/paket/ref/temiz_tr_val.u16 --bayt /content/paket/ref/bayt.npy --tok $EK/a8b.ekt --cfg S161 --T 1024 --hours $BUTCE --budget_total_h $BUTCE --unassign 1 2>&1 | tee -a $KOK/train_stdout.txt
 """),
     md("## C · Sonuç (isteğe bağlı; eğitim bittikten sonra herhangi bir çalışma zamanında)"),
     code("""
 r = json.load(open(f'{KOK}/ckpt/v6_result.json'))
 print('adım', r['step'], '| token', f"{r['tokens']:,}", '| süre', r['elapsed_h'], 'sa')
 print(json.dumps(r['final_eval'], indent=1))
+print('V3.2 durum takibi sınavı (K6):', json.dumps(r.get('final_v32'), ensure_ascii=False))
 print('ağırlık:', f"{KOK}/ckpt/cinar_v6_{r['cfg_name']}_final.pt", r['weights_sha256'])
 print(open(f'{KOK}/ckpt/butce.json').read())
 """),
