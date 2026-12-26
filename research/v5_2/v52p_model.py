@@ -104,6 +104,20 @@ class ParserP(Parser):
         lg["digit"] = dl
         return a, lg
 
+    # -- akış (P9): halka tamponu + Horner durumu (v, L: 2 x 64 fp32 = 512 B) parçalar arasında taşınır ----------------
+    def init_stream(self, B: int, device, dtype=torch.float32) -> Dict:
+        c = super().init_stream(B, device, dtype=dtype)
+        c["reader"] = self.reader.init_state(B, device)
+        return c
+
+    def stream(self, feats, cache: Dict):
+        a, lg = super().stream(feats, cache)
+        L, dl, st = self.reader(a, cache.get("reader"))
+        cache["reader"] = st
+        lg["imm_L"] = L
+        lg["digit"] = dl
+        return a, lg
+
 
 class BackEndP(BackEnd):
     """BackEnd + (i) Horner sabitleri, (ii) ondalık çıkış kodlayıcısı, (iii) isteğe bağlı core_v2 ağırlıkları."""

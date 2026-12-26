@@ -109,6 +109,9 @@ class TestV52pIntegration(unittest.TestCase):
         self.assertLess((a[0, :25] - b[0, :25]).abs().max().item(), 1e-4)
         self.assertGreater((a - c).abs().max().item(), 1e-3)
 
+    # Köprülü akış == tam geçiş testi tests/test_p9_stream.py'de (KESİN motor); eski V5-F motoru LM hafıza durumlarını
+    # parçalar arasında taşımadığı için tam geçişe eşit değildir (P9 bulgusu, research/v5_2/p9_stream/DESIGN_P9.md §1).
+
 
 if __name__ == "__main__":
     unittest.main()

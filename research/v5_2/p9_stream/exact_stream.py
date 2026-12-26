@@ -225,3 +225,42 @@ def state_bytes(cache: Dict) -> Dict[str, int]:
         return 0
     return {"swa_kv": nb(cache["swa"]), "s3_mem": nb(cache["mem"]), "monoid_slot": nb(cache["monoid"]),
             "stack": nb(cache["stack"]), "v5_exec": nb(cache.get("v5_exec_state")), "total": nb(cache)}
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Köprü dahil (CinarV52LM + ParserP/BackEndP): LM kesin akış + parser halka tamponu + Horner + çekirdek + kanıt sayacı
+# ---------------------------------------------------------------------------------------------------------------
+
+def init_exact_bridge_cache(M, batch_size: int = 1, dtype=torch.float32) -> Dict:
+    c = M.init_bridge_stream(batch_size, dtype=dtype)
+    c["lm"] = init_exact_cache(M, batch_size, dtype=dtype)
+    return c
+
+
+@torch.no_grad()
+def exact_bridge_stream_forward(M, x_chunk: torch.Tensor, cache: Dict, all_logits: bool = False):
+    z, feats = exact_stream_features(M, x_chunk, cache["lm"])
+    if M.bridge_on:
+        a, plg = M.parser.stream(feats, cache["parser"])
+        valid = torch.ones(x_chunk.shape, device=x_chunk.device)
+        inj, aux = M.backend(a, plg, valid, state=cache["core"])
+        if M.backend.core is not None:
+            cache["core"] = aux["state"]
+        z = z + inj.to(z.dtype)
+    zz = z if all_logits else z[:, -1:]
+    return M.cik(M.s(zz)), cache
+
+
+def bridge_state_bytes(cache: Dict) -> Dict[str, int]:
+    def nb(o):
+        if isinstance(o, torch.Tensor):
+            return o.numel() * o.element_size()
+        if isinstance(o, dict):
+            return sum(nb(v) for v in o.values())
+        if isinstance(o, (list, tuple)):
+            return sum(nb(v) for v in o)
+        return 0
+    lm = state_bytes(cache["lm"])
+    par = cache["parser"]
+    return {**{"lm_" + k: v for k, v in lm.items()}, "parser_kv": nb(par.get("kv")), "horner": nb(par.get("reader")),
+            "core_and_evidence": nb(cache.get("core")), "total": lm["total"] + nb(par) + nb(cache.get("core"))}
