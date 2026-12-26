@@ -1,0 +1,70 @@
+# ÇINAR V6 — Sıfırdan Ön-Eğitim (Colab A100, 8 saat) · ÖN KAYIT
+
+> Bu belge eğitimden **önce** yazıldı (2026-12-26). Kapılar ve ölçüm protokolü sonuçlara bakılarak değiştirilmez;
+> değişiklik gerekirse "ön kayıt dışı" diye ayrıca işaretlenir.
+
+## 0. Onay ve bütçe
+- Kullanıcı onayı (2026-12-26): "200 krediyle a100 gpuda egitelim", "güvenlik olarak 8 saat yap".
+- A100 ≈ 22 kredi/saat (kullanıcının gözlemi) → 200 kredi ≈ 9,1 sa. **A100 oturum(lar)ının toplamı ≤ 8 sa**
+  (`--budget_total_h 8`, `butce.json`; kopma sonrası devam bütçeyi aşamaz). Veri hazırlama CPU çalışma zamanında yapılır.
+- Veri yerel PC'ye indirilmez; tamamı Colab'da indirilip işlenir (kullanıcı isteği).
+
+## 1. Soru
+Aynı ÇINAR mimarisi (161M ayarı), **~30–50× daha fazla ve daha çeşitli veriyle, sıfırdan ve 4× uzun bağlamla (T=1024)**
+eğitilirse: (a) Türkçe dil kalitesi ne kadar artar, (b) uzun metinde sabit boyutlu belleğin doyması (P9 bulgusu) azalır mı,
+(c) V5.2 işlemci köprüsü daha güçlü gövdede de çalışır mı?
+
+Neden 500M değil: 8 sa A100'de tahmini etkin hız 50–100 TFLOP/s → 1,4–2,9e18 FLOP. Chinchilla dengesi bu bütçede
+~110–220M parametre ve ~2–3 milyar token verir; 500M ancak ~0,5–1 milyar token görür (yetersiz eğitilir). Ayrıca aynı
+boyut, mevcut 161M ile **temiz bir kıyas** sağlar (tek değişken: veri + bağlam + sıfırdan eğitim).
+
+## 2. Model (sabit)
+`CinarV5LM` — 161M ile birebir aynı ayarlar: d=832, n=12, h=13, hg=8, SWA W=64, HP-SO(6) katman [2,4], seyrek delta hipokamp,
+monoid/yuva/yığın, V5 exec (köşegen), uyarlamalı düşünme (k=2); V5-B yönlendirici KAPALI. Değişen tek ayar `T_max=1024`.
+Toplam 161,3M parametre (gömme 53,3M, çıkışla bağlı).
+
+## 3. Veri (sabit kurallar; `research/v6/data_v6.py`)
+| Kaynak | Oran | Lisans |
+|---|---|---|
+| FineWeb2-HQ `tur_Latn` (epfml) | %87 | ODC-By 1.0 + Common Crawl şartları |
+| Türkçe Vikipedi 20231101 | %6 | CC BY-SA 3.0 / GFDL |
+| FineWeb-Edu `sample/10BT` (İngilizce) | %4 | ODC-By 1.0 |
+| FineMath `finemath-4plus` (İngilizce) | %3 | ODC-By 1.0 |
+
+- Hedef 3,0 milyar token (eğitim bunun bir kısmını görebilir; pencereler tüm parçalardan rastgele örneklendiği için
+  karışım oranı durma noktasından bağımsızdır).
+- Filtreler: <200 karakter at; tam metin tekrarı (blake2b-64) at; **13-gram kirlilik**: `temiz_tr_val` ve V6 doğrulama
+  belgelerine karşı, belgenin ≥20 isabeti veya 13-gramlarının ≥%5'i eşleşirse at. Görev üreteçlerimizin (P-fazları)
+  hiçbir çıktısı ön-eğitime girmez.
+- V6 doğrulama: FineWeb2-HQ `tur_Latn` **son dosyası** (eğitimde hiç kullanılmaz), ilk 5M token.
+- Tokenizer: EKİN `a8b.ekt` (V=64.000), belge başına 0 belirteci (temiz_tr_* ile aynı).
+
+## 4. Eğitim (sabit)
+T=1024, ~262K token/adım, bf16, Muon (2B gizli matrisler, lr 0,02) + AdamW (gömme/norm lr 1,2e-3, wd 0,01;
+Lie/kapı lr 2e-3, wd 0), β=(0,9; 0,95), kırpma 1,0, ısınma 300 adım, WSD: son %18 zamanda lr ×0,1'e doğrusal düşüş.
+NaN → son kayda dön, lr ×0,5 (olay olarak kaydedilir). Tek tohum (0).
+
+## 5. Ölçüm protokolü
+- `temiz_kanonik`: `val_bpb_olc` ile birebir (B=8, T=256, 24 parti). 161M: **1,6034**.
+- `temiz_tam256`, `temiz_tam1024`: temiz_tr_val'in tamamı.
+- `v6_val256`, `v6_val1024`: V6 doğrulama (ilk 2M token). 161M'nin T_max=512 olduğu için kıyas **T=256** ile yapılır
+  (161M bu ölçümü yerelde, aynı kodla alır).
+- Uzun bağlam: P9 kesin akış motoru (`research/v5_2/p9_stream/exact_stream.py`) ile 4K–16K konum aralığında BPB,
+  aynı metinde parça-sıfırlamalı motorla karşılaştırılır (yerelde A770).
+
+## 6. Kapılar
+| Kapı | Ölçüt | Gerekçe |
+|---|---|---|
+| **K1 (ana)** | `temiz_kanonik` ≤ **1,570** | 161M kendi alanında (Vikipedi) 1,6034; V6 bu alanı kirlilik filtresinden sonra yalnız %6 görüyor |
+| K2 | `v6_val256`: V6 ≤ 161M − 0,10 | Genel Türkçe web metninde kazanç |
+| K3 | Kesin akış, 4K–16K konum BPB ≤ parça-sıfırlamalı motor | P9'da 161M bunu geçemedi (1,501 > 1,491); T=1024 eğitimin belleği doyumdan kurtarıp kurtarmadığı |
+| K4 | 1K→65K akışta tepe VRAM farkı ≤ 1 MB | Sabit bellek iddiasının korunması |
+| K5 (V6-B, sonra) | P8b Ek 2 reçetesi donmuş V6 gövdesinde, 3 tohum, `nl_vars` test OOD ≥ 161M Ek 2 3-tohum ortalaması | İşlemci köprüsünün daha güçlü gövdeye taşınması |
+
+Karar: K1 tutarsa V6 "dil kalitesi PASS"; K3 ayrıca raporlanır. Ön-eğitim tek tohumdur (bütçe) — bu bir sınırlamadır ve
+raporda açıkça yazılır. K5 yerelde 3 tohumla koşulur.
+
+## 7. Yapılmayacaklar
+- 8 sa'yi aşan A100 kullanımı; kullanıcı onayı olmadan ek kredi.
+- Test kümelerine bakarak ayar değişikliği; görev verisinin ön-eğitime karıştırılması.
+- Başarısız/yarım koşuların silinmesi (Drive'daki `train_log.txt`, `butce.json`, `v6_result.json` saklanır).

@@ -1,0 +1,146 @@
+"""V6 hazırlık testleri (yalnız CPU, ağ yok): veri hattı (sahte parquet), kirlilik filtresi, WSD lr, eğitim + kaldığı
+yerden devam eşdeğerliği."""
+import json
+import os
+import random
+import shutil
+import sys
+import tempfile
+import unittest
+
+import numpy as np
+import torch
+
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path[:0] = [REPO]
+TOK = r"E:\code\turkce_llm\tok\t4\a8b.ekt"
+EKDIR = r"E:\code\turkce_llm\tok"
+VAL = r"E:\cinar_veri\temiz_tr_val.u16"
+BAYT_NPZ = r"E:\code\dusun\veri\dusun_veri.npz"
+HAVE = all(os.path.exists(p) for p in (TOK, VAL, BAYT_NPZ))
+
+from research.v6 import data_v6, train_v6  # noqa: E402
+
+
+class TestNgram(unittest.TestCase):
+    def test_contam_rule(self):
+        rng = np.random.default_rng(0)
+        ref_doc = rng.integers(1, 60000, 400)
+        ref = data_v6.ref_hashes_from_tokens(np.concatenate([[0], ref_doc]).astype(np.uint16))
+        clean = rng.integers(1, 60000, 400)
+        self.assertFalse(data_v6.contaminated(clean, ref))
+        copied = np.concatenate([clean[:200], ref_doc[100:160], clean[200:]])      # 60 tokenlik kopya -> 48 isabet
+        self.assertTrue(data_v6.contaminated(copied, ref))
+        tiny = np.concatenate([clean[:300], ref_doc[:14], clean[300:]])            # 2 isabet: tutulur
+        self.assertFalse(data_v6.contaminated(tiny, ref))
+
+    def test_wsd(self):
+        f = train_v6.lr_factor
+        self.assertAlmostEqual(f(0, 100, 1e9, 10), 0.01)
+        self.assertAlmostEqual(f(500, 100, 1e9, 10), 1.0)
+        self.assertAlmostEqual(f(500, 100, 5, 10), 0.55)
+        self.assertAlmostEqual(f(500, 100, 0, 10), 0.1)
+
+
+@unittest.skipUnless(HAVE, "yerel tokenizer/veri yok")
+class TestDataPipeline(unittest.TestCase):
+    def test_local_parquet(self):
+        import pyarrow as pa
+        import pyarrow.parquet as pq
+        sys.path.insert(0, EKDIR)
+        from ekintok import Tokenizer
+        tok = Tokenizer(TOK)
+        val = np.fromfile(VAL, dtype=np.uint16)
+        cuts = np.flatnonzero(val == 0)
+        val_docs = [tok.coz(val[s + 1:e].astype(np.uint32)) for s, e in zip(cuts[:40], cuts[1:41])]
+        val_docs = [d for d in val_docs if len(d) > 400][:8]
+        words = " ".join(val_docs).split()
+        rnd = random.Random(0)
+        fresh = [" ".join(rnd.sample(words, 120)) for _ in range(30)]               # karışık kelimeler: temiz
+        tmp = tempfile.mkdtemp()
+        try:
+            def wr(src, name, texts):
+                os.makedirs(os.path.join(tmp, "in", src), exist_ok=True)
+                pq.write_table(pa.table({"text": texts}), os.path.join(tmp, "in", src, name), row_group_size=7)
+            wr("fw2hq", "a.parquet", fresh[:15] + val_docs[:3] + [fresh[0]] + ["kısa"])  # 15 temiz, 3 kirli, 1 tekrar, 1 kısa
+            wr("fw2hq", "z.parquet", fresh[20:30])                                       # son dosya = V6 doğrulama
+            wr("wiki", "w.parquet", fresh[15:20] + val_docs[3:5])                        # 5 temiz, 2 kirli
+            out = os.path.join(tmp, "out")
+            man = data_v6.main(["--out", out, "--tmp", os.path.join(tmp, "t"), "--tok", TOK, "--ekintok_dir", EKDIR,
+                                "--val_ref", VAL, "--target_tokens", "1e9", "--val_tokens", "1000000",
+                                "--shard_tokens", "1500", "--mix", "fw2hq=0.5,wiki=0.5", "--local_dir",
+                                os.path.join(tmp, "in")])
+            s = man["sources"]
+            self.assertEqual((s["fw2hq"]["docs"], s["fw2hq"]["contam"], s["fw2hq"]["dup"], s["fw2hq"]["short"]),
+                             (15, 3, 1, 1))
+            self.assertEqual((s["wiki"]["docs"], s["wiki"]["contam"]), (5, 2))
+            self.assertEqual(man["val"]["docs"], 10)
+            arr = np.concatenate([np.fromfile(os.path.join(out, sh["file"]), dtype=np.uint16) for sh in man["shards"]])
+            self.assertEqual(len(arr), man["total_tokens"])
+            self.assertEqual(int((arr == 0).sum()), 20)                                  # her belge 0 ile başlar
+            self.assertEqual(arr[0], 0)
+            first = tok.coz(arr[1:np.flatnonzero(arr == 0)[1]].astype(np.uint32))
+            self.assertIn(first, fresh[15:20])                                           # ilk kaynak wiki
+            with open(os.path.join(out, "manifest.json"), encoding="utf-8") as f:
+                self.assertEqual(json.load(f)["total_tokens"], man["total_tokens"])
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+
+@unittest.skipUnless(HAVE, "yerel veri yok")
+class TestTrainResume(unittest.TestCase):
+    def _data(self, d):
+        val = np.fromfile(VAL, dtype=np.uint16)
+        os.makedirs(d, exist_ok=True)
+        val[:60000].tofile(os.path.join(d, "train_000.u16"))
+        val[60000:120000].tofile(os.path.join(d, "train_001.u16"))
+        val[200000:230000].tofile(os.path.join(d, "v6_val.u16"))
+        with np.load(BAYT_NPZ) as z:
+            np.save(os.path.join(d, "bayt.npy"), z["bayt"].astype(np.int64))
+
+    def _run(self, data, out, loc, steps, extra=()):
+        return train_v6.main(["--data", data, "--out", out, "--local_ckpt", loc, "--bayt", os.path.join(data, "bayt.npy"),
+                              "--cfg", "tiny", "--T", "64", "--batch_tokens", "256", "--micro_bs", "2",
+                              "--device", "cpu", "--hours", "100", "--max_steps", str(steps), "--warmup", "3",
+                              "--log_every", "1", *extra])
+
+    def test_resume_equivalence(self):
+        torch.use_deterministic_algorithms(True, warn_only=True)
+        tmp = tempfile.mkdtemp()
+        try:
+            data = os.path.join(tmp, "data")
+            self._data(data)
+            ra = self._run(data, os.path.join(tmp, "A"), os.path.join(tmp, "A_loc"), 4)
+            self._run(data, os.path.join(tmp, "B"), os.path.join(tmp, "B_loc"), 2)
+            rb = self._run(data, os.path.join(tmp, "B"), os.path.join(tmp, "B_loc"), 4)
+            self.assertEqual((ra["step"], rb["step"]), (4, 4))
+            self.assertEqual(ra["tokens"], rb["tokens"])
+            ma = torch.load(os.path.join(tmp, "A_loc", "ckpt_last.pt"), weights_only=False)["model"]
+            mb = torch.load(os.path.join(tmp, "B_loc", "ckpt_last.pt"), weights_only=False)["model"]
+            diff = max(float((ma[k].float() - mb[k].float()).abs().max()) for k in ma)
+            self.assertLess(diff, 1e-5, f"devam eden koşu kesintisiz koşudan farklı: {diff}")
+            self.assertIn("devam", [e["event"] for e in rb["events"]])
+            self.assertTrue(rb["final_eval"])
+            self.assertTrue(os.path.exists(os.path.join(tmp, "B", "cinar_v6_tiny_final.pt")))   # Drive kopyası
+            self.assertTrue(os.path.exists(os.path.join(tmp, "B", "ckpt_prev.pt")))
+            with open(os.path.join(tmp, "B", "butce.json"), encoding="utf-8") as f:
+                self.assertEqual(len(json.load(f)["sessions"]), 2)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_budget_exhausted(self):
+        tmp = tempfile.mkdtemp()
+        try:
+            data = os.path.join(tmp, "data")
+            self._data(data)
+            out = os.path.join(tmp, "C")
+            os.makedirs(out)
+            train_v6.write_budget(out, {"used_h": 7.8, "sessions": []})
+            with self.assertRaises(SystemExit):
+                self._run(data, out, os.path.join(tmp, "C_loc"), 4, ("--budget_total_h", "8"))
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+
+if __name__ == "__main__":
+    unittest.main()

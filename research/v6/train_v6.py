@@ -1,0 +1,457 @@
+"""ÇINAR V6 — sıfırdan ön-eğitim (Colab A100, zaman bütçeli, kaldığı yerden devam edebilir).
+
+Mimari: research/v5/v5f_lm/cinar_v5_lm.CinarV5LM — 161M ile AYNI ayarlar (SWA W=64 + Lie HP-SO + seyrek delta hipokamp +
+monoid/yuva/yığın + V5 exec + uyarlamalı düşünme; V5-B yönlendirici KAPALI). Değişen: sıfırdan, T=1024, ~30-50x veri.
+
+Zamanlama (WSD): ısınma -> sabit lr -> oturumun son %18'inde zamana bağlı doğrusal düşüş (lr x0.1'e).
+Toplam adım sayısı önceden bilinmek zorunda değil; durdurma/devam güvenli.
+
+Kayıt: her --ckpt_min dakikada yerel diske kaydet, arka planda Drive'a kopyala (atomik .part -> os.replace), son 2 tutulur.
+Bitişte: son değerlendirme + yalnız-model bf16 ağırlık + SHA-256 + (isteğe bağlı) Colab çalışma zamanını kapat.
+
+Değerlendirme (her --eval_min dakikada ve sonda):
+  temiz_kanonik : val_bpb_olc ile birebir aynı protokol (B=8, T=256, 24 parti) -> 161M: 1,6034
+  temiz_tam256  : temiz_tr_val'in tamamı, T=256 pencereler
+  temiz_tam1024 : temiz_tr_val'in tamamı, T=1024 pencereler
+  v6_val1024    : FineWeb2-HQ ayrılmış dosyası (ilk 2M token), T=1024
+"""
+from __future__ import annotations
+
+import argparse
+import glob
+import hashlib
+import json
+import math
+import os
+import shutil
+import sys
+import threading
+import time
+from typing import Dict, List, Optional
+
+import numpy as np
+import torch
+import torch.nn.functional as F
+
+REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path[:0] = [REPO]
+from research.v5.v5f_lm.cinar_v5_lm import CinarV5LM  # noqa: E402
+from katmanlar import Muon  # noqa: E402
+
+CFGS = {
+    "S161": dict(d=832, n=12, h=13),
+    "M251": dict(d=1024, n=14, h=16),
+    "L337": dict(d=1152, n=16, h=18),
+    "tiny": dict(d=128, n=6, h=4),
+}
+BASE = dict(V=64064, hg=8, w_pencere=64, hp_katmanlar=[2, 4], hp_m=6, backbone="cinar_v4", use_monoid=True,
+            use_slot=True, use_stack=True, use_think=True, stack_cap=12, k_think=2, v4_gate_bias=-2.5,
+            use_v5_exec=True, use_v5_router=False, use_v5_act=True)
+
+
+def log(msg: str, fh=None):
+    line = f"[{time.strftime('%H:%M:%S')}] {msg}"
+    print(line, flush=True)
+    if fh is not None:
+        fh.write(line + "\n")
+        fh.flush()
+
+
+# ----------------------------------------------------------------------------- veri
+class Shards:
+    def __init__(self, data_dir: str):
+        files = sorted(glob.glob(os.path.join(data_dir, "train_*.u16")))
+        assert files, f"eğitim parçası yok: {data_dir}"
+        self.arrs = [np.memmap(f, dtype=np.uint16, mode="r") for f in files]
+        self.lens = np.array([len(a) for a in self.arrs], dtype=np.int64)
+        self.p = self.lens / self.lens.sum()
+        self.total = int(self.lens.sum())
+        self.files = [os.path.basename(f) for f in files]
+
+    def batch(self, seed: int, step: int, micro: int, B: int, T: int) -> torch.Tensor:
+        """Adım ve mikro-parti indeksine göre deterministik rastgele pencereler (devam etmede aynı sıra)."""
+        rng = np.random.default_rng([seed, step, micro])
+        sh = rng.choice(len(self.arrs), size=B, p=self.p)
+        out = np.empty((B, T + 1), dtype=np.int64)
+        for i, s in enumerate(sh):
+            o = int(rng.integers(0, self.lens[s] - T - 1))
+            out[i] = self.arrs[s][o:o + T + 1]
+        return torch.from_numpy(out)
+
+
+# ----------------------------------------------------------------------------- değerlendirme
+@torch.no_grad()
+def bpb_windows(M, arr: np.ndarray, pb: np.ndarray, dev, T: int, B: int, max_windows: Optional[int] = None,
+                canonical_batches: Optional[int] = None, amp: bool = True) -> Dict:
+    """Ardışık pencereler (val_bpb_olc ile aynı dizin kuralı: pencere j = arr[jT : (j+1)T + 1])."""
+    M.eval()
+    nw = (len(arr) - 1) // T
+    if canonical_batches is not None:
+        nw = min(nw, canonical_batches * B)
+    if max_windows is not None:
+        nw = min(nw, max_windows)
+    nt, nb, ntok = 0.0, 0, 0
+    for s in range(0, nw, B):
+        js = range(s, min(nw, s + B))
+        xb = torch.tensor(np.stack([arr[j * T:(j + 1) * T + 1].astype(np.int64) for j in js]), device=dev)
+        with torch.autocast(dev.type, dtype=torch.bfloat16, enabled=amp and dev.type == "cuda"):
+            lg = M(xb[:, :-1])
+        nt += float(F.cross_entropy(lg.float().flatten(0, 1), xb[:, 1:].flatten(), reduction="sum"))
+        y = np.clip(xb[:, 1:].cpu().numpy(), 0, len(pb) - 1)
+        nb += int(pb[y].sum())
+        ntok += y.size
+    M.train()
+    return {"bpb": round(nt / max(1, nb) / math.log(2.0), 4), "tokens": ntok}
+
+
+def run_eval(M, evals: Dict, pb, dev, amp=True) -> Dict:
+    """Modelin RoPE tablosundan (T_max) uzun pencereli protokoller atlanır (yalnız küçük testlerde olur)."""
+    tmax = int(M.co.shape[0])
+    plan = []
+    if "temiz" in evals:
+        plan += [("temiz_kanonik", "temiz", 256, 8, 24), ("temiz_tam256", "temiz", 256, 16, None),
+                 ("temiz_tam1024", "temiz", 1024, 8, None)]
+    if "v6" in evals:
+        plan += [("v6_val256", "v6", 256, 16, None), ("v6_val1024", "v6", 1024, 8, None)]
+    out = {}
+    for name, key, T, B, cb in plan:
+        if T <= tmax:
+            out[name] = bpb_windows(M, evals[key][:2_000_001] if key == "v6" else evals[key], pb, dev, T=T, B=B,
+                                    canonical_batches=cb, amp=amp)
+    if not out and evals:                                   # test: en azından T_max ile ölç
+        key = sorted(evals)[0]
+        out[f"{key}_val{tmax}"] = bpb_windows(M, evals[key][:2_000_001], pb, dev, T=tmax, B=8, amp=amp)
+    return out
+
+
+# ----------------------------------------------------------------------------- optimizasyon
+def build_opts(M, lr_muon: float, lr_adam: float, lr_lie: float, wd: float):
+    """opt_kur_v2 ile aynı gruplama (ÇINAR 150M/161M soyunun reçetesi): 2B gizli matrisler Muon; Lie/kapı AdamW (wd=0);
+    kalan (gömme, normlar, vektörler) AdamW."""
+    gv = [p for nm, p in M.named_parameters()
+          if p.ndim == 2 and "gom" not in nm and ".lie." not in nm and "durum_ek" not in nm and "kapi" not in nm]
+    gv_ids = {id(p) for p in gv}
+    lie = [p for nm, p in M.named_parameters()
+           if id(p) not in gv_ids and (".lie." in nm or "durum_ek" in nm or "kapi" in nm)]
+    lie_ids = {id(p) for p in lie}
+    ad = [p for p in M.parameters() if id(p) not in gv_ids and id(p) not in lie_ids]
+    muon = Muon(gv, lr_muon)
+    muon.param_groups[0]["lr0"] = lr_muon
+    adam = torch.optim.AdamW([{"params": ad, "lr": lr_adam, "lr0": lr_adam, "weight_decay": wd},
+                              {"params": lie, "lr": lr_lie, "lr0": lr_lie, "weight_decay": 0.0}], betas=(0.9, 0.95),
+                             fused=torch.cuda.is_available())
+    return [muon, adam], {"muon": sum(p.numel() for p in gv), "adam": sum(p.numel() for p in ad),
+                          "lie": sum(p.numel() for p in lie)}
+
+
+def lr_factor(step: int, warmup: int, remaining_s: float, decay_s: float, floor: float = 0.1) -> float:
+    """WSD: doğrusal ısınma; kalan eğitim süresi decay_s'nin altına inince zamanla doğrusal düşüş (floor'a)."""
+    w = min(1.0, (step + 1) / max(1, warmup))
+    if remaining_s >= decay_s:
+        return w
+    return w * (floor + (1.0 - floor) * max(0.0, remaining_s) / max(1e-9, decay_s))
+
+
+# ----------------------------------------------------------------------------- kayıt
+class Saver:
+    def __init__(self, out_dir: str, local_dir: str):
+        self.out_dir, self.local_dir = out_dir, local_dir
+        os.makedirs(out_dir, exist_ok=True)
+        os.makedirs(local_dir, exist_ok=True)
+        self.th: Optional[threading.Thread] = None
+
+    def _copy(self, src: str, name: str):
+        dst = os.path.join(self.out_dir, name)
+        if os.path.abspath(src) == os.path.abspath(dst):
+            return
+        shutil.copyfile(src, dst + ".part")
+        if os.path.exists(dst) and name == "ckpt_last.pt":
+            os.replace(dst, os.path.join(self.out_dir, "ckpt_prev.pt"))
+        os.replace(dst + ".part", dst)
+
+    def save(self, obj: Dict, name: str, background: bool = True):
+        self.wait()
+        loc = os.path.join(self.local_dir, name)
+        torch.save(obj, loc + ".part")
+        os.replace(loc + ".part", loc)
+        if background:
+            self.th = threading.Thread(target=self._copy, args=(loc, name), daemon=True)
+            self.th.start()
+        else:
+            self._copy(loc, name)
+
+    def wait(self):
+        if self.th is not None:
+            self.th.join()
+            self.th = None
+
+
+def sha256_file(path: str) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for b in iter(lambda: f.read(1 << 22), b""):
+            h.update(b)
+    return h.hexdigest()
+
+
+# ----------------------------------------------------------------------------- ana döngü
+def pick_micro(M, opts, shards, dev, T, cands, amp, fh) -> int:
+    """Belleğe sığan en büyük mikro-parti (%88 tavan)."""
+    if dev.type != "cuda":
+        return cands[-1]
+    total = torch.cuda.get_device_properties(dev).total_memory
+    for mb in cands:
+        try:
+            torch.cuda.empty_cache()
+            torch.cuda.reset_peak_memory_stats(dev)
+            xb = shards.batch(12345, 0, 0, mb, T).to(dev)
+            with torch.autocast("cuda", dtype=torch.bfloat16, enabled=amp):
+                lg = M(xb[:, :-1])
+            loss = F.cross_entropy(lg.float().flatten(0, 1), xb[:, 1:].flatten())
+            loss.backward()
+            peak = torch.cuda.max_memory_allocated(dev)
+            for o in opts:
+                o.zero_grad(set_to_none=True)
+            del lg, loss, xb
+            log(f"mikro-parti {mb}: tepe {peak / 2**30:.1f} GB / {total / 2**30:.1f} GB", fh)
+            if peak < 0.88 * total:
+                return mb
+        except torch.cuda.OutOfMemoryError:
+            for o in opts:
+                o.zero_grad(set_to_none=True)
+            log(f"mikro-parti {mb}: bellek yetmedi", fh)
+        torch.cuda.empty_cache()
+    raise RuntimeError("hiçbir mikro-parti sığmadı")
+
+
+def read_budget(out: str) -> Dict:
+    p = os.path.join(out, "butce.json")
+    if os.path.exists(p):
+        with open(p, encoding="utf-8") as f:
+            return json.load(f)
+    return {"used_h": 0.0, "sessions": []}
+
+
+def write_budget(out: str, b: Dict):
+    p = os.path.join(out, "butce.json")
+    with open(p + ".part", "w", encoding="utf-8") as f:
+        json.dump(b, f, ensure_ascii=False, indent=1)
+    os.replace(p + ".part", p)
+
+
+def train(args) -> Dict:
+    t_start = time.time()
+    os.makedirs(args.out, exist_ok=True)
+    fh = open(os.path.join(args.out, "train_log.txt"), "a", encoding="utf-8")
+    budget = read_budget(args.out)
+    used0 = float(budget["used_h"])
+    hours = args.hours
+    if args.budget_total_h > 0:
+        hours = min(hours, args.budget_total_h - used0 - args.session_margin_h)
+        log(f"bütçe: toplam {args.budget_total_h} sa, kullanılan {used0:.2f} sa -> bu oturum {hours:.2f} sa", fh)
+        if hours < 0.5:
+            log("bütçe bitti (<0,5 sa kaldı); eğitim başlatılmıyor", fh)
+            raise SystemExit(0)
+    budget["sessions"].append({"start": time.strftime("%F %T"), "hours_allowed": round(hours, 3)})
+    deadline = t_start + hours * 3600.0
+    train_end = deadline - args.reserve_min * 60.0
+
+    def charge():
+        budget["used_h"] = round(used0 + (time.time() - t_start) / 3600.0, 4)
+        budget["sessions"][-1]["elapsed_h"] = round((time.time() - t_start) / 3600.0, 4)
+        write_budget(args.out, budget)
+    dev = torch.device(args.device if (args.device != "cuda" or torch.cuda.is_available()) else "cpu")
+    amp = dev.type == "cuda" and not args.no_amp
+    if dev.type == "cuda":
+        torch.backends.cuda.matmul.allow_tf32 = True
+        torch.backends.cudnn.allow_tf32 = True
+        log(f"GPU: {torch.cuda.get_device_name(dev)}", fh)
+    torch.manual_seed(args.seed)
+
+    shards = Shards(args.data)
+    pb = np.load(args.bayt).astype(np.int64)
+    evals = {}
+    if args.val_ref and os.path.exists(args.val_ref):
+        evals["temiz"] = np.fromfile(args.val_ref, dtype=np.uint16)
+    v6p = os.path.join(args.data, "v6_val.u16")
+    if os.path.exists(v6p):
+        evals["v6"] = np.fromfile(v6p, dtype=np.uint16)
+    log(f"veri: {len(shards.files)} parça, {shards.total / 1e9:.2f} milyar token; değerlendirme: {list(evals)}", fh)
+
+    cfg = dict(BASE, **CFGS[args.cfg], T_max=args.T)
+    M = CinarV5LM(**cfg).to(dev)
+    n_par = sum(p.numel() for p in M.parameters())
+    opts, groups = build_opts(M, args.lr_muon, args.lr_adam, args.lr_lie, args.wd)
+    log(f"model {args.cfg}: {n_par / 1e6:.1f}M param {groups} | T={args.T}", fh)
+
+    step, tokens, lr_scale, events, hist = 0, 0, 1.0, [], []
+    ck_path = os.path.join(args.out, "ckpt_last.pt")
+    first_session = True
+    if args.resume and os.path.exists(ck_path):
+        ck = torch.load(ck_path, map_location="cpu", weights_only=False)
+        assert ck["cfg"] == cfg, "kayıttaki model ayarı farklı"
+        M.load_state_dict(ck["model"])
+        for o, s in zip(opts, ck["opts"]):
+            o.load_state_dict(s)
+        step, tokens, lr_scale = ck["step"], ck["tokens"], ck.get("lr_scale", 1.0)
+        events, hist = ck.get("events", []), ck.get("hist", [])
+        torch.set_rng_state(ck["torch_rng"])
+        first_session = False
+        events.append({"step": step, "t": time.strftime("%F %T"), "event": "devam", "tokens": tokens})
+        log(f"DEVAM: adım {step}, {tokens / 1e9:.3f} milyar token, lr_scale {lr_scale}", fh)
+    for o in opts:
+        for g in o.param_groups:
+            g.setdefault("lr0", g["lr"])
+
+    micro = args.micro_bs or pick_micro(M, opts, shards, dev, args.T, [16, 12, 8, 6, 4, 2], amp, fh)
+    seqs_per_step = max(micro, args.batch_tokens // args.T)
+    accum = max(1, seqs_per_step // micro)
+    tok_per_step = accum * micro * args.T
+    decay_s = args.decay_frac * max(1.0, train_end - time.time())
+    log(f"mikro {micro} x birikim {accum} x T {args.T} = {tok_per_step:,} token/adım | düşüş penceresi "
+        f"{decay_s / 60:.0f} dk | eğitim bitişi {time.strftime('%H:%M', time.localtime(train_end))}", fh)
+
+    saver = Saver(args.out, args.local_ckpt)
+
+    def snapshot():
+        return {"model": M.state_dict(), "opts": [o.state_dict() for o in opts], "cfg": cfg, "cfg_name": args.cfg,
+                "step": step, "tokens": tokens, "lr_scale": lr_scale, "events": events, "hist": hist,
+                "torch_rng": torch.get_rng_state(), "args": vars(args)}
+
+    if first_session and dev.type == "cuda":
+        ev0 = run_eval(M, {k: v[:300_000] for k, v in evals.items()}, pb, dev, amp)
+        log(f"başlangıç değerlendirmesi (kısa): {ev0}", fh)
+
+    last_ck, last_ev = time.time(), time.time()
+    tps_ema, t_prev = None, time.time()
+    M.train()
+    while time.time() < train_end and (args.max_steps <= 0 or step < args.max_steps):
+        lf = lr_factor(step, args.warmup, train_end - time.time(), decay_s) * lr_scale
+        for o in opts:
+            for g in o.param_groups:
+                g["lr"] = g["lr0"] * lf
+        tot_loss = 0.0
+        for mi in range(accum):
+            xb = shards.batch(args.seed, step, mi, micro, args.T).to(dev, non_blocking=True)
+            with torch.autocast(dev.type, dtype=torch.bfloat16, enabled=amp):
+                lg = M(xb[:, :-1])
+            loss = F.cross_entropy(lg.float().flatten(0, 1), xb[:, 1:].flatten()) / accum
+            loss.backward()
+            tot_loss += float(loss.detach())
+        if not math.isfinite(tot_loss):
+            for o in opts:
+                o.zero_grad(set_to_none=True)
+            events.append({"step": step, "t": time.strftime("%F %T"), "event": "nan", "lr_scale": lr_scale})
+            log(f"!! adım {step}: kayıp sonlu değil -> son kayda dön, lr x0.5", fh)
+            saver.wait()
+            src = os.path.join(args.local_ckpt, "ckpt_last.pt")
+            if not os.path.exists(src):
+                src = ck_path
+            if not os.path.exists(src):
+                raise RuntimeError("NaN ve dönülecek kayıt yok")
+            ck = torch.load(src, map_location="cpu", weights_only=False)
+            M.load_state_dict(ck["model"])
+            for o, s in zip(opts, ck["opts"]):
+                o.load_state_dict(s)
+            step, tokens = ck["step"], ck["tokens"]
+            lr_scale *= 0.5
+            if lr_scale < 0.05:
+                raise RuntimeError("lr çok küçüldü; eğitim kararsız")
+            continue
+        gn = torch.nn.utils.clip_grad_norm_(M.parameters(), args.clip)
+        for o in opts:
+            o.step()
+            o.zero_grad(set_to_none=True)
+        step += 1
+        tokens += tok_per_step
+        now = time.time()
+        tps = tok_per_step / max(1e-6, now - t_prev)
+        t_prev = now
+        tps_ema = tps if tps_ema is None else 0.95 * tps_ema + 0.05 * tps
+        if step % args.log_every == 0 or step <= 3:
+            mfu = 6 * n_par * tps_ema / 312e12 if dev.type == "cuda" else 0.0
+            rem = train_end - now
+            log(f"adım {step} | kayıp {tot_loss:.4f} | gnorm {float(gn):.2f} | lr x{lf:.3f} | {tps_ema:,.0f} tok/s "
+                f"(MFU~%{100 * mfu:.0f}) | {tokens / 1e9:.3f} milyar token | kalan {rem / 3600:.2f} sa", fh)
+            hist.append({"step": step, "loss": round(tot_loss, 4), "tokens": tokens, "lr_f": round(lf, 4),
+                         "tps": round(tps_ema), "t": round(now - t_start)})
+        if now - last_ev >= args.eval_min * 60 and dev.type == "cuda":
+            ev = run_eval(M, evals, pb, dev, amp)
+            hist.append({"step": step, "tokens": tokens, "eval": ev})
+            log(f"DEĞERLENDİRME adım {step}: {ev}", fh)
+            last_ev = time.time()
+        if now - last_ck >= args.ckpt_min * 60:
+            saver.save(snapshot(), "ckpt_last.pt")
+            charge()
+            log(f"kayıt: adım {step} (Drive'a arka planda kopyalanıyor); kullanılan bütçe {budget['used_h']:.2f} sa", fh)
+            last_ck = time.time()
+
+    # --- bitiş
+    log(f"eğitim döngüsü bitti: adım {step}, {tokens / 1e9:.3f} milyar token", fh)
+    saver.save(snapshot(), "ckpt_last.pt", background=False)
+    final = run_eval(M, evals, pb, dev, amp) if evals else {}
+    log(f"SON DEĞERLENDİRME: {final}", fh)
+    model_bf16 = {k: (v.to(torch.bfloat16) if v.is_floating_point() else v) for k, v in M.state_dict().items()}
+    name = f"cinar_v6_{args.cfg}_final.pt"
+    result = {"cfg": cfg, "cfg_name": args.cfg, "params": n_par, "step": step, "tokens": tokens, "final_eval": final,
+              "events": events, "tok_per_step": tok_per_step, "micro": micro, "accum": accum,
+              "elapsed_h": round((time.time() - t_start) / 3600, 3), "args": vars(args),
+              "data_manifest_sha256": sha256_file(os.path.join(args.data, "manifest.json"))
+              if os.path.exists(os.path.join(args.data, "manifest.json")) else None}
+    saver.save({"model": model_bf16, **result}, name, background=False)
+    sha = sha256_file(os.path.join(args.local_ckpt, name))
+    result["weights_sha256"] = sha
+    with open(os.path.join(args.out, "v6_result.json"), "w", encoding="utf-8") as f:
+        json.dump({**result, "hist": hist}, f, ensure_ascii=False, indent=1)
+    charge()
+    log(f"ağırlık: {name} sha256={sha} | toplam kullanılan bütçe {budget['used_h']:.2f} sa", fh)
+    fh.close()
+    return result
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--data", required=True, help="train_*.u16 + v6_val.u16 + manifest.json klasörü")
+    ap.add_argument("--out", required=True, help="Drive kayıt klasörü")
+    ap.add_argument("--local_ckpt", default="/content/v6_ckpt" if os.path.isdir("/content") else "v6_ckpt_local")
+    ap.add_argument("--val_ref", default="", help="temiz_tr_val.u16")
+    ap.add_argument("--bayt", required=True, help="bayt.npy (token başına bayt; BPB için)")
+    ap.add_argument("--cfg", default="S161", choices=sorted(CFGS))
+    ap.add_argument("--T", type=int, default=1024)
+    ap.add_argument("--batch_tokens", type=int, default=262_144)
+    ap.add_argument("--micro_bs", type=int, default=0, help="0 = otomatik")
+    ap.add_argument("--hours", type=float, default=8.0, help="BU oturumun azami süresi (değerlendirme + kayıt dahil)")
+    ap.add_argument("--budget_total_h", type=float, default=0.0,
+                    help=">0 ise tüm oturumların toplam üst sınırı (out/butce.json'da tutulur; kopma sonrası devam güvenli)")
+    ap.add_argument("--session_margin_h", type=float, default=0.1, help="oturum başı kurulum payı (bütçeden düşülür)")
+    ap.add_argument("--reserve_min", type=float, default=20.0, help="son değerlendirme + kayıt için ayrılan dakika")
+    ap.add_argument("--decay_frac", type=float, default=0.18)
+    ap.add_argument("--warmup", type=int, default=300)
+    ap.add_argument("--lr_muon", type=float, default=0.02)
+    ap.add_argument("--lr_adam", type=float, default=1.2e-3)
+    ap.add_argument("--lr_lie", type=float, default=2e-3)
+    ap.add_argument("--wd", type=float, default=0.01)
+    ap.add_argument("--clip", type=float, default=1.0)
+    ap.add_argument("--ckpt_min", type=float, default=20.0)
+    ap.add_argument("--eval_min", type=float, default=60.0)
+    ap.add_argument("--log_every", type=int, default=20)
+    ap.add_argument("--max_steps", type=int, default=0, help="test için; 0 = zaman sınırı")
+    ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--device", default="cuda")
+    ap.add_argument("--no_amp", action="store_true")
+    ap.add_argument("--resume", type=int, default=1)
+    ap.add_argument("--unassign", type=int, default=0, help="1 = bitince Colab çalışma zamanını kapat (kredi korunur)")
+    args = ap.parse_args(argv)
+    res = train(args)
+    if args.unassign:
+        try:
+            from google.colab import runtime  # type: ignore
+            print("Colab çalışma zamanı kapatılıyor (kredi korunur)...", flush=True)
+            runtime.unassign()
+        except Exception as e:  # yerelde ya da hata
+            print("unassign atlandı:", e, flush=True)
+    return res
+
+
+if __name__ == "__main__":
+    main()

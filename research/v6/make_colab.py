@@ -1,0 +1,155 @@
+"""ÇINAR V6 Colab paketi üretir (yerelde çalışır; veri indirmez):
+  <out>/cinar_v6_paket.zip  : kod (git HEAD'deki tüm .py + research/v6) + ekintok (Rust kaynağı, a8b.ekt) + ref (temiz_tr_val, bayt.npy)
+  <out>/CINAR_V6_colab.ipynb: Bölüm A (CPU: veri) + Bölüm B (A100: 8 sa eğitim, kopmada devam, bitince otomatik kapanır)
+Kullanım: python research/v6/make_colab.py --out E:\\cinar_cikti\\v6\\colab_paket
+"""
+import argparse
+import hashlib
+import io
+import json
+import os
+import subprocess
+import zipfile
+
+import numpy as np
+
+REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+TOK_DIR = r"E:\code\turkce_llm\tok"
+VAL = r"E:\cinar_veri\temiz_tr_val.u16"
+BAYT_NPZ = r"E:\code\dusun\veri\dusun_veri.npz"
+
+
+def sha(b: bytes) -> str:
+    return hashlib.sha256(b).hexdigest()
+
+
+def build_zip(path: str) -> dict:
+    man = {}
+    files = subprocess.run(["git", "-C", REPO, "ls-files", "*.py"], capture_output=True, text=True, check=True).stdout.split()
+    files += [f"research/v6/{f}" for f in os.listdir(os.path.join(REPO, "research", "v6")) if f.endswith((".py", ".md"))]
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
+        for f in sorted(set(files)):
+            p = os.path.join(REPO, f)
+            if os.path.exists(p):
+                z.write(p, f"code/{f}")
+        for rel in ["ekintok.py", "rust/Cargo.toml", "rust/Cargo.lock"] + \
+                   [f"rust/src/{f}" for f in os.listdir(os.path.join(TOK_DIR, "rust", "src"))]:
+            z.write(os.path.join(TOK_DIR, rel), f"ekintok/{rel}")
+        tok = open(os.path.join(TOK_DIR, "t4", "a8b.ekt"), "rb").read()
+        z.writestr("ekintok/a8b.ekt", tok)
+        val = open(VAL, "rb").read()
+        z.writestr("ref/temiz_tr_val.u16", val)
+        with np.load(BAYT_NPZ) as d:
+            buf = io.BytesIO()
+            np.save(buf, d["bayt"].astype(np.int64))
+        z.writestr("ref/bayt.npy", buf.getvalue())
+        man = {"a8b.ekt": sha(tok), "temiz_tr_val.u16": sha(val), "bayt.npy": sha(buf.getvalue()),
+               "n_code_files": len(set(files)),
+               "git_head": subprocess.run(["git", "-C", REPO, "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()}
+        z.writestr("PAKET_MANIFEST.json", json.dumps(man, indent=1))
+    return man
+
+
+def md(s):
+    return {"cell_type": "markdown", "metadata": {}, "source": s.strip("\n").splitlines(True)}
+
+
+def code(s):
+    return {"cell_type": "code", "metadata": {}, "execution_count": None, "outputs": [], "source": s.strip("\n").splitlines(True)}
+
+
+CELLS = [
+    md("""
+# ÇINAR V6 — sıfırdan eğitim (Colab)
+
+**Hazırlık (bir kez):** Google Drive'da `CINAR_V6` klasörü aç, içine `cinar_v6_paket.zip` dosyasını yükle.
+
+| Bölüm | Çalışma zamanı | Süre | Kredi |
+|---|---|---|---|
+| **A · Veri** | **CPU** (Çalışma zamanı → Çalışma zamanı türünü değiştir → CPU) | ~1–1,5 sa | çok az |
+| **B · Eğitim** | **A100** | **en fazla 8 sa** (toplam bütçe, kopsa bile aşmaz) | ~176 |
+
+- Önce **0. hücreyi**, sonra yalnız o bölümün hücrelerini sırayla çalıştır.
+- Bölüm B bitince çalışma zamanı **kendiliğinden kapanır** (kredi boşa yanmaz). Sonuçlar Drive'da `CINAR_V6/ckpt/` altında.
+- Bağlantı koparsa: aynı çalışma zamanı türünü seç, 0. hücre + Bölüm B hücrelerini tekrar çalıştır → **kaldığı yerden devam eder**,
+  toplam A100 süresi `butce.json` ile 8 saatte sınırlı kalır.
+- Sekmeyi açık tut (Colab boşta kalan oturumları kapatabilir).
+"""),
+    md("## 0 · Ortak kurulum (her iki bölümde de önce bu)"),
+    code("""
+from google.colab import drive
+drive.mount('/content/drive')
+import os, sys, json
+KOK = '/content/drive/MyDrive/CINAR_V6'
+PAKET = f'{KOK}/cinar_v6_paket.zip'
+assert os.path.exists(PAKET), 'Drive/CINAR_V6/cinar_v6_paket.zip bulunamadı'
+!rm -rf /content/paket && mkdir -p /content/paket && unzip -q -o "$PAKET" -d /content/paket
+EK = '/content/paket/ekintok'
+SO = f'{KOK}/libekintok.so'
+if os.path.exists(SO):
+    !cp "$SO" $EK/
+else:
+    !curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal > /dev/null 2>&1
+    !cd $EK/rust && $HOME/.cargo/bin/cargo build --release -q
+    !cp $EK/rust/target/release/libekintok.so $EK/ && cp $EK/libekintok.so "$SO"
+os.environ['EKINTOK'] = EK
+sys.path.insert(0, EK)
+from ekintok import Tokenizer
+t = Tokenizer(f'{EK}/a8b.ekt'); print('tokenizer', len(t), t.parcala('Kitaplarımızı getirdiler.'))
+%cd /content/paket/code
+print(open('/content/paket/PAKET_MANIFEST.json').read())
+"""),
+    md("## A · Veri (CPU çalışma zamanı)\nÖnce küçük bir duman testi (her kaynaktan 1 satır grubu), sonra tam veri (~3 milyar token → Drive'a ~6 GB)."),
+    code("""
+!python research/v6/data_v6.py --smoke --out /content/v6_smoke --tok $EK/a8b.ekt --val_ref /content/paket/ref/temiz_tr_val.u16 --target_tokens 4e6
+print(json.dumps(json.load(open('/content/v6_smoke/manifest.json'))['sources'], ensure_ascii=False, indent=1)[:1500])
+"""),
+    code("""
+!python research/v6/data_v6.py --out $KOK/veri --tok $EK/a8b.ekt --val_ref /content/paket/ref/temiz_tr_val.u16 --target_tokens 3e9 2>&1 | tee $KOK/veri_log.txt
+m = json.load(open(f'{KOK}/veri/manifest.json'))
+print('toplam token:', f"{m['total_tokens']:,}", '| parça:', len(m['shards']), '| karışım:', m['mix_actual'])
+"""),
+    md("## B · Eğitim (A100 çalışma zamanı) — en fazla 8 saat, bitince otomatik kapanır"),
+    code("""
+!nvidia-smi --query-gpu=name,memory.total --format=csv
+assert os.path.exists(f'{KOK}/veri/manifest.json'), 'Önce Bölüm A (veri) tamamlanmalı'
+!mkdir -p /content/veri && cp $KOK/veri/*.u16 $KOK/veri/manifest.json /content/veri/ && du -sh /content/veri
+"""),
+    code("""
+# BUTCE: tüm A100 oturumlarının toplamı (saat). Kopup yeniden başlatınca kalan süre otomatik hesaplanır.
+BUTCE = 8.0
+!python research/v6/train_v6.py --data /content/veri --out $KOK/ckpt --val_ref /content/paket/ref/temiz_tr_val.u16 --bayt /content/paket/ref/bayt.npy --cfg S161 --T 1024 --hours $BUTCE --budget_total_h $BUTCE --unassign 1 2>&1 | tee -a $KOK/train_stdout.txt
+"""),
+    md("## C · Sonuç (isteğe bağlı; eğitim bittikten sonra herhangi bir çalışma zamanında)"),
+    code("""
+r = json.load(open(f'{KOK}/ckpt/v6_result.json'))
+print('adım', r['step'], '| token', f"{r['tokens']:,}", '| süre', r['elapsed_h'], 'sa')
+print(json.dumps(r['final_eval'], indent=1))
+print('ağırlık:', f"{KOK}/ckpt/cinar_v6_{r['cfg_name']}_final.pt", r['weights_sha256'])
+print(open(f'{KOK}/ckpt/butce.json').read())
+"""),
+]
+
+
+def build_nb(path: str):
+    nb = {"cells": CELLS, "metadata": {"accelerator": "GPU", "colab": {"provenance": [], "gpuType": "A100"},
+                                       "kernelspec": {"display_name": "Python 3", "name": "python3"},
+                                       "language_info": {"name": "python"}},
+          "nbformat": 4, "nbformat_minor": 0}
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(nb, f, ensure_ascii=False, indent=1)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", default=r"E:\cinar_cikti\v6\colab_paket")
+    a = ap.parse_args()
+    os.makedirs(a.out, exist_ok=True)
+    man = build_zip(os.path.join(a.out, "cinar_v6_paket.zip"))
+    build_nb(os.path.join(a.out, "CINAR_V6_colab.ipynb"))
+    sz = os.path.getsize(os.path.join(a.out, "cinar_v6_paket.zip")) / 1e6
+    print(f"paket: {sz:.1f} MB, {man['n_code_files']} kod dosyası, HEAD {man['git_head'][:7]} -> {a.out}")
+
+
+if __name__ == "__main__":
+    main()
