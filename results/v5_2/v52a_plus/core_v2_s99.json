@@ -1,0 +1,68 @@
+{
+ "args": {
+  "seed": 99,
+  "steps": 20,
+  "B": 64,
+  "lr": 0.003,
+  "eps_max": 0.05,
+  "log_every": 10,
+  "n_val": 32,
+  "device": "cpu"
+ },
+ "history": [
+  {
+   "step": 0,
+   "val": {
+    "python_iid": 100.0,
+    "turkish_iid": 100.0,
+    "python_len32": 100.0,
+    "turkish_len32": 90.62,
+    "python_len64": 71.88,
+    "turkish_len64": 84.38
+   }
+  },
+  {
+   "step": 10,
+   "loss": 0.01711,
+   "val": {
+    "python_iid": 100.0,
+    "turkish_iid": 100.0,
+    "python_len32": 100.0,
+    "turkish_len32": 90.62,
+    "python_len64": 75.0,
+    "turkish_len64": 84.38
+   }
+  },
+  {
+   "step": 20,
+   "loss": 0.00367,
+   "val": {
+    "python_iid": 100.0,
+    "turkish_iid": 100.0,
+    "python_len32": 100.0,
+    "turkish_len32": 90.62,
+    "python_len64": 75.0,
+    "turkish_len64": 84.38
+   }
+  }
+ ],
+ "best_step": 10,
+ "val_full": {
+  "python_iid": 100.0,
+  "turkish_iid": 100.0,
+  "python_len32": 100.0,
+  "turkish_len32": 90.62,
+  "python_len64": 75.0,
+  "turkish_len64": 84.38,
+  "python_len128": 68.75,
+  "turkish_len128": 68.75,
+  "python_struct": 78.12,
+  "turkish_struct": 84.38,
+  "python_num_arith": 100.0,
+  "turkish_num_arith": 96.88,
+  "python_num_held": 100.0,
+  "turkish_num_held": 93.75
+ },
+ "elapsed_s": 8.3,
+ "weights": "E:\\cinar_cikti\\v5_2\\core_v2_s99.pt"
+}

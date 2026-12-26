@@ -1,0 +1,2 @@
+[2026-12-26 06:27:57] START core_p2h4 s0,s1,s2 (CPU 1 thread)
+[2026-12-26 06:52:51] END core_p2h4 (s0 EXH64 0/0; s1 GT861/EQ0; s2 GT797/EQ547)

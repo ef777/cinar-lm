@@ -1,0 +1,127 @@
+{
+ "snap0_python_iid": {
+  "acc": 99.22,
+  "n": 128,
+  "fail_ops": {
+   "COPY+ELSE+IF_GT+SWAP": 1
+  },
+  "sn": 0.8
+ },
+ "snap0_turkish_iid": {
+  "acc": 95.31,
+  "n": 128,
+  "fail_ops": {
+   "COPY+ELSE+IF_EQ+SUB+SWAP": 2,
+   "COPY+ELSE+IF_EQ+SWAP": 2,
+   "COPY+ELSE+IF_GT+SUB+SWAP": 1,
+   "ELSE+IF_GT+SUB+SWAP": 1
+  },
+  "sn": 0.2
+ },
+ "snap0_python_len32": {
+  "acc": 93.75,
+  "n": 128,
+  "fail_ops": {
+   "COPY+ELSE+IF_EQ+IF_GT+SUB+SWAP": 4,
+   "COPY+ELSE+IF_GT+SUB+SWAP": 2,
+   "COPY+ELSE+IF_EQ+SUB+SWAP": 1,
+   "COPY+ELSE+IF_EQ+IF_GT+SUB": 1
+  },
+  "sn": 0.4
+ },
+ "snap0_turkish_len32": {
+  "acc": 89.84,
+  "n": 128,
+  "fail_ops": {
+   "COPY+ELSE+IF_EQ+IF_GT+SUB+SWAP": 11,
+   "COPY+ELSE+IF_EQ+IF_GT+SWAP": 1,
+   "COPY+ELSE+IF_GT+SUB": 1
+  },
+  "sn": 0.3
+ },
+ "snap0_python_num_arith": {
+  "acc": 95.31,
+  "n": 128,
+  "fail_ops": {
+   "COPY+ELSE+IF_EQ": 1,
+   "COPY+ELSE+IF_GT+SUB": 1,
+   "COPY+ELSE+IF_GT+SUB+SWAP": 1,
+   "COPY+ELSE+IF_EQ+SUB+SWAP": 1,
+   "COPY+ELSE+IF_EQ+SUB": 1,
+   "ELSE+IF_EQ+IF_GT+SUB+SWAP": 1
+  },
+  "sn": 0.2
+ },
+ "snap0_turkish_num_arith": {
+  "acc": 96.88,
+  "n": 128,
+  "fail_ops": {
+   "COPY+ELSE+IF_EQ+IF_GT+SUB": 1,
+   "COPY+ELSE+IF_GT+SUB+SWAP": 1,
+   "COPY+ELSE+IF_EQ+IF_GT": 1,
+   "ELSE+IF_GT+SUB+SWAP": 1
+  },
+  "sn": 0.2
+ },
+ "snap1_python_iid": {
+  "acc": 99.22,
+  "n": 128,
+  "fail_ops": {
+   "COPY+ELSE+IF_GT+SWAP": 1
+  },
+  "sn": 0.2
+ },
+ "snap1_turkish_iid": {
+  "acc": 95.31,
+  "n": 128,
+  "fail_ops": {
+   "COPY+ELSE+IF_EQ+SUB+SWAP": 2,
+   "COPY+ELSE+IF_EQ+SWAP": 2,
+   "COPY+ELSE+IF_GT+SUB+SWAP": 1,
+   "ELSE+IF_GT+SUB+SWAP": 1
+  },
+  "sn": 0.2
+ },
+ "snap1_python_len32": {
+  "acc": 95.31,
+  "n": 128,
+  "fail_ops": {
+   "COPY+ELSE+IF_EQ+IF_GT+SUB+SWAP": 2,
+   "COPY+ELSE+IF_GT+SUB+SWAP": 2,
+   "COPY+ELSE+IF_EQ+SUB+SWAP": 1,
+   "COPY+ELSE+IF_EQ+IF_GT+SUB": 1
+  },
+  "sn": 0.4
+ },
+ "snap1_turkish_len32": {
+  "acc": 92.19,
+  "n": 128,
+  "fail_ops": {
+   "COPY+ELSE+IF_EQ+IF_GT+SUB+SWAP": 9,
+   "COPY+ELSE+IF_EQ+IF_GT+SWAP": 1
+  },
+  "sn": 0.4
+ },
+ "snap1_python_num_arith": {
+  "acc": 96.88,
+  "n": 128,
+  "fail_ops": {
+   "COPY+ELSE+IF_EQ": 1,
+   "COPY+ELSE+IF_GT+SUB": 1,
+   "COPY+ELSE+IF_EQ+SUB": 1,
+   "ELSE+IF_EQ+IF_GT+SUB+SWAP": 1
+  },
+  "sn": 0.2
+ },
+ "snap1_turkish_num_arith": {
+  "acc": 96.88,
+  "n": 128,
+  "fail_ops": {
+   "COPY+ELSE+IF_EQ+IF_GT+SUB": 1,
+   "COPY+ELSE+IF_GT+SUB+SWAP": 1,
+   "COPY+ELSE+IF_EQ+IF_GT": 1,
+   "ELSE+IF_GT+SUB+SWAP": 1
+  },
+  "sn": 0.2
+ }
+}

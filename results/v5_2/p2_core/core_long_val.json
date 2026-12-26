@@ -1,0 +1,56 @@
+{
+ "core_v2_v52b_cand_s0|snap0": {
+  "rand_L128": 100.0,
+  "rand_L256": 100.0,
+  "rand_L512": 100.0,
+  "rand_L1024": 100.0,
+  "p1_deep": 98.44,
+  "p1_deep_long": 71.88,
+  "p1_cascade": 96.88
+ },
+ "core_v2_v52b_cand_s0|snap1": {
+  "rand_L128": 100.0,
+  "rand_L256": 100.0,
+  "rand_L512": 100.0,
+  "rand_L1024": 100.0,
+  "p1_deep": 100.0,
+  "p1_deep_long": 100.0,
+  "p1_cascade": 100.0
+ },
+ "core_v2_sel_s0|snap0": {
+  "rand_L128": 100.0,
+  "rand_L256": 100.0,
+  "rand_L512": 100.0,
+  "rand_L1024": 100.0,
+  "p1_deep": 32.81,
+  "p1_deep_long": 28.12,
+  "p1_cascade": 28.12
+ },
+ "core_v2_sel_s0|snap1": {
+  "rand_L128": 100.0,
+  "rand_L256": 100.0,
+  "rand_L512": 100.0,
+  "rand_L1024": 100.0,
+  "p1_deep": 31.25,
+  "p1_deep_long": 29.69,
+  "p1_cascade": 29.69
+ },
+ "core_v2_sel_s2|snap0": {
+  "rand_L128": 100.0,
+  "rand_L256": 100.0,
+  "rand_L512": 100.0,
+  "rand_L1024": 100.0,
+  "p1_deep": 37.5,
+  "p1_deep_long": 17.19,
+  "p1_cascade": 51.56
+ },
+ "core_v2_sel_s2|snap1": {
+  "rand_L128": 92.19,
+  "rand_L256": 95.31,
+  "rand_L512": 89.06,
+  "rand_L1024": 96.88,
+  "p1_deep": 31.25,
+  "p1_deep_long": 17.19,
+  "p1_cascade": 53.12
+ }
+}

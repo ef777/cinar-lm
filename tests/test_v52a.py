@@ -66,6 +66,21 @@ class TestV52a(unittest.TestCase):
         self.assertLess((a[0, :30] - b[0, :30]).abs().max().item(), 1e-4)
         self.assertGreater((a[0, 30:] - b[0, 30:]).abs().max().item(), 1e-3)
 
+    def test_right_padding_invariance(self):
+        """Sağdan dolgu ve toplu işleme, içerik konumlarının logitlerini değiştirmez (dolgu sızıntısı yok)."""
+        M = tiny_v52()
+        torch.manual_seed(3)
+        x1 = torch.randint(0, 64000, (1, 30))
+        x2 = torch.randint(0, 64000, (1, 48))
+        xb = torch.full((2, 48), 64022, dtype=torch.long)
+        xb[0, :30], xb[1] = x1[0], x2[0]
+        vb = torch.zeros(2, 48)
+        vb[0, :30], vb[1] = 1.0, 1.0
+        with torch.no_grad():
+            solo = M(x1, valid=torch.ones(1, 30))
+            batch = M(xb, valid=vb)
+        self.assertLess((solo[0] - batch[0, :30]).abs().max().item(), 1e-4)
+
     def test_parser_and_core_streaming_equal_full(self):
         torch.manual_seed(2)
         p = Parser(d_lm=64, n_feats=6, d=32, n=2, W=16).eval()

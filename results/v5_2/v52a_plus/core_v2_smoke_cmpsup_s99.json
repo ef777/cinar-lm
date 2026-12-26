@@ -1,0 +1,126 @@
+{
+ "args": {
+  "seed": 99,
+  "steps": 3,
+  "B": 64,
+  "lr": 0.005,
+  "eps_max": 0.05,
+  "log_every": 1,
+  "n_val": 16,
+  "device": "cpu",
+  "train_only": "W_cmp,cf_stack",
+  "cmp_frac": 0.6,
+  "tag": "_smoke_cmpsup",
+  "cmp_sup": 1.0,
+  "cmp_msb_first": 0,
+  "tie_cmp": 0,
+  "eq_frac": 0.5,
+  "local_frames": 1,
+  "product_exec": 1,
+  "restart": 0,
+  "reinit": "cf",
+  "inv_t_lo": 1.5
+ },
+ "trained": [
+  "W_cmp",
+  "cf_stack.W_act",
+  "cf_stack.W_push",
+  "cf_stack.W_upd",
+  "cf_stack.exec_head.weight",
+  "cf_stack.exec_head.bias"
+ ],
+ "history": [
+  {
+   "step": 0,
+   "val": {
+    "python_iid": 50.0,
+    "turkish_iid": 62.5,
+    "python_len32": 31.25,
+    "turkish_len32": 43.75,
+    "python_len64": 31.25,
+    "turkish_len64": 37.5
+   },
+   "exh16": {
+    "IF_GT_wrong_of_256": 120,
+    "IF_EQ_wrong_of_256": 16
+   }
+  },
+  {
+   "step": 1,
+   "loss": 3.47024,
+   "val": {
+    "python_iid": 50.0,
+    "turkish_iid": 62.5,
+    "python_len32": 31.25,
+    "turkish_len32": 43.75,
+    "python_len64": 31.25,
+    "turkish_len64": 37.5
+   },
+   "exh16": {
+    "IF_GT_wrong_of_256": 120,
+    "IF_EQ_wrong_of_256": 16
+   }
+  },
+  {
+   "step": 2,
+   "loss": 4.74286,
+   "val": {
+    "python_iid": 50.0,
+    "turkish_iid": 62.5,
+    "python_len32": 31.25,
+    "turkish_len32": 43.75,
+    "python_len64": 31.25,
+    "turkish_len64": 37.5
+   },
+   "exh16": {
+    "IF_GT_wrong_of_256": 120,
+    "IF_EQ_wrong_of_256": 16
+   }
+  },
+  {
+   "step": 3,
+   "loss": 4.05183,
+   "val": {
+    "python_iid": 50.0,
+    "turkish_iid": 62.5,
+    "python_len32": 31.25,
+    "turkish_len32": 43.75,
+    "python_len64": 31.25,
+    "turkish_len64": 37.5
+   },
+   "exh16": {
+    "IF_GT_wrong_of_256": 120,
+    "IF_EQ_wrong_of_256": 16
+   }
+  }
+ ],
+ "best_step": 0,
+ "val_full": {
+  "python_iid": 50.0,
+  "turkish_iid": 62.5,
+  "python_len32": 31.25,
+  "turkish_len32": 43.75,
+  "python_len64": 31.25,
+  "turkish_len64": 37.5,
+  "python_len128": 37.5,
+  "turkish_len128": 50.0,
+  "python_struct": 31.25,
+  "turkish_struct": 43.75,
+  "python_num_arith": 75.0,
+  "turkish_num_arith": 68.75,
+  "python_num_held": 75.0,
+  "turkish_num_held": 75.0
+ },
+ "exh64_generalization": {
+  "IF_GT_wrong_of_4096": 2016,
+  "IF_EQ_wrong_of_4096": 64
+ },
+ "best_exh16": {
+  "IF_GT_wrong_of_256": 120,
+  "IF_EQ_wrong_of_256": 16
+ },
+ "restart": 0,
+ "criterion_met": false,
+ "elapsed_s": 19.4,
+ "weights": "E:\\cinar_cikti\\v5_2\\core_v2_smoke_cmpsup_s99.pt"
+}

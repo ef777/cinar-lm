@@ -35,6 +35,8 @@ from research.v5.v5g_bridge.bridge import (  # noqa: E402
     CPU_CORE, MODULUS, NOP, NUM_BITS, NUM_OPS, R_MAX, SwaBlock, TokenSyncCPU,
 )
 
+from research.v5.v5a_execution.oracle import OP2ID as OP2ID_CORE  # noqa: E402
+
 LM_CKPT = r"E:\cinar_cikti\v5\cinar_160m_v5.pt"
 LM_SHA256 = "006c9d0384b45fcb4e1a44bf00ff61359883496f6499f22983348df55e690938"
 OUT_W = r"E:\cinar_cikti\v5_2"
@@ -238,7 +240,14 @@ class StatefulCore(TokenSyncCPU):
         if self.st_gate:
             act = (act > 0.5).float()
         W_f_all = torch.matmul(p_op, self.W_fwd.reshape(NUM_OPS, -1)).view(B, T, 2 + nc, 4 * nc)
-        W_c_all = torch.matmul(p_op, self.W_cmp.reshape(NUM_OPS, -1)).view(B, T, nm, 4 * nm)
+        p_cmp = p_op
+        if getattr(self, "tie_cmp", False):
+            # V5.2b/P2 keşif: ortak karşılaştırma monoidi — IF_EQ, IF_GT'nin karşılaştırıcı tablosunu paylaşır (itme tabloları ayrı)
+            gt, eq = OP2ID_CORE["IF_GT"], OP2ID_CORE["IF_EQ"]
+            p_cmp = p_op.clone()
+            p_cmp[..., gt] = p_op[..., gt] + p_op[..., eq]
+            p_cmp[..., eq] = 0.0
+        W_c_all = torch.matmul(p_cmp, self.W_cmp.reshape(NUM_OPS, -1)).view(B, T, nm, 4 * nm)
         sel_all = torch.sigmoid(it * torch.matmul(p_op, self.sel_imm))
         wg_all = torch.sigmoid(it * torch.matmul(p_op, self.write_logits))
         W_act_all = torch.matmul(p_op, self.cf_stack.W_act.reshape(NUM_OPS, -1)).view(B, T, 4, 4)
@@ -250,6 +259,7 @@ class StatefulCore(TokenSyncCPU):
         root = torch.zeros(B, 1, 4, device=dev)
         root[:, :, 0] = 1.0
         trace = []
+        cmps = [] if getattr(self, "record_cmp", False) else None    # P2: karşılaştırıcı son durumu (eğitim gözetimi için)
         for t in range(T):
             a_t = act[:, t].view(B, 1, 1)
             M_flat = M.reshape(B, R, NUM_BITS * 2)
@@ -259,14 +269,25 @@ class StatefulCore(TokenSyncCPU):
             W_c = W_c_all[:, t]
             cmp_s = torch.zeros(B, nm, device=dev)
             cmp_s[:, 0] = 1.0
-            for k in range(NUM_BITS):
+            # V5.2b/P2 keşif: MSB->LSB karşılaştırma (ilk farklı bit karar verir; GT/LT soğurucu olabilir). Varsayılan LSB->MSB.
+            k_order = range(NUM_BITS - 1, -1, -1) if getattr(self, "cmp_msb_first", False) else range(NUM_BITS)
+            for k in k_order:
                 q_k = (a_b[:, k, :, None, None] * b_b[:, k, None, :, None] * cmp_s[:, None, None, :]).reshape(B, 4 * nm, 1)
                 cmp_s = F.softmax(it * torch.bmm(W_c, q_k).squeeze(-1), dim=-1)
+            if cmps is not None:
+                cmps.append(cmp_s)
             top = cf[:, 0, :]
-            exec_g = torch.sigmoid(it * self.cf_stack.exec_head(top))
-            ct = (cmp_s[:, :, None] * top[:, None, :]).reshape(B, -1, 1)
+            if getattr(self, "product_exec", False):
+                # V5.2b-çekirdek (keşif): VE-monoidi yığın — etkinlik = tüm çerçevelerin öğrenilmiş yerel kapılarının çarpımı
+                exec_g = torch.sigmoid(it * self.cf_stack.exec_head(cf)).prod(dim=1)
+            else:
+                exec_g = torch.sigmoid(it * self.cf_stack.exec_head(top))
+            # V5.2b-çekirdek (keşif) "yerel çerçeveler": eylem ve itilen ilk durum ebeveyni OKUMAZ (kök vektörüyle hesaplanır);
+            # iç içelik yalnız VE-monoidi çarpımından gelir. Güncelleme (ELSE çevirmesi) çerçevenin kendi durumuna bağlı kalır.
+            ctx = root[:, 0, :] if getattr(self, "local_frames", False) else top
+            ct = (cmp_s[:, :, None] * ctx[:, None, :]).reshape(B, -1, 1)
             top_col = top.unsqueeze(-1)
-            act_p = F.softmax(it * torch.bmm(W_act_all[:, t], top_col).squeeze(-1), dim=-1)
+            act_p = F.softmax(it * torch.bmm(W_act_all[:, t], ctx.unsqueeze(-1)).squeeze(-1), dim=-1)
             vp = F.softmax(it * torch.bmm(W_push_all[:, t], ct).squeeze(-1), dim=-1).unsqueeze(1)
             vu = F.softmax(it * torch.bmm(W_upd_all[:, t], top_col).squeeze(-1), dim=-1).unsqueeze(1)
             cf_new = (act_p[:, 0].view(B, 1, 1) * cf
@@ -294,8 +315,14 @@ class StatefulCore(TokenSyncCPU):
             g_s1 = g_s1 * (1.0 - same)
             M = (1.0 - g_dst) * M + g_dst * new_bits.unsqueeze(1)
             M = (1.0 - g_s1) * M + g_s1 * old_dst.unsqueeze(1)
+            if getattr(self, "snap", False):
+                # V5.2a+ (ön kayıt dışı): simpleks köşe yansıtması — her olaydan sonra bit ve yığın durumları en yakın köşeye
+                M = F.one_hot(M.argmax(-1), 2).float()
+                cf = F.one_hot(cf.argmax(-1), cf.shape[-1]).float()
             trace.append(M.reshape(B, R, NUM_BITS * 2))
         tr = torch.stack(trace, dim=1) if trace else torch.zeros(B, 0, R, NUM_BITS * 2, device=dev)
+        if cmps is not None:
+            return tr, {"M": M, "cf": cf, "cmp": torch.stack(cmps, dim=1)}
         return tr, {"M": M, "cf": cf}
 
 

@@ -1,0 +1,48 @@
+{
+  "seed": 999,
+  "tag": "_smoke",
+  "split": "val",
+  "n": 2,
+  "results": {
+    "bridge": {
+      "python_iid": 0.0,
+      "reg_python_iid": 0.0,
+      "seg_python_iid": 0.0,
+      "python_num_held": 0.0,
+      "reg_python_num_held": 0.0,
+      "seg_python_num_held": 0.0,
+      "turkish_iid": 0.0,
+      "reg_turkish_iid": 0.0,
+      "seg_turkish_iid": 0.0,
+      "turkish_num_held": 0.0,
+      "reg_turkish_num_held": 0.0,
+      "seg_turkish_num_held": 0.0
+    },
+    "randproc": {
+      "python_iid": 0.0,
+      "reg_python_iid": 0.0,
+      "seg_python_iid": 0.0,
+      "python_num_held": 0.0,
+      "reg_python_num_held": 0.0,
+      "seg_python_num_held": 0.0,
+      "turkish_iid": 0.0,
+      "reg_turkish_iid": 0.0,
+      "seg_turkish_iid": 0.0,
+      "turkish_num_held": 0.0,
+      "reg_turkish_num_held": 0.0,
+      "seg_turkish_num_held": 0.0
+    },
+    "bridge@oracle": {
+      "python_iid": 0.0,
+      "reg_python_iid": 100.0,
+      "python_num_held": 0.0,
+      "reg_python_num_held": 100.0,
+      "turkish_iid": 0.0,
+      "reg_turkish_iid": 100.0,
+      "turkish_num_held": 0.0,
+      "reg_turkish_num_held": 100.0
+    }
+  },
+  "greedy_check": null,
+  "elapsed_s": 3.4
+}

@@ -1,0 +1,246 @@
+{
+ "variant": "counter",
+ "seed": 999,
+ "args": {
+  "variant": "counter",
+  "seed": 999,
+  "steps": 20,
+  "B": 32,
+  "lr": 0.002,
+  "ev_w": 10.0,
+  "threads": 2,
+  "n_val": 16,
+  "n_test": 16,
+  "eval_every": 10,
+  "tag": "_smoke",
+  "d": 128,
+  "n_layers": 3
+ },
+ "data_version": "p1-v1",
+ "vocab_size": 38,
+ "test_unk_tokens": 0,
+ "params": 698711,
+ "params_embedding": 4992,
+ "history": [
+  {
+   "step": 10,
+   "val64": {
+    "iid": 0.0,
+    "long_block": 0.0,
+    "deep": 0.0,
+    "deep_long": 0.0,
+    "ladder": 0.0,
+    "cascade": 0.0
+   }
+  }
+ ],
+ "val": {
+  "iid": {
+   "seg_exact": 0.0,
+   "seg_op": 0.0,
+   "seg_cnt": 0.0,
+   "endif_precision": 0.0,
+   "endif_recall": 0.0,
+   "op_precision": 30.95,
+   "op_recall": 33.05,
+   "cnt_acc_by_value": {
+    "1": 0.0,
+    "2": 0.0
+   },
+   "n": 16,
+   "mean_tokens": 178.6
+  },
+  "long_block": {
+   "seg_exact": 0.0,
+   "seg_op": 0.0,
+   "seg_cnt": 0.0,
+   "endif_precision": 0.0,
+   "endif_recall": 0.0,
+   "op_precision": 31.01,
+   "op_recall": 31.31,
+   "cnt_acc_by_value": {
+    "1": 0.0,
+    "2": 0.0
+   },
+   "n": 16,
+   "mean_tokens": 1295.9
+  },
+  "deep": {
+   "seg_exact": 0.0,
+   "seg_op": 0.0,
+   "seg_cnt": 0.0,
+   "endif_precision": 0.0,
+   "endif_recall": 0.0,
+   "op_precision": 40.64,
+   "op_recall": 41.91,
+   "cnt_acc_by_value": {
+    "1": 0.0,
+    "2": 0.0,
+    "3": 0.0,
+    "4": 0.0
+   },
+   "n": 16,
+   "mean_tokens": 410.1
+  },
+  "deep_long": {
+   "seg_exact": 0.0,
+   "seg_op": 0.0,
+   "seg_cnt": 0.0,
+   "endif_precision": 0.0,
+   "endif_recall": 0.0,
+   "op_precision": 36.02,
+   "op_recall": 36.32,
+   "cnt_acc_by_value": {
+    "1": 0.0,
+    "2": 0.0,
+    "3": 0.0
+   },
+   "n": 16,
+   "mean_tokens": 1686.0
+  },
+  "ladder": {
+   "seg_exact": 0.0,
+   "seg_op": 0.0,
+   "seg_cnt": 0.0,
+   "endif_precision": 0.0,
+   "endif_recall": 0.0,
+   "op_precision": 35.36,
+   "op_recall": 36.74,
+   "cnt_acc_by_value": {
+    "1": 0.0,
+    "2": 0.0,
+    "3": 0.0,
+    "6": 0.0
+   },
+   "n": 16,
+   "mean_tokens": 311.7
+  },
+  "cascade": {
+   "seg_exact": 0.0,
+   "seg_op": 0.0,
+   "seg_cnt": 0.0,
+   "endif_precision": 0.0,
+   "endif_recall": 0.0,
+   "op_precision": 37.94,
+   "op_recall": 39.11,
+   "cnt_acc_by_value": {
+    "1": 0.0,
+    "2": 0.0,
+    "3": 0.0,
+    "4": 0.0,
+    "6": 0.0
+   },
+   "n": 16,
+   "mean_tokens": 419.1
+  }
+ },
+ "test": {
+  "iid": {
+   "seg_exact": 0.0,
+   "seg_op": 0.0,
+   "seg_cnt": 0.0,
+   "endif_precision": 0.0,
+   "endif_recall": 0.0,
+   "op_precision": 27.59,
+   "op_recall": 29.63,
+   "cnt_acc_by_value": {
+    "1": 0.0,
+    "2": 0.0
+   },
+   "n": 16,
+   "mean_tokens": 161.4
+  },
+  "long_block": {
+   "seg_exact": 0.0,
+   "seg_op": 0.0,
+   "seg_cnt": 0.0,
+   "endif_precision": 0.0,
+   "endif_recall": 0.0,
+   "op_precision": 33.26,
+   "op_recall": 33.66,
+   "cnt_acc_by_value": {
+    "1": 0.0,
+    "2": 0.0
+   },
+   "n": 16,
+   "mean_tokens": 1014.0
+  },
+  "deep": {
+   "seg_exact": 0.0,
+   "seg_op": 0.0,
+   "seg_cnt": 0.0,
+   "endif_precision": 0.0,
+   "endif_recall": 0.0,
+   "op_precision": 37.15,
+   "op_recall": 38.3,
+   "cnt_acc_by_value": {
+    "1": 0.0,
+    "2": 0.0,
+    "3": 0.0,
+    "4": 0.0
+   },
+   "n": 16,
+   "mean_tokens": 409.8
+  },
+  "deep_long": {
+   "seg_exact": 0.0,
+   "seg_op": 0.0,
+   "seg_cnt": 0.0,
+   "endif_precision": 0.0,
+   "endif_recall": 0.0,
+   "op_precision": 36.58,
+   "op_recall": 36.83,
+   "cnt_acc_by_value": {
+    "1": 0.0,
+    "2": 0.0
+   },
+   "n": 16,
+   "mean_tokens": 2026.2
+  },
+  "ladder": {
+   "seg_exact": 0.0,
+   "seg_op": 0.0,
+   "seg_cnt": 0.0,
+   "endif_precision": 0.0,
+   "endif_recall": 0.0,
+   "op_precision": 30.29,
+   "op_recall": 31.61,
+   "cnt_acc_by_value": {
+    "1": 0.0,
+    "2": 0.0,
+    "3": 0.0,
+    "4": 0.0
+   },
+   "n": 16,
+   "mean_tokens": 272.1
+  },
+  "cascade": {
+   "seg_exact": 0.0,
+   "seg_op": 0.0,
+   "seg_cnt": 0.0,
+   "endif_precision": 0.0,
+   "endif_recall": 0.0,
+   "op_precision": 41.31,
+   "op_recall": 42.38,
+   "cnt_acc_by_value": {
+    "1": 0.0,
+    "2": 0.0,
+    "3": 0.0,
+    "4": 0.0,
+    "6": 0.0
+   },
+   "n": 16,
+   "mean_tokens": 524.5
+  }
+ },
+ "test_in_train": {
+  "iid": 0,
+  "long_block": 0,
+  "deep": 0,
+  "deep_long": 0,
+  "ladder": 0,
+  "cascade": 0
+ },
+ "n_train_programs": 640,
+ "elapsed_s": 43.6
+}

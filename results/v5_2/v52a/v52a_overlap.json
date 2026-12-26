@@ -1,0 +1,78 @@
+{
+  "steps": 2500,
+  "B": 48,
+  "per_seed": {
+    "0": {
+      "n_test_unique": 3581,
+      "n_val_unique": 1792,
+      "n_train_unique": 119409,
+      "test_in_val": 3,
+      "test_in_train": 0,
+      "val_in_train": 0,
+      "per_regime_test_in_train": {
+        "iid_python": 0,
+        "iid_turkish": 0,
+        "len32_python": 0,
+        "len32_turkish": 0,
+        "len64_python": 0,
+        "len64_turkish": 0,
+        "len128_python": 0,
+        "len128_turkish": 0,
+        "struct_python": 0,
+        "struct_turkish": 0,
+        "num_arith_python": 0,
+        "num_arith_turkish": 0,
+        "num_held_python": 0,
+        "num_held_turkish": 0
+      }
+    },
+    "1": {
+      "n_test_unique": 3581,
+      "n_val_unique": 1792,
+      "n_train_unique": 119338,
+      "test_in_val": 3,
+      "test_in_train": 0,
+      "val_in_train": 0,
+      "per_regime_test_in_train": {
+        "iid_python": 0,
+        "iid_turkish": 0,
+        "len32_python": 0,
+        "len32_turkish": 0,
+        "len64_python": 0,
+        "len64_turkish": 0,
+        "len128_python": 0,
+        "len128_turkish": 0,
+        "struct_python": 0,
+        "struct_turkish": 0,
+        "num_arith_python": 0,
+        "num_arith_turkish": 0,
+        "num_held_python": 0,
+        "num_held_turkish": 0
+      }
+    },
+    "2": {
+      "n_test_unique": 3581,
+      "n_val_unique": 1792,
+      "n_train_unique": 119311,
+      "test_in_val": 3,
+      "test_in_train": 0,
+      "val_in_train": 0,
+      "per_regime_test_in_train": {
+        "iid_python": 0,
+        "iid_turkish": 0,
+        "len32_python": 0,
+        "len32_turkish": 0,
+        "len64_python": 0,
+        "len64_turkish": 0,
+        "len128_python": 0,
+        "len128_turkish": 0,
+        "struct_python": 0,
+        "struct_turkish": 0,
+        "num_arith_python": 0,
+        "num_arith_turkish": 0,
+        "num_held_python": 0,
+        "num_held_turkish": 0
+      }
+    }
+  }
+}

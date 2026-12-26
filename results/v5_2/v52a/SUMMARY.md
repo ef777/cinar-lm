@@ -1,0 +1,46 @@
+# V5.2a özet (otomatik, ham JSON: `research/v5_2/summarize_v52a.py`)
+
+Test kümeleri n=256/rejim/biçim; hücre = Python / Türkçe, ort.±örneklem std (tohumlar). Birincil ölçüt `gen` (LM başından cevap).
+
+## Faz A — test, gen (%)
+
+| Model | iid | len32 | len64 | len128 | struct | num_arith | num_held |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| oracle-paket tavanı (n_tohum=3) | 91.9±0.2 / 95.2±0.2 | 85.2±1.4 / 87.0±1.4 | 79.6±0.8 / 82.2±1.0 | 70.2±0.6 / 72.3±0.0 | 66.4±1.0 / 74.1±2.4 | 90.5±1.9 / 93.0±1.0 | 77.6±2.2 / 75.9±1.0 |
+| **köprü** (161M donmuş) (n_tohum=3) | 91.9±0.2 / 95.4±0.2 | 85.5±1.4 / 86.5±1.8 | 79.3±1.0 / 82.0±1.2 | 70.7±0.8 / 71.2±0.6 | 52.7±12.5 / 73.6±1.5 | 67.8±1.6 / 68.6±0.5 | 39.3±5.2 / 39.8±2.4 |
+| rastgele işlemci (n_tohum=3) | 5.5±0.8 / 8.2±1.4 | 5.5±0.4 / 8.2±1.4 | 3.1±0.8 / 5.7±1.2 | 5.2±0.2 / 3.1±0.0 | 3.9±0.4 / 4.0±0.6 | 1.7±0.8 / 0.3±0.2 | 0.8±0.0 / 0.3±0.2 |
+| işlemcisiz (n_tohum=3) | 24.6±6.5 / 20.2±3.3 | 16.3±0.8 / 20.4±0.2 | 17.3±5.2 / 18.8±2.4 | 17.7±3.2 / 14.3±0.9 | 3.5±1.4 / 3.5±0.4 | 12.6±0.9 / 9.1±1.6 | 6.6±0.4 / 8.7±1.6 |
+
+## Faz A — reg (`[CEVAP]`'ta `p_val` argmax) ve seg (olay tam eşleşme)
+
+| Model | iid | len32 | len64 | len128 | struct | num_arith | num_held |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| köprü reg (n_tohum=3) | 94.4±0.2 / 97.1±0.2 | 91.0±0.0 / 90.1±0.6 | 83.2±0.0 / 86.2±0.2 | 75.7±0.2 / 76.3±0.6 | 60.7±14.5 / 81.8±1.1 | 73.0±0.0 / 69.9±0.7 | 45.4±3.4 / 47.8±2.9 |
+| oracle reg (n_tohum=3) | 94.5±0.0 / 96.9±0.0 | 90.6±0.0 / 90.6±0.0 | 83.6±0.0 / 86.3±0.0 | 75.4±0.0 / 77.3±0.0 | 77.3±0.0 / 82.4±0.0 | 98.4±0.0 / 96.1±0.0 | 95.3±0.0 / 96.1±0.0 |
+| rastgele işlemci reg (n_tohum=3) | 6.5±2.1 / 6.4±0.6 | 5.5±1.8 / 4.0±2.7 | 3.5±2.0 / 4.4±1.5 | 5.6±2.9 / 3.1±0.0 | 3.3±1.4 / 2.1±0.8 | 4.4±1.0 / 2.5±0.2 | 3.6±1.6 / 4.7±2.6 |
+
+| Model | iid | len32 | len64 | len128 | struct | num_arith | num_held |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| köprü seg (n_tohum=3) | 100.0±0.0 / 100.0±0.0 | 100.0±0.0 / 100.0±0.0 | 100.0±0.0 / 100.0±0.0 | 100.0±0.0 / 100.0±0.0 | 39.5±27.7 / 91.1±15.3 | 100.0±0.0 / 100.0±0.0 | 100.0±0.0 / 100.0±0.0 |
+
+## Açgözlü üretim kontrolü (32 IID örnek/biçim)
+
+- tohum 0: {'python': {'n': 32, 'greedy_acc': 90.62, 'agreement': 100.0}, 'turkish': {'n': 32, 'greedy_acc': 96.88, 'agreement': 100.0}}
+- tohum 1: {'python': {'n': 32, 'greedy_acc': 90.62, 'agreement': 100.0}, 'turkish': {'n': 32, 'greedy_acc': 93.75, 'agreement': 100.0}}
+- tohum 2: {'python': {'n': 32, 'greedy_acc': 90.62, 'agreement': 100.0}, 'turkish': {'n': 32, 'greedy_acc': 96.88, 'agreement': 100.0}}
+
+## LM gerileme paketi (eşleştirilmiş; taban = orijinal 161M)
+
+| Model | BPB kanonik | BPB genişletilmiş | NL_OOD ort. | k0 / k1 / k2 / k4 | V3.2 ort. (9) | 5N-k4 mc | kod IID ort. | kod OOD ort. (exec) | Türkçe kapı ort. / olay oranı |
+|---|---:|---:|---:|---|---:|---:|---:|---:|---|
+| taban (orijinal 161M) (n=1) | 1.6034 | 1.5998 | 29.7 | 2.7 / 30.7 / 32.0 / 31.3 | 46.6 | 79.2 | 75.0 | 18.8 (4.2) | — |
+
+## Ön kayıtlı kapılar (DESIGN.md §7)
+
+| Kapı | Sonuç | Değer |
+|---|---|---|
+| A1 IID (Py ve TR ≥ 95) | FAIL | Py 91.9 / TR 95.4 |
+| A2 uzunluk (len32 ≥ 85, len64 ≥ 70) | PASS | len32 86.0 · len64 80.7 |
+| A3 tavan verimi (≥ tavan − 3) | PASS | iid +0.1 · len32 -0.1 · len64 -0.2 |
+| A4 sayılar (num_arith ≥ 80, num_held ≥ 80) | FAIL | arith 68.2 · held 39.6 |
+| A5 ablasyon (−noproc len32/num_arith ≥ +30; −randproc IID ≥ +30) | PASS | noproc len32 +67.6 · num_arith +57.4 · randproc IID +86.8 |

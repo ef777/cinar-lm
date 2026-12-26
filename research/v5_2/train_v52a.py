@@ -392,6 +392,15 @@ def phase_b(args) -> Dict:
             print(f"  st={st:5d}/{args.steps} ({sn:7.1f}s) " + " ".join(f"{k}={v:.3f}" for k, v in logs.items()) + (f" | VAL {ev}" if ev else ""), flush=True)
             if ev:
                 hist.append({"step": st, "sn": sn, "losses": logs, "val": ev})
+                if args.abort_delta > 0 and st == 200 and ev["bpb_monitor"] > bpb_mon0 + args.abort_delta:
+                    # DESIGN §6: önceden ilan edilmiş tek geri dönüş -> kuyruk lr_lm=3e-6 ile yeniden başlatır
+                    rec = {"phase": "B", "seed": args.seed, "replay": args.replay, "args": vars(args), "aborted": True,
+                           "bpb_monitor0": bpb_mon0, "history": hist}
+                    os.makedirs(RES_DIR, exist_ok=True)
+                    with open(os.path.join(RES_DIR, f"v52a_B_ABORTED_lr{args.lr_lm:g}_s{args.seed}_train.json"), "w", encoding="utf-8") as f:
+                        json.dump(rec, f, indent=2, ensure_ascii=False)
+                    print(f">>> FAZ B DURDURULDU: izleme BPB {ev['bpb_monitor']} > {bpb_mon0} + {args.abort_delta}", flush=True)
+                    sys.exit(3)
     el = round(time.time() - t0, 1)
     os.makedirs(OUT_W, exist_ok=True)
     os.makedirs(RES_DIR, exist_ok=True)
@@ -431,8 +440,11 @@ if __name__ == "__main__":
     ap.add_argument("--lr_b", type=float, default=2e-4)
     ap.add_argument("--lm_w", type=float, default=1.0)
     ap.add_argument("--mon_batches", type=int, default=8)
+    ap.add_argument("--abort_delta", type=float, default=0.0)
     args = ap.parse_args()
     if args.phase == "A":
         phase_a(args)
     else:
+        from research.v5_2.gpu_turn import wait_turn
+        wait_turn("phaseB")
         phase_b(args)

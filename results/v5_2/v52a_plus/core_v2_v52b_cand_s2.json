@@ -1,0 +1,171 @@
+{
+ "args": {
+  "seed": 2,
+  "steps": 3000,
+  "B": 64,
+  "lr": 0.005,
+  "eps_max": 0.05,
+  "log_every": 500,
+  "n_val": 128,
+  "device": "cpu",
+  "train_only": "W_cmp,cf_stack",
+  "cmp_frac": 0.6,
+  "tag": "_v52b_cand",
+  "eq_frac": 0.5,
+  "local_frames": 1,
+  "product_exec": 1,
+  "restart": 0,
+  "reinit": "cf",
+  "inv_t_lo": 1.5
+ },
+ "trained": [
+  "W_cmp",
+  "cf_stack.W_act",
+  "cf_stack.W_push",
+  "cf_stack.W_upd",
+  "cf_stack.exec_head.weight",
+  "cf_stack.exec_head.bias"
+ ],
+ "history": [
+  {
+   "step": 0,
+   "val": {
+    "python_iid": 71.09,
+    "turkish_iid": 66.41,
+    "python_len32": 42.97,
+    "turkish_len32": 49.22,
+    "python_len64": 39.06,
+    "turkish_len64": 41.41
+   },
+   "exh16": {
+    "IF_GT_wrong_of_256": 120,
+    "IF_EQ_wrong_of_256": 16
+   }
+  },
+  {
+   "step": 500,
+   "loss": 1.53659,
+   "val": {
+    "python_iid": 75.78,
+    "turkish_iid": 76.56,
+    "python_len32": 46.88,
+    "turkish_len32": 40.62,
+    "python_len64": 40.62,
+    "turkish_len64": 32.03
+   },
+   "exh16": {
+    "IF_GT_wrong_of_256": 256,
+    "IF_EQ_wrong_of_256": 256
+   }
+  },
+  {
+   "step": 1000,
+   "loss": 1.46922,
+   "val": {
+    "python_iid": 94.53,
+    "turkish_iid": 92.19,
+    "python_len32": 86.72,
+    "turkish_len32": 85.16,
+    "python_len64": 84.38,
+    "turkish_len64": 75.78
+   },
+   "exh16": {
+    "IF_GT_wrong_of_256": 12,
+    "IF_EQ_wrong_of_256": 256
+   }
+  },
+  {
+   "step": 1500,
+   "loss": 1.2061,
+   "val": {
+    "python_iid": 93.75,
+    "turkish_iid": 91.41,
+    "python_len32": 80.47,
+    "turkish_len32": 80.47,
+    "python_len64": 78.12,
+    "turkish_len64": 71.88
+   },
+   "exh16": {
+    "IF_GT_wrong_of_256": 16,
+    "IF_EQ_wrong_of_256": 256
+   }
+  },
+  {
+   "step": 2000,
+   "loss": 0.90702,
+   "val": {
+    "python_iid": 92.97,
+    "turkish_iid": 91.41,
+    "python_len32": 78.91,
+    "turkish_len32": 79.69,
+    "python_len64": 80.47,
+    "turkish_len64": 74.22
+   },
+   "exh16": {
+    "IF_GT_wrong_of_256": 16,
+    "IF_EQ_wrong_of_256": 256
+   }
+  },
+  {
+   "step": 2500,
+   "loss": 0.8106,
+   "val": {
+    "python_iid": 95.31,
+    "turkish_iid": 96.09,
+    "python_len32": 96.88,
+    "turkish_len32": 90.62,
+    "python_len64": 95.31,
+    "turkish_len64": 90.62
+   },
+   "exh16": {
+    "IF_GT_wrong_of_256": 4,
+    "IF_EQ_wrong_of_256": 16
+   }
+  },
+  {
+   "step": 3000,
+   "loss": 1.01006,
+   "val": {
+    "python_iid": 96.88,
+    "turkish_iid": 96.09,
+    "python_len32": 96.88,
+    "turkish_len32": 91.41,
+    "python_len64": 96.09,
+    "turkish_len64": 92.19
+   },
+   "exh16": {
+    "IF_GT_wrong_of_256": 0,
+    "IF_EQ_wrong_of_256": 16
+   }
+  }
+ ],
+ "best_step": 3000,
+ "val_full": {
+  "python_iid": 96.88,
+  "turkish_iid": 96.09,
+  "python_len32": 96.88,
+  "turkish_len32": 91.41,
+  "python_len64": 96.09,
+  "turkish_len64": 92.19,
+  "python_len128": 87.5,
+  "turkish_len128": 82.03,
+  "python_struct": 89.06,
+  "turkish_struct": 96.88,
+  "python_num_arith": 92.97,
+  "turkish_num_arith": 96.88,
+  "python_num_held": 95.31,
+  "turkish_num_held": 94.53
+ },
+ "exh64_generalization": {
+  "IF_GT_wrong_of_4096": 8,
+  "IF_EQ_wrong_of_4096": 64
+ },
+ "best_exh16": {
+  "IF_GT_wrong_of_256": 0,
+  "IF_EQ_wrong_of_256": 16
+ },
+ "restart": 0,
+ "criterion_met": false,
+ "elapsed_s": 943.5,
+ "weights": "E:\\cinar_cikti\\v5_2\\core_v2_v52b_cand_s2.pt"
+}

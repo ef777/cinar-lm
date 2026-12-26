@@ -1,0 +1,30 @@
+== IF_GT
+  a=0 b=0:  c0->2(1.00)  c1->1(0.82)  c2->0(0.51)
+  a=0 b=1:  c0->1(0.84)  c1->1(0.89)  c2->1(0.85)
+  a=1 b=0:  c0->0(1.00)  c1->0(1.00)  c2->0(1.00)
+  a=1 b=1:  c0->0(1.00)  c1->1(1.00)  c2->1(0.93)
+  top s0: act=1(1.00)  c0->push s0(1.00)  c1->push s2(0.85)  c2->push s3(1.00)
+  top s1: act=1(0.39)  c0->push s0(0.80)  c1->push s0(0.90)  c2->push s3(1.00)
+  top s2: act=1(1.00)  c0->push s2(0.86)  c1->push s1(0.99)  c2->push s1(0.69)
+  top s3: act=1(1.00)  c0->push s3(1.00)  c1->push s1(1.00)  c2->push s1(1.00)
+== IF_EQ
+  a=0 b=0:  c0->0(1.00)  c1->1(1.00)  c2->0(1.00)
+  a=0 b=1:  c0->0(1.00)  c1->0(1.00)  c2->0(0.86)
+  a=1 b=0:  c0->0(1.00)  c1->2(0.84)  c2->0(1.00)
+  a=1 b=1:  c0->1(1.00)  c1->1(1.00)  c2->1(1.00)
+  top s0: act=1(0.98)  c0->push s2(0.61)  c1->push s1(0.84)  c2->push s1(1.00)
+  top s1: act=3(1.00)  c0->push s1(1.00)  c1->push s2(0.94)  c2->push s1(0.74)
+  top s2: act=3(1.00)  c0->push s1(1.00)  c1->push s1(1.00)  c2->push s2(0.98)
+  top s3: act=3(1.00)  c0->push s1(1.00)  c1->push s1(0.99)  c2->push s2(0.56)
+exec(s0) = 1.000
+exec(s1) = 0.138
+exec(s2) = 0.027
+exec(s3) = 0.966
+ELSE top s0: act=3(1.00) upd->s2(0.85)
+ELSE top s1: act=3(0.51) upd->s3(1.00)
+ELSE top s2: act=3(1.00) upd->s3(0.80)
+ELSE top s3: act=1(1.00) upd->s1(0.92)
+ENDIF top s0: act=2(1.00) upd->s0(1.00)
+ENDIF top s1: act=3(1.00) upd->s0(1.00)
+ENDIF top s2: act=3(1.00) upd->s0(1.00)
+ENDIF top s3: act=3(1.00) upd->s0(1.00)

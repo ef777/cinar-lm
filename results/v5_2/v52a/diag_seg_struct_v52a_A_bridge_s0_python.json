@@ -1,0 +1,17 @@
+{
+ "ckpt": "v52a_A_bridge_s0",
+ "fmt": "python",
+ "seg_by_family": {
+  "heldout_running_max": "100.0% (n=8)",
+  "heldout_countdown_swap": "100.0% (n=19)",
+  "heldout_parity_acc": "100.0% (n=19)",
+  "heldout_nested_clamp": "0.0% (n=18)"
+ },
+ "missed": {
+  "('heldout_nested_clamp', 'ENDIF')": 36
+ },
+ "extra": {
+  "('heldout_nested_clamp', 'ELSE')": 18
+ },
+ "wrong_op": {}
+}
