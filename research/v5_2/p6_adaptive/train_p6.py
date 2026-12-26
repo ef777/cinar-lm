@@ -121,7 +121,13 @@ def train(model, args, log):
             if bool(fin.any()):
                 correct = (ans.detach() == b["target"]).float()
                 v = model.verify_logit(h.detach(), b, ph.detach(), traj.detach())
-                l_v = F.binary_cross_entropy_with_logits(v[fin], correct[fin])
+                if args.ver_bal:
+                    c_ = correct[fin]
+                    n_pos, n_neg = float(c_.sum()), float((1 - c_).sum())
+                    w_ = torch.where(c_ > 0.5, torch.ones_like(c_), torch.full_like(c_, min(20.0, n_pos / max(1.0, n_neg))))
+                    l_v = F.binary_cross_entropy_with_logits(v[fin], c_, weight=w_)
+                else:
+                    l_v = F.binary_cross_entropy_with_logits(v[fin], correct[fin])
                 loss = loss + l_v
         else:
             ft = torch.where(b["target"] < T6.UNREACH, b["target"], finish_time(b))
@@ -199,6 +205,7 @@ def main():
     ap.add_argument("--lr", type=float, default=2e-3)
     ap.add_argument("--d", type=int, default=64)
     ap.add_argument("--p_inj", type=float, default=0.25)
+    ap.add_argument("--ver_bal", type=int, default=0, help="Ek 2 (iterasyon 3): doğrulayıcı kaybında yığın içi sınıf dengeleme")
     ap.add_argument("--n_val", type=int, default=512)
     ap.add_argument("--n_test", type=int, default=512)
     ap.add_argument("--threads", type=int, default=1)

@@ -56,3 +56,9 @@ tespit %12–22.
 ortalamasını en çoklayan τ (eşitlikte küçük τ). Tohum başına ayrı τ. Test aynı enjeksiyon protokolüyle bir kez ölçülür.
 G6-2 aynı eşiklerle "iterasyon 2" olarak değerlendirilir (≥ 0,9 × temiz, bozma ≤ %2) ve ek adım maliyeti raporlanır.
 Not: geçici hatada yeniden hesap girdiden temiz koşar → bozma yapı gereği ~0; asıl ödünleşim yanlış alarm × ek adım.
+
+## Ek 2 (2026-12-26 ~11:20) — iterasyon 3 (REPORT §6 hipotezi; sonuçlardan ÖNCE yazıldı)
+Hipotez: doğrulayıcı başarısızlığı eğitimdeki sınıf dengesizliğinden. Değişiklik yalnız iki ayar: `--ver_bal 1` (doğrulayıcı BCE'sinde
+yığın içi sınıf dengeleme, yanlış sınıf ağırlığı n_doğru/n_yanlış, ≤ 20) ve `--p_inj 0.5`; etiket `_it3`, tohum 0/1/2, diğer her şey
+aynı. Değerlendirme: aynı test (τ=0,5) + Ek 1 kuralıyla doğrulamadan τ (`eval_tau.py _it3`). G6-1/G6-2 aynı eşiklerle "iterasyon 3".
+§15 gereği bu, öz-denetim için üçüncü ve son ayar; başarısızsa çizgi raporlanıp kapatılır.

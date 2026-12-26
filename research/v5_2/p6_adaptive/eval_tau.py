@@ -56,8 +56,9 @@ def score(d, tau):
 
 def main():
     torch.set_num_threads(2)
+    tag = sys.argv[1] if len(sys.argv) > 1 else ""
     for seed in (0, 1, 2):
-        ck = torch.load(os.path.join(OUT, f"p6_reach_s{seed}.pt"), weights_only=False)
+        ck = torch.load(os.path.join(OUT, f"p6_reach{tag}_s{seed}.pt"), weights_only=False)
         m = ReachReasoner(d=ck["args"]["d"], readout="reach")
         m.load_state_dict(ck["state_dict"])
         m.eval()
@@ -74,7 +75,7 @@ def main():
         tau = best[0] if best else 0.5
         test = score(collect(m, "test", 512), tau)
         rec = {"seed": seed, "tau_selected_on_val": tau, "val_sweep": sweep, "test": test}
-        json.dump(rec, open(os.path.join(RES, f"p6_tau_s{seed}.json"), "w", encoding="utf-8"), indent=1)
+        json.dump(rec, open(os.path.join(RES, f"p6_tau{tag}_s{seed}.json"), "w", encoding="utf-8"), indent=1)
         print(seed, "tau", tau, {r: (v["inj_verify_acc"], v["inj_detect_rate"], v["false_alarm_clean"], v["corruption_rate"]) for r, v in test.items()}, flush=True)
 
 
