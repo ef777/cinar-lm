@@ -1,0 +1,188 @@
+{
+ "ckpt": "p8b_bridge_st2_s1",
+ "split": "val",
+ "iid": {
+  "n": 128,
+  "gen_model": 100.0,
+  "gen_oracle_packets": 100.0,
+  "field_acc": {
+   "op": 100.0,
+   "dst": 100.0,
+   "src1": 100.0,
+   "src2": 100.0,
+   "imm": 100.0,
+   "q": 100.0
+  },
+  "field_acc_far_gt64": {
+   "op": 0.0,
+   "dst": 0.0,
+   "src1": 0.0,
+   "src2": 0.0
+  },
+  "n_far_events": 0,
+  "field_acc_by_event_ordinal": {
+   "ord<9": {
+    "op": 100.0,
+    "dst": 100.0,
+    "src1": 100.0,
+    "src2": 100.0
+   },
+   "ord>=9": {
+    "op": 100.0,
+    "dst": 100.0,
+    "src1": 100.0,
+    "src2": 100.0
+   }
+  },
+  "n_by_ordinal": {
+   "ord<9": 999,
+   "ord>=9": 14
+  },
+  "seg": {
+   "missed": 0,
+   "extra": 0,
+   "n_true": 1013,
+   "items_exact": 128,
+   "missed_ord_ge9": 0,
+   "extra_after_q": 0
+  }
+ },
+ "ood": {
+  "n": 128,
+  "gen_model": 84.38,
+  "gen_oracle_packets": 99.22,
+  "field_acc": {
+   "op": 95.01,
+   "dst": 100.0,
+   "src1": 100.0,
+   "src2": 100.0,
+   "imm": 100.0,
+   "q": 100.0
+  },
+  "field_acc_far_gt64": {
+   "op": 89.71,
+   "dst": 100.0,
+   "src1": 100.0,
+   "src2": 100.0
+  },
+  "n_far_events": 136,
+  "field_acc_by_event_ordinal": {
+   "ord<9": {
+    "op": 96.7,
+    "dst": 100.0,
+    "src1": 100.0,
+    "src2": 100.0
+   },
+   "ord>=9": {
+    "op": 92.26,
+    "dst": 100.0,
+    "src1": 100.0,
+    "src2": 100.0
+   }
+  },
+  "n_by_ordinal": {
+   "ord<9": 1152,
+   "ord>=9": 711
+  },
+  "seg": {
+   "missed": 93,
+   "extra": 21,
+   "n_true": 1863,
+   "items_exact": 60,
+   "missed_ord_ge9": 55,
+   "extra_after_q": 7
+  }
+ },
+ "ood_len": {
+  "n": 128,
+  "gen_model": 99.22,
+  "gen_oracle_packets": 99.22,
+  "field_acc": {
+   "op": 100.0,
+   "dst": 100.0,
+   "src1": 100.0,
+   "src2": 100.0,
+   "imm": 100.0,
+   "q": 100.0
+  },
+  "field_acc_far_gt64": {
+   "op": 100.0,
+   "dst": 100.0,
+   "src1": 100.0,
+   "src2": 100.0
+  },
+  "n_far_events": 117,
+  "field_acc_by_event_ordinal": {
+   "ord<9": {
+    "op": 100.0,
+    "dst": 100.0,
+    "src1": 100.0,
+    "src2": 100.0
+   },
+   "ord>=9": {
+    "op": 100.0,
+    "dst": 100.0,
+    "src1": 100.0,
+    "src2": 100.0
+   }
+  },
+  "n_by_ordinal": {
+   "ord<9": 1152,
+   "ord>=9": 705
+  },
+  "seg": {
+   "missed": 0,
+   "extra": 1,
+   "n_true": 1857,
+   "items_exact": 127,
+   "missed_ord_ge9": 0,
+   "extra_after_q": 0
+  }
+ },
+ "ood_name": {
+  "n": 128,
+  "gen_model": 92.19,
+  "gen_oracle_packets": 100.0,
+  "field_acc": {
+   "op": 97.03,
+   "dst": 100.0,
+   "src1": 100.0,
+   "src2": 100.0,
+   "imm": 100.0,
+   "q": 100.0
+  },
+  "field_acc_far_gt64": {
+   "op": 0.0,
+   "dst": 0.0,
+   "src1": 0.0,
+   "src2": 0.0
+  },
+  "n_far_events": 0,
+  "field_acc_by_event_ordinal": {
+   "ord<9": {
+    "op": 97.2,
+    "dst": 100.0,
+    "src1": 100.0,
+    "src2": 100.0
+   },
+   "ord>=9": {
+    "op": 86.67,
+    "dst": 100.0,
+    "src1": 100.0,
+    "src2": 100.0
+   }
+  },
+  "n_by_ordinal": {
+   "ord<9": 963,
+   "ord>=9": 15
+  },
+  "seg": {
+   "missed": 29,
+   "extra": 4,
+   "n_true": 978,
+   "items_exact": 101,
+   "missed_ord_ge9": 2,
+   "extra_after_q": 3
+  }
+ }
+}

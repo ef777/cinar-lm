@@ -20,6 +20,7 @@ from research.v5_2.p8_integrated.diag_false_activation import load_model  # noqa
 from research.v5_2.train_v52a import answer_logits, answer_rows, gen_correct  # noqa: E402
 from research.v5_2.v52_model import MODULUS, lm_features, oracle_packets52  # noqa: E402
 from research.v5.v5g_bridge.bridge import NOP  # noqa: E402
+from research.v5.v5a_execution.oracle import OP_NAMES  # noqa: E402
 
 FIELDS = ("op", "dst", "src1", "src2")
 
@@ -32,6 +33,8 @@ def run(M, tk, reg, n, bs=32):
     gen = {"model": 0, "oracle": 0}
     ordb = {}            # olay sırası kovası -> alan -> [doğru, toplam] (eğitim: ≤ 9 olay/program)
     seg = {"missed": 0, "extra": 0, "n_true": 0, "items_exact": 0, "missed_ord_ge9": 0, "extra_after_q": 0}
+    by_op = {}           # betimsel (12-26 eki): gerçek op türüne göre [kaçan, toplam] + birkaç kaçan örnek
+    ex = []
     for off in range(0, n, bs):
         chunk = items[off:off + bs]
         bc = D.pack52(chunk)
@@ -53,6 +56,15 @@ def run(M, tk, reg, n, bs=32):
             seg["items_exact"] += int(pred == true)
             seg["missed_ord_ge9"] += sum(1 for j, p in enumerate(r.ev_pos) if j >= 9 and p not in pred)
             seg["extra_after_q"] += sum(1 for p in pred - true if p > max(true))
+            for j, p in enumerate(r.ev_pos):
+                on = OP_NAMES[int(bc["op"][i, p])] if int(bc["op"][i, p]) >= 0 else "?"
+                b_ = by_op.setdefault(on, [0, 0]); b_[1] += 1
+                if p not in pred:
+                    b_[0] += 1
+                    if len(ex) < 12:
+                        ids = bc["ids"][i].tolist()
+                        ex.append({"op": on, "ord": j, "tok": tk.coz([ids[p]]), "ctx": tk.coz(ids[max(0, p - 12):p + 3]),
+                                   "p_nop": round(float(pnop[i, p]), 3)})
             for j, (p, e) in enumerate(zip(r.ev_pos, r.events)):
                 isfar = (p - first) > 64
                 ob = ordb.setdefault("ord<9" if j < 9 else "ord>=9", {f: [0, 0] for f in FIELDS})
@@ -74,7 +86,8 @@ def run(M, tk, reg, n, bs=32):
     return {"n": n, "gen_model": round(100.0 * gen["model"] / n, 2), "gen_oracle_packets": round(100.0 * gen["oracle"] / n, 2),
             "field_acc": {f: pct(v) for f, v in acc.items()}, "field_acc_far_gt64": {f: pct(v) for f, v in far.items()},
             "n_far_events": far["op"][1], "field_acc_by_event_ordinal": {k: {f: pct(v) for f, v in d.items()} for k, d in ordb.items()},
-            "n_by_ordinal": {k: d["op"][1] for k, d in ordb.items()}, "seg": seg}
+            "n_by_ordinal": {k: d["op"][1] for k, d in ordb.items()}, "seg": seg,
+            "missed_by_op": {k: v for k, v in sorted(by_op.items())}, "missed_examples": ex}
 
 
 def main():
@@ -82,6 +95,7 @@ def main():
     ap.add_argument("--ckpt", default="p8b_bridge_s0")
     ap.add_argument("--n", type=int, default=128)
     ap.add_argument("--regimes", default="iid,ood,ood_len,ood_name")
+    ap.add_argument("--out_suffix", default="", help="ayrı çıktı dosyası (eski sonucu ezmemek için)")
     a = ap.parse_args()
     torch.set_num_threads(int(os.environ.get("OMP_NUM_THREADS", "4")))
     M = load_model("PN:" + a.ckpt, torch.device("cpu")).eval()
@@ -91,7 +105,7 @@ def main():
     for reg in a.regimes.split(","):
         out[reg] = run(M, tk, reg, a.n)
         print(reg, json.dumps(out[reg]), flush=True)
-    json.dump(out, open(os.path.join("results", "v5_2", "p8_integrated", f"diag_fields_{a.ckpt}.json"), "w", encoding="utf-8"), indent=1)
+    json.dump(out, open(os.path.join("results", "v5_2", "p8_integrated", f"diag_fields_{a.ckpt}{a.out_suffix}.json"), "w", encoding="utf-8"), indent=1)
 
 
 if __name__ == "__main__":

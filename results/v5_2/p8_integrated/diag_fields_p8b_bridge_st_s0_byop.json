@@ -1,0 +1,235 @@
+{
+ "ckpt": "p8b_bridge_st_s0",
+ "split": "val",
+ "ood": {
+  "n": 128,
+  "gen_model": 58.59,
+  "gen_oracle_packets": 96.88,
+  "field_acc": {
+   "op": 97.05,
+   "dst": 95.87,
+   "src1": 87.79,
+   "src2": 100.0,
+   "imm": 100.0,
+   "q": 99.22
+  },
+  "field_acc_far_gt64": {
+   "op": 86.03,
+   "dst": 73.53,
+   "src1": 68.48,
+   "src2": 100.0
+  },
+  "n_far_events": 136,
+  "field_acc_by_event_ordinal": {
+   "ord<9": {
+    "op": 99.91,
+    "dst": 99.48,
+    "src1": 92.5,
+    "src2": 100.0
+   },
+   "ord>=9": {
+    "op": 92.41,
+    "dst": 90.01,
+    "src1": 83.76,
+    "src2": 100.0
+   }
+  },
+  "n_by_ordinal": {
+   "ord<9": 1152,
+   "ord>=9": 711
+  },
+  "seg": {
+   "missed": 55,
+   "extra": 0,
+   "n_true": 1863,
+   "items_exact": 84,
+   "missed_ord_ge9": 54,
+   "extra_after_q": 0
+  },
+  "missed_by_op": {
+   "ADDI": [
+    0,
+    91
+   ],
+   "COPY": [
+    50,
+    374
+   ],
+   "SET": [
+    5,
+    995
+   ],
+   "SUB": [
+    0,
+    96
+   ],
+   "SWAP": [
+    0,
+    307
+   ]
+  },
+  "missed_examples": [
+   {
+    "op": "COPY",
+    "ord": 13,
+    "tok": " r",
+    "ctx": "; takas(s, p); takas(q, p); q = r; p",
+    "p_nop": 0.946
+   },
+   {
+    "op": "COPY",
+    "ord": 14,
+    "tok": " s.",
+    "ctx": "); takas(q, p); q = r; p = s. Son durumda",
+    "p_nop": 0.923
+   },
+   {
+    "op": "COPY",
+    "ord": 11,
+    "tok": " r",
+    "ctx": " p; p = 4; q = 9; s = r; takas",
+    "p_nop": 0.693
+   },
+   {
+    "op": "COPY",
+    "ord": 12,
+    "tok": " r",
+    "ctx": " s = (s - 2) mod 10; s = r; s",
+    "p_nop": 0.838
+   },
+   {
+    "op": "COPY",
+    "ord": 12,
+    "tok": " r",
+    "ctx": " s = (s - 1) mod 10; s = r. Son durumda",
+    "p_nop": 0.951
+   },
+   {
+    "op": "COPY",
+    "ord": 12,
+    "tok": " r",
+    "ctx": " p = (p + 2) mod 10; q = r. Son durumda",
+    "p_nop": 0.922
+   },
+   {
+    "op": "COPY",
+    "ord": 13,
+    "tok": " s.",
+    "ctx": " s = q; takas(r, q); r = s. Son durumda",
+    "p_nop": 0.738
+   },
+   {
+    "op": "COPY",
+    "ord": 10,
+    "tok": " r",
+    "ctx": " takas(q, r); s = 1; q = r; p",
+    "p_nop": 0.762
+   },
+   {
+    "op": "SET",
+    "ord": 16,
+    "tok": " 0",
+    "ctx": " r = (r + 2) mod 10; s = 0. Son durumda",
+    "p_nop": 0.854
+   },
+   {
+    "op": "COPY",
+    "ord": 13,
+    "tok": " r",
+    "ctx": ", p); q = p; q = 6; s = r; r",
+    "p_nop": 0.968
+   },
+   {
+    "op": "SET",
+    "ord": 15,
+    "tok": " 8",
+    "ctx": " 6; s = r; r = 6; p = 8. Son durumda",
+    "p_nop": 0.584
+   },
+   {
+    "op": "SET",
+    "ord": 18,
+    "tok": " 8",
+    "ctx": "); s = q; takas(r, s); s = 8. Son durumda",
+    "p_nop": 0.813
+   }
+  ]
+ },
+ "ood_name": {
+  "n": 128,
+  "gen_model": 92.19,
+  "gen_oracle_packets": 100.0,
+  "field_acc": {
+   "op": 99.9,
+   "dst": 99.39,
+   "src1": 91.28,
+   "src2": 100.0,
+   "imm": 100.0,
+   "q": 100.0
+  },
+  "field_acc_far_gt64": {
+   "op": 0.0,
+   "dst": 0.0,
+   "src1": 0.0,
+   "src2": 0.0
+  },
+  "n_far_events": 0,
+  "field_acc_by_event_ordinal": {
+   "ord<9": {
+    "op": 100.0,
+    "dst": 99.38,
+    "src1": 91.35,
+    "src2": 100.0
+   },
+   "ord>=9": {
+    "op": 93.33,
+    "dst": 100.0,
+    "src1": 88.89,
+    "src2": 100.0
+   }
+  },
+  "n_by_ordinal": {
+   "ord<9": 963,
+   "ord>=9": 15
+  },
+  "seg": {
+   "missed": 1,
+   "extra": 0,
+   "n_true": 978,
+   "items_exact": 127,
+   "missed_ord_ge9": 1,
+   "extra_after_q": 0
+  },
+  "missed_by_op": {
+   "ADDI": [
+    0,
+    34
+   ],
+   "COPY": [
+    1,
+    129
+   ],
+   "SET": [
+    0,
+    680
+   ],
+   "SUB": [
+    0,
+    36
+   ],
+   "SWAP": [
+    0,
+    99
+   ]
+  },
+  "missed_examples": [
+   {
+    "op": "COPY",
+    "ord": 9,
+    "tok": " s.",
+    "ctx": " + 2) mod 10; p = q; r = s. Son durumda",
+    "p_nop": 0.889
+   }
+  ]
+ }
+}

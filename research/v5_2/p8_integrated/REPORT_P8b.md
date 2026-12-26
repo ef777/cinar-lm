@@ -192,7 +192,26 @@ kazancı korunuyor (28 → 85,3). G8b-5 düşüşü Ek 1'deki gibi tamamen "boş
 giderir. Ön kayıtlı G8b-5 (k=0) **FAIL olarak kalır**; karar PARTIAL değişmez.
 
 ## E2.4 Ön kayıtlı ikincil teşhis (DOĞRULAMA, n=128; seçim için kullanılmadı)
-_(koşuyor — `run_ek2_fields_cpu.sh`, tohum 0 ve 1; kaçan olay oranı + SWAP/COPY src1 doğruluğu, Ek 1 ile aynı döküm)_
+`diag_fields_p8b_bridge_st2_s{0,1}.json` (ön kayıtlı döküm) + op türüne göre kaçan olay ve örnekler `diag_fields_*_byop.json`
+(betimsel ek; aynı CPU ölçümü, Ek 1 tohum 0 da aynı dökümle yeniden koşuldu).
+
+| doğrulama, ood (yeni ad + uzun) | Ek 1 s0 | Ek 2 s0 | Ek 2 s1 |
+|---|---|---|---|
+| cevap (model / oracle paket) | 58,6 / 96,9 | 89,8 / 100 | 84,4 / 99,2 |
+| dst / src1 doğruluğu (tüm olaylar) | 95,9 / 87,8 | **100 / 100** | **100 / 100** |
+| dst / src1, tanımdan > 64 token uzak | 73,5 / 68,5 | **100 / 100** | **100 / 100** |
+| kaçan olay / gerçek | 55 / 1863 | 66 / 1863 | 93 / 1863 |
+| kaçan **COPY** / COPY | 50 / 374 | **66 / 374** | **91 / 374** |
+| kaçan diğer op (SET, SWAP, ADDI, SUB) | 5 | 0 | 2 |
+| ood_name: kaçan COPY / COPY | 1 / 129 | 12 / 129 | 29 / 129 |
+
+**Bulgu:** ad-sırası işaretçisi **ad → yazmaç bağlamasını tamamen çözdü** (takas src1 dahil, uzak tanımlarda bile %100). Kalan hatanın
+**tamamı** COPY olayının (`x = y`) hiç tespit edilmemesi: ayrıştırıcı kaynak adın token'ında NOP diyor (p(NOP) 0,52–0,99). Kaydedilen
+kaçan örneklerin kaynağı hep `' r'` ya da noktayla birleşmiş `' s.'` (`q = r; …`, `p = s. Son durumda`). Ek 2 bu tespiti Ek 1'den
+biraz daha sık kaçırıyor (ood 50 → 66 / 91), ama kaçmayan olayları kusursuz bağladığı için cevap doğruluğu çok daha yüksek.
+Olası neden (sınanmadı): eğitim adlarında `r`/`s` yok; ad göstergesi "1–2 harfli alfabetik içerik" kuralıyla `' s.'` gibi
+noktalı token'ları ad saymayabilir. P8b çizgisi kapandığı için bu, sonraki çalışmaya not olarak bırakılır (eğitimde ad
+alfabesini genişletmek veya COPY'yi `=` token'ında tetiklemek).
 
 ## E2.5 Operasyon kayıtları (silinmedi)
 * İlk Ek 2 denemesi (17:13) Ek 1 tohum 1 ile eşzamanlı GPU işi yüzünden segfault (rc=139, `logs/p8b_st2_train_s0_CRASH_concurrent.log`);
