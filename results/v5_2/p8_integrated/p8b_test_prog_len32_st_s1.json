@@ -1,0 +1,25 @@
+{
+  "seed": 1,
+  "part": "prog",
+  "regime": "len32",
+  "n": 256,
+  "elapsed_s": 21.4,
+  "results": {
+    "p8b_bridge": {
+      "python_len32": 78.91,
+      "reg_python_len32": 86.33,
+      "seg_python_len32": 100.0,
+      "turkish_len32": 86.72,
+      "reg_turkish_len32": 91.8,
+      "seg_turkish_len32": 100.0
+    },
+    "v52p_bridge": {
+      "python_len32": 78.91,
+      "reg_python_len32": 86.33,
+      "seg_python_len32": 100.0,
+      "turkish_len32": 85.55,
+      "reg_turkish_len32": 91.41,
+      "seg_turkish_len32": 100.0
+    }
+  }
+}

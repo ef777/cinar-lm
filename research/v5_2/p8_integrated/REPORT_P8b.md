@@ -47,10 +47,78 @@ kuyruğu tasarrufu). Karar: **FAIL**.
    > 64 (`diag` betiği, `$TEMP` ölçümü: val ood 120/256).
 
 ## 4. Sonraki (ayrı ön kayıt — P8b Ek 1)
-Öğrenilen, **sabit bellekli sembol tablosu**: tanım olayında (öğrenilen) ad anahtarı, öğrenilen önek-toplam sayacın gösterdiği yuvaya
+_(Sonuç aşağıda: EK 1.)_ Öğrenilen, **sabit bellekli sembol tablosu**: tanım olayında (öğrenilen) ad anahtarı, öğrenilen önek-toplam sayacın gösterdiği yuvaya
 yazılır; işlem/sorgu token'ında içerik eşleşmesiyle okunur → yuva indisi = yazmaç. Pencere sınırı yok (durum K × d_k), akışta kesin.
 
 ## 5. Kısa Türkçe özet (§15)
 Köprü doğal-dil değişken sorularında işlemciyi kullanamadı (OOD %28; LM %21). Sebep işlemci değil: doğru komutlar verilince %96.
 Ayrıştırıcı "ne yapılacağını" kusursuz buluyor ama "hangi değişkene" sorusunda (ad → yazmaç bağlama) zayıf; tanımlar 64 token'lık
 pencereden çıkınca çöküyor. Düzeltme: öğrenilen sabit bellekli sembol tablosu (Ek 1).
+
+---
+
+# EK 1 — öğrenilen sabit bellekli SEMBOL TABLOSU (ayrı ön kayıt `DESIGN_P8b_Ek1.md`, commit `8b6f49b`)
+
+**Ham:** `p8b_test_nlvars_st_s{0,1,2}.json`, `p8b_test_prog_*_st_s*.json`, `diag_false_act_PNp8b_bridge_st_s*.json`, eğitim
+`p8b_train_st_s*.json`, teşhis `diag_fields_p8b_bridge_st_s{0,1}.json`; tablo `SUMMARY_P8b_st.md` (`summarize_p8b.py --tag _st`) ·
+**Ağırlıklar:** `E:\cinar_cikti\v5_2\p8b_*_st_s{0,1,2}.pt` · **Kod:** `symtab.py` (ParserS, mode 1), testler `tests/test_p8b_symtab.py` ·
+**Donanım:** A770, eğitim 3.020 / 4.372 / 2.738 s (s1 eşzamanlı iş kazası nedeniyle yavaş, aşağıda) · **Durum: FAIL** (G8b-1, -2, -5)
+
+## E1.1 Mekanizma (özet)
+Tek sabit önsel: **ad kimliği** (token'ın alfabetik içeriği 1–2 harf → sabit rastgele birim vektör; 869 ad). Öğrenilen: tanım kapısı,
+önek-toplam (Poisson-binom) sayaç → yuva, yuvaya ad vektörü yazımı, alan başına (dst/src1/q) yerel işaretçi (son 16 token) → ad
+sorgusu → yuva eşleşmesi, eski başlıkla karışım kapısı. +33.973 parametre; durum sabit (C 7, S 6×64, w 6, 15 token tampon);
+akışta kesin (161M + ParserS, C=1 / 37: |Δlogit| ≤ 2,5e-5).
+
+## E1.2 Sonuç (TEST, 3 tohum, n=512/rejim)
+| varyant | iid | **ood** | ood_len | ood_name |
+|---|---|---|---|---|
+| **bridge (Ek 1)** | **99,8 ± 0,0** | **57,4 ± 0,2** | 83,3 ± 4,3 | 91,1 ± 1,8 |
+| bridge@oracle | 99,8 | 97,5 ± 2,4 | 99,3 | 99,8 |
+| randproc | 32,2 | 22,3 ± 1,1 | 24,5 | 25,5 |
+| noproc_e2e (aynı ParserS, yürütücüsüz, cevap kaybı akar) | 34,0 | 26,2 ± 1,3 | 26,2 | 31,1 |
+| v52p_zeroshot | 18,2 | 11,1 | 14,2 | 12,3 |
+| lm_only | 30,7 | 20,5 | 21,1 | 24,4 |
+| _(P8b, tohum 0)_ | _46,7_ | _28,1_ | _26,2_ | _32,2_ |
+
+**Resmî NL_OOD `nl_vars` (V4/V5 regress soruları, n=50):** köprü kapalı **28** → açık **62 / 54 / 58** (ort. **58,0**).
+Program unutma (V5.2a+ testi, 8 hücre): s0 +0,15, s1 +0,98, s2 +0,15 (ort. **+0,42**).
+Diğer NL alanları (köprü kapalı → açık, kanıt kapısı KAPALI, 3 tohum ort.): perm 0 → 0, arith 8 → 18, bool 68 → 68, geom 24 → 26,
+**graph 50 → 43,3**.
+
+| kapı | değer | sonuç |
+|---|---|---|
+| G8b-1 bridge ood ≥ 80, ≥ lm_only + 30, ≥ noproc_e2e + 20 | 57,42 (lm +36,9; noproc +31,2) | **FAIL** (80 eşiği) |
+| G8b-2 randproc ood ≤ bridge − 40 | 22,26 > 17,42 | **FAIL** |
+| G8b-3 bridge iid ≥ 95 | 99,80 | **PASS** |
+| G8b-4 program unutma ≥ −2 | +0,42 | **PASS** |
+| G8b-5 diğer 5 NL alanı (her biri ≥ kapalı − 2, ort. ≥ kapalı − 1) | nl_graph 50 → 43,3 | **FAIL** |
+
+**Ön kayıtlı karar: FAIL.** Ama ön kayıtlı karşılaştırmaların ikisi açıkça geçti (lm_only + 30 ve noproc_e2e + 20): eşit gözetimli,
+aynı sembol tablolu yürütücüsüz model 26,2'de kalırken köprü 57,4 — **doğal Türkçe değişken sorularında işlemcinin nedensel katkısı
+var**, ama yeni ad + uzun program birleşiminde ayrıştırma yetersiz. G8b-5 düşüşü (nl_graph) kanıt kapısı kapalıyken ölçüldü; P8a kanıt
+kapısıyla (k=1) ikincil ölçüm CPU'da koşuyor (kapı dışı).
+
+## E1.3 Teşhis (DOĞRULAMA, tohum 0, n=128; seçim için kullanılmadı)
+| | iid | ood | ood_len | ood_name |
+|---|---|---|---|---|
+| kaçan olay / gerçek | 0/1013 | **55/1863** (54'ü 9. olaydan sonra; **50'si COPY** = 374 COPY'nin %13'ü) | 4/1857 | 1/978 |
+| src1 doğruluğu | 100 | 87,8 (**SWAP src1 83/307 hata**) | 97,7 | 91,3 |
+| tanımdan > 64 token uzak olaylarda dst / src1 | — | 73,5 / 68,5 | 80,3 / 91,8 | — |
+| oracle paketle cevap | 100 | 96,9 | 100 | 100 |
+
+Örnekler: `takas(s, p` → işaretçi src1 için p yerine s'yi seçiyor; `q = r` COPY olayında p(NOP) 0,92–0,95. Neden: ekintok adı bağlama göre
+farklı böler (`takas(a, b` → `'(a' ',' ' b'`; `takas(k, m` → `'(' 'k' ',' ' m'`; `takas(q, s` → `'(' 'q' ', s'`); işaretçinin göreli
+TOKEN konumu + içerik anahtarı görülmemiş adların bölünmesinde kayıyor. Tohum 1 benzer (ood src1 90,9, q 91,4).
+
+## E1.4 Operasyon kayıtları (silinmedi)
+* İlk Ek 1 denemesi (15:55) XPU'da başlangıçta çöktü (`self.rel[:, diff]` fancy indexing → `UR_RESULT_ERROR_UNKNOWN`); kuyruk rc
+  kontrol etmediği için yanlış "ERKEN DURDURMA" satırı yazdı — `queue_p8b_ek1.txt`'te düzeltme notu; `index_select`'e çevrildi.
+* 17:13–17:18: Ek 2 kuyruğu eski bir "DONE" satırını görüp beklemeden başladı; Ek 1 tohum 1 eğitimiyle eşzamanlı GPU işi oldu, Ek 2
+  segfault ile düştü. Ek 1 s1 süreci kesilmedi (sonuç geçerli; XPU zaten deterministik değil), yalnız yavaşladı.
+
+## E1.5 Kısa Türkçe özet (§15)
+Öğrenilen sembol tablosu köprüyü doğal-dil değişken sorularında çalışır hale getirdi: dağılım içi %99,8, resmî 50 soruda %28 → %58,
+görülmemiş adlarda %91, uzun programlarda %83. Ama ikisi bir arada (resmî OOD) %57,4 — hedef %80'in altında, karar FAIL. Kalan hata
+ayrıştırmada: tokenizer adı bağlama göre farklı böldüğü için işaretçi takaslarda yanlış ada bakıyor, uzun programlarda kopyalama
+komutları kaçıyor. Son hipotez Ek 2 (ad-sırası işaretçisi, `DESIGN_P8b_Ek2.md`) GPU'da.

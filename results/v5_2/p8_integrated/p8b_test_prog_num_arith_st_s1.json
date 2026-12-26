@@ -1,0 +1,25 @@
+{
+  "seed": 1,
+  "part": "prog",
+  "regime": "num_arith",
+  "n": 256,
+  "elapsed_s": 14.2,
+  "results": {
+    "p8b_bridge": {
+      "python_num_arith": 92.58,
+      "reg_python_num_arith": 97.66,
+      "seg_python_num_arith": 100.0,
+      "turkish_num_arith": 91.02,
+      "reg_turkish_num_arith": 98.05,
+      "seg_turkish_num_arith": 100.0
+    },
+    "v52p_bridge": {
+      "python_num_arith": 90.23,
+      "reg_python_num_arith": 97.66,
+      "seg_python_num_arith": 100.0,
+      "turkish_num_arith": 90.62,
+      "reg_turkish_num_arith": 98.05,
+      "seg_turkish_num_arith": 100.0
+    }
+  }
+}

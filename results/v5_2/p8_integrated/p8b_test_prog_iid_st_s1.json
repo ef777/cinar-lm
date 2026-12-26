@@ -1,0 +1,25 @@
+{
+  "seed": 1,
+  "part": "prog",
+  "regime": "iid",
+  "n": 256,
+  "elapsed_s": 13.8,
+  "results": {
+    "p8b_bridge": {
+      "python_iid": 93.36,
+      "reg_python_iid": 96.88,
+      "seg_python_iid": 100.0,
+      "turkish_iid": 94.14,
+      "reg_turkish_iid": 97.27,
+      "seg_turkish_iid": 100.0
+    },
+    "v52p_bridge": {
+      "python_iid": 93.36,
+      "reg_python_iid": 96.88,
+      "seg_python_iid": 100.0,
+      "turkish_iid": 92.58,
+      "reg_turkish_iid": 97.27,
+      "seg_turkish_iid": 100.0
+    }
+  }
+}

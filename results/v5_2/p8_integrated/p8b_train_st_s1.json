@@ -1,0 +1,199 @@
+{
+  "phase": "P8b",
+  "seed": 1,
+  "args": {
+    "seed": 1,
+    "steps": 1000,
+    "bv": 32,
+    "bp": 16,
+    "lr_new": 0.001,
+    "lr_base": 0.0002,
+    "ev_w": 10.0,
+    "digit_w": 1.0,
+    "lit_frac": 0.25,
+    "neg_w": 1.0,
+    "n_tr_neg": 8,
+    "n_nl_neg": 8,
+    "n_val_log": 128,
+    "log_every": 250,
+    "tag": "_st",
+    "device": "xpu",
+    "symtab": 1,
+    "decl_w": 1.0
+  },
+  "params_trainable": {
+    "parser": 1872650,
+    "be_bridge": 567361,
+    "be_randproc": 567361,
+    "noproc_e2e": 2440011
+  },
+  "elapsed_s": 4371.6,
+  "history": [
+    {
+      "step": 250,
+      "sn": 1232.8,
+      "losses": {
+        "parse_P": 0.0032580839470028877,
+        "ans_bridge": 0.08434256166219711,
+        "gate_bridge": 0.016299933195114136,
+        "ans_randproc": 1.1336573362350464,
+        "gate_randproc": 0.018237441778182983,
+        "parse_P2": 0.010433168150484562,
+        "ans_noproc_e2e": 1.1299158334732056,
+        "gate_noproc_e2e": 0.0002856891369447112
+      },
+      "val": {
+        "bridge": {
+          "iid": 100.0,
+          "reg_iid": 100.0,
+          "seg_iid": 100.0,
+          "ood": 58.59,
+          "reg_ood": 60.16,
+          "seg_ood": 95.31
+        },
+        "randproc": {
+          "iid": 28.91,
+          "reg_iid": 1.56,
+          "seg_iid": 100.0,
+          "ood": 20.31,
+          "reg_ood": 10.94,
+          "seg_ood": 95.31
+        },
+        "noproc_e2e": {
+          "iid": 29.69,
+          "ood": 17.97
+        },
+        "_skipped": {
+          "iid": 0,
+          "ood": 0
+        }
+      }
+    },
+    {
+      "step": 500,
+      "sn": 2294.2,
+      "losses": {
+        "parse_P": 0.001406152849085629,
+        "ans_bridge": 0.024517081677913666,
+        "gate_bridge": 0.01469242200255394,
+        "ans_randproc": 1.0142289400100708,
+        "gate_randproc": 0.01656588353216648,
+        "parse_P2": 0.004637354053556919,
+        "ans_noproc_e2e": 0.846960186958313,
+        "gate_noproc_e2e": 0.00028315832605585456
+      },
+      "val": {
+        "bridge": {
+          "iid": 100.0,
+          "reg_iid": 100.0,
+          "seg_iid": 100.0,
+          "ood": 57.81,
+          "reg_ood": 61.72,
+          "seg_ood": 84.38
+        },
+        "randproc": {
+          "iid": 31.25,
+          "reg_iid": 1.56,
+          "seg_iid": 100.0,
+          "ood": 16.41,
+          "reg_ood": 11.72,
+          "seg_ood": 84.38
+        },
+        "noproc_e2e": {
+          "iid": 30.47,
+          "ood": 23.44
+        },
+        "_skipped": {
+          "iid": 0,
+          "ood": 0
+        }
+      }
+    },
+    {
+      "step": 750,
+      "sn": 3330.6,
+      "losses": {
+        "parse_P": 0.0011290812399238348,
+        "ans_bridge": 0.007528251968324184,
+        "gate_bridge": 0.01111279521137476,
+        "ans_randproc": 1.005821704864502,
+        "gate_randproc": 0.01256206538528204,
+        "parse_P2": 0.0033427574671804905,
+        "ans_noproc_e2e": 0.8856850862503052,
+        "gate_noproc_e2e": 0.0001519012585049495
+      },
+      "val": {
+        "bridge": {
+          "iid": 100.0,
+          "reg_iid": 100.0,
+          "seg_iid": 100.0,
+          "ood": 57.81,
+          "reg_ood": 57.81,
+          "seg_ood": 79.69
+        },
+        "randproc": {
+          "iid": 32.03,
+          "reg_iid": 2.34,
+          "seg_iid": 100.0,
+          "ood": 19.53,
+          "reg_ood": 14.06,
+          "seg_ood": 79.69
+        },
+        "noproc_e2e": {
+          "iid": 32.81,
+          "ood": 23.44
+        },
+        "_skipped": {
+          "iid": 0,
+          "ood": 0
+        }
+      }
+    },
+    {
+      "step": 1000,
+      "sn": 4371.6,
+      "losses": {
+        "parse_P": 0.0008745311642996967,
+        "ans_bridge": 0.008276592008769512,
+        "gate_bridge": 0.008760330267250538,
+        "ans_randproc": 1.0468401908874512,
+        "gate_randproc": 0.010319042950868607,
+        "parse_P2": 0.002261955291032791,
+        "ans_noproc_e2e": 0.9474341869354248,
+        "gate_noproc_e2e": 3.870272485073656e-05
+      },
+      "val": {
+        "bridge": {
+          "iid": 100.0,
+          "reg_iid": 100.0,
+          "seg_iid": 100.0,
+          "ood": 61.72,
+          "reg_ood": 61.72,
+          "seg_ood": 76.56
+        },
+        "randproc": {
+          "iid": 31.25,
+          "reg_iid": 2.34,
+          "seg_iid": 100.0,
+          "ood": 17.19,
+          "reg_ood": 14.06,
+          "seg_ood": 76.56
+        },
+        "noproc_e2e": {
+          "iid": 34.38,
+          "ood": 21.88
+        },
+        "_skipped": {
+          "iid": 0,
+          "ood": 0
+        }
+      }
+    }
+  ],
+  "ckpts": {
+    "bridge": "p8b_bridge_st_s1",
+    "randproc": "p8b_randproc_st_s1",
+    "noproc_e2e": "p8b_noproc_e2e_st_s1"
+  },
+  "lm_sha256": "006c9d0384b45fcb4e1a44bf00ff61359883496f6499f22983348df55e690938"
+}

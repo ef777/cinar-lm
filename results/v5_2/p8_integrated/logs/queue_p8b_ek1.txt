@@ -17,3 +17,41 @@
 [2026-12-26 16:59:31] tohum 0 test bridge ood = 57.62
 [2026-12-26 16:59:31] START p8b_st_train_s1
 [2026-12-26 17:24:34] NOT: 17:13–17:18 arası Ek 2 işleri bu kuyrukla eşzamanlı GPU'da koştu (Ek 2 kuyruk hatası); p8b_st_train_s1 süreci kesilmedi, sonuçlar geçerli (XPU zaten deterministik değil), yalnız süre uzadı.
+[2026-12-26 18:12:32] END p8b_st_train_s1 rc=0
+[2026-12-26 18:12:32] START p8b_st_eval_nlvars_s1
+[2026-12-26 18:13:30] END p8b_st_eval_nlvars_s1 rc=0
+[2026-12-26 18:13:30] START p8b_st_train_s2
+[2026-12-26 18:59:23] END p8b_st_train_s2 rc=0
+[2026-12-26 18:59:23] START p8b_st_eval_nlvars_s2
+[2026-12-26 19:00:09] END p8b_st_eval_nlvars_s2 rc=0
+[2026-12-26 19:00:09] START p8b_st_eval_prog_iid_s0
+[2026-12-26 19:00:28] END p8b_st_eval_prog_iid_s0 rc=0
+[2026-12-26 19:00:28] START p8b_st_eval_prog_len32_s0
+[2026-12-26 19:00:54] END p8b_st_eval_prog_len32_s0 rc=0
+[2026-12-26 19:00:54] START p8b_st_eval_prog_num_arith_s0
+[2026-12-26 19:01:14] END p8b_st_eval_prog_num_arith_s0 rc=0
+[2026-12-26 19:01:14] START p8b_st_eval_prog_num_held_s0
+[2026-12-26 19:01:33] END p8b_st_eval_prog_num_held_s0 rc=0
+[2026-12-26 19:01:33] START p8b_st_diag_s0
+[2026-12-26 19:07:55] END p8b_st_diag_s0 rc=0
+[2026-12-26 19:07:55] START p8b_st_eval_prog_iid_s1
+[2026-12-26 19:08:14] END p8b_st_eval_prog_iid_s1 rc=0
+[2026-12-26 19:08:14] START p8b_st_eval_prog_len32_s1
+[2026-12-26 19:08:40] END p8b_st_eval_prog_len32_s1 rc=0
+[2026-12-26 19:08:40] START p8b_st_eval_prog_num_arith_s1
+[2026-12-26 19:08:59] END p8b_st_eval_prog_num_arith_s1 rc=0
+[2026-12-26 19:08:59] START p8b_st_eval_prog_num_held_s1
+[2026-12-26 19:09:19] END p8b_st_eval_prog_num_held_s1 rc=0
+[2026-12-26 19:09:19] START p8b_st_diag_s1
+[2026-12-26 19:15:42] END p8b_st_diag_s1 rc=0
+[2026-12-26 19:15:42] START p8b_st_eval_prog_iid_s2
+[2026-12-26 19:16:01] END p8b_st_eval_prog_iid_s2 rc=0
+[2026-12-26 19:16:01] START p8b_st_eval_prog_len32_s2
+[2026-12-26 19:16:28] END p8b_st_eval_prog_len32_s2 rc=0
+[2026-12-26 19:16:28] START p8b_st_eval_prog_num_arith_s2
+[2026-12-26 19:16:47] END p8b_st_eval_prog_num_arith_s2 rc=0
+[2026-12-26 19:16:47] START p8b_st_eval_prog_num_held_s2
+[2026-12-26 19:17:07] END p8b_st_eval_prog_num_held_s2 rc=0
+[2026-12-26 19:17:07] START p8b_st_diag_s2
+[2026-12-26 19:23:43] END p8b_st_diag_s2 rc=0
+[2026-12-26 19:23:44] PAUSE kaldırıldı; DONE p8b_ek1

@@ -1,0 +1,25 @@
+{
+  "seed": 2,
+  "part": "prog",
+  "regime": "num_held",
+  "n": 256,
+  "elapsed_s": 14.4,
+  "results": {
+    "p8b_bridge": {
+      "python_num_held": 99.61,
+      "reg_python_num_held": 100.0,
+      "seg_python_num_held": 100.0,
+      "turkish_num_held": 99.22,
+      "reg_turkish_num_held": 100.0,
+      "seg_turkish_num_held": 100.0
+    },
+    "v52p_bridge": {
+      "python_num_held": 99.22,
+      "reg_python_num_held": 100.0,
+      "seg_python_num_held": 100.0,
+      "turkish_num_held": 98.44,
+      "reg_turkish_num_held": 100.0,
+      "seg_turkish_num_held": 100.0
+    }
+  }
+}
