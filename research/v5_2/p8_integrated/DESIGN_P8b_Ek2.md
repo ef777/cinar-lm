@@ -1,6 +1,6 @@
 # ÇINAR V5.2 — P8b Ek 2: AD-BAĞIMSIZ okuma (ad-sırası işaretçisi + ad göstergesi) — ÖN KAYIT
 
-_Yazıldı: 2026-12-26 ~17:35, Ek 2 eğitiminden ÖNCE. P8b çizgisinin **üçüncü ve son** hipotezi (§15: üç anlamlı hipotezden sonra çizgi
+_Yazıldı: 2026-12-26 ~17:10 (commit `d02b586`), Ek 2 eğitiminden ÖNCE. P8b çizgisinin **üçüncü ve son** hipotezi (§15: üç anlamlı hipotezden sonra çizgi
 kapanır). Bilinenler: P8b FAIL (ood 28,1); Ek 1 tohum 0 TEST: iid 99,8 / ood 57,6 / ood_len 77,7 / ood_name 93,2, randproc 22,9,
 noproc_e2e 27,1, lm_only 20,5, oracle paketle ood 94,1. Ek 1 tohum 1–2 test sonuçları bu belge yazılırken BİLİNMİYOR. Tasarım
 yalnızca DOĞRULAMA teşhisine dayanır (`diag_fields_p8b_bridge_st_s0.json`, n=128/rejim; op türüne göre döküm):_
