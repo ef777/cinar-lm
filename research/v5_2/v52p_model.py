@@ -149,7 +149,24 @@ class BackEndP(BackEnd):
         g_logit = self.gate(a_in.float()).squeeze(-1)
         inj = torch.sigmoid(g_logit).unsqueeze(-1) * self.r_out(F.silu(self.r_in(r_in)))
         aux["gate_logit"] = g_logit
+        inj = evidence_gate(self, inj, P if self.core is not None else None, valid, state, aux)
         return inj, aux
+
+
+def evidence_gate(be, inj, P, valid, state, aux):
+    """P8a kanıt kapısı (çıkarım bayrağı, varsayılan KAPALI): t konumunda, <= t konumlarında işlemciye giden olay (komut) sayısı
+    `min_events`'ten azsa enjeksiyon sıfırlanır. Nedensel; akışta durum = 1 sayaç (state['n_ev'])."""
+    k = getattr(be, "min_events", 0)
+    if k <= 0 or P is None:
+        return inj
+    from research.v5_2.v52_model import NOP
+    ev = ((P["op"][..., NOP] < 0.5) & (valid > 0)).float()
+    base = state.get("n_ev") if (state is not None and "n_ev" in state) else torch.zeros(ev.shape[0], device=ev.device)
+    n_t = base.view(-1, 1) + ev.cumsum(1)
+    if "state" in aux and aux["state"] is not None:
+        aux["state"]["n_ev"] = n_t[:, -1]
+    aux["n_events"] = n_t
+    return inj * (n_t >= k).unsqueeze(-1).to(inj.dtype)
 
 
 def parse_loss52p(lg: Dict[str, torch.Tensor], b: Dict[str, torch.Tensor], ev_w: float = 10.0,

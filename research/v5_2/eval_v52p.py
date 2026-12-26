@@ -38,26 +38,34 @@ def main():
     ap.add_argument("--device", default="xpu")
     ap.add_argument("--part", default="", help="parçalı koşu: çıktı adına _part{part} eklenir (XPU segfault yedeği)")
     ap.add_argument("--greedy", type=int, default=1)
+    ap.add_argument("--min_events", type=int, default=0, help="P8a kanıt kapısı (0 = kapalı, ön kayıtlı değerlendirmelerle aynı)")
+    ap.add_argument("--out_dir", default="")
+    ap.add_argument("--variants", default="bridge,randproc")
+    ap.add_argument("--oracle", type=int, default=1)
     args = ap.parse_args()
     dev = torch.device(args.device)
     tk = DigitTokenizer()
     cfg, LM = load_lm(dev)
     LM.eval()
     d_lm, n_feats = cfg["d"], cfg["n"] + 2
-    V = {k: load_variant_p(f"v52p_A_{k}{args.tag}_s{args.seed}", d_lm, n_feats, dev) for k in ("bridge", "randproc")}
+    V = {k: load_variant_p(f"v52p_A_{k}{args.tag}_s{args.seed}", d_lm, n_feats, dev) for k in args.variants.split(",")}
+    for _p, _be in V.values():
+        _be.min_events = args.min_events
     t0 = time.time()
     with torch.no_grad():
-        res = eval_variants(LM, V, tk, dev, args.split, args.regimes.split(","), args.n, oracle_for=("bridge",))
+        res = eval_variants(LM, V, tk, dev, args.split, args.regimes.split(","), args.n, oracle_for=("bridge",) if args.oracle else ())
         from research.v5_2.eval_v52a import greedy_check
         gc = greedy_check(LM, *V["bridge"], tk, dev, n=32) if (args.split == "test" and args.greedy) else None
     for k, v in res.items():
         print(f"{k:16s} {v}", flush=True)
     print("greedy_check", gc)
-    os.makedirs(RES_DIR, exist_ok=True)
+    od = args.out_dir or RES_DIR
+    os.makedirs(od, exist_ok=True)
     out = {"seed": args.seed, "tag": args.tag, "split": args.split, "n": args.n, "results": res, "greedy_check": gc,
-           "elapsed_s": round(time.time() - t0, 1)}
-    name = f"v52p_A{args.tag}_s{args.seed}_{args.split}" + (f"_part{args.part}" if args.part else "")
-    json.dump(out, open(os.path.join(RES_DIR, name + ".json"), "w", encoding="utf-8"), indent=2, ensure_ascii=False)
+           "min_events": args.min_events, "device": args.device, "elapsed_s": round(time.time() - t0, 1)}
+    name = f"v52p_A{args.tag}_s{args.seed}_{args.split}" + (f"_part{args.part}" if args.part else "") \
+        + (f"_n{args.n}_ev{args.min_events}_{args.device}" if args.out_dir else "")
+    json.dump(out, open(os.path.join(od, name + ".json"), "w", encoding="utf-8"), indent=2, ensure_ascii=False)
     print(">>> SAVED", name)
 
 

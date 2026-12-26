@@ -431,6 +431,9 @@ class BackEnd(nn.Module):
         g_logit = self.gate(a_in.float()).squeeze(-1)
         inj = torch.sigmoid(g_logit).unsqueeze(-1) * self.r_out(F.silu(self.r_in(r_in)))
         aux["gate_logit"] = g_logit
+        if getattr(self, "min_events", 0) > 0 and self.core is not None:
+            from research.v5_2.v52p_model import evidence_gate
+            inj = evidence_gate(self, inj, P, valid, state, aux)
         return inj, aux
 
 
