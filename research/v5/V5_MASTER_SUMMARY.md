@@ -22,6 +22,9 @@
 | **V5-F — 22M → 160M Tek Dil Modeli** | 22M ablasyon, 160M cerrahi aşılama, BPB `≤+2%`, V3.2 geri kazanımı, `k_think`, `code_exec` | **`PARTIAL`** | **22M (`A770`):** `cinar_v5_exec` V4'ü 4/4 metrikte geçti (`BPB 2.0513`, `NL_OOD 26.67%` [+8.0 vs Transformer!], `exec IID 37.5%`). **161.3M (`cinar_160m_v5.pt`):** BPB **`1.6034`** (`+0.006%`, **PASS**), `NL_OOD` **`32.00%`** (**yeni rekor!**, V4-Code `23.3%`'ten `+8.7` puan), **V4 `k=1` platosu KIRILDI (`k0 1.11 → k1 28.89 → k2 32.22 → k4 34.44%`!)**, V3.2 `5N-4h` **`79.17%`** (`+20.8` vs V4-SFT, **PASS**), bellek `0.999×` V4 (**PASS**). **Açık kalan hedef:** 160M LM içinde `code_exec` OOD `%4.17` (`parse_w=0` simetri kilidi nedeniyle — V5-A `CinarTensorAutomatonCPU` + eğitim-içi hizalama birleşimi V5.2 için net yol haritası!). | [v5f_lm/REPORT.md](v5f_lm/REPORT.md) |
 | **Bölüm 10 — 300M/500M/1B Ölçekleme** | 160M tüm kapılar geçildikten sonra büyük ölçekleme | **`NOT RUN`** | Sözleşme gereği 160M `code_exec` OOD kapısı geçilmeden 300M+ ölçeklemeye kasıtlı olarak geçilmedi! | — |
 
+> **Düzeltme notu (2026-12-26, V5.2 P9):** Bölüm 8 bellek iddiası geçerli; ancak V5-F akış motoru hafıza/monoid/yığın durumlarını parçalar arasında taşımadığı için tam geçişe eşdeğer DEĞİLDİ (C=1 üretim BPB +0,041). Kesin motor: `research/v5_2/p9_stream/exact_stream.py` (|Δlogit| ≤ 3,7e-5). Ayrıntı `research/v5/v5f_lm/REPORT.md` §1 notu.
+
+
 ---
 
 ## 2. Özgün Katkılar ve Literatür Konumlandırması (Sınırlandırılmış İddialar)

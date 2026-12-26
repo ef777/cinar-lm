@@ -12,6 +12,8 @@
 
 ## 1. Bölüm 8 — Gerçek $O(1)$ Halka-Tamponlu Akış Ölçümü (`L = 256 .. 65,536`, A770 XPU)
 
+> **Düzeltme notu (2026-12-26, V5.2 P9 — sayılar DEĞİŞTİRİLMEDİ):** Bu bölümdeki bellek iddiası (sabit VRAM, sabit durum) geçerlidir; ancak `stream_forward` 161M modelin hafıza bloklarının (Lie SO(5)/HP-SO(6) taramaları + Hipokamp delta belleği + nedensel evrişim), `MonoidSlotCore` ve `NeuralSoftStackLayer` durumlarını parçalar arasında TAŞIMIYORDU (her parça sıfır durumdan). Sonuç: akış çıktısı tam ileri geçişe eşit değil — adım adım üretimde (C=1) Türkçe val BPB 1,7553 vs tam geçiş 1,7145 (+0,041), |Δlogit| ≤ 8,46 (L=512, konum 256–511, 3 dizi). Durum taşıyan **kesin motor** `research/v5_2/p9_stream/exact_stream.py` aynı ağırlıklarla |Δlogit| ≤ 3,7e-5 ve BPB birebir verir; KV dışı durum 433 KB (fp32). Ayrıntı: `research/v5_2/p9_stream/DESIGN_P9.md`, ham `results/v5_2/p9_stream/p9_exact_161m.json`.
+
 `CinarV5LM.stream_forward` (`bf16`, `batch = 1`, `C = 256` parçalı prefill + `W = 64` SWA halka-tamponu, SIFIR `(L, L)` yoğun dikkat maskesi!):
 
 | Bağlam ($L$) | Toplam Durum | Sabit Çekirdek | Yığın | Exec | SWA KV | Prefill Hızı | Decode Hızı | **Gerçek Peak VRAM (A770)** |
