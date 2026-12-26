@@ -1,0 +1,32 @@
+{
+  "seed": 0,
+  "tag": "",
+  "split": "test",
+  "n": 256,
+  "results": {
+    "bridge": {
+      "python_struct": 76.95,
+      "reg_python_struct": 76.95,
+      "seg_python_struct": 71.48,
+      "turkish_struct": 81.25,
+      "reg_turkish_struct": 81.25,
+      "seg_turkish_struct": 100.0
+    },
+    "randproc": {
+      "python_struct": 3.12,
+      "reg_python_struct": 2.73,
+      "seg_python_struct": 71.48,
+      "turkish_struct": 4.3,
+      "reg_turkish_struct": 0.78,
+      "seg_turkish_struct": 100.0
+    },
+    "bridge@oracle": {
+      "python_struct": 76.95,
+      "reg_python_struct": 76.95,
+      "turkish_struct": 81.25,
+      "reg_turkish_struct": 81.25
+    }
+  },
+  "greedy_check": null,
+  "elapsed_s": 20.1
+}

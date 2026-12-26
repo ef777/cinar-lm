@@ -1,0 +1,32 @@
+{
+  "seed": 2,
+  "tag": "",
+  "split": "test",
+  "n": 256,
+  "results": {
+    "bridge": {
+      "python_iid": 100.0,
+      "reg_python_iid": 100.0,
+      "seg_python_iid": 100.0,
+      "turkish_iid": 99.61,
+      "reg_turkish_iid": 100.0,
+      "seg_turkish_iid": 100.0
+    },
+    "randproc": {
+      "python_iid": 5.86,
+      "reg_python_iid": 7.42,
+      "seg_python_iid": 100.0,
+      "turkish_iid": 7.03,
+      "reg_turkish_iid": 6.25,
+      "seg_turkish_iid": 100.0
+    },
+    "bridge@oracle": {
+      "python_iid": 100.0,
+      "reg_python_iid": 100.0,
+      "turkish_iid": 99.61,
+      "reg_turkish_iid": 100.0
+    }
+  },
+  "greedy_check": null,
+  "elapsed_s": 17.0
+}

@@ -1,0 +1,32 @@
+{
+  "seed": 2,
+  "tag": "",
+  "split": "test",
+  "n": 256,
+  "results": {
+    "bridge": {
+      "python_len128": 93.75,
+      "reg_python_len128": 100.0,
+      "seg_python_len128": 100.0,
+      "turkish_len128": 96.09,
+      "reg_turkish_len128": 100.0,
+      "seg_turkish_len128": 100.0
+    },
+    "randproc": {
+      "python_len128": 4.3,
+      "reg_python_len128": 7.81,
+      "seg_python_len128": 100.0,
+      "turkish_len128": 3.52,
+      "reg_turkish_len128": 3.52,
+      "seg_turkish_len128": 100.0
+    },
+    "bridge@oracle": {
+      "python_len128": 93.75,
+      "reg_python_len128": 100.0,
+      "turkish_len128": 96.09,
+      "reg_turkish_len128": 100.0
+    }
+  },
+  "greedy_check": null,
+  "elapsed_s": 469.3
+}
