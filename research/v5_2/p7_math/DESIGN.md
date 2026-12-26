@@ -59,3 +59,22 @@ taşma oranı, parametre sayısı, çekirdek durum baytı, süre.
 ## 7. Bilinen sınırlar (şimdiden)
 Sentetik; MATH/GSM8K iddiası yok. Çözüm yöntemi verilmiş program (yapısal); ağır token-düzeyi gözetim (P4 bunu ayrıca inceler).
 Değişken adı genellemesi (`ood_sym`) bu tasarımın hedefi değil. Polinom/matris/trigonometri/diferansiyel (P7'nin geri kalanı) NOT RUN.
+
+## Ek 1 (2026-12-26 ~12:20; iterasyon 1 tohum 0 TEST sonucu GÖRÜLDÜKTEN SONRA yazıldı → "iterasyon 2")
+**İterasyon 1 (ön kayıtlı) değişmez ve olduğu gibi raporlanır** (tohum 0 test: iid 100, ood_coeff 71,9; kontroller 5–6).
+**Teşhis (yalnız DOĞRULAMA, tohum 0, ood_coeff 125/512 zincir hatası):** (a) imm işareti (`isrc`) — iki basamaklı negatif x katsayısında
+(`-12*a`) işaret ayraçtan 5 karakter geride; eğitimde x katsayıları tek basamaklı (işaret hep 4 geride) → konuma bağlı kısa yol;
+(b) okuyucu eylemi — ilk rakamı 4–9 olan iki basamaklı sayılarda ("74") ikinci rakam "sürdür" yerine "sıfırla"; V5-D eğitiminde iki
+basamaklı sayılar yalnız 1–3 ile başlar.
+**İterasyon 2 değişiklikleri (yalnız bunlar):**
+1. **İşaretli Horner okuyucu** (yapısal önsel): durum (v, s); eylemler {tut, '+'/'=' → s=+1,v=0, '−' → s=−1,v=0, ilk rakam v=s·d,
+   sürdür v=10v+s·d (mod 256)}. imm kaynağı artık yalnız tarafa ve hedef yazmaca bağlı (A: sol +okunan / sağ −okunan; B: sol −okunan /
+   sağ +okunan); katsayısız `x` için sabit tablo ±1 (işaret 2 karakter geride, eğitimde görülür).
+2. Dağıtma: r3 = k (işaretli, +okunan), r2 = ∓m (tarafa göre), ayraçta işaretten bağımsız SABİT 8 komut (iki döngü: k>0 ve k<0) →
+   **E = 8 yuva** (tüm kollarda).
+3. **Sayı okuryazarlığı verisi** (aritmetik genelleme verisinden AYRI; V5.2a `lit` ile aynı ilke): her adımda 128 denkleme EK olarak
+   32 okuryazarlık dizisi — 1–4 adet işaretli sayı (0..127, düzgün) + `|`; YALNIZ okuyucu kaybı (yuva kaybı maskeli, cevap yok).
+   V5-D denklem verisi değişmez.
+Kollar: `alg_it2`, `noproc_aux_it2` (aynı başlar/okuyucu/okuryazarlık; eşit gözetim), `alg_cov_it2`, `noproc_aux_cov_it2`; 3 tohum.
+`noproc` ve V5-D kontrolleri değişmez (okuryazarlık verisini kullanacak başları yok). Kapılar G7-1..G7-4 AYNEN, "iterasyon 2" etiketiyle;
+karar iterasyon 1 ve 2 için ayrı ayrı yazılır. §15 gereği bu çizgide en çok bir iterasyon daha yapılır.
