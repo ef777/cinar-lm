@@ -8,6 +8,11 @@ Kullanım (CPU yeter):
   python research/v5_2/demo/demo_cinar.py --model PN:p8b_bridge_s0
   python research/v5_2/demo/demo_cinar.py --model P:0 --soru "Değişkenler: a=2, b=5. İşlemler: takas(a, b). Son durumda a kaçtır?"
 Program biçimi (V5.2a+): --digits 1 ile rakam bölmeli tokenlama (ör. "r1 = 5\nr2 = r1 + 3\nprint(r2)").
+
+Doğrulanmış örnek (2026-12-26, CPU, P8b Ek 1 sembol tablolu köprü; eğitimde görülmemiş adlar p–s, 9 işlem — eğitim 2–5):
+  python research/v5_2/demo/demo_cinar.py --model PN:p8b_bridge_st_s0 --soru "Değişkenler: p=3, q=7, r=1, s=9. İşlemler:
+    takas(p, s); r = q; q = (q + 2) mod 10; s = r; takas(q, r); p = 4; s = (s - 1) mod 10; takas(p, q); r = p. Son durumda s kaçtır?"
+  → LM tek başına '3' (yanlış), LM + işlemci '6' (doğru); 14 komutun hepsi doğru (SET×5, SWAP×3, COPY×3, ADDI, SET tmp + SUB).
 """
 from __future__ import annotations
 
