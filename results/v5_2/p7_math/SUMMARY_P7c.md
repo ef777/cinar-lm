@@ -21,6 +21,9 @@
 | `mlp` | 4,820 | 3 | iid | 0.00308 ± 0.00104 | 0.113 | 1.18 | 0.00602 | 0.34 | — | 0 | 1.7 |
 | `mlp` | 4,820 | 3 | ood_ic | 13.1 ± 0.545 | 14.8 | 77.2 | 1.18 | 33.6 | — | 0 | 1.7 |
 | `mlp` | 4,820 | 3 | ood_par | 0.899 ± 0.0583 | 1.13 | 1.3 | 0.104 | 0.559 | — | 0 | 2.0 |
+| `hnn_dim` | 4,825 | 3 | iid | 0.00102 ± 0.000241 | 0.0237 | 0.233 | 0.00111 | 0.00111 | — | 0 | 20.5 |
+| `hnn_dim` | 4,825 | 3 | ood_ic | 6.61 ± 0.0309 | 13.2 | 29.1 | 1.28 | 9.98 | — | 0 | 21.6 |
+| `hnn_dim` | 4,825 | 3 | ood_par | 0.00575 ± 0.00136 | 0.121 | 0.594 | 0.00239 | 0.00238 | — | 0 | 19.8 |
 
 Oracle taban sürüklenmesi dE@2000: iid ≤1e-6, ood_ic 9.27e-06, ood_par 2.89e-06
 
@@ -43,6 +46,9 @@ Oracle taban sürüklenmesi dE@2000: iid ≤1e-6, ood_ic 9.27e-06, ood_par 2.89e
 | `mlp` | 4,804 | 3 | iid | 1.1 ± 0.0384 | 24.1 | 267 | 0.837 | 71.6 | 130 | 0 | 1.6 |
 | `mlp` | 4,804 | 3 | ood_ic | 12.8 ± 0.639 | 57.3 | 451 | 4.12 | 122 | 220 | 0 | 1.5 |
 | `mlp` | 4,804 | 3 | ood_par | 7.53 ± 0.652 | 9.33 | 9.27 | 1.4 | 1.52 | 1.9 | 0 | 1.7 |
+| `hnn_dim` | 4,819 | 3 | iid | 0.0645 ± 0.0105 | 0.891 | 3.72 | 0.00362 | 0.168 | 0.528 | 0 | 22.3 |
+| `hnn_dim` | 4,819 | 3 | ood_ic | 2.48 ± 0.414 | 8.61 | 32 | 0.242 | 1 | 3.6 | 0 | 22.7 |
+| `hnn_dim` | 4,819 | 3 | ood_par | 0.123 ± 0.0375 | 2.21 | 4.67 | 0.00908 | 0.0708 | 0.165 | 0 | 19.2 |
 
 Oracle taban sürüklenmesi dE@2000: iid ≤1e-6, ood_ic 2.12e-05, ood_par 1.66e-06
 
@@ -73,3 +79,4 @@ Oracle taban sürüklenmesi dE@2000: iid ≤1e-6, ood_ic ≤1e-6, ood_par ≤1e-
 * G7c-4 parametre OOD (err@100, ood_par): 1/3 → FAIL — pendulum: geo 0.933 vs mlp 0.899 (0.96×) ✗; kepler: geo 0.77 vs plain 1.03 (1.34×) ✓; rigid: geo 0.0779 vs hnn 0.0433 (0.56×) ✗
 * **Karar: FAIL**
 * İkincil H-dim: FAIL — pendulum: ood_par 0.00469 vs 2×iid 0.00236, geo ood_par 0.933 → ✗; kepler: ood_par 0.23 vs 2×iid 1.7, geo ood_par 0.77 → ✓
+* Ek 1 ikincil (`hnn_dim` vs `hnn`, ood_par): PASS — pendulum: err@100 0.00575 vs hnn/2 0.604, dE@2000 0.00238 vs hnn 0.0657 → ✓; kepler: err@100 0.123 vs hnn/2 0.548, dE@2000 0.0708 vs hnn 0.242 → ✓

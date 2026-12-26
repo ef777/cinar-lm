@@ -1,0 +1,14 @@
+[2026-12-26 13:48:57] START p7b_ek1
+[2026-12-26 13:48:57] START p7b_alg_cov_s0
+[2026-12-26 13:49:05] START p7b_noproc_aux_cov_s0
+[2026-12-26 13:49:13] START p7b_alg_cov_s1
+[2026-12-26 14:05:13] END p7b_noproc_aux_cov_s0 rc=0
+[2026-12-26 14:05:24] START p7b_noproc_aux_cov_s1
+[2026-12-26 14:06:29] END p7b_alg_cov_s0 rc=0
+[2026-12-26 14:06:34] START p7b_alg_cov_s2
+[2026-12-26 14:06:57] END p7b_alg_cov_s1 rc=0
+[2026-12-26 14:08:47] START p7b_noproc_aux_cov_s2
+[2026-12-26 14:23:56] END p7b_noproc_aux_cov_s1 rc=0
+[2026-12-26 14:27:19] END p7b_alg_cov_s2 rc=0
+[2026-12-26 14:27:29] END p7b_noproc_aux_cov_s2 rc=0
+[2026-12-26 14:27:29] DONE p7b_ek1

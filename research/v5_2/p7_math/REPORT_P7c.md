@@ -2,7 +2,7 @@
 
 **Ön kayıt:** `research/v5_2/p7_math/DESIGN_P7c.md` (+ Ek 1, sonuçlardan SONRA) · **Ham sonuçlar:** `results/v5_2/p7_math/p7c_*_s{0,1,2}.json`
 · **Tablo:** `SUMMARY_P7c.md` (`summarize_p7c.py`, elle kopya yok) · **Donanım:** CPU, koşu başına ~1–2 dk · **Durum:** ön kayıtlı karar
-**FAIL** (G7c-1..4 FAIL; ikincil H-dim FAIL). Ek 1 (`hnn_dim`) koşuyor.
+**FAIL** (G7c-1..4 FAIL; ikincil H-dim FAIL). **Ek 1 (ikincil, sonuçlardan SONRA): PASS** — birim önseli HNN'e eklenince parametre OOD hatası sarkaçta 1,21 → **0,00575** (~210×), Kepler'de 1,10 → **0,123** (~9×); enerji sürüklenmesi de düşük.
 
 ## 1. Ne ölçüldü
 Sarkaç (κ), Kepler (μ), katı cisim (a) — parametre modele girdi. Rejimler: `iid`, `ood_ic` (dönen sarkaç / e ∈ [0,40, 0,65] / ‖L‖ × 1,8),
@@ -52,4 +52,19 @@ iyileştirme hipotezidir, test edilmedi.
 ## 6. Kısa Türkçe özet (§15)
 **Ölçülen:** 3 sistem × 3 rejim × 5 kol × 3 tohum, 2.000 adım. **Başarısız:** ön kayıtlı dört kapı; V5-E'nin Kepler sonucu parametreli
 kurulumda tekrarlanmadı. **Olumlu:** birim önseli parametre OOD'de 4,5–190×; Cayley Casimir'i tam koruyor; HNN genel olarak en sağlam.
-**Sonraki:** Ek 1 (`hnn_dim`: birim önseli mimariden bağımsız mı). **Kaynak:** CPU ~45 koşu × 1–2 dk; GPU yok.
+**Ek 1 tamamlandı (PASS, §7).** **Kaynak:** CPU ~51 koşu × 1–2 dk; GPU yok.
+
+## 7. Ek 1 sonucu — birim önseli mimariden bağımsız (ikincil; ana kararı DEĞİŞTİRMEZ)
+
+| sistem | kol | ood_par err@100 | ood_par dE@2000 | iid err@100 |
+|---|---|---|---|---|
+| sarkaç | `hnn` | 1,21 ± 0,012 | 0,0657 | — |
+| sarkaç | `hnn_dim` | **0,00575 ± 0,0014** | **0,00238** | 0,00102 |
+| Kepler | `hnn` | 1,10 ± 0,22 | 0,242 | — |
+| Kepler | `hnn_dim` | **0,123 ± 0,038** | **0,0708** | 0,0645 |
+
+Kapı (her iki sistemde ood_par err@100 < `hnn`/2 ve dE@2000 ≤ `hnn`): **PASS**. Okuma: boyutsuzlaştırma (sarkaç p̃ = p/√κ, dt̃ = dt·√κ;
+Kepler (q, p)/μ^(1/3)) parametre dışdeğerlemesini **simetri ile değiştirir** — öğrenilen H_θ λ'yı hiç görmez; kazanç hem simplektik
+SympNet (`geo_dim`) hem HNN gövdesinde ortaya çıkıyor. Bu bir **önsel**dir (boyut analizi elle verildi), fizik yasası keşfi DEĞİLDİR.
+Kepler `hnn_dim` ood_ic'de yine zayıf (err@100 2,48; ana tablodaki kaçış sorunu sürer); sarkaç ood_ic (ayrık çizgisi dışı enerji) her
+kolda başarısız. Ham: `results/v5_2/p7_math/p7c_*_hnn_dim_s*.json`; tablo `SUMMARY_P7c.md`.
