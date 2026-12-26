@@ -1,6 +1,6 @@
 # ÇINAR V5.2 — CURRENT_STATE (canlı durum belgesi)
 
-_Son güncelleme: 2026-12-26 16:40 (TSİ). Rakamlar ham JSON'dan; bu belge özet ve yön gösterir, sonuç belgesi değildir._
+_Son güncelleme: 2026-12-26 19:30 (TSİ). Rakamlar ham JSON'dan; bu belge özet ve yön gösterir, sonuç belgesi değildir._
 
 ## Dallar ve commitler (yerel; push YOK)
 - `research/v5` — V5-G kapanışı `8307aa9` (PARTIAL 4/5).
@@ -33,14 +33,15 @@ _Son güncelleme: 2026-12-26 16:40 (TSİ). Rakamlar ham JSON'dan; bu belge özet
 | **P7c fizik** (`p7_math/REPORT_P7c.md`) | Ön kayıtlı **FAIL** (G7c-1..4); H-dim FAIL; **Ek 1 PASS** (ikincil) | Birim önseli `hnn_dim`: ood_par err@100 sarkaç 1,21 → **0,00575**, Kepler 1,10 → **0,123**; dE de düşük. Önsel (boyut analizi elle) — yasa keşfi değil. Kepler ood_ic / sarkaç ood_ic hâlâ zayıf. |
 | **P8a yanlış etkinlik** (`p8_integrated/REPORT_P8a.md`) | **PASS** (G8a-1, G8a-2; 3 tohum) | Kanıt kapısı k=1 (elle, belgeli): NL 6 alan ort. açık 29,1 → kapılı 31,0 = kapalı; program yeteneği birebir aynı (fark 0,00). |
 | **P8b doğal-dil nl_vars** (`p8_integrated/REPORT_P8b.md`) | **FAIL** (erken durdurma; s0 test ood 28,1 vs LM 20,5; oracle paketle 96,1) | Darboğaz ad→yazmaç bağlama: dst %79 / src1 %50 (iid), tanım > 64 token uzakta %20–36. |
-| **P8b Ek 1 sembol tablosu** (`p8_integrated/DESIGN_P8b_Ek1.md`, `symtab.py`) | **GPU'da koşuyor** (16:08 tohum 0) | Öğrenilen sabit bellekli tablo (ad kimliği önseli + önek-toplam sayaç + yerel işaretçi; +34K param; akışta kesin). 250. adım doğrulama: iid **100**, ood **57,8** (P8b aynı adımda 30,5 / 14,8); noproc_e2e 28 / 20. |
+| **P8b Ek 1 sembol tablosu** (`REPORT_P8b.md` EK 1) | **FAIL** (G8b-1/2/5; G8b-3/4 PASS; 3 tohum) | ood **57,4 ± 0,2** (LM 20,5; eşit gözetimli işlemcisiz 26,2; oracle 97,5), iid 99,8, ood_len 83,3, ood_name 91,1; **resmî nl_vars 28 → 58**; program unutma +0,42; nl_graph 50 → 43 (kanıt kapısı kapalı). Teşhis: takas src1 ve COPY kaçışı (tokenizer ad bölünmesi). |
+| **P8b Ek 2 ad-sırası işaretçisi** (`DESIGN_P8b_Ek2.md`, son hipotez) | **GPU'da** (19:24 tohum 0) | Anahtar = kaçıncı en yakın ad (token biçiminden bağımsız) + ad göstergesi girdisi; aynı kapılar. |
 | **P9 bellek/akış** (`p9_stream/REPORT_P9.md`) | **P9-1/2/3 PASS, P9-4 FAIL** | Kesin akış motoru (V5-F motoru durum taşımıyordu; C=1 BPB 1,7553 → 1,7145). 65K XPU 353 MB sabit; KV dışı 418.604 B; köprülü akış cevapları tam geçişle birebir ama bf16 logit farkı 1,5 (fp32'de 2,7e-3). XPU üretim 6,2 tok/s < CPU 15,6. 16K–65K önek BPB kesin motorda 1,63 (eğitim uzunluğu ötesi). |
 | **P10 final** (`V5.2_FINAL.md`) | TASLAK | Faz karnesi, V6 asgari koşulları (henüz sağlanmadı), 500M planı (eğitim YOK). Demo: `research/v5_2/demo/demo_cinar.py` (LM yalnız vs LM+işlemci + komut izi). |
 
-## Çalışan kuyruklar (16:40)
-- **GPU** (tek iş; `PAUSE_QUEUE`): P8b Ek 1 (`run_p8b_ek1_v2.sh`; s0 → kural: test ood < 40 ise dur; yoksa s1, s2, program unutma, yanlış etkinlik) → V5.2a Faz B (bekliyor) → P3c-b → V5.2b → P3b → P4.
-- **CPU:** boş (P8a ve P2-R bitti).
-- Bitti: P9 XPU (15:55), V5.2a stream_s0 (16:06), P8a (16:30), P2-R (16:08).
+## Çalışan kuyruklar (19:30)
+- **GPU** (tek iş; `PAUSE_QUEUE_FIX` Ek 2'de): P8b Ek 2 (`run_p8b_ek2.sh`; s0 → kural ood < 40 ise dur) → V5.2a Faz B (bekliyor) → P3c-b → V5.2b → P3b → P4 (bekleme yolu 17:30'da düzeltildi).
+- **CPU:** Ek 1 kanıt kapılı (k=1) yanlış etkinlik, ikincil (`run_ek1_ev1_cpu.sh`).
+- Kuyruk dersleri: bekleme koşulunu eski "DONE" satırlarına karşı sayımla yaz; bağımlılık dosya yollarını doğrula.
 
 ## Sıradaki adımlar
 1. P3a sonuçları → `summarize_p3.py` → REPORT. PASS ise P3b ön kaydı: 161M köprüsü + program belleği (döngülü Python/Türkçe, `while`/`OLDUĞU SÜRECE`).
