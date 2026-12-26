@@ -1,0 +1,46 @@
+{
+  "n_seq": 3,
+  "L": 512,
+  "positions_scored": "256..511",
+  "state_bytes_exact_B1_fp32": {
+    "swa_kv": 2555904,
+    "s3_mem": 429440,
+    "monoid_slot": 1664,
+    "stack": 2304,
+    "v5_exec": 104,
+    "total": 2989416
+  },
+  "engines": {
+    "exact_C256": {
+      "max_abs_dlogit": 2.6e-05,
+      "bpb_engine": 1.7145,
+      "bpb_full": 1.7145
+    },
+    "exact_C64": {
+      "max_abs_dlogit": 2.4e-05,
+      "bpb_engine": 1.7145,
+      "bpb_full": 1.7145
+    },
+    "exact_C1": {
+      "max_abs_dlogit": 3.7e-05,
+      "bpb_engine": 1.7145,
+      "bpb_full": 1.7145
+    },
+    "old_C256": {
+      "max_abs_dlogit": 2.433956,
+      "bpb_engine": 1.7184,
+      "bpb_full": 1.7145
+    },
+    "old_C64": {
+      "max_abs_dlogit": 4.792719,
+      "bpb_engine": 1.7224,
+      "bpb_full": 1.7145
+    },
+    "old_C1": {
+      "max_abs_dlogit": 8.455664,
+      "bpb_engine": 1.7553,
+      "bpb_full": 1.7145
+    }
+  },
+  "elapsed_s": 86.4
+}

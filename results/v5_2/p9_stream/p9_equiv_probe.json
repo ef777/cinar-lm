@@ -1,0 +1,40 @@
+{
+  "n_seq": 4,
+  "L": 512,
+  "n_dec": 128,
+  "cfg": {
+    "d": 832,
+    "n": 12,
+    "hp_katmanlar": [
+      2,
+      4
+    ],
+    "use_monoid": true,
+    "use_slot": true,
+    "use_stack": true,
+    "use_think": true,
+    "use_v5_exec": true,
+    "T_max": 512
+  },
+  "bpb": {
+    "full_0_255": 1.6744,
+    "full_256_511": 1.7205,
+    "full_last": 1.7367,
+    "C1_last": 1.8151
+  },
+  "chunk_end_nll_absdiff": {
+    "C256_endpos": {
+      "mean": 0.0149,
+      "max": 0.0553
+    },
+    "C64_endpos": {
+      "mean": 0.1077,
+      "max": 0.5879
+    },
+    "C1_vs_full_last_mean_abs": {
+      "mean": 0.6492,
+      "max": 0.7375
+    }
+  },
+  "elapsed_s": 72.8
+}
