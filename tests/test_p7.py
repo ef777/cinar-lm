@@ -31,6 +31,26 @@ class TestP7(unittest.TestCase):
             _a, _d, val = Q.reader_labels(text)
             self.assertEqual(norm(Q.decode_program(text, lab, val)), norm(prog))
 
+    def test_signed_iteration2(self):
+        import random
+        for reg in Q.REGIMES:
+            for s, lb in Q.eval_set("val", reg, 128):
+                text, body, prog = Q.compile_eq(s, signed=True)
+                regs, _st, done = I.execute(prog)
+                self.assertTrue(done)
+                if not Q.overflow(s):
+                    self.assertEqual(I.s8(regs[Q.ROUT]), lb, s)
+                lab = Q.slot_labels(text, body, E=8)
+                a, d, val = Q.reader_labels_signed(text)
+                self.assertEqual(Q.horner_signed(a, d), val)
+                self.assertEqual(norm(Q.decode_program(text, lab, Q.shift_prev(val))), norm(prog))
+        rng = random.Random(0)
+        for _ in range(200):
+            t = Q.gen_literacy(rng)
+            a, d, val = Q.reader_labels_signed(t)
+            nums = [int(x) for x in t[:-1].replace("+", " +").replace("-", " -").split()]
+            self.assertEqual(val[-1], nums[-1])
+
     def test_parser_shapes_and_causality(self):
         from research.v5_2.p7_math.train_p7 import CharParser, encode
         torch.manual_seed(0)

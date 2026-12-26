@@ -174,8 +174,11 @@ def _imm_src(v: int, mag: Optional[int]) -> Tuple[int, int]:
     return IMM_C, v % I.MOD
 
 
-def compile_eq(s: str):
-    """s (END'siz) -> (girdi metni = s + END, ayrıştırılan komutlar [anchor + imm kaynağı ile], tam program)."""
+def compile_eq(s: str, signed: bool = False):
+    """s (END'siz) -> (girdi metni = s + END, ayrıştırılan komutlar [anchor + imm kaynağı ile], tam program).
+    signed=True: iterasyon 2 (Ek 1) — işaretli okuyucuya göre etiketler + işaretten bağımsız 8 komutluk dağıtma."""
+    if signed:
+        return _compile_signed(s)
     lhs, rhs = s.split("=")
     text = s + END
     body = []   # (Ins, imm_src, imm_const)
@@ -208,6 +211,105 @@ def compile_eq(s: str):
     return text, body, prog
 
 
+def _compile_signed(s: str):
+    lhs, rhs = s.split("=")
+    text = s + END
+    body = []
+    for side, off, sgn in ((lhs, 0, 1), (rhs, len(lhs) + 1, -1)):
+        pa = IMM_RP if sgn == 1 else IMM_RN          # A'ya: sol +okunan, sağ −okunan
+        pb = IMM_RN if sgn == 1 else IMM_RP          # B'ye: sol −okunan, sağ +okunan
+        for kind, sg, num, m, _st, lp, rp, end in _terms(side, off):
+            if kind == "coef":
+                if num is not None:
+                    v = sgn * sg * num
+                    body.append((Ins(OP["ADDI"], dst=RA, src1=RA, imm=v % I.MOD, anchor=end), pa, 0))
+                else:
+                    v = sgn * sg
+                    body.append((Ins(OP["ADDI"], dst=RA, src1=RA, imm=v % I.MOD, anchor=end), IMM_C, v % I.MOD))
+            elif kind == "const":
+                v = -sgn * sg * num
+                body.append((Ins(OP["ADDI"], dst=RB, src1=RB, imm=v % I.MOD, anchor=end), pb, 0))
+            else:
+                ks = sg * num
+                body.append((Ins(OP["ADDI"], dst=RA, src1=RA, imm=(sgn * ks) % I.MOD, anchor=lp), pa, 0))
+                body.append((Ins(OP["SET"], dst=RK, imm=ks % I.MOD, anchor=lp), IMM_RP, 0))
+                body.append((Ins(OP["SET"], dst=RM, imm=(-sgn * m) % I.MOD, anchor=rp), pb, 0))
+                for ins, src, cst in (
+                        (Ins(OP["IF_GT"], src1=RK, src2=RZ, loop=1, anchor=end), IMM_C, 0),
+                        (Ins(OP["ADD"], dst=RB, src1=RB, src2=RM, anchor=end), IMM_C, 0),
+                        (Ins(OP["ADDI"], dst=RK, src1=RK, imm=255, anchor=end), IMM_C, 255),
+                        (Ins(OP["ENDIF"], anchor=end), IMM_C, 0),
+                        (Ins(OP["IF_GT"], src1=RZ, src2=RK, loop=1, anchor=end), IMM_C, 0),
+                        (Ins(OP["SUB"], dst=RB, src1=RB, src2=RM, anchor=end), IMM_C, 0),
+                        (Ins(OP["ADDI"], dst=RK, src1=RK, imm=1, anchor=end), IMM_C, 1),
+                        (Ins(OP["ENDIF"], anchor=end), IMM_C, 0)):
+                    body.append((ins, src, cst))
+    body.sort(key=lambda x: x[0].anchor)
+    prog = [b[0] for b in body] + [Ins(t.op, t.dst, t.src1, t.src2, t.imm, t.loop, -1) for t in TAIL]
+    return text, body, prog
+
+
+def reader_labels_signed(text: str):
+    """İşaretli Horner (iterasyon 2): eylem 0 tut, 1 '+'/'=' (s=+1, v=0), 2 '−' (s=−1, v=0), 3 ilk rakam v=s·d, 4 sürdür v=10v+s·d."""
+    act, dig, val = [], [], []
+    v, sg = 0, 1
+    prev_digit = False
+    for ch in text:
+        d = 0
+        if ch.isdigit():
+            d = int(ch)
+            if prev_digit:
+                act.append(4)
+                v = (10 * v + sg * d) % I.MOD
+            else:
+                act.append(3)
+                v = (sg * d) % I.MOD
+            prev_digit = True
+        else:
+            prev_digit = False
+            if ch in "+=":
+                act.append(1)
+                v, sg = 0, 1
+            elif ch == "-":
+                act.append(2)
+                v, sg = 0, -1
+            else:
+                act.append(0)
+        dig.append(d)
+        val.append(I.s8(v))
+    return act, dig, val
+
+
+def shift_prev(val):
+    """İşaretli okuyucuda ayraç karakteri durumu sıfırlar; komut, ayraçtan ÖNCEKİ okunan değeri kullanır (nedensel)."""
+    return [0] + list(val[:-1])
+
+
+def horner_signed(acts, digs):
+    v, sg = 0, 1
+    out = []
+    for a, d in zip(acts, digs):
+        if a == 1:
+            v, sg = 0, 1
+        elif a == 2:
+            v, sg = 0, -1
+        elif a == 3:
+            v = (sg * d) % I.MOD
+        elif a == 4:
+            v = (10 * v + sg * d) % I.MOD
+        out.append(I.s8(v))
+    return out
+
+
+def gen_literacy(rng: random.Random) -> str:
+    """Sayı okuryazarlığı (Ek 1): 1–4 işaretli sayı (0..127), aritmetik/cevap YOK; yalnız okuyucu etiketi."""
+    parts = []
+    for i in range(rng.randint(1, 4)):
+        sgn = rng.choice(["+", "-"]) if (i > 0 or rng.random() < 0.5) else ""
+        parts.append(f"{sgn}{rng.randint(0, 127)}")
+    return "".join(parts) + END
+
+
 def reader_labels(text: str):
     """Horner okuyucu etiketleri: eylem (0 tut, 1 sıfırla+rakam, 2 sürdür: 10v+rakam mod 256), rakam, ve okunan değer."""
     act, dig, val = [], [], []
@@ -232,15 +334,16 @@ def reader_labels(text: str):
     return act, dig, val
 
 
-def slot_labels(text: str, body):
-    """Karakter başına E_SLOTS yuva etiketi (çağrı kuralı: kullanılmayan alan 0)."""
+def slot_labels(text: str, body, E: int = E_SLOTS):
+    """Karakter başına E yuva etiketi (çağrı kuralı: kullanılmayan alan 0)."""
     T = len(text)
-    lab = {k: [[0] * E_SLOTS for _ in range(T)] for k in ("op", "dst", "src1", "src2", "loop", "isrc", "iconst")}
+    E_SL = E
+    lab = {k: [[0] * E_SL for _ in range(T)] for k in ("op", "dst", "src1", "src2", "loop", "isrc", "iconst")}
     fill = [0] * T
     for ins, src, cst in body:
         t = ins.anchor
         e = fill[t]
-        assert e < E_SLOTS, (text, t)
+        assert e < E_SL, (text, t)
         fill[t] += 1
         o = ins.op
         lab["op"][t][e] = o
@@ -256,8 +359,9 @@ def slot_labels(text: str, body):
 def decode_program(text: str, slots: Dict[str, List[List[int]]], reader_val: List[int]) -> List[Ins]:
     """Ayrıştırıcı çıktısı (karakter x yuva, tamsayı) -> program (+ sabit kuyruk). Çıkarım yolu: derleyici YOK."""
     prog = []
+    E = len(slots["op"][0]) if slots["op"] else E_SLOTS
     for t in range(len(text)):
-        for e in range(E_SLOTS):
+        for e in range(E):
             o = slots["op"][t][e]
             if o == 0:
                 continue

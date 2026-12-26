@@ -35,7 +35,7 @@ N_CLS = 35
 
 
 class CharParser(nn.Module):
-    def __init__(self, d: int = 96, E: int = Q.E_SLOTS):
+    def __init__(self, d: int = 96, E: int = Q.E_SLOTS, n_act: int = 3):
         super().__init__()
         self.E = E
         self.emb = nn.Embedding(Q.VOCAB, d, padding_idx=0)
@@ -43,7 +43,7 @@ class CharParser(nn.Module):
         self.gru = nn.GRU(d, d, num_layers=2, batch_first=True)
         self.norm = nn.LayerNorm(d)
         self.heads = nn.ModuleDict({k: nn.Linear(d, E * n) for k, n in FIELDS})
-        self.r_act = nn.Linear(d, 3)
+        self.r_act = nn.Linear(d, n_act)
         self.r_dig = nn.Linear(d, 10)
         self.cls = nn.Sequential(nn.Linear(d, d), nn.GELU(), nn.Linear(d, N_CLS))
 
@@ -60,17 +60,22 @@ class CharParser(nn.Module):
         return out
 
 
-def encode(items):
+def encode(items, signed: bool = False, E: int = Q.E_SLOTS, lit=()):
+    """items: (denklem, sınıf); lit: okuryazarlık dizileri (Ek 1; yalnız okuyucu etiketi, yuva/cevap kaybı maskeli)."""
     texts, bodies = [], []
     for s, _ in items:
-        t, body, _p = Q.compile_eq(s)
+        t, body, _p = Q.compile_eq(s, signed=signed)
         texts.append(t)
         bodies.append(body)
+    texts += list(lit)
+    bodies += [None] * len(lit)
     T = max(len(t) for t in texts)
-    B = len(items)
+    B = len(texts)
     x = torch.zeros(B, T, dtype=torch.long)
     m = torch.zeros(B, T)
-    lab = {k: torch.zeros(B, T, Q.E_SLOTS, dtype=torch.long) for k, _ in FIELDS}
+    lab = {k: torch.zeros(B, T, E, dtype=torch.long) for k, _ in FIELDS}
+    eq = torch.zeros(B)
+    eq[:len(items)] = 1.0
     ra = torch.zeros(B, T, dtype=torch.long)
     rd = torch.zeros(B, T, dtype=torch.long)
     rdm = torch.zeros(B, T)
@@ -79,34 +84,36 @@ def encode(items):
         x[i, :len(t)] = torch.tensor([Q.CHAR2ID[c] for c in t])
         m[i, :len(t)] = 1
         last[i] = len(t) - 1
-        sl = Q.slot_labels(t, body)
-        for k, _ in FIELDS:
-            lab[k][i, :len(t)] = torch.tensor(sl[k])
-        a, dg, _v = Q.reader_labels(t)
+        if body is not None:
+            sl = Q.slot_labels(t, body, E=E)
+            for k, _ in FIELDS:
+                lab[k][i, :len(t)] = torch.tensor(sl[k])
+        a, dg, _v = (Q.reader_labels_signed if signed else Q.reader_labels)(t)
         ra[i, :len(t)] = torch.tensor(a)
         rd[i, :len(t)] = torch.tensor(dg)
         rdm[i, :len(t)] = torch.tensor([1.0 if c.isdigit() else 0.0 for c in t])
     y = torch.tensor([lb for _, lb in items])
-    return {"x": x, "m": m, "lab": lab, "ra": ra, "rd": rd, "rdm": rdm, "last": last, "y": y, "texts": texts}
+    return {"x": x, "m": m, "lab": lab, "ra": ra, "rd": rd, "rdm": rdm, "last": last, "y": y, "texts": texts[:len(items)],
+            "eq": eq, "signed": signed, "n_eq": len(items)}
 
 
 def parse_loss(out, b, ev_w: float):
     m = b["m"]
     ev = (b["lab"]["op"] != 0).float()
-    w = (1.0 + (ev_w - 1.0) * ev) * m[..., None]
+    w = (1.0 + (ev_w - 1.0) * ev) * (m * b["eq"][:, None])[..., None]
     tot = 0.0
     for k, n in FIELDS:
         ce = F.cross_entropy(out[k].reshape(-1, n), b["lab"][k].reshape(-1), reduction="none").view_as(w)
         tot = tot + (ce * w).sum() / w.sum()
-    ce_a = F.cross_entropy(out["r_act"].reshape(-1, 3), b["ra"].reshape(-1), reduction="none").view_as(m)
+    ce_a = F.cross_entropy(out["r_act"].reshape(-1, out["r_act"].shape[-1]), b["ra"].reshape(-1), reduction="none").view_as(m)
     ce_d = F.cross_entropy(out["r_dig"].reshape(-1, 10), b["rd"].reshape(-1), reduction="none").view_as(m)
     tot = tot + (ce_a * m).sum() / m.sum() + (ce_d * b["rdm"]).sum() / b["rdm"].sum().clamp_min(1.0)
     return tot
 
 
 def cls_logits(out, b):
-    h = out["h"]
-    hl = h.gather(1, b["last"].view(-1, 1, 1).expand(-1, 1, h.shape[-1])).squeeze(1)
+    h = out["h"][:b["n_eq"]]
+    hl = h.gather(1, b["last"][:b["n_eq"]].view(-1, 1, 1).expand(-1, 1, h.shape[-1])).squeeze(1)
     return hl
 
 
@@ -119,20 +126,25 @@ def decode_batch(out, b):
     dig = out["r_dig"].argmax(-1)
     for i, t in enumerate(b["texts"]):
         L = len(t)
-        v = 0
-        vals = []
-        for j in range(L):
-            a = int(act[i, j])
-            if a == 1:
-                v = int(dig[i, j])
-            elif a == 2:
-                v = (10 * v + int(dig[i, j])) % I.MOD
-            vals.append(v)
+        if b["signed"]:
+            vals = Q.horner_signed(act[i, :L].tolist(), dig[i, :L].tolist())
+            use = Q.shift_prev(vals)
+        else:
+            v = 0
+            vals = []
+            for j in range(L):
+                a = int(act[i, j])
+                if a == 1:
+                    v = int(dig[i, j])
+                elif a == 2:
+                    v = (10 * v + int(dig[i, j])) % I.MOD
+                vals.append(v)
+            use = vals
         slots = {k: am[k][i, :L].tolist() for k, _ in FIELDS}
-        progs.append(Q.decode_program(t, slots, vals))
+        progs.append(Q.decode_program(t, slots, use))
         # zincir doğruluğu: tüm yuvalar (çağrı kuralı) + okuyucu değerleri derleyici etiketleriyle aynı mı
         ok = all(torch.equal(am[k][i, :L], b["lab"][k][i, :L]) for k, _ in FIELDS)
-        _a, _d, gold_v = Q.reader_labels(t)
+        _a, _d, gold_v = (Q.reader_labels_signed if b["signed"] else Q.reader_labels)(t)
         ok = ok and vals == gold_v
         exact.append(ok)
     return progs, exact
@@ -160,7 +172,7 @@ def run_core(comp, progs):
 
 
 @torch.no_grad()
-def evaluate(model, comp, variant, split, n, bs=128):
+def evaluate(model, comp, variant, split, n, bs=128, signed=False, E=Q.E_SLOTS):
     model.eval()
     res = {}
     for reg in Q.REGIMES:
@@ -168,7 +180,7 @@ def evaluate(model, comp, variant, split, n, bs=128):
         c = {"acc": 0, "chain": 0, "sym": 0, "halt": 0, "too_long": 0, "ceiling": 0, "ovf": 0}
         for off in range(0, len(items), bs):
             ch = items[off:off + bs]
-            b = encode(ch)
+            b = encode(ch, signed=signed, E=E)
             out = model(b["x"])
             y = b["y"].tolist()
             if variant.startswith("noproc"):
@@ -184,8 +196,11 @@ def evaluate(model, comp, variant, split, n, bs=128):
                 c["halt"] += sum(halted)
                 c["too_long"] += sum(1 for k in okl if not k)
                 for p, t in zip(progs, y):            # tanı: sembolik yürütme ayrıştırma mı çekirdek mi ayırır (cevapta KULLANILMAZ)
-                    r, _s, _d = I.execute(p[:N_SLOTS])
-                    c["sym"] += int(I.s8(r[Q.ROUT]) == t)
+                    try:
+                        r, _s, _d = I.execute(p[:N_SLOTS])
+                        c["sym"] += int(I.s8(r[Q.ROUT]) == t)
+                    except (ZeroDivisionError, ValueError):   # ayrıştırıcı REM imm=0 / MUL üretebilir: tanıda yanlış sayılır
+                        pass
             for s, t in ch:
                 c["ovf"] += int(Q.overflow(s))
         N = len(items)
@@ -195,14 +210,14 @@ def evaluate(model, comp, variant, split, n, bs=128):
 
 
 @torch.no_grad()
-def ceiling(comp, split, n):
+def ceiling(comp, split, n, signed=False):
     out = {}
     for reg in Q.REGIMES:
         items = Q.eval_set(split, reg, n)
         ok = 0
         for off in range(0, len(items), 128):
             ch = items[off:off + 128]
-            pred, _h, _l = run_core(comp, [Q.compile_eq(s)[2] for s, _ in ch])
+            pred, _h, _l = run_core(comp, [Q.compile_eq(s, signed=signed)[2] for s, _ in ch])
             ok += sum(int(p == t) for p, (_s, t) in zip(pred, ch))
         out[reg] = round(100.0 * ok / len(items), 2)
     return out
@@ -222,13 +237,17 @@ def main():
     ap.add_argument("--n_test", type=int, default=512)
     ap.add_argument("--threads", type=int, default=2)
     ap.add_argument("--tag", default="")
+    ap.add_argument("--reader", default="unsigned", choices=["unsigned", "signed"], help="Ek 1 iterasyon 2: signed")
+    ap.add_argument("--E", type=int, default=Q.E_SLOTS, help="Ek 1 iterasyon 2: 8")
+    ap.add_argument("--lit", type=int, default=0, help="Ek 1 iterasyon 2: adım başına EK okuryazarlık dizisi (32)")
     a = ap.parse_args()
+    SG = a.reader == "signed"
     torch.set_num_threads(a.threads)
     torch.manual_seed(a.seed)
     os.makedirs(RES, exist_ok=True)
     os.makedirs(OUT, exist_ok=True)
     name = f"p7a_{a.variant}{'_cov' if a.data == 'cov' else ''}{a.tag}_s{a.seed}"
-    model = CharParser(d=a.d)
+    model = CharParser(d=a.d, E=a.E, n_act=5 if SG else 3)
     comp, sel = load_computer()
     n_par = sum(p.numel() for p in model.parameters())
     print(f"=== {name} params={n_par:,} W_pc={sel['w_pc']} ===", flush=True)
@@ -241,7 +260,12 @@ def main():
         items = Q.train_batch(a.seed, st, a.B, a.data)
         if st <= 1500:
             seen.update(s for s, _ in items)
-        b = encode(items)
+        lit = ()
+        if a.lit:
+            import random as _r
+            rl = _r.Random(91_000_000 + a.seed * 100_000 + st)
+            lit = [Q.gen_literacy(rl) for _ in range(a.lit)]
+        b = encode(items, signed=SG, E=a.E, lit=lit)
         out = model(b["x"])
         loss = 0.0
         lp = parse_loss(out, b, a.ev_w)
@@ -256,16 +280,16 @@ def main():
         opt.step()
         sched.step()
         if st % 250 == 0 or st == a.steps:
-            v = evaluate(model, comp, a.variant, "val", a.n_val)
+            v = evaluate(model, comp, a.variant, "val", a.n_val, signed=SG, E=a.E)
             hist.append({"step": st, "loss": round(float(loss), 4), "parse": round(float(lp), 4), "val": v})
             print(f"  st={st:5d} ({time.time() - t0:6.1f}s) loss={float(loss):.4f} parse={float(lp):.4f} VAL "
                   + " ".join(f"{r}={v[r]['acc']:.1f}/{v[r]['chain']:.1f}" for r in Q.REGIMES), flush=True)
     torch.save({"state_dict": model.state_dict(), "args": vars(a)}, os.path.join(OUT, name + ".pt"))
-    test = evaluate(model, comp, a.variant, "test", a.n_test)
+    test = evaluate(model, comp, a.variant, "test", a.n_test, signed=SG, E=a.E)
     leak = {r: sum(1 for s, _ in Q.eval_set("test", r, a.n_test) if s in seen) for r in Q.REGIMES}
     rec = {"name": name, "variant": a.variant, "data": a.data, "seed": a.seed, "params": n_par, "args": vars(a),
            "computer": sel, "computer_state_bytes": comp.state_bytes(), "val_hist": hist, "test": test,
-           "test_ceiling_oracle_program": ceiling(comp, "test", a.n_test) if a.variant == "alg" else None,
+           "test_ceiling_oracle_program": ceiling(comp, "test", a.n_test, signed=SG) if a.variant == "alg" else None,
            "test_in_train_first1500": leak, "elapsed_s": round(time.time() - t0, 1)}
     json.dump(rec, open(os.path.join(RES, name + ".json"), "w", encoding="utf-8"), indent=1)
     print("TEST", json.dumps({r: test[r]["acc"] for r in Q.REGIMES}), "SAVED", name, flush=True)
