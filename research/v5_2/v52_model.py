@@ -471,7 +471,7 @@ class CinarV52LM(CinarV5LM):
             return (lg, {}) if return_aux else lg
         if valid is None:
             valid = torch.ones(x.shape, device=x.device)
-        a, plg = self.parser(feats, valid)
+        a, plg = self.parser(feats, valid, ids=x) if hasattr(self.parser, "symtab") else self.parser(feats, valid)
         inj, aux = self.backend(a, plg, valid, oracle_P=oracle_P)
         lg = self.cik(self.s(z + inj.to(z.dtype)))
         if return_aux:
@@ -492,7 +492,8 @@ class CinarV52LM(CinarV5LM):
                               adaptive_think: bool = False, all_logits: bool = False):
         z, feats = lm_stream_features(self, x_chunk, cache["lm"], k_think, adaptive_think)
         if self.bridge_on:
-            a, plg = self.parser.stream(feats, cache["parser"])
+            a, plg = (self.parser.stream(feats, cache["parser"], ids=x_chunk) if hasattr(self.parser, "symtab")
+                      else self.parser.stream(feats, cache["parser"]))
             valid = torch.ones(x_chunk.shape, device=x_chunk.device)
             inj, aux = self.backend(a, plg, valid, state=cache["core"])
             if self.backend.core is not None:

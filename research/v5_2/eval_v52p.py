@@ -20,7 +20,11 @@ from research.v5_2.train_v52p import RES_DIR  # noqa: E402
 def load_variant_p(name: str, d_lm: int, n_feats: int, dev):
     ck = torch.load(os.path.join(OUT_W, name + ".pt"), map_location="cpu", weights_only=False)
     a = ck["args"]
-    p = ParserP(d_lm=d_lm, n_feats=n_feats, d=a["d_a"], n=a["n_a"])
+    if a.get("symtab"):
+        from research.v5_2.p8_integrated.symtab import make_parser_s
+        p = make_parser_s(d_lm, n_feats, a)
+    else:
+        p = ParserP(d_lm=d_lm, n_feats=n_feats, d=a["d_a"], n=a["n_a"])
     be = BackEndP(ck["kind"], d=a["d_a"], d_lm=d_lm, core_seed=ck["seed"], codec=a.get("codec", "decimal"))
     sd = ck["bridge"]
     p.load_state_dict({k[len("parser."):]: v for k, v in sd.items() if k.startswith("parser.")}, strict=True)

@@ -33,7 +33,11 @@ def load_model(spec: str, dev):
         ck = torch.load(os.path.join(OUT_W, name + ".pt"), map_location="cpu", weights_only=False)
         ca = ck["args"]
         M = build_v52("bridge", device="cpu", d_a=ca["d_a"], n_a=ca["n_a"])
-        M.parser = ParserP(d_lm=M.lm_cfg["d"], n_feats=M.lm_cfg["n"] + 2, d=ca["d_a"], n=ca["n_a"])
+        if ca.get("symtab"):
+            from research.v5_2.p8_integrated.symtab import make_parser_s
+            M.parser = make_parser_s(M.lm_cfg["d"], M.lm_cfg["n"] + 2, ca)
+        else:
+            M.parser = ParserP(d_lm=M.lm_cfg["d"], n_feats=M.lm_cfg["n"] + 2, d=ca["d_a"], n=ca["n_a"])
         M.backend = BackEndP("bridge", d=ca["d_a"], d_lm=M.lm_cfg["d"], codec=ca.get("codec", "decimal"))
         mi, un = M.load_state_dict(ck["bridge"], strict=False)
         assert not un and not any(k.startswith(("parser.", "backend.")) for k in mi), (un, mi[:5])
@@ -54,7 +58,7 @@ def activity(M, tok, prompt, dev):
     x = torch.tensor([ids], dtype=torch.long, device=dev)
     z, feats = lm_features(M, x)
     valid = torch.ones(x.shape, device=dev)
-    a, plg = M.parser(feats, valid)
+    a, plg = M.parser(feats, valid, ids=x) if hasattr(M.parser, "symtab") else M.parser(feats, valid)
     inj, aux = M.backend(a, plg, valid)
     g = torch.sigmoid(aux["gate_logit"].float())[0]
     p_nop = torch.softmax(plg["op"].float() * 6.0, dim=-1)[0, :, NOP]

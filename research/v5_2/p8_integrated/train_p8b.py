@@ -31,6 +31,7 @@ from research.v5_2.train_v52a import (VERI_DIR, answer_logits, answer_rows, ce_s
                                       load_lm, lr_at, sha256_file)
 from research.v5_2.v52_model import LM_CKPT, LM_SHA256, MODULUS, NOP, NUM_OPS, OUT_W, lm_features, oracle_packets52  # noqa: E402
 from research.v5_2.v52p_model import BackEndP, ParserP  # noqa: E402
+from research.v5_2.p8_integrated.symtab import make_parser_s  # noqa: E402  (Ek 1)
 
 RES_DIR = os.path.join(os.path.dirname(__file__), "..", "..", "..", "results", "v5_2", "p8_integrated")
 SPACE_DIGITS = (1009, 422, 431, 444, 485, 499, 583, 616, 674, 825)   # ekintok ' 0'..' 9' (tek token)
@@ -58,6 +59,24 @@ def parse_loss_p8b(lg, b, lut, ev_w: float = 10.0, digit_w: float = 1.0) -> torc
     return l + digit_w * ce_safe(lg["digit"], dlab)
 
 
+def decl_labels(items, bc, n_nl: int) -> torch.Tensor:
+    """Ek 1 (yalnız eğitim): nl_vars tanımlarındaki ad token'ı = tanım SET olayının 2 token öncesi (' a' '=' '1'; ', s' de olur)."""
+    lab = torch.where(bc["valid"] > 0, 0.0, -100.0)
+    for i in range(n_nl):
+        r = items[i][0]
+        n_decl = r.text.split(". İşlemler")[0].count("=")
+        for k in range(n_decl):
+            lab[i, r.ev_pos[k] - 2] = 1.0
+    return lab
+
+
+def decl_loss(logit: torch.Tensor, lab: torch.Tensor, pos_w: float) -> torch.Tensor:
+    m = (lab >= 0).float()
+    l = F.binary_cross_entropy_with_logits(logit.float(), lab.clamp_min(0.0), reduction="none",
+                                           pos_weight=torch.tensor(pos_w, device=logit.device))
+    return (l * m).sum() / m.sum().clamp_min(1.0)
+
+
 def nl_neg_seqs(rng: random.Random, tok, B: int, max_len: int = 192):
     """V4 doğal-dil QA, nl_vars HARİÇ 5 alan (IID, ood=False) — kapı negatifi."""
     from research.v4.v4_lm.nl_tasks import sample_nl_example
@@ -71,15 +90,21 @@ def nl_neg_seqs(rng: random.Random, tok, B: int, max_len: int = 192):
     return out
 
 
-def load_init(seed: int, d_lm: int, n_feats: int):
+def load_init(seed: int, d_lm: int, n_feats: int, symtab: int = 0):
     ckb = torch.load(os.path.join(OUT_W, f"v52p_A_bridge_s{seed}.pt"), map_location="cpu", weights_only=False)
     ckr = torch.load(os.path.join(OUT_W, f"v52p_A_randproc_s{seed}.pt"), map_location="cpu", weights_only=False)
     a = ckb["args"]
-    mk_p = lambda: ParserP(d_lm=d_lm, n_feats=n_feats, d=a["d_a"], n=a["n_a"])  # noqa: E731
+    if symtab:   # Ek 1: ParserP ağırlıkları aynen + yeni sembol tablosu (aynı tohumla aynı başlangıç, P ve P2 özdeş)
+        def mk_p():
+            torch.manual_seed(1_000 + seed)
+            return make_parser_s(d_lm, n_feats, a)
+    else:
+        mk_p = lambda: ParserP(d_lm=d_lm, n_feats=n_feats, d=a["d_a"], n=a["n_a"])  # noqa: E731
     P, P2 = mk_p(), mk_p()
     psd = {k[len("parser."):]: v for k, v in ckb["bridge"].items() if k.startswith("parser.")}
-    P.load_state_dict(psd, strict=True)
-    P2.load_state_dict(psd, strict=True)
+    for PP in (P, P2):
+        miss, unexp = PP.load_state_dict(psd, strict=not symtab)
+        assert not unexp and all(k.startswith("symtab.") for k in miss), (miss, unexp)
     BEb = BackEndP("bridge", d=a["d_a"], d_lm=d_lm, core_seed=seed, codec=a.get("codec", "decimal"))
     BEb.load_state_dict({k[len("backend."):]: v for k, v in ckb["bridge"].items() if k.startswith("backend.")}, strict=True)
     BEr = BackEndP("randproc", d=a["d_a"], d_lm=d_lm, core_seed=seed, codec=a.get("codec", "decimal"))
@@ -123,7 +148,7 @@ def eval_nlvars(LM, variants, tok, dev, split: str, regimes, n: int, oracle_for=
                         cnt[name][0] += int(ok.sum())
                         continue
                     p, be = v
-                    a, lg = p(feats, b["valid"])
+                    a, lg = p(feats, b["valid"], ids=b["ids"]) if hasattr(p, "symtab") else p(feats, b["valid"])
                     modes = [(name, None)] + ([(name + "@oracle", oracle_packets52(b))] if name in oracle_for else [])
                     for key, oP in modes:
                         inj, aux = be(a, lg, b["valid"], oracle_P=oP)
@@ -167,6 +192,8 @@ def main():
     ap.add_argument("--log_every", type=int, default=250)
     ap.add_argument("--tag", default="")
     ap.add_argument("--device", default="xpu")
+    ap.add_argument("--symtab", type=int, default=0, help="Ek 1: öğrenilen sabit bellekli sembol tablosu (ParserS)")
+    ap.add_argument("--decl_w", type=float, default=1.0, help="Ek 1: tanım (yazma) etiketi BCE ağırlığı")
     args = ap.parse_args()
     dev = torch.device(args.device)
     bf16 = dev.type == "xpu"
@@ -178,16 +205,20 @@ def main():
     for p in LM.parameters():
         p.requires_grad_(False)
     d_lm, n_feats = cfg["d"], cfg["n"] + 2
-    ia, P, P2, BEb, BEr, BEn = load_init(args.seed, d_lm, n_feats)
+    ia, P, P2, BEb, BEr, BEn = load_init(args.seed, d_lm, n_feats, args.symtab)
+    ia = {**ia, "symtab": args.symtab}
     P, P2, BEb, BEr, BEn = (m.to(dev) for m in (P, P2, BEb, BEr, BEn))
     lut = digit_lut().to(dev)
     tr = lambda m: [p for p in m.parameters() if p.requires_grad]  # noqa: E731
     groups = {
-        "parser": [{"params": [p for n_, p in P.named_parameters() if not n_.startswith("reader.")], "lr": args.lr_base},
-                   {"params": list(P.reader.parameters()), "lr": args.lr_base}],
+        "parser": [{"params": [p for n_, p in P.named_parameters() if not n_.startswith(("reader.", "symtab."))], "lr": args.lr_base},
+                   {"params": list(P.reader.parameters()), "lr": args.lr_base}]
+                  + ([{"params": list(P.symtab.parameters()), "lr": args.lr_new}] if args.symtab else []),
         "be_bridge": [{"params": tr(BEb), "lr": args.lr_new}],
         "be_randproc": [{"params": tr(BEr), "lr": args.lr_new}],
-        "noproc_e2e": [{"params": list(P2.parameters()), "lr": args.lr_base}, {"params": tr(BEn), "lr": args.lr_new}],
+        "noproc_e2e": [{"params": [p for n_, p in P2.named_parameters() if not n_.startswith("symtab.")], "lr": args.lr_base},
+                       {"params": tr(BEn), "lr": args.lr_new}]
+                      + ([{"params": list(P2.symtab.parameters()), "lr": args.lr_new}] if args.symtab else []),
     }
     opts = {k: torch.optim.AdamW(v, weight_decay=0.01) for k, v in groups.items()}
     base_lr = {k: [g["lr"] for g in o.param_groups] for k, o in opts.items()}
@@ -207,12 +238,17 @@ def main():
         fmt, samps, _ = D.train_programs(args.seed, 20_000 + st, args.bp, args.lit_frac)
         items += [D.render52(s, fmt, tk) for s in samps]
         bc = D.pack52(items)
+        if args.symtab:
+            bc["decl"] = decl_labels(items, bc, args.bv)
         rows = answer_rows(bc["y"])
         b = D.to_dev(bc, dev)
         rows_d = rows.to(dev)
         y_rows = b["y"].reshape(-1).index_select(0, rows_d)
         negs = D.turkish_seqs(rng_neg, eg_arr, args.n_tr_neg, 256) + nl_neg_seqs(rng_neg, tk.tok, args.n_nl_neg)
-        nb = D.to_dev(D.pack_negatives(negs, lm_targets=False), dev)
+        nbc = D.pack_negatives(negs, lm_targets=False)
+        if args.symtab:
+            nbc["decl"] = torch.where(nbc["valid"] > 0, 0.0, -100.0)
+        nb = D.to_dev(nbc, dev)
         with torch.no_grad(), torch.amp.autocast(dev.type, dtype=torch.bfloat16, enabled=bf16):
             z, feats = lm_features(LM, b["ids"])
             _zn, feats_n = lm_features(LM, nb["ids"])
@@ -222,10 +258,17 @@ def main():
         with torch.amp.autocast(dev.type, dtype=torch.bfloat16, enabled=bf16):
             loss = 0.0
             for pname, PP in (("P", P), ("P2", P2)):
-                a, lg = PP(feats, b["valid"])
-                an, lgn = PP(feats_n, nb["valid"])
+                if args.symtab:
+                    a, lg = PP(feats, b["valid"], ids=b["ids"])
+                    an, lgn = PP(feats_n, nb["valid"], ids=nb["ids"])
+                else:
+                    a, lg = PP(feats, b["valid"])
+                    an, lgn = PP(feats_n, nb["valid"])
                 l_parse = (parse_loss_p8b(lg, b, lut, args.ev_w, args.digit_w)
                            + args.neg_w * parse_loss_p8b(lgn, nb, lut, args.ev_w, args.digit_w))
+                if args.symtab:
+                    l_parse = l_parse + args.decl_w * (decl_loss(lg["decl"], b["decl"], args.ev_w)
+                                                       + args.neg_w * decl_loss(lgn["decl"], nb["decl"], args.ev_w))
                 loss = loss + l_parse
                 logs["parse_" + pname] = float(l_parse.detach())
                 bes = (("bridge", BEb), ("randproc", BEr)) if pname == "P" else (("noproc_e2e", BEn),)

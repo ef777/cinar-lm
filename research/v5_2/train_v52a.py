@@ -126,7 +126,7 @@ def eval_variants(LM, variants: Dict[str, tuple], tk, dev, split: str, regimes: 
                 with torch.amp.autocast(dev.type, dtype=torch.bfloat16, enabled=(dev.type == "xpu")):
                     z, feats = lm_features(LM, b["ids"])
                     for name, (p, be) in variants.items():
-                        a, lg = p(feats, b["valid"])
+                        a, lg = p(feats, b["valid"], ids=b["ids"]) if hasattr(p, "symtab") else p(feats, b["valid"])
                         modes = [(name, None)] + ([(name + "@oracle", oracle_packets52(b))] if name in oracle_for else [])
                         for key, oP in modes:
                             inj, aux = be(a, lg, b["valid"], oracle_P=oP)

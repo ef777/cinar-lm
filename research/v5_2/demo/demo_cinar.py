@@ -45,7 +45,7 @@ def trace(M, ids, dev, tok):
     x = torch.tensor([ids], dtype=torch.long, device=dev)
     z, feats = lm_features(M, x)
     valid = torch.ones(x.shape, device=dev)
-    a, lg = M.parser(feats, valid)
+    a, lg = M.parser(feats, valid, ids=x) if hasattr(M.parser, "symtab") else M.parser(feats, valid)
     inj, aux = M.backend(a, lg, valid)
     P = {k: torch.softmax(PACKET_T * lg[k].float(), dim=-1)[0] for k in ("op", "dst", "src1", "src2", "q")}
     imm = lg["imm_L"][0].float().argmax(-1) if "imm_L" in lg else None

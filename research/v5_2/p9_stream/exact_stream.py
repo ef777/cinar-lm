@@ -241,7 +241,8 @@ def init_exact_bridge_cache(M, batch_size: int = 1, dtype=torch.float32) -> Dict
 def exact_bridge_stream_forward(M, x_chunk: torch.Tensor, cache: Dict, all_logits: bool = False):
     z, feats = exact_stream_features(M, x_chunk, cache["lm"])
     if M.bridge_on:
-        a, plg = M.parser.stream(feats, cache["parser"])
+        a, plg = (M.parser.stream(feats, cache["parser"], ids=x_chunk) if hasattr(M.parser, "symtab")
+                  else M.parser.stream(feats, cache["parser"]))
         valid = torch.ones(x_chunk.shape, device=x_chunk.device)
         inj, aux = M.backend(a, plg, valid, state=cache["core"])
         if M.backend.core is not None:

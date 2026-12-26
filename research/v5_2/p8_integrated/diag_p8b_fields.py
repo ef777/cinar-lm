@@ -36,7 +36,7 @@ def run(M, tk, reg, n, bs=32):
         B = bc["ids"].shape[0]
         y_rows = bc["y"].reshape(-1).index_select(0, rows)
         z, feats = lm_features(M, bc["ids"])
-        a, lg = M.parser(feats, bc["valid"])
+        a, lg = M.parser(feats, bc["valid"], ids=bc["ids"]) if hasattr(M.parser, "symtab") else M.parser(feats, bc["valid"])
         for name, oP in (("model", None), ("oracle", oracle_packets52(bc))):
             inj, aux = M.backend(a, lg, bc["valid"], oracle_P=oP)
             gen[name] += int(gen_correct(answer_logits(M, z, inj, rows), y_rows, rows // bc["ids"].shape[1], B).sum())
