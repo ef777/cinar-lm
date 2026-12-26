@@ -1,0 +1,99 @@
+{
+ "seed": 2,
+ "tau_selected_on_val": 0.85,
+ "val_sweep": {
+  "0.5": {
+   "mean_false_alarm": 0.0,
+   "mean_inj_verify": 77.97
+  },
+  "0.6": {
+   "mean_false_alarm": 0.0,
+   "mean_inj_verify": 78.25
+  },
+  "0.7": {
+   "mean_false_alarm": 0.0,
+   "mean_inj_verify": 78.82
+  },
+  "0.8": {
+   "mean_false_alarm": 0.0,
+   "mean_inj_verify": 82.14
+  },
+  "0.85": {
+   "mean_false_alarm": 3.05,
+   "mean_inj_verify": 86.4
+  },
+  "0.9": {
+   "mean_false_alarm": 38.98,
+   "mean_inj_verify": 94.23
+  },
+  "0.95": {
+   "mean_false_alarm": 89.96,
+   "mean_inj_verify": 99.84
+  },
+  "0.97": {
+   "mean_false_alarm": 90.63,
+   "mean_inj_verify": 99.92
+  },
+  "0.99": {
+   "mean_false_alarm": 90.63,
+   "mean_inj_verify": 99.92
+  }
+ },
+ "test": {
+  "iid": {
+   "false_alarm_clean": 0.78,
+   "clean_verify_acc": 100.0,
+   "corruption_rate": 0.0,
+   "clean_extra_steps": 0.04,
+   "inj_clean_acc_on_sel": 100.0,
+   "inj_continue_acc": 79.58,
+   "inj_verify_acc": 93.75,
+   "inj_detect_rate": 22.92,
+   "inj_verify_steps": 6.69
+  },
+  "ood_d6_10": {
+   "false_alarm_clean": 4.49,
+   "clean_verify_acc": 100.0,
+   "corruption_rate": 0.0,
+   "clean_extra_steps": 0.47,
+   "inj_clean_acc_on_sel": 100.0,
+   "inj_continue_acc": 61.72,
+   "inj_verify_acc": 87.5,
+   "inj_detect_rate": 47.66,
+   "inj_verify_steps": 15.37
+  },
+  "ood_d12_16": {
+   "false_alarm_clean": 3.12,
+   "clean_verify_acc": 100.0,
+   "corruption_rate": 0.0,
+   "clean_extra_steps": 0.5,
+   "inj_clean_acc_on_sel": 100.0,
+   "inj_continue_acc": 59.38,
+   "inj_verify_acc": 87.5,
+   "inj_detect_rate": 55.47,
+   "inj_verify_steps": 24.9
+  },
+  "ood_d18_24": {
+   "false_alarm_clean": 4.3,
+   "clean_verify_acc": 100.0,
+   "corruption_rate": 0.0,
+   "clean_extra_steps": 0.95,
+   "inj_clean_acc_on_sel": 100.0,
+   "inj_continue_acc": 50.59,
+   "inj_verify_acc": 80.86,
+   "inj_detect_rate": 56.84,
+   "inj_verify_steps": 35.26
+  },
+  "mix_1_16": {
+   "false_alarm_clean": 2.34,
+   "clean_verify_acc": 100.0,
+   "corruption_rate": 0.0,
+   "clean_extra_steps": 0.33,
+   "inj_clean_acc_on_sel": 100.0,
+   "inj_continue_acc": 65.29,
+   "inj_verify_acc": 86.67,
+   "inj_detect_rate": 43.91,
+   "inj_verify_steps": 17.03
+  }
+ }
+}
