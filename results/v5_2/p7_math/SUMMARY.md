@@ -11,6 +11,10 @@
 | `alg_cov` | [0, 1, 2] | 254,688 | 100.00 ± 0.00 | 42.19 ± 12.24 | 95.77 ± 1.89 | 99.93 ± 0.09 | 100.0 / 96.7 / 99.8 | 416 |
 | `noproc_cov` | [0, 1, 2] | 254,688 | 58.85 ± 4.80 | 43.55 ± 0.28 | 6.44 ± 0.89 | 13.54 ± 0.97 | 0.0 / 0.0 / 0.0 | 261 |
 | `noproc_aux_cov` | [0, 1, 2] | 254,688 | 63.61 ± 15.01 | 39.45 ± 11.15 | 8.98 ± 3.87 | 15.95 ± 2.15 | 99.8 / 91.6 / 94.9 | 306 |
+| `alg_it2` | [0, 1, 2] | 380,594 | 100.00 ± 0.00 | 34.57 ± 8.43 | 99.02 ± 0.00 | 5.60 ± 1.83 | 100.0 / 100.0 / 0.0 | 356 |
+| `noproc_aux_it2` | [0, 1, 2] | 380,594 | 60.68 ± 2.81 | 39.52 ± 5.45 | 6.12 ± 0.56 | 6.64 ± 0.70 | 99.7 / 93.7 / 0.0 | 261 |
+| `alg_cov_it2` | [0, 1, 2] | 380,594 | 100.00 ± 0.00 | 35.61 ± 12.11 | 99.02 ± 0.00 | 100.00 ± 0.00 | 100.0 / 100.0 / 100.0 | 527 |
+| `noproc_aux_cov_it2` | [0, 1, 2] | 380,594 | 48.37 ± 2.21 | 35.81 ± 0.60 | 6.58 ± 0.24 | 14.98 ± 1.39 | 99.5 / 94.9 / 97.1 | 432 |
 
 ## Tanı (`alg`, 3 tohum ort.)
 
@@ -30,3 +34,11 @@ Test ∩ eğitim (ilk 1.500 adım) metin çakışması: {"0": {"iid": 436, "ood_
 * G7-3 alg iid 100.00 ≥ 95 → PASS
 * **Karar: PARTIAL**
 * İkincil G7-4: alg_cov ood_tree 99.93 (≥ 80) ve − en iyi cov kontrol (noproc_aux_cov 15.95) = +83.98 (≥ 30) → PASS
+
+### İterasyon 2 (DESIGN Ek 1; sonuçlardan sonra tanımlandı)
+
+* G7-1 alg_it2 ood_coeff 99.02 ≥ 80 → PASS
+* G7-2 alg_it2 − en iyi kontrol (v5d_transformer_math 7.68) = +91.34 ≥ 30 → PASS
+* G7-3 alg_it2 iid 100.00 ≥ 95 → PASS
+* **Karar (iterasyon 2): PASS**
+* İkincil G7-4 (iterasyon 2): alg_cov_it2 ood_tree 100.00 (≥ 80) ve − en iyi cov kontrol (noproc_aux_cov_it2 14.98) = +85.02 (≥ 30) → PASS
