@@ -15,3 +15,41 @@
 [2026-12-26 20:17:00] END p8b_st2_eval_nlvars_s0 rc=0
 [2026-12-26 20:17:00] tohum 0 test bridge ood = 88.67
 [2026-12-26 20:17:00] START p8b_st2_train_s1
+[2026-12-26 21:15:23] END p8b_st2_train_s1 rc=0
+[2026-12-26 21:15:23] START p8b_st2_eval_nlvars_s1
+[2026-12-26 21:16:16] END p8b_st2_eval_nlvars_s1 rc=0
+[2026-12-26 21:16:16] START p8b_st2_train_s2
+[2026-12-26 22:05:55] END p8b_st2_train_s2 rc=0
+[2026-12-26 22:05:55] START p8b_st2_eval_nlvars_s2
+[2026-12-26 22:06:48] END p8b_st2_eval_nlvars_s2 rc=0
+[2026-12-26 22:06:48] START p8b_st2_eval_prog_iid_s0
+[2026-12-26 22:07:09] END p8b_st2_eval_prog_iid_s0 rc=0
+[2026-12-26 22:07:09] START p8b_st2_eval_prog_len32_s0
+[2026-12-26 22:07:37] END p8b_st2_eval_prog_len32_s0 rc=0
+[2026-12-26 22:07:37] START p8b_st2_eval_prog_num_arith_s0
+[2026-12-26 22:07:57] END p8b_st2_eval_prog_num_arith_s0 rc=0
+[2026-12-26 22:07:57] START p8b_st2_eval_prog_num_held_s0
+[2026-12-26 22:08:18] END p8b_st2_eval_prog_num_held_s0 rc=0
+[2026-12-26 22:08:18] START p8b_st2_diag_s0
+[2026-12-26 22:15:05] END p8b_st2_diag_s0 rc=0
+[2026-12-26 22:15:05] START p8b_st2_eval_prog_iid_s1
+[2026-12-26 22:15:25] END p8b_st2_eval_prog_iid_s1 rc=0
+[2026-12-26 22:15:25] START p8b_st2_eval_prog_len32_s1
+[2026-12-26 22:15:58] END p8b_st2_eval_prog_len32_s1 rc=0
+[2026-12-26 22:15:58] START p8b_st2_eval_prog_num_arith_s1
+[2026-12-26 22:16:24] END p8b_st2_eval_prog_num_arith_s1 rc=0
+[2026-12-26 22:16:24] START p8b_st2_eval_prog_num_held_s1
+[2026-12-26 22:16:47] END p8b_st2_eval_prog_num_held_s1 rc=0
+[2026-12-26 22:16:47] START p8b_st2_diag_s1
+[2026-12-26 22:25:00] END p8b_st2_diag_s1 rc=0
+[2026-12-26 22:25:00] START p8b_st2_eval_prog_iid_s2
+[2026-12-26 22:25:30] END p8b_st2_eval_prog_iid_s2 rc=0
+[2026-12-26 22:25:30] START p8b_st2_eval_prog_len32_s2
+[2026-12-26 22:26:14] END p8b_st2_eval_prog_len32_s2 rc=0
+[2026-12-26 22:26:14] START p8b_st2_eval_prog_num_arith_s2
+[2026-12-26 22:26:43] END p8b_st2_eval_prog_num_arith_s2 rc=0
+[2026-12-26 22:26:43] START p8b_st2_eval_prog_num_held_s2
+[2026-12-26 22:27:15] END p8b_st2_eval_prog_num_held_s2 rc=0
+[2026-12-26 22:27:15] START p8b_st2_diag_s2
+[2026-12-26 22:36:33] END p8b_st2_diag_s2 rc=0
+[2026-12-26 22:36:33] PAUSE_FIX kaldırıldı; DONE p8b_ek2

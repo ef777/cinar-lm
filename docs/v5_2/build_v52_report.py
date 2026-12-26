@@ -9,6 +9,7 @@ dosyalarından gelir; bu belge özetler, karar değiştirmez.
 from __future__ import annotations
 
 import json
+import re
 import statistics as st
 from datetime import datetime
 from pathlib import Path
@@ -110,6 +111,9 @@ def load():
                     offi.append((s, suf, sm["acc_off"], sm["acc_on"]))
                     break
         D["p8b"][lab]["official"] = offi
+        sp = R / "p8_integrated" / f"SUMMARY_P8b{tag}.md"
+        m = re.search(r"\*\*Karar: (\w+)\*\*", sp.read_text(encoding="utf-8")) if sp.exists() else None
+        D["p8b"][lab]["decision"] = m.group(1) if m else None
     # P9
     D["p9_exact"] = jl(R / "p9_stream" / "p9_exact_161m.json")
     D["p9_xpu"] = jl(R / "p9_stream" / "p9_xpu.json")
@@ -226,7 +230,10 @@ def content(D, tr):
     nonkv = sb["total"] - sb["lm_swa_kv"] - sb["parser_kv"]
     ek2_status = (T(f"<b>{n2}/3 tohum tamamlandı</b>; kalan tohumlar GPU'da — nihai karar 3 tohum sonunda verilir.",
                     f"<b>{n2}/3 seeds complete</b>; remaining seeds are running on the GPU — the final verdict uses all 3 seeds.")
-                  if n2 < 3 else T("3/3 tohum tamamlandı.", "3/3 seeds complete."))
+                  if n2 < 3 else T(f"3/3 tohum; ön kayıtlı karar <b>{e2['decision']}</b> (G8b-1..4 geçti; G8b-5: işlemci boştayken graf "
+                                   f"sorularında 50 soruda 2 soru kaybı, kanıt kapısı kapalı ölçümde).",
+                                   f"3/3 seeds; pre-registered verdict <b>{e2['decision']}</b> (G8b-1..4 passed; G8b-5: with the processor idle, "
+                                   f"2 of 50 graph questions lost, measured with the evidence gate off)."))
     B = []
     B.append(("title", T("ÇINAR V5.2 — Dil Modelinin İçinde Öğrenilmiş Bir Sinirsel İşlemci",
                           "ÇINAR V5.2 — A Learned Neural Processor Inside a Language Model")))
