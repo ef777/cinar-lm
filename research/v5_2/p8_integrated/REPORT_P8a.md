@@ -28,7 +28,7 @@ Program yeteneği (V5.2a+ test alt kümesi, 14 hücre × n=64): kapısız = kap�
 * Kapı öğrenilmiş değil, kuraldır; ancak harici araç değil, işlemcinin kendi olay sayacını kullanır.
 * Kapı yalnızca "işlemci hiç komut yürütmedi" durumunu keser; köprünün `nl_arith`'te tesadüfen yaptığı bazı düzeltmeler (%10 → %22, A1)
   de kesilir. Doğal dildeki gerçek işlemci yardımı ayrı bir fazdır (P8b / P8b Ek 1).
-* V5.2a+ tohum 1 köprü yeteneği (%76,8) diğerlerinden düşük; bu P8a'dan bağımsız (çekirdek seçim farkı, `REPORT_V52a_plus` bkz.).
+* V5.2a+ tohum 1 köprü yeteneği (%76,8) diğerlerinden düşük; bu P8a'dan bağımsız: tohum 1 çekirdeği 0..63'te kusursuz değil (`V5.2a_REPORT.md` §5, C1).
 
 ## 5. Kısa Türkçe özet (§15)
 İşlemci, program olmayan sorularda boşta olduğu hâlde cevaba karışıyordu. "En az bir komut yürütülmediyse karışma" kuralı bu kaybı
