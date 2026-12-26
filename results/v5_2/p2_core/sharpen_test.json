@@ -1,0 +1,44 @@
+{
+ "split": "test",
+ "n": 256,
+ "results": {
+  "v5a": {
+   "12.0": {
+    "python_iid": 94.53,
+    "turkish_iid": 96.88,
+    "python_len32": 90.62,
+    "turkish_len32": 90.23,
+    "python_len64": 83.59,
+    "turkish_len64": 86.33,
+    "python_len128": 75.78,
+    "turkish_len128": 76.95,
+    "python_struct": 77.34,
+    "turkish_struct": 82.42,
+    "python_num_arith": 98.44,
+    "turkish_num_arith": 96.09,
+    "python_num_held": 95.31,
+    "turkish_num_held": 96.09,
+    "mean": 88.614
+   }
+  },
+  "v2_p2h4": {
+   "12.0": {
+    "python_iid": 100.0,
+    "turkish_iid": 100.0,
+    "python_len32": 100.0,
+    "turkish_len32": 100.0,
+    "python_len64": 100.0,
+    "turkish_len64": 100.0,
+    "python_len128": 100.0,
+    "turkish_len128": 100.0,
+    "python_struct": 100.0,
+    "turkish_struct": 100.0,
+    "python_num_arith": 100.0,
+    "turkish_num_arith": 100.0,
+    "python_num_held": 100.0,
+    "turkish_num_held": 100.0,
+    "mean": 100.0
+   }
+  }
+ }
+}
