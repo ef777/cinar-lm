@@ -16,3 +16,4 @@
 [2026-12-26 16:59:31] END p8b_st_eval_nlvars_s0 rc=0
 [2026-12-26 16:59:31] tohum 0 test bridge ood = 57.62
 [2026-12-26 16:59:31] START p8b_st_train_s1
+[2026-12-26 17:24:34] NOT: 17:13–17:18 arası Ek 2 işleri bu kuyrukla eşzamanlı GPU'da koştu (Ek 2 kuyruk hatası); p8b_st_train_s1 süreci kesilmedi, sonuçlar geçerli (XPU zaten deterministik değil), yalnız süre uzadı.

@@ -1,0 +1,26 @@
+=== P8b seed=0 steps=1000 bv=32 bp=16 | LM DONMUŞ (sha ok) | eğitilen {'parser': 1872650, 'be_bridge': 567361, 'be_randproc': 567361, 'noproc_e2e': 2440011} ===
+Traceback (most recent call last):
+  File "C:\Users\efe\cinar-lm\research\v5_2\p8_integrated\train_p8b.py", line 321, in <module>
+    main()
+  File "C:\Users\efe\cinar-lm\research\v5_2\p8_integrated\train_p8b.py", line 263, in main
+    an, lgn = PP(feats_n, nb["valid"], ids=nb["ids"])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\code\turkce_llm\.venv\Lib\site-packages\torch\nn\modules\module.py", line 1787, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\code\turkce_llm\.venv\Lib\site-packages\torch\nn\modules\module.py", line 1798, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\efe\cinar-lm\research\v5_2\p8_integrated\symtab.py", line 141, in forward
+    a, lg = super().forward(feats, valid)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\efe\cinar-lm\research\v5_2\v52p_model.py", line 101, in forward
+    a, lg = super().forward(feats, valid)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\efe\cinar-lm\research\v5_2\v52_model.py", line 165, in forward
+    a = self.mix(feats)
+        ^^^^^^^^^^^^^^^
+  File "C:\Users\efe\cinar-lm\research\v5_2\v52_model.py", line 161, in mix
+    x = w[i] * f if x is None else x + w[i] * f
+                                   ~~^~~~~~~~~~
+RuntimeError: level_zero backend failed with error: 2147483646 (UR_RESULT_ERROR_UNKNOWN)

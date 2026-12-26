@@ -6,8 +6,10 @@ PY=E:/code/turkce_llm/.venv/Scripts/python.exe
 LOG=results/v5_2/p8_integrated/logs
 Q=$LOG/queue_p8b_ek2.txt
 touch results/v5_2/PAUSE_QUEUE_FIX
-echo "[$(date '+%F %T')] PAUSE_FIX kondu; DONE p8b_ek1 bekleniyor" >> $Q
-while ! grep -q "DONE p8b_ek1" $LOG/queue_p8b_ek1.txt; do sleep 60; done
+# v2 (17:30): Ek 1 kuyruk dosyasında ilk denemeden kalan eski "DONE p8b_ek1" satırı var → başlangıçtaki sayıdan FAZLASI beklenir
+N0=$(grep -c "DONE p8b_ek1" $LOG/queue_p8b_ek1.txt)
+echo "[$(date '+%F %T')] (v2) PAUSE_FIX kondu; yeni DONE p8b_ek1 bekleniyor (mevcut sayı $N0)" >> $Q
+while [ "$(grep -c "DONE p8b_ek1" $LOG/queue_p8b_ek1.txt)" -le "$N0" ]; do sleep 60; done
 sleep 10
 export V52_PRIORITY=1 PYTHONIOENCODING=utf-8
 fail() { echo "[$(date '+%F %T')] HATA: $1 — kuyruk durdu" >> $Q; rm -f results/v5_2/PAUSE_QUEUE_FIX; echo "[$(date '+%F %T')] PAUSE_FIX kaldırıldı; DONE p8b_ek2 (HATA)" >> $Q; exit 1; }

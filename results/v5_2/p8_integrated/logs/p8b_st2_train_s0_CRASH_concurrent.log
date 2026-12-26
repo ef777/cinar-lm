@@ -1,0 +1,2 @@
+=== P8b seed=0 steps=1000 bv=32 bp=16 | LM DONMUŞ (sha ok) | eğitilen {'parser': 1865146, 'be_bridge': 567361, 'be_randproc': 567361, 'noproc_e2e': 2432507} ===
+  st=    1/1000 (    8.9s) parse_P=15.107 ans_bridge=1.415 gate_bridge=0.017 ans_randproc=1.133 gate_randproc=0.017 parse_P2=15.107 ans_noproc_e2e=1.845 gate_noproc_e2e=0.017
