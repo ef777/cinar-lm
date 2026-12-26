@@ -1,0 +1,26 @@
+[2026-12-26 12:32:03] START it2
+[2026-12-26 12:32:04] START p7a_alg_it2_s0
+[2026-12-26 12:32:11] START p7a_alg_cov_it2_s0
+[2026-12-26 12:32:19] START p7a_noproc_aux_it2_s0
+[2026-12-26 12:36:42] END p7a_noproc_aux_it2_s0 rc=0
+[2026-12-26 12:36:56] START p7a_noproc_aux_cov_it2_s0
+[2026-12-26 12:37:44] END p7a_alg_it2_s0 rc=0
+[2026-12-26 12:38:27] START p7a_alg_it2_s1
+[2026-12-26 12:41:04] END p7a_alg_cov_it2_s0 rc=0
+[2026-12-26 12:41:22] START p7a_alg_cov_it2_s1
+[2026-12-26 12:44:51] END p7a_noproc_aux_cov_it2_s0 rc=0
+[2026-12-26 12:44:51] END p7a_alg_it2_s1 rc=0
+[2026-12-26 12:44:58] START p7a_noproc_aux_it2_s1
+[2026-12-26 12:45:05] START p7a_noproc_aux_cov_it2_s1
+[2026-12-26 12:49:21] END p7a_noproc_aux_it2_s1 rc=0
+[2026-12-26 12:49:23] START p7a_alg_it2_s2
+[2026-12-26 12:50:27] END p7a_alg_cov_it2_s1 rc=0
+[2026-12-26 12:50:33] START p7a_alg_cov_it2_s2
+[2026-12-26 12:52:39] END p7a_noproc_aux_cov_it2_s1 rc=0
+[2026-12-26 12:52:46] START p7a_noproc_aux_it2_s2
+[2026-12-26 12:55:26] END p7a_alg_it2_s2 rc=0
+[2026-12-26 12:55:40] START p7a_noproc_aux_cov_it2_s2
+[2026-12-26 12:57:22] END p7a_noproc_aux_it2_s2 rc=0
+[2026-12-26 12:59:18] END p7a_alg_cov_it2_s2 rc=0
+[2026-12-26 13:02:10] END p7a_noproc_aux_cov_it2_s2 rc=0
+[2026-12-26 13:02:10] DONE it2

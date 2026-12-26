@@ -1,0 +1,38 @@
+[2026-12-26 13:02:26] START p7b
+[2026-12-26 13:02:26] START p7b_alg_s0
+[2026-12-26 13:02:33] START p7b_noproc_s0
+[2026-12-26 13:02:41] START p7b_noproc_aux_s0
+[2026-12-26 13:08:46] END p7b_noproc_s0 rc=0
+[2026-12-26 13:09:03] START v5d_poly_cinar_semantic_proto_s0
+[2026-12-26 13:11:43] END p7b_noproc_aux_s0 rc=0
+[2026-12-26 13:11:57] START v5d_poly_cinar_ce_only_s0
+[2026-12-26 13:12:26] END p7b_alg_s0 rc=0
+[2026-12-26 13:12:47] START v5d_poly_transformer_math_s0
+[2026-12-26 13:13:04] END v5d_poly_cinar_semantic_proto_s0 rc=0
+[2026-12-26 13:13:15] START p7b_alg_s1
+[2026-12-26 13:13:58] END v5d_poly_cinar_ce_only_s0 rc=0
+[2026-12-26 13:14:04] START p7b_noproc_s1
+[2026-12-26 13:14:30] END v5d_poly_transformer_math_s0 rc=0
+[2026-12-26 13:14:33] START p7b_noproc_aux_s1
+[2026-12-26 13:20:21] END p7b_noproc_s1 rc=0
+[2026-12-26 13:20:34] START v5d_poly_cinar_semantic_proto_s1
+[2026-12-26 13:23:09] END p7b_alg_s1 rc=0
+[2026-12-26 13:23:20] END p7b_noproc_aux_s1 rc=0
+[2026-12-26 13:23:28] START v5d_poly_cinar_ce_only_s1
+[2026-12-26 13:23:36] START v5d_poly_transformer_math_s1
+[2026-12-26 13:24:20] END v5d_poly_cinar_semantic_proto_s1 rc=0
+[2026-12-26 13:24:25] START p7b_alg_s2
+[2026-12-26 13:25:18] END v5d_poly_transformer_math_s1 rc=0
+[2026-12-26 13:25:30] END v5d_poly_cinar_ce_only_s1 rc=0
+[2026-12-26 13:25:35] START p7b_noproc_s2
+[2026-12-26 13:25:42] START p7b_noproc_aux_s2
+[2026-12-26 13:31:52] END p7b_noproc_s2 rc=0
+[2026-12-26 13:32:05] START v5d_poly_cinar_semantic_proto_s2
+[2026-12-26 13:34:15] END p7b_alg_s2 rc=0
+[2026-12-26 13:34:17] START v5d_poly_cinar_ce_only_s2
+[2026-12-26 13:34:31] END p7b_noproc_aux_s2 rc=0
+[2026-12-26 13:34:45] START v5d_poly_transformer_math_s2
+[2026-12-26 13:35:51] END v5d_poly_cinar_semantic_proto_s2 rc=0
+[2026-12-26 13:36:17] END v5d_poly_cinar_ce_only_s2 rc=0
+[2026-12-26 13:36:27] END v5d_poly_transformer_math_s2 rc=0
+[2026-12-26 13:36:27] DONE p7b

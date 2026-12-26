@@ -1,0 +1,20 @@
+=== P6 p6_class_s0 params=105044 ===
+C:\Users\efe\cinar-lm\research\v5_2\p6_adaptive\train_p6.py:139: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at C:\actions-runner\_work\pytorch\pytorch\torch\csrc\autograd\generated\python_variable_methods.cpp:821.)
+  log(f"  st={st:5d} loss={float(loss):.4f} k={k} ({time.time() - t0:.0f}s)")
+  st=    1 loss=2.8519 k=6 (1s)
+  st=  250 loss=0.0012 k=10 (135s)
+  st=  500 loss=0.0001 k=6 (278s)
+  st=  750 loss=0.0001 k=3 (416s)
+  st= 1000 loss=0.0001 k=9 (555s)
+  st= 1250 loss=0.0001 k=3 (695s)
+  st= 1500 loss=0.0001 k=4 (831s)
+  st= 1750 loss=0.0000 k=5 (971s)
+  st= 2000 loss=0.0000 k=1 (1102s)
+  st= 2250 loss=0.0000 k=10 (1242s)
+  st= 2500 loss=0.0000 k=8 (1375s)
+  st= 2750 loss=0.0000 k=3 (1507s)
+  st= 3000 loss=0.0000 k=7 (1640s)
+VAL {"iid": {"k0": 35.74, "k1": 53.52, "k2": 71.29, "k4": 100.0, "k8": 100.0, "k16": 100.0, "k32": 100.0, "k64": 98.83, "adaptive": 83.79, "adaptive_steps": 3.43, "wrong_early_stop": 16.21, "overthink_k64_minus_adaptive": 15.04}, "ood_d6_10": {"k0": 0.0, "k1": 0.0, "k2": 0.0, "k4": 0.0, "k8": 0.0, "k16": 0.0, "k32": 0.0, "k64": 0.0, "adaptive": 0.0, "adaptive_steps": 3.0, "wrong_early_stop": 100.0, "overthink_k64_minus_adaptive": 0.0}, "ood_d12_16": {"k0": 0.0, "k1": 0.0, "k2": 0.0, "k4": 0.0, "k8": 0.0, "k16": 0.0, "k32": 0.0, "k64": 0.0, "adaptive": 0.0, "adaptive_steps": 3.0, "wrong_early_stop": 100.0, "overthink_k64_minus_adaptive": 0.0}, "ood_d18_24": {"k0": 0.0, "k1": 0.0, "k2": 0.0, "k4": 0.0, "k8": 0.0, "k16": 0.0, "k32": 0.0, "k64": 0.0, "adaptive": 0.0, "adaptive_steps": 3.0, "wrong_early_stop": 100.0, "overthink_k64_minus_adaptive": 0.0}, "mix_1_16": {"k0": 11.13, "k1": 18.55, "k2": 25.39, "k4": 34.77, "k8": 34.77, "k16": 34.77, "k32": 34.38, "k64": 33.01, "adaptive": 30.66, "adaptive_steps": 3.17, "wrong_early_stop": 69.34, "overthink_k64_minus_adaptive": 2.35}}
+TEST {"iid": {"k0": 37.7, "k1": 53.12, "k2": 69.14, "k4": 100.0, "k8": 100.0, "k16": 100.0, "k32": 100.0, "k64": 98.24, "adaptive": 86.52, "adaptive_steps": 3.51, "wrong_early_stop": 13.48, "overthink_k64_minus_adaptive": 11.72, "fixed_kbar": 3, "fixed_kbar_acc": 86.52}, "ood_d6_10": {"k0": 0.0, "k1": 0.0, "k2": 0.0, "k4": 0.0, "k8": 0.0, "k16": 0.0, "k32": 0.0, "k64": 0.0, "adaptive": 0.0, "adaptive_steps": 3.0, "wrong_early_stop": 100.0, "overthink_k64_minus_adaptive": 0.0, "fixed_kbar": 3, "fixed_kbar_acc": 0.0}, "ood_d12_16": {"k0": 0.0, "k1": 0.0, "k2": 0.0, "k4": 0.0, "k8": 0.0, "k16": 0.0, "k32": 0.0, "k64": 0.0, "adaptive": 0.0, "adaptive_steps": 3.0, "wrong_early_stop": 100.0, "overthink_k64_minus_adaptive": 0.0, "fixed_kbar": 3, "fixed_kbar_acc": 0.0}, "ood_d18_24": {"k0": 0.0, "k1": 0.0, "k2": 0.0, "k4": 0.0, "k8": 0.0, "k16": 0.0, "k32": 0.0, "k64": 0.0, "adaptive": 0.0, "adaptive_steps": 3.0, "wrong_early_stop": 100.0, "overthink_k64_minus_adaptive": 0.0, "fixed_kbar": 3, "fixed_kbar_acc": 0.0}, "mix_1_16": {"k0": 8.2, "k1": 15.04, "k2": 20.51, "k4": 33.4, "k8": 33.4, "k16": 33.4, "k32": 33.4, "k64": 32.03, "adaptive": 25.2, "adaptive_steps": 3.15, "wrong_early_stop": 74.8, "overthink_k64_minus_adaptive": 6.83, "fixed_kbar": 3, "fixed_kbar_acc": 25.2}}
+>>> bitti 2223s

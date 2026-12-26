@@ -1,0 +1,33 @@
+{
+ "rule": "DESIGN_P3c_b \u00a73",
+ "ranking": [
+  {
+   "seed": 0,
+   "val_mean": 100.0,
+   "val_min": 100.0,
+   "w_pc": "E:\\cinar_cikti\\v5_2\\p3c\\pc8_s0.pt",
+   "rem": "E:\\cinar_cikti\\v5_2\\p3c\\rem_v3_s0.pt"
+  },
+  {
+   "seed": 1,
+   "val_mean": 100.0,
+   "val_min": 100.0,
+   "w_pc": "E:\\cinar_cikti\\v5_2\\p3c\\pc8_s1.pt",
+   "rem": "E:\\cinar_cikti\\v5_2\\p3c\\rem_v3_s1.pt"
+  },
+  {
+   "seed": 2,
+   "val_mean": 100.0,
+   "val_min": 100.0,
+   "w_pc": "E:\\cinar_cikti\\v5_2\\p3c\\pc8_s2.pt",
+   "rem": "E:\\cinar_cikti\\v5_2\\p3c\\rem_v3_s2.pt"
+  }
+ ],
+ "selected": {
+  "seed": 0,
+  "val_mean": 100.0,
+  "val_min": 100.0,
+  "w_pc": "E:\\cinar_cikti\\v5_2\\p3c\\pc8_s0.pt",
+  "rem": "E:\\cinar_cikti\\v5_2\\p3c\\rem_v3_s0.pt"
+ }
+}

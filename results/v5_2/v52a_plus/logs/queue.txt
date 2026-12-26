@@ -3,3 +3,66 @@
 [2026-12-26 07:11:18] START evalAp_s0
 [2026-12-26 07:41:21] END evalAp_s0 rc=139
 [2026-12-26 07:41:21] START Ap_s1
+[2026-12-26 08:42:21] END Ap_s1 rc=0
+[2026-12-26 08:42:21] START evalAp_s1
+[2026-12-26 08:58:37] END evalAp_s1 rc=139
+[2026-12-26 08:58:37] START Ap_s2
+[2026-12-26 09:48:52] END Ap_s2 rc=0
+[2026-12-26 09:48:52] START evalAp_s2
+[2026-12-26 10:11:39] END evalAp_s2 rc=127
+[2026-12-26 10:11:39] START regress_P_s0
+[2026-12-26 10:11:46] NOT: evalAp_s2 elle durduruldu (commit 25 GB, boş 2 GB; s0/s1 ile aynı bellek büyümesi -> çökme riski diğer işleri de etkiliyordu). Onarım kuyruğu rejim başına ayrı süreçle yeniden koşar.
+[2026-12-26 11:19:11] END regress_P_s0 rc=0
+[2026-12-26 11:19:11] PAUSE kaldirildi -> V5.2a kuyrugu devam
+[2026-12-26 12:16:43] START fix evalAp_s0 part iid try1
+[2026-12-26 12:17:08] END fix evalAp_s0 part iid try1 rc=0
+[2026-12-26 12:17:08] START fix evalAp_s0 part len32 try1
+[2026-12-26 12:17:42] END fix evalAp_s0 part len32 try1 rc=0
+[2026-12-26 12:17:42] START fix evalAp_s0 part len64 try1
+[2026-12-26 12:19:20] END fix evalAp_s0 part len64 try1 rc=0
+[2026-12-26 12:19:20] START fix evalAp_s0 part len128 try1
+[2026-12-26 12:27:58] END fix evalAp_s0 part len128 try1 rc=0
+[2026-12-26 12:27:58] START fix evalAp_s0 part struct try1
+[2026-12-26 12:28:25] END fix evalAp_s0 part struct try1 rc=0
+[2026-12-26 12:28:25] START fix evalAp_s0 part num_arith try1
+[2026-12-26 12:28:50] END fix evalAp_s0 part num_arith try1 rc=0
+[2026-12-26 12:28:50] START fix evalAp_s0 part num_held try1
+[2026-12-26 12:29:15] END fix evalAp_s0 part num_held try1 rc=0
+[2026-12-26 12:29:15] START fix greedy s0
+[2026-12-26 12:31:35] END fix greedy s0 rc=0
+merged 8 parts -> v52p_A_s0_test.json
+[2026-12-26 12:31:35] START fix evalAp_s1 part iid try1
+[2026-12-26 12:31:55] END fix evalAp_s1 part iid try1 rc=0
+[2026-12-26 12:31:55] START fix evalAp_s1 part len32 try1
+[2026-12-26 12:32:25] END fix evalAp_s1 part len32 try1 rc=0
+[2026-12-26 12:32:25] START fix evalAp_s1 part len64 try1
+[2026-12-26 12:34:03] END fix evalAp_s1 part len64 try1 rc=0
+[2026-12-26 12:34:03] START fix evalAp_s1 part len128 try1
+[2026-12-26 12:42:52] END fix evalAp_s1 part len128 try1 rc=0
+[2026-12-26 12:42:52] START fix evalAp_s1 part struct try1
+[2026-12-26 12:43:20] END fix evalAp_s1 part struct try1 rc=0
+[2026-12-26 12:43:20] START fix evalAp_s1 part num_arith try1
+[2026-12-26 12:43:46] END fix evalAp_s1 part num_arith try1 rc=0
+[2026-12-26 12:43:46] START fix evalAp_s1 part num_held try1
+[2026-12-26 12:44:11] END fix evalAp_s1 part num_held try1 rc=0
+[2026-12-26 12:44:12] START fix greedy s1
+[2026-12-26 12:46:42] END fix greedy s1 rc=0
+merged 8 parts -> v52p_A_s1_test.json
+[2026-12-26 12:46:42] START fix evalAp_s2 part iid try1
+[2026-12-26 12:47:07] END fix evalAp_s2 part iid try1 rc=0
+[2026-12-26 12:47:07] START fix evalAp_s2 part len32 try1
+[2026-12-26 12:47:42] END fix evalAp_s2 part len32 try1 rc=0
+[2026-12-26 12:47:42] START fix evalAp_s2 part len64 try1
+[2026-12-26 12:49:25] END fix evalAp_s2 part len64 try1 rc=0
+[2026-12-26 12:49:25] START fix evalAp_s2 part len128 try1
+[2026-12-26 12:57:22] END fix evalAp_s2 part len128 try1 rc=0
+[2026-12-26 12:57:22] START fix evalAp_s2 part struct try1
+[2026-12-26 12:57:48] END fix evalAp_s2 part struct try1 rc=0
+[2026-12-26 12:57:48] START fix evalAp_s2 part num_arith try1
+[2026-12-26 12:58:11] END fix evalAp_s2 part num_arith try1 rc=0
+[2026-12-26 12:58:11] START fix evalAp_s2 part num_held try1
+[2026-12-26 12:58:34] END fix evalAp_s2 part num_held try1 rc=0
+[2026-12-26 12:58:34] START fix greedy s2
+[2026-12-26 13:00:36] END fix greedy s2 rc=0
+merged 8 parts -> v52p_A_s2_test.json
+[2026-12-26 13:00:36] PAUSE_QUEUE_FIX kaldirildi

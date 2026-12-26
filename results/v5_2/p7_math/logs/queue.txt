@@ -1,0 +1,56 @@
+[2026-12-26 11:53:43] START
+[2026-12-26 11:53:44] START p7a_alg_s0
+[2026-12-26 11:53:52] START p7a_noproc_s0
+[2026-12-26 11:54:01] START p7a_noproc_aux_s0
+[2026-12-26 11:57:57] END p7a_noproc_s0 rc=0
+[2026-12-26 11:58:00] START p7a_alg_cov_s0
+[2026-12-26 11:58:43] END p7a_noproc_aux_s0 rc=0
+[2026-12-26 11:58:50] START p7a_noproc_cov_s0
+[2026-12-26 12:00:07] END p7a_alg_s0 rc=0
+[2026-12-26 12:00:21] START p7a_noproc_aux_cov_s0
+[2026-12-26 12:03:33] END p7a_noproc_cov_s0 rc=0
+[2026-12-26 12:03:38] START v5d_cinar_semantic_proto_s0
+[2026-12-26 12:05:37] END p7a_alg_cov_s0 rc=0
+[2026-12-26 12:05:51] START v5d_cinar_ce_only_s0
+[2026-12-26 12:06:18] END p7a_noproc_aux_cov_s0 rc=0
+[2026-12-26 12:06:19] START v5d_transformer_math_s0
+[2026-12-26 12:06:50] END v5d_cinar_semantic_proto_s0 rc=0
+[2026-12-26 12:07:09] START p7a_alg_s1
+[2026-12-26 12:07:43] END v5d_cinar_ce_only_s0 rc=0
+[2026-12-26 12:07:59] START p7a_noproc_s1
+[2026-12-26 12:08:25] END v5d_transformer_math_s0 rc=0
+[2026-12-26 12:08:27] START p7a_noproc_aux_s1
+[2026-12-26 12:12:57] END p7a_noproc_s1 rc=0
+[2026-12-26 12:13:07] START p7a_alg_cov_s1
+[2026-12-26 12:13:49] END p7a_noproc_aux_s1 rc=0
+[2026-12-26 12:13:56] START p7a_noproc_cov_s1
+[2026-12-26 12:15:52] END p7a_alg_s1 rc=0
+[2026-12-26 12:16:09] START p7a_noproc_aux_cov_s1
+[2026-12-26 12:18:42] END p7a_noproc_cov_s1 rc=0
+[2026-12-26 12:18:43] START v5d_cinar_semantic_proto_s1
+[2026-12-26 12:20:25] END p7a_alg_cov_s1 rc=0
+[2026-12-26 12:20:34] START v5d_cinar_ce_only_s1
+[2026-12-26 12:21:00] END p7a_noproc_aux_cov_s1 rc=0
+[2026-12-26 12:21:03] START v5d_transformer_math_s1
+[2026-12-26 12:21:11] END v5d_cinar_semantic_proto_s1 rc=0
+[2026-12-26 12:21:31] START p7a_alg_s2
+[2026-12-26 12:21:34] END v5d_cinar_ce_only_s1 rc=0
+[2026-12-26 12:21:39] START p7a_noproc_s2
+[2026-12-26 12:21:57] END v5d_transformer_math_s1 rc=0
+[2026-12-26 12:22:07] START p7a_noproc_aux_s2
+[2026-12-26 12:23:53] END p7a_noproc_s2 rc=0
+[2026-12-26 12:23:58] START p7a_alg_cov_s2
+[2026-12-26 12:24:46] END p7a_noproc_aux_s2 rc=0
+[2026-12-26 12:24:48] START p7a_noproc_cov_s2
+[2026-12-26 12:25:55] END p7a_alg_s2 rc=0
+[2026-12-26 12:25:58] START p7a_noproc_aux_cov_s2
+[2026-12-26 12:28:47] END p7a_noproc_cov_s2 rc=0
+[2026-12-26 12:28:53] START v5d_cinar_semantic_proto_s2
+[2026-12-26 12:30:15] END p7a_alg_cov_s2 rc=0
+[2026-12-26 12:30:23] START v5d_cinar_ce_only_s2
+[2026-12-26 12:30:54] END p7a_noproc_aux_cov_s2 rc=0
+[2026-12-26 12:31:13] START v5d_transformer_math_s2
+[2026-12-26 12:31:18] END v5d_cinar_semantic_proto_s2 rc=0
+[2026-12-26 12:31:23] END v5d_cinar_ce_only_s2 rc=0
+[2026-12-26 12:32:00] END v5d_transformer_math_s2 rc=0
+[2026-12-26 12:32:00] DONE

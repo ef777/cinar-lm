@@ -6,3 +6,22 @@
 [2026-12-26 08:05:09] START final_only s1
 [2026-12-26 08:46:06] END final_only s1 rc=0
 [2026-12-26 08:46:06] START pc_table s1
+[2026-12-26 08:49:25] END final_only s0 rc=0
+[2026-12-26 08:49:25] START pc_table s0
+[2026-12-26 09:46:17] END pc_table s1 rc=0
+[2026-12-26 09:46:17] START gru s1
+[2026-12-26 09:46:25] END pc_table s0 rc=0
+[2026-12-26 09:46:25] START gru s0
+[2026-12-26 09:49:37] END gru s1 rc=0
+[2026-12-26 09:49:37] START pc_table s2
+[2026-12-26 09:50:01] END gru s0 rc=0
+[2026-12-26 09:50:02] START nopc s0
+[2026-12-26 09:51:23] END nopc s0 rc=0
+[2026-12-26 09:51:23] START pc s2
+[2026-12-26 11:36:34] END pc_table s2 rc=0
+[2026-12-26 11:36:34] START gru s2
+[2026-12-26 11:37:31] END pc s2 rc=0
+[2026-12-26 11:37:31] START final_only s2
+[2026-12-26 11:41:37] END gru s2 rc=0
+[2026-12-26 11:56:35] END final_only s2 rc=0
+[2026-12-26 11:56:35] DONE
