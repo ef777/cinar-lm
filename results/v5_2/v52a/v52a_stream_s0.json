@@ -1,0 +1,95 @@
+{
+  "seed": 0,
+  "weights_mb": 324.0,
+  "chunk": 256,
+  "bridge_off": {
+    "1024": {
+      "peak_vram_mb": 349.4,
+      "prefill_tok_s": 160.9,
+      "decode_tok_s": 3.71,
+      "fixed_core_bytes": 400896,
+      "total_state_bytes_at_L": 3089248,
+      "bridge_core_state_bytes": 512,
+      "bridge_adapter_kv_bytes": 131072
+    },
+    "4096": {
+      "peak_vram_mb": 349.4,
+      "prefill_tok_s": 728.9,
+      "decode_tok_s": 5.1,
+      "fixed_core_bytes": 400896,
+      "total_state_bytes_at_L": 3089248,
+      "bridge_core_state_bytes": 512,
+      "bridge_adapter_kv_bytes": 131072
+    },
+    "16384": {
+      "peak_vram_mb": 349.4,
+      "prefill_tok_s": 857.4,
+      "decode_tok_s": 8.48,
+      "fixed_core_bytes": 400896,
+      "total_state_bytes_at_L": 3089248,
+      "bridge_core_state_bytes": 512,
+      "bridge_adapter_kv_bytes": 131072
+    },
+    "65536": {
+      "peak_vram_mb": 349.4,
+      "prefill_tok_s": 971.3,
+      "decode_tok_s": 6.54,
+      "fixed_core_bytes": 400896,
+      "total_state_bytes_at_L": 3089248,
+      "bridge_core_state_bytes": 512,
+      "bridge_adapter_kv_bytes": 131072
+    }
+  },
+  "bridge_on": {
+    "1024": {
+      "peak_vram_mb": 349.4,
+      "prefill_tok_s": 643.4,
+      "decode_tok_s": 5.16,
+      "fixed_core_bytes": 400896,
+      "total_state_bytes_at_L": 3089248,
+      "bridge_core_state_bytes": 512,
+      "bridge_adapter_kv_bytes": 131072
+    },
+    "4096": {
+      "peak_vram_mb": 349.4,
+      "prefill_tok_s": 866.1,
+      "decode_tok_s": 5.78,
+      "fixed_core_bytes": 400896,
+      "total_state_bytes_at_L": 3089248,
+      "bridge_core_state_bytes": 512,
+      "bridge_adapter_kv_bytes": 131072
+    },
+    "16384": {
+      "peak_vram_mb": 349.4,
+      "prefill_tok_s": 874.0,
+      "decode_tok_s": 5.07,
+      "fixed_core_bytes": 400896,
+      "total_state_bytes_at_L": 3089248,
+      "bridge_core_state_bytes": 512,
+      "bridge_adapter_kv_bytes": 131072
+    },
+    "65536": {
+      "peak_vram_mb": 349.4,
+      "prefill_tok_s": 860.7,
+      "decode_tok_s": 5.58,
+      "fixed_core_bytes": 400896,
+      "total_state_bytes_at_L": 3089248,
+      "bridge_core_state_bytes": 512,
+      "bridge_adapter_kv_bytes": 131072
+    }
+  },
+  "stream_accuracy_len64": {
+    "python": {
+      "n": 64,
+      "stream_acc": 81.25,
+      "full_acc": 81.25,
+      "T_chunk": 256
+    },
+    "turkish": {
+      "n": 64,
+      "stream_acc": 90.62,
+      "full_acc": 90.62,
+      "T_chunk": 256
+    }
+  }
+}

@@ -19,3 +19,5 @@
 [2026-12-26 13:46:54] START regress_A_s2
 [2026-12-26 14:41:55] END regress_A_s2 rc=0
 [2026-12-26 14:41:55] START stream_s0
+[2026-12-26 16:06:28] END stream_s0 rc=0
+[2026-12-26 16:06:28] START B_replay_s0
