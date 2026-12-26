@@ -1,0 +1,125 @@
+{
+  "threads": 4,
+  "cpu": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+  "torch": "2.15.0+xpu",
+  "dtype": "fp32",
+  "B": 1,
+  "old": {
+    "prefill_tok_s_C128": 410.8,
+    "decode_ms_per_tok": 66.3,
+    "decode_tok_s": 15.08,
+    "python_calls_per_tok": 4194,
+    "linear_share_of_profiled_time": 0.533,
+    "top_tottime_ms_per_tok": [
+      [
+        "~:0(<built-in method torch._C._nn.linear>)",
+        35.29,
+        113
+      ],
+      [
+        "katmanlar.py:79(delta_parcali)",
+        2.67,
+        6
+      ],
+      [
+        "~:0(<built-in method torch.stack>)",
+        2.3,
+        122
+      ],
+      [
+        "katmanlar.py:126(forward)",
+        2.1,
+        6
+      ],
+      [
+        "cinar_v5_lm.py:401(_swa_stream_chunk)",
+        1.8,
+        6
+      ],
+      [
+        "katmanlar.py:67(forward)",
+        1.48,
+        49
+      ],
+      [
+        "~:0(<method 'mean' of 'torch._C.TensorBase' objects>)",
+        1.29,
+        51
+      ],
+      [
+        "~:0(<built-in method torch.cat>)",
+        0.82,
+        42
+      ],
+      [
+        "~:0(<built-in method torch.einsum>)",
+        0.77,
+        12
+      ],
+      [
+        "module.py:1791(_call_impl)",
+        0.73,
+        178
+      ]
+    ]
+  },
+  "exact": {
+    "prefill_tok_s_C128": 422.9,
+    "decode_ms_per_tok": 64.1,
+    "decode_tok_s": 15.59,
+    "python_calls_per_tok": 3958,
+    "linear_share_of_profiled_time": 0.554,
+    "top_tottime_ms_per_tok": [
+      [
+        "~:0(<built-in method torch._C._nn.linear>)",
+        35.49,
+        113
+      ],
+      [
+        "exact_stream.py:44(delta_with_state)",
+        2.55,
+        6
+      ],
+      [
+        "~:0(<built-in method torch.stack>)",
+        2.18,
+        122
+      ],
+      [
+        "cinar_v5_lm.py:401(_swa_stream_chunk)",
+        1.78,
+        6
+      ],
+      [
+        "katmanlar.py:67(forward)",
+        1.47,
+        49
+      ],
+      [
+        "~:0(<method 'mean' of 'torch._C.TensorBase' objects>)",
+        1.27,
+        49
+      ],
+      [
+        "~:0(<built-in method torch.cat>)",
+        0.86,
+        45
+      ],
+      [
+        "~:0(<built-in method torch.einsum>)",
+        0.7,
+        12
+      ],
+      [
+        "exact_stream.py:69(hipo_stream)",
+        0.63,
+        6
+      ],
+      [
+        "lie_tarama.py:76(cift_matris)",
+        0.62,
+        20
+      ]
+    ]
+  }
+}
