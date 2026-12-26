@@ -1,0 +1,345 @@
+{
+ "name": "p7b_noproc_aux_s2",
+ "variant": "noproc_aux",
+ "data": "v5d",
+ "seed": 2,
+ "params": 377393,
+ "args": {
+  "variant": "noproc_aux",
+  "data": "v5d",
+  "seed": 2,
+  "steps": 1500,
+  "B": 128,
+  "lr": 0.003,
+  "d": 96,
+  "ev_w": 10.0,
+  "n_val": 256,
+  "n_test": 512,
+  "threads": 2,
+  "tag": "",
+  "reader": "signed",
+  "E": 8,
+  "lit": 32,
+  "task": "poly"
+ },
+ "computer": {
+  "seed": 0,
+  "val_mean": 100.0,
+  "val_min": 100.0,
+  "w_pc": "E:\\cinar_cikti\\v5_2\\p3c\\pc8_s0.pt",
+  "rem": "E:\\cinar_cikti\\v5_2\\p3c\\rem_v3_s0.pt"
+ },
+ "computer_state_bytes": {
+  "regs": 1024,
+  "cf": 192,
+  "frame_addr": 3120,
+  "frame_loop": 96,
+  "pc": 260
+ },
+ "val_hist": [
+  {
+   "step": 250,
+   "loss": 0.6514,
+   "parse": 0.0041,
+   "val": {
+    "iid": {
+     "acc": 49.61,
+     "chain": 100.0,
+     "sym": 0.0,
+     "halt": 0.0,
+     "too_long": 0.0,
+     "ceiling": 0.0,
+     "ovf": 0.0
+    },
+    "ood_sym": {
+     "acc": 52.73,
+     "chain": 22.27,
+     "sym": 0.0,
+     "halt": 0.0,
+     "too_long": 0.0,
+     "ceiling": 0.0,
+     "ovf": 0.0
+    },
+    "ood_coeff": {
+     "acc": 48.83,
+     "chain": 84.77,
+     "sym": 0.0,
+     "halt": 0.0,
+     "too_long": 0.0,
+     "ceiling": 0.0,
+     "ovf": 0.0
+    },
+    "ood_tree": {
+     "acc": 46.09,
+     "chain": 0.0,
+     "sym": 0.0,
+     "halt": 0.0,
+     "too_long": 0.0,
+     "ceiling": 0.0,
+     "ovf": 0.0
+    }
+   }
+  },
+  {
+   "step": 500,
+   "loss": 0.6407,
+   "parse": 0.0011,
+   "val": {
+    "iid": {
+     "acc": 62.89,
+     "chain": 100.0,
+     "sym": 0.0,
+     "halt": 0.0,
+     "too_long": 0.0,
+     "ceiling": 0.0,
+     "ovf": 0.0
+    },
+    "ood_sym": {
+     "acc": 57.81,
+     "chain": 39.45,
+     "sym": 0.0,
+     "halt": 0.0,
+     "too_long": 0.0,
+     "ceiling": 0.0,
+     "ovf": 0.0
+    },
+    "ood_coeff": {
+     "acc": 48.44,
+     "chain": 85.55,
+     "sym": 0.0,
+     "halt": 0.0,
+     "too_long": 0.0,
+     "ceiling": 0.0,
+     "ovf": 0.0
+    },
+    "ood_tree": {
+     "acc": 51.17,
+     "chain": 0.0,
+     "sym": 0.0,
+     "halt": 0.0,
+     "too_long": 0.0,
+     "ceiling": 0.0,
+     "ovf": 0.0
+    }
+   }
+  },
+  {
+   "step": 750,
+   "loss": 0.6659,
+   "parse": 0.0007,
+   "val": {
+    "iid": {
+     "acc": 62.89,
+     "chain": 100.0,
+     "sym": 0.0,
+     "halt": 0.0,
+     "too_long": 0.0,
+     "ceiling": 0.0,
+     "ovf": 0.0
+    },
+    "ood_sym": {
+     "acc": 57.81,
+     "chain": 37.89,
+     "sym": 0.0,
+     "halt": 0.0,
+     "too_long": 0.0,
+     "ceiling": 0.0,
+     "ovf": 0.0
+    },
+    "ood_coeff": {
+     "acc": 49.22,
+     "chain": 85.16,
+     "sym": 0.0,
+     "halt": 0.0,
+     "too_long": 0.0,
+     "ceiling": 0.0,
+     "ovf": 0.0
+    },
+    "ood_tree": {
+     "acc": 48.83,
+     "chain": 0.0,
+     "sym": 0.0,
+     "halt": 0.0,
+     "too_long": 0.0,
+     "ceiling": 0.0,
+     "ovf": 0.0
+    }
+   }
+  },
+  {
+   "step": 1000,
+   "loss": 0.6466,
+   "parse": 0.0006,
+   "val": {
+    "iid": {
+     "acc": 62.89,
+     "chain": 100.0,
+     "sym": 0.0,
+     "halt": 0.0,
+     "too_long": 0.0,
+     "ceiling": 0.0,
+     "ovf": 0.0
+    },
+    "ood_sym": {
+     "acc": 56.25,
+     "chain": 36.72,
+     "sym": 0.0,
+     "halt": 0.0,
+     "too_long": 0.0,
+     "ceiling": 0.0,
+     "ovf": 0.0
+    },
+    "ood_coeff": {
+     "acc": 48.05,
+     "chain": 87.5,
+     "sym": 0.0,
+     "halt": 0.0,
+     "too_long": 0.0,
+     "ceiling": 0.0,
+     "ovf": 0.0
+    },
+    "ood_tree": {
+     "acc": 50.0,
+     "chain": 0.0,
+     "sym": 0.0,
+     "halt": 0.0,
+     "too_long": 0.0,
+     "ceiling": 0.0,
+     "ovf": 0.0
+    }
+   }
+  },
+  {
+   "step": 1250,
+   "loss": 0.6423,
+   "parse": 0.0005,
+   "val": {
+    "iid": {
+     "acc": 62.89,
+     "chain": 100.0,
+     "sym": 0.0,
+     "halt": 0.0,
+     "too_long": 0.0,
+     "ceiling": 0.0,
+     "ovf": 0.0
+    },
+    "ood_sym": {
+     "acc": 56.64,
+     "chain": 38.67,
+     "sym": 0.0,
+     "halt": 0.0,
+     "too_long": 0.0,
+     "ceiling": 0.0,
+     "ovf": 0.0
+    },
+    "ood_coeff": {
+     "acc": 48.44,
+     "chain": 87.89,
+     "sym": 0.0,
+     "halt": 0.0,
+     "too_long": 0.0,
+     "ceiling": 0.0,
+     "ovf": 0.0
+    },
+    "ood_tree": {
+     "acc": 51.17,
+     "chain": 0.0,
+     "sym": 0.0,
+     "halt": 0.0,
+     "too_long": 0.0,
+     "ceiling": 0.0,
+     "ovf": 0.0
+    }
+   }
+  },
+  {
+   "step": 1500,
+   "loss": 0.6709,
+   "parse": 0.0004,
+   "val": {
+    "iid": {
+     "acc": 62.89,
+     "chain": 100.0,
+     "sym": 0.0,
+     "halt": 0.0,
+     "too_long": 0.0,
+     "ceiling": 0.0,
+     "ovf": 0.0
+    },
+    "ood_sym": {
+     "acc": 57.81,
+     "chain": 37.5,
+     "sym": 0.0,
+     "halt": 0.0,
+     "too_long": 0.0,
+     "ceiling": 0.0,
+     "ovf": 0.0
+    },
+    "ood_coeff": {
+     "acc": 50.78,
+     "chain": 89.84,
+     "sym": 0.0,
+     "halt": 0.0,
+     "too_long": 0.0,
+     "ceiling": 0.0,
+     "ovf": 0.0
+    },
+    "ood_tree": {
+     "acc": 48.44,
+     "chain": 0.0,
+     "sym": 0.0,
+     "halt": 0.0,
+     "too_long": 0.0,
+     "ceiling": 0.0,
+     "ovf": 0.0
+    }
+   }
+  }
+ ],
+ "test": {
+  "iid": {
+   "acc": 55.08,
+   "chain": 100.0,
+   "sym": 0.0,
+   "halt": 0.0,
+   "too_long": 0.0,
+   "ceiling": 0.0,
+   "ovf": 0.0
+  },
+  "ood_sym": {
+   "acc": 52.73,
+   "chain": 32.42,
+   "sym": 0.0,
+   "halt": 0.0,
+   "too_long": 0.0,
+   "ceiling": 0.0,
+   "ovf": 0.0
+  },
+  "ood_coeff": {
+   "acc": 50.39,
+   "chain": 90.23,
+   "sym": 0.0,
+   "halt": 0.0,
+   "too_long": 0.0,
+   "ceiling": 0.0,
+   "ovf": 0.0
+  },
+  "ood_tree": {
+   "acc": 49.22,
+   "chain": 0.0,
+   "sym": 0.0,
+   "halt": 0.0,
+   "too_long": 0.0,
+   "ceiling": 0.0,
+   "ovf": 0.0
+  }
+ },
+ "test_ceiling_oracle_program": null,
+ "test_in_train_first1500": {
+  "iid": 8,
+  "ood_sym": 0,
+  "ood_coeff": 0,
+  "ood_tree": 0
+ },
+ "elapsed_s": 521.9
+}

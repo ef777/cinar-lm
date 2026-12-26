@@ -262,6 +262,39 @@ class HNN(nn.Module):
         return out if self.training else out.detach()
 
 
+class HNNDim(nn.Module):
+    """Ek 1: HNN + birim analizi önseli (geo_dim ile aynı boyutsuzlaştırma); H_θ λ'yı GÖRMEZ."""
+
+    def __init__(self, system, h):
+        super().__init__()
+        self.system = system
+        self.H = mlp(DIM[system], h, 1)
+        self.dt = DT[system]
+
+    def field(self, z):
+        with torch.enable_grad():
+            zz = z if z.requires_grad else z.detach().requires_grad_(True)
+            g = torch.autograd.grad(self.H(zz).sum(), zz, create_graph=self.training)[0]
+        k = z.shape[-1] // 2
+        return torch.cat([g[:, k:], -g[:, :k]], -1)
+
+    def step(self, z, lam):
+        lm = lam.view(-1, 1)
+        if self.system == "pendulum":
+            s = lm.sqrt()
+            zt, dt = torch.cat([z[:, :1], z[:, 1:] / s], -1), self.dt * s
+        else:
+            s = lm.pow(1.0 / 3.0)
+            zt, dt = z / s, self.dt
+        k1 = self.field(zt)
+        k2 = self.field(zt + 0.5 * dt * k1)
+        k3 = self.field(zt + 0.5 * dt * k2)
+        k4 = self.field(zt + dt * k3)
+        zt = zt + (dt / 6.0) * (k1 + 2 * k2 + 2 * k3 + k4)
+        out = torch.cat([zt[:, :1], zt[:, 1:] * s], -1) if self.system == "pendulum" else zt * s
+        return out if self.training else out.detach()
+
+
 class ResMLP(nn.Module):
     def __init__(self, d, h):
         super().__init__()
@@ -272,7 +305,7 @@ class ResMLP(nn.Module):
         return z + self.dt * self.net(torch.cat([z, lam.view(-1, 1)], -1))
 
 
-ARMS = ("geo", "geo_dim", "plain", "hnn", "mlp")
+ARMS = ("geo", "geo_dim", "plain", "hnn", "mlp", "hnn_dim")
 
 
 def build(system: str, arm: str, h: int) -> nn.Module:
@@ -289,6 +322,9 @@ def build(system: str, arm: str, h: int) -> nn.Module:
         m = GeoRigid(h, cayley=False) if system == "rigid" else PlainSymp(d, h)
     elif arm == "hnn":
         m = HNN(d, h, lie_poisson=system == "rigid")
+    elif arm == "hnn_dim":
+        assert system != "rigid", "katı cisimde a boyutsuz: birim önseli tanımsız"
+        m = HNNDim(system, h)
     else:
         m = ResMLP(d, h)
     if hasattr(m, "dt"):

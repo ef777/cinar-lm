@@ -39,7 +39,7 @@ class TestP7c(unittest.TestCase):
         self.assertEqual(k.rad[0].in_features, 3)
 
     def test_equal_budget(self):
-        ps = [P.nparams(P.build(s, a, P.pick_hidden(s, a))) for s in P.SYSTEMS for a in P.ARMS if not (s == "rigid" and a == "geo_dim")]
+        ps = [P.nparams(P.build(s, a, P.pick_hidden(s, a))) for s in P.SYSTEMS for a in P.ARMS if not (s == "rigid" and a in ("geo_dim", "hnn_dim"))]
         self.assertLess(max(ps) / min(ps), 1.05)
 
 

@@ -1,0 +1,16 @@
+{
+  "task": "poly_equiv",
+  "model": "cinar_ce_only",
+  "seed": 0,
+  "device": "cpu",
+  "params": 142562,
+  "state_bytes": 768,
+  "steps": 1500,
+  "elapsed_s": 113.7,
+  "final_scores": {
+    "iid": 63.28,
+    "ood_sym": 64.06,
+    "ood_coeff": 55.08,
+    "ood_tree": 52.73
+  }
+}

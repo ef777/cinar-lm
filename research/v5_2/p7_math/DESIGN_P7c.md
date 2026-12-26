@@ -54,3 +54,10 @@ rollout yüzdesi · H ∈ {100, 500, 2000} · medyanlar ve oracle'ın kendi taba
   merkezi kuvvet, Casimir, parametrenin birimi) verildiği açıkça yazılır; öğrenilen yalnız kuvvet/potansiyel/açısal hız fonksiyonlarıdır.
 * `geo_dim` λ'nın tek boyutlu parametre olduğunu ve birimini bilir — bu güçlü bir önseldir; ayrı kol olarak raporlanır, ana kapılar `geo` ile.
 * Kepler'de faz kayması err@H'yi doyurur (yörünge şekli korunsa bile); bu yüzden dE ve dM birlikte okunur.
+
+## Ek 1 — birim önseli mimariden bağımsız mı? (2026-12-26 ~13:55; P7c TEST sonuçları GÖRÜLDÜKTEN SONRA; ana karar değişmez)
+Gözlem (SUMMARY_P7c.md): ana karar FAIL (Kepler `geo` kaçış/patlama, korunumda HNN önde); `geo_dim` parametre OOD'de açık ara en iyi
+(sarkaç err@100 0,0047 vs en iyi kontrol 0,90; Kepler 0,23 vs 1,03) ama H-dim sarkaçta "≤ 2 × iid" ölçütünü kaçırdı (0,0047 > 0,0024).
+* Kol `hnn_dim` (sarkaç, Kepler; 3 tohum): HNN + aynı boyutsuzlaştırma (sarkaç p̃ = p/√κ, dt̃ = dt·√κ; Kepler (q, p)/μ^(1/3)); H_θ λ görmez.
+* İkincil kapı (Ek 1): `hnn_dim` ood_par err@100 < `hnn` ood_par err@100 / 2 **ve** ood_par dE@2000 ≤ `hnn` ood_par dE@2000 — her iki
+  sistemde. (Öngörü: tutar — önsel parametre dışdeğerlemesini simetriyle değiştirir.)

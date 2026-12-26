@@ -1,0 +1,350 @@
+{
+ "name": "p7b_alg_s2",
+ "variant": "alg",
+ "data": "v5d",
+ "seed": 2,
+ "params": 377393,
+ "args": {
+  "variant": "alg",
+  "data": "v5d",
+  "seed": 2,
+  "steps": 1500,
+  "B": 128,
+  "lr": 0.003,
+  "d": 96,
+  "ev_w": 10.0,
+  "n_val": 256,
+  "n_test": 512,
+  "threads": 2,
+  "tag": "",
+  "reader": "signed",
+  "E": 8,
+  "lit": 32,
+  "task": "poly"
+ },
+ "computer": {
+  "seed": 0,
+  "val_mean": 100.0,
+  "val_min": 100.0,
+  "w_pc": "E:\\cinar_cikti\\v5_2\\p3c\\pc8_s0.pt",
+  "rem": "E:\\cinar_cikti\\v5_2\\p3c\\rem_v3_s0.pt"
+ },
+ "computer_state_bytes": {
+  "regs": 1024,
+  "cf": 192,
+  "frame_addr": 3120,
+  "frame_loop": 96,
+  "pc": 260
+ },
+ "val_hist": [
+  {
+   "step": 250,
+   "loss": 0.0033,
+   "parse": 0.0033,
+   "val": {
+    "iid": {
+     "acc": 100.0,
+     "chain": 100.0,
+     "sym": 100.0,
+     "halt": 100.0,
+     "too_long": 0.0,
+     "ceiling": 0.0,
+     "ovf": 0.0
+    },
+    "ood_sym": {
+     "acc": 63.28,
+     "chain": 33.2,
+     "sym": 63.28,
+     "halt": 100.0,
+     "too_long": 0.0,
+     "ceiling": 0.0,
+     "ovf": 0.0
+    },
+    "ood_coeff": {
+     "acc": 100.0,
+     "chain": 87.89,
+     "sym": 100.0,
+     "halt": 100.0,
+     "too_long": 0.0,
+     "ceiling": 0.0,
+     "ovf": 0.0
+    },
+    "ood_tree": {
+     "acc": 48.83,
+     "chain": 0.0,
+     "sym": 48.83,
+     "halt": 100.0,
+     "too_long": 0.0,
+     "ceiling": 0.0,
+     "ovf": 0.0
+    }
+   }
+  },
+  {
+   "step": 500,
+   "loss": 0.0012,
+   "parse": 0.0012,
+   "val": {
+    "iid": {
+     "acc": 100.0,
+     "chain": 100.0,
+     "sym": 100.0,
+     "halt": 100.0,
+     "too_long": 0.0,
+     "ceiling": 0.0,
+     "ovf": 0.0
+    },
+    "ood_sym": {
+     "acc": 62.5,
+     "chain": 33.2,
+     "sym": 62.5,
+     "halt": 100.0,
+     "too_long": 0.0,
+     "ceiling": 0.0,
+     "ovf": 0.0
+    },
+    "ood_coeff": {
+     "acc": 100.0,
+     "chain": 95.31,
+     "sym": 100.0,
+     "halt": 100.0,
+     "too_long": 0.0,
+     "ceiling": 0.0,
+     "ovf": 0.0
+    },
+    "ood_tree": {
+     "acc": 48.83,
+     "chain": 0.0,
+     "sym": 48.83,
+     "halt": 100.0,
+     "too_long": 0.0,
+     "ceiling": 0.0,
+     "ovf": 0.0
+    }
+   }
+  },
+  {
+   "step": 750,
+   "loss": 0.0007,
+   "parse": 0.0007,
+   "val": {
+    "iid": {
+     "acc": 100.0,
+     "chain": 100.0,
+     "sym": 100.0,
+     "halt": 100.0,
+     "too_long": 0.0,
+     "ceiling": 0.0,
+     "ovf": 0.0
+    },
+    "ood_sym": {
+     "acc": 62.89,
+     "chain": 33.2,
+     "sym": 62.89,
+     "halt": 100.0,
+     "too_long": 0.0,
+     "ceiling": 0.0,
+     "ovf": 0.0
+    },
+    "ood_coeff": {
+     "acc": 100.0,
+     "chain": 96.09,
+     "sym": 100.0,
+     "halt": 100.0,
+     "too_long": 0.0,
+     "ceiling": 0.0,
+     "ovf": 0.0
+    },
+    "ood_tree": {
+     "acc": 48.83,
+     "chain": 0.0,
+     "sym": 48.83,
+     "halt": 100.0,
+     "too_long": 0.0,
+     "ceiling": 0.0,
+     "ovf": 0.0
+    }
+   }
+  },
+  {
+   "step": 1000,
+   "loss": 0.0005,
+   "parse": 0.0005,
+   "val": {
+    "iid": {
+     "acc": 100.0,
+     "chain": 100.0,
+     "sym": 100.0,
+     "halt": 100.0,
+     "too_long": 0.0,
+     "ceiling": 0.0,
+     "ovf": 0.0
+    },
+    "ood_sym": {
+     "acc": 62.89,
+     "chain": 33.2,
+     "sym": 62.89,
+     "halt": 100.0,
+     "too_long": 0.0,
+     "ceiling": 0.0,
+     "ovf": 0.0
+    },
+    "ood_coeff": {
+     "acc": 100.0,
+     "chain": 96.48,
+     "sym": 100.0,
+     "halt": 100.0,
+     "too_long": 0.0,
+     "ceiling": 0.0,
+     "ovf": 0.0
+    },
+    "ood_tree": {
+     "acc": 48.83,
+     "chain": 0.0,
+     "sym": 48.83,
+     "halt": 100.0,
+     "too_long": 0.0,
+     "ceiling": 0.0,
+     "ovf": 0.0
+    }
+   }
+  },
+  {
+   "step": 1250,
+   "loss": 0.0005,
+   "parse": 0.0005,
+   "val": {
+    "iid": {
+     "acc": 100.0,
+     "chain": 100.0,
+     "sym": 100.0,
+     "halt": 100.0,
+     "too_long": 0.0,
+     "ceiling": 0.0,
+     "ovf": 0.0
+    },
+    "ood_sym": {
+     "acc": 62.89,
+     "chain": 33.59,
+     "sym": 62.89,
+     "halt": 100.0,
+     "too_long": 0.0,
+     "ceiling": 0.0,
+     "ovf": 0.0
+    },
+    "ood_coeff": {
+     "acc": 100.0,
+     "chain": 96.48,
+     "sym": 100.0,
+     "halt": 100.0,
+     "too_long": 0.0,
+     "ceiling": 0.0,
+     "ovf": 0.0
+    },
+    "ood_tree": {
+     "acc": 48.83,
+     "chain": 0.0,
+     "sym": 48.83,
+     "halt": 100.0,
+     "too_long": 0.0,
+     "ceiling": 0.0,
+     "ovf": 0.0
+    }
+   }
+  },
+  {
+   "step": 1500,
+   "loss": 0.0005,
+   "parse": 0.0005,
+   "val": {
+    "iid": {
+     "acc": 100.0,
+     "chain": 100.0,
+     "sym": 100.0,
+     "halt": 100.0,
+     "too_long": 0.0,
+     "ceiling": 0.0,
+     "ovf": 0.0
+    },
+    "ood_sym": {
+     "acc": 62.89,
+     "chain": 33.2,
+     "sym": 62.89,
+     "halt": 100.0,
+     "too_long": 0.0,
+     "ceiling": 0.0,
+     "ovf": 0.0
+    },
+    "ood_coeff": {
+     "acc": 100.0,
+     "chain": 96.48,
+     "sym": 100.0,
+     "halt": 100.0,
+     "too_long": 0.0,
+     "ceiling": 0.0,
+     "ovf": 0.0
+    },
+    "ood_tree": {
+     "acc": 48.83,
+     "chain": 0.0,
+     "sym": 48.83,
+     "halt": 100.0,
+     "too_long": 0.0,
+     "ceiling": 0.0,
+     "ovf": 0.0
+    }
+   }
+  }
+ ],
+ "test": {
+  "iid": {
+   "acc": 100.0,
+   "chain": 100.0,
+   "sym": 100.0,
+   "halt": 100.0,
+   "too_long": 0.0,
+   "ceiling": 0.0,
+   "ovf": 0.0
+  },
+  "ood_sym": {
+   "acc": 64.84,
+   "chain": 29.3,
+   "sym": 64.84,
+   "halt": 100.0,
+   "too_long": 0.0,
+   "ceiling": 0.0,
+   "ovf": 0.0
+  },
+  "ood_coeff": {
+   "acc": 100.0,
+   "chain": 97.85,
+   "sym": 100.0,
+   "halt": 100.0,
+   "too_long": 0.0,
+   "ceiling": 0.0,
+   "ovf": 0.0
+  },
+  "ood_tree": {
+   "acc": 47.85,
+   "chain": 0.0,
+   "sym": 47.85,
+   "halt": 100.0,
+   "too_long": 0.0,
+   "ceiling": 0.0,
+   "ovf": 0.0
+  }
+ },
+ "test_ceiling_oracle_program": {
+  "iid": 100.0,
+  "ood_sym": 100.0,
+  "ood_coeff": 100.0,
+  "ood_tree": 100.0
+ },
+ "test_in_train_first1500": {
+  "iid": 8,
+  "ood_sym": 0,
+  "ood_coeff": 0,
+  "ood_tree": 0
+ },
+ "elapsed_s": 582.8
+}
