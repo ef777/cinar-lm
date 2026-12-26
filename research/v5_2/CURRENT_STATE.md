@@ -39,7 +39,7 @@ _Son güncelleme: 2026-12-26 19:30 (TSİ). Rakamlar ham JSON'dan; bu belge özet
 | **P10 final** (`V5.2_FINAL.md`) | TASLAK | Faz karnesi, V6 asgari koşulları (henüz sağlanmadı), 500M planı (eğitim YOK). Demo: `research/v5_2/demo/demo_cinar.py` (LM yalnız vs LM+işlemci + komut izi). |
 
 ## Çalışan kuyruklar (19:30)
-- **GPU** (tek iş): P8b Ek 2 BİTTİ (12-26 22:36) → **V5.2a Faz B koşuyor** (B_replay_s0, 22:37) → P3c-b → V5.2b → P3b → P4 (~Pazartesi 12-28 sabah).
+- **GPU** (tek iş): P8b Ek 2 BİTTİ (12-26 22:36) → V5.2a Faz B. **B_replay_s0 23:02'de rc=139** (200. adım izleme kuralı tetiklenmemişti: 1,6087 → 1,6065); muhtemel neden eşzamanlı CPU teşhislerinin commit baskısı (Faz B süreci ~19 GB). B_replay_s1 koşuyor; `run_v52a_B_s0_rerun.sh` PAUSE_QUEUE_FIX ile s1'den sonra aynı komutu araya alıyor; ilk log silinmedi. Sonra P3c-b → V5.2b → P3b → P4.
 - **CPU:** Ek 1 kanıt kapılı (k=1) yanlış etkinlik, ikincil (`run_ek1_ev1_cpu.sh`).
 - Kuyruk dersleri: bekleme koşulunu eski "DONE" satırlarına karşı sayımla yaz; bağımlılık dosya yollarını doğrula.
 
