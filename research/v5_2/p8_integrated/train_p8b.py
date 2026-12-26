@@ -1,0 +1,278 @@
+r"""P8b: doğal-dil değişken takibi (V4 `nl_vars`) -> 161M CinarV5LM (DONMUŞ) + V5.2a+ köprü. Ön kayıt: DESIGN_P8b.md.
+
+Başlangıç: V5.2a+ (v52p_A_bridge_s{seed}) parser + Horner okuyucu + okuma katmanı + core_v2 (DONMUŞ).
+Varyantlar (aynı adımda, aynı LM özellikleri):
+  bridge    : ParserP (yalnız parse kaybı) -> core_v2 -> okuma (a.detach())
+  randproc  : AYNI ParserP -> rastgele donmuş çekirdek -> okuma (a.detach())        [işlemci gerekliliği]
+  noproc_e2e: AYRI ParserP kopyası (aynı başlangıç) + çekirdeksiz okuma; cevap kaybı parser'a AKAR (uçtan uca, eşit bütçe)
+Veri: adım başına bv `nl_vars` eğitim sorusu (adlar a–o,t–z; p,q,r,s YOK; 2–5 işlem) + bp V5.2a+ program (unutmayı önler)
+      + Türkçe düzyazı ve diğer 5 NL alanı (nl_vars HARİÇ) kapı negatifleri. Test: nlvars_data.eval_items(test).
+Çıkarımda harici Python / ayrıştırıcı / oracle YOK (etiketler yalnız eğitim kaybında).
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import random
+import sys
+import time
+
+import numpy as np
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+
+sys.path[:0] = [os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..")), r"E:\code\turkce_llm\tok"]
+from research.v5.v5g_bridge.bridge import DigitTokenizer  # noqa: E402
+from research.v5_2 import v52_data as D  # noqa: E402
+from research.v5_2.p8_integrated import nlvars_data as N  # noqa: E402
+from research.v5_2.train_v52a import (VERI_DIR, answer_logits, answer_rows, ce_safe, gate_loss, gen_correct,  # noqa: E402
+                                      load_lm, lr_at, sha256_file)
+from research.v5_2.v52_model import LM_CKPT, LM_SHA256, MODULUS, NOP, NUM_OPS, OUT_W, lm_features, oracle_packets52  # noqa: E402
+from research.v5_2.v52p_model import BackEndP, ParserP  # noqa: E402
+
+RES_DIR = os.path.join(os.path.dirname(__file__), "..", "..", "..", "results", "v5_2", "p8_integrated")
+SPACE_DIGITS = (1009, 422, 431, 444, 485, 499, 583, 616, 674, 825)   # ekintok ' 0'..' 9' (tek token)
+
+
+def digit_lut(V: int = 64_064) -> torch.Tensor:
+    lut = torch.full((V,), -100, dtype=torch.long)
+    for d in range(10):
+        lut[48 + d] = d
+        lut[SPACE_DIGITS[d]] = d
+    return lut
+
+
+def parse_loss_p8b(lg, b, lut, ev_w: float = 10.0, digit_w: float = 1.0) -> torch.Tensor:
+    """parse_loss52p ile aynı + rakam yardımcı etiketi ' 0'..' 9' (boşluklu rakam) token'larını da kapsar."""
+    w_op = torch.full((NUM_OPS,), float(ev_w), device=lg["op"].device)
+    w_op[NOP] = 1.0
+    l = (ce_safe(lg["op"], b["op"], weight=w_op) + ce_safe(lg["dst"], b["dst"]) + ce_safe(lg["src1"], b["src1"])
+         + ce_safe(lg["src2"], b["src2"]) + ce_safe(lg["q"], b["q_pos"]))
+    m = (b["imm_bits"][..., 0] != -100).float()
+    if float(m.sum()) > 0:
+        pL = lg["imm_L"].float().gather(-1, b["imm"].clamp(0, MODULUS - 1).unsqueeze(-1)).squeeze(-1)
+        l = l + (-(pL.clamp_min(1e-6).log()) * m).sum() / m.sum()
+    dlab = lut.index_select(0, b["ids"].reshape(-1)).view_as(b["ids"])
+    return l + digit_w * ce_safe(lg["digit"], dlab)
+
+
+def nl_neg_seqs(rng: random.Random, tok, B: int, max_len: int = 192):
+    """V4 doğal-dil QA, nl_vars HARİÇ 5 alan (IID, ood=False) — kapı negatifi."""
+    from research.v4.v4_lm.nl_tasks import sample_nl_example
+    from research.v4.v4_lm.train_small_lm import NL_DOMAINS, encode_qa_pair
+    doms = [d for d in NL_DOMAINS if d != "nl_vars"]
+    out = []
+    for _ in range(B):
+        ex = sample_nl_example(rng, doms[rng.randrange(len(doms))], ood=False)
+        seq, _ = encode_qa_pair(tok, ex.prompt, ex.answer, max_len=max_len)
+        out.append([int(t) for t in seq])
+    return out
+
+
+def load_init(seed: int, d_lm: int, n_feats: int):
+    ckb = torch.load(os.path.join(OUT_W, f"v52p_A_bridge_s{seed}.pt"), map_location="cpu", weights_only=False)
+    ckr = torch.load(os.path.join(OUT_W, f"v52p_A_randproc_s{seed}.pt"), map_location="cpu", weights_only=False)
+    a = ckb["args"]
+    mk_p = lambda: ParserP(d_lm=d_lm, n_feats=n_feats, d=a["d_a"], n=a["n_a"])  # noqa: E731
+    P, P2 = mk_p(), mk_p()
+    psd = {k[len("parser."):]: v for k, v in ckb["bridge"].items() if k.startswith("parser.")}
+    P.load_state_dict(psd, strict=True)
+    P2.load_state_dict(psd, strict=True)
+    BEb = BackEndP("bridge", d=a["d_a"], d_lm=d_lm, core_seed=seed, codec=a.get("codec", "decimal"))
+    BEb.load_state_dict({k[len("backend."):]: v for k, v in ckb["bridge"].items() if k.startswith("backend.")}, strict=True)
+    BEr = BackEndP("randproc", d=a["d_a"], d_lm=d_lm, core_seed=seed, codec=a.get("codec", "decimal"))
+    BEr.load_state_dict({k[len("backend."):]: v for k, v in ckr["bridge"].items() if k.startswith("backend.")}, strict=True)
+    BEn = BackEndP("noproc", d=a["d_a"], d_lm=d_lm, core_seed=seed, codec=a.get("codec", "decimal"))
+    keep = {k[len("backend."):]: v for k, v in ckb["bridge"].items()
+            if k.startswith("backend.") and not k.startswith("backend.core.")}
+    miss, unexp = BEn.load_state_dict(keep, strict=False)
+    assert not miss and not unexp, (miss, unexp)
+    for be in (BEb, BEr):
+        for p in be.core.parameters():
+            p.requires_grad_(False)
+    return a, P, P2, BEb, BEr, BEn
+
+
+@torch.no_grad()
+def eval_nlvars(LM, variants, tok, dev, split: str, regimes, n: int, oracle_for=("bridge",), bs: int = 64):
+    """variants: ad -> (Parser, BackEnd) veya None (LM tek başına, enjeksiyon yok). gen% / reg% / seg%."""
+    for v in variants.values():
+        if v is not None:
+            v[0].eval(); v[1].eval()
+    keys = list(variants) + [k + "@oracle" for k in oracle_for if k in variants]
+    res = {k: {} for k in keys}
+    for reg in regimes:
+        items, skipped = N.eval_items(tok, split, reg, n)
+        cnt = {k: [0, 0, 0] for k in keys}
+        for off in range(0, n, bs):
+            bc = D.pack52(items[off:off + bs])
+            rows = answer_rows(bc["y"])
+            b = D.to_dev(bc, dev)
+            B = b["ids"].shape[0]
+            rows_d = rows.to(dev)
+            y_rows = b["y"].reshape(-1).index_select(0, rows_d)
+            row_sample = rows_d // b["ids"].shape[1]
+            tgt = bc["target"]
+            with torch.amp.autocast(dev.type, dtype=torch.bfloat16, enabled=(dev.type == "xpu")):
+                z, feats = lm_features(LM, b["ids"])
+                for name, v in variants.items():
+                    if v is None:
+                        ok = gen_correct(answer_logits(LM, z, torch.zeros_like(z), rows_d), y_rows, row_sample, B)
+                        cnt[name][0] += int(ok.sum())
+                        continue
+                    p, be = v
+                    a, lg = p(feats, b["valid"])
+                    modes = [(name, None)] + ([(name + "@oracle", oracle_packets52(b))] if name in oracle_for else [])
+                    for key, oP in modes:
+                        inj, aux = be(a, lg, b["valid"], oracle_P=oP)
+                        ok = gen_correct(answer_logits(LM, z, inj, rows_d), y_rows, row_sample, B)
+                        cnt[key][0] += int(ok.sum())
+                        if "p_val" in aux:
+                            pv = aux["p_val"].gather(1, b["cevap"].view(B, 1, 1).expand(B, 1, MODULUS)).squeeze(1)
+                            vv = pv.argmax(-1).cpu()
+                            sv = torch.where(vv >= 32, vv - 64, vv)
+                            cnt[key][1] += int((torch.remainder(sv, 10) == tgt).sum())
+                            if oP is None:
+                                lab = b["train_ev"].cpu()
+                                for i, r in enumerate(aux["ev_rows"]):
+                                    cnt[key][2] += int(r == torch.nonzero(lab[i], as_tuple=False).flatten().tolist())
+        for k in keys:
+            res[k][reg] = round(100.0 * cnt[k][0] / n, 2)
+            base = k.split("@")[0]
+            if variants.get(base) is not None and variants[base][1].core is not None:
+                res[k]["reg_" + reg] = round(100.0 * cnt[k][1] / n, 2)
+                if "@" not in k:
+                    res[k]["seg_" + reg] = round(100.0 * cnt[k][2] / n, 2)
+        res.setdefault("_skipped", {})[reg] = skipped
+    return res
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--steps", type=int, default=1000)
+    ap.add_argument("--bv", type=int, default=32, help="adım başına nl_vars sorusu")
+    ap.add_argument("--bp", type=int, default=16, help="adım başına V5.2a+ programı (unutma önleyici)")
+    ap.add_argument("--lr_new", type=float, default=1e-3)
+    ap.add_argument("--lr_base", type=float, default=2e-4)
+    ap.add_argument("--ev_w", type=float, default=10.0)
+    ap.add_argument("--digit_w", type=float, default=1.0)
+    ap.add_argument("--lit_frac", type=float, default=0.25)
+    ap.add_argument("--neg_w", type=float, default=1.0)
+    ap.add_argument("--n_tr_neg", type=int, default=8)
+    ap.add_argument("--n_nl_neg", type=int, default=8)
+    ap.add_argument("--n_val_log", type=int, default=128)
+    ap.add_argument("--log_every", type=int, default=250)
+    ap.add_argument("--tag", default="")
+    ap.add_argument("--device", default="xpu")
+    args = ap.parse_args()
+    dev = torch.device(args.device)
+    bf16 = dev.type == "xpu"
+    tk = DigitTokenizer()
+    sha = sha256_file(LM_CKPT)
+    assert sha == LM_SHA256, sha
+    cfg, LM = load_lm(dev)
+    LM.eval()
+    for p in LM.parameters():
+        p.requires_grad_(False)
+    d_lm, n_feats = cfg["d"], cfg["n"] + 2
+    ia, P, P2, BEb, BEr, BEn = load_init(args.seed, d_lm, n_feats)
+    P, P2, BEb, BEr, BEn = (m.to(dev) for m in (P, P2, BEb, BEr, BEn))
+    lut = digit_lut().to(dev)
+    tr = lambda m: [p for p in m.parameters() if p.requires_grad]  # noqa: E731
+    groups = {
+        "parser": [{"params": [p for n_, p in P.named_parameters() if not n_.startswith("reader.")], "lr": args.lr_base},
+                   {"params": list(P.reader.parameters()), "lr": args.lr_base}],
+        "be_bridge": [{"params": tr(BEb), "lr": args.lr_new}],
+        "be_randproc": [{"params": tr(BEr), "lr": args.lr_new}],
+        "noproc_e2e": [{"params": list(P2.parameters()), "lr": args.lr_base}, {"params": tr(BEn), "lr": args.lr_new}],
+    }
+    opts = {k: torch.optim.AdamW(v, weight_decay=0.01) for k, v in groups.items()}
+    base_lr = {k: [g["lr"] for g in o.param_groups] for k, o in opts.items()}
+    n_par = {k: sum(p.numel() for g in v for p in g["params"]) for k, v in groups.items()}
+    print(f"=== P8b seed={args.seed} steps={args.steps} bv={args.bv} bp={args.bp} | LM DONMUŞ (sha ok) | eğitilen {n_par} ===",
+          flush=True)
+    variants = {"bridge": (P, BEb), "randproc": (P, BEr), "noproc_e2e": (P2, BEn)}
+    eg_arr = np.memmap(os.path.join(VERI_DIR, "temiz_tr_egitim.u16"), dtype=np.uint16, mode="r")
+    rng_neg = random.Random(N.SEED_TRAIN + 55 + 7_919 * args.seed)
+    t0 = time.time()
+    hist = []
+    for st in range(1, args.steps + 1):
+        for k, o in opts.items():
+            for g, b0 in zip(o.param_groups, base_lr[k]):
+                g["lr"] = lr_at(st, args.steps, b0)
+        items = N.train_items(tk.tok, args.seed, st, args.bv)
+        fmt, samps, _ = D.train_programs(args.seed, 20_000 + st, args.bp, args.lit_frac)
+        items += [D.render52(s, fmt, tk) for s in samps]
+        bc = D.pack52(items)
+        rows = answer_rows(bc["y"])
+        b = D.to_dev(bc, dev)
+        rows_d = rows.to(dev)
+        y_rows = b["y"].reshape(-1).index_select(0, rows_d)
+        negs = D.turkish_seqs(rng_neg, eg_arr, args.n_tr_neg, 256) + nl_neg_seqs(rng_neg, tk.tok, args.n_nl_neg)
+        nb = D.to_dev(D.pack_negatives(negs, lm_targets=False), dev)
+        with torch.no_grad(), torch.amp.autocast(dev.type, dtype=torch.bfloat16, enabled=bf16):
+            z, feats = lm_features(LM, b["ids"])
+            _zn, feats_n = lm_features(LM, nb["ids"])
+        for o in opts.values():
+            o.zero_grad(set_to_none=True)
+        logs = {}
+        with torch.amp.autocast(dev.type, dtype=torch.bfloat16, enabled=bf16):
+            loss = 0.0
+            for pname, PP in (("P", P), ("P2", P2)):
+                a, lg = PP(feats, b["valid"])
+                an, lgn = PP(feats_n, nb["valid"])
+                l_parse = (parse_loss_p8b(lg, b, lut, args.ev_w, args.digit_w)
+                           + args.neg_w * parse_loss_p8b(lgn, nb, lut, args.ev_w, args.digit_w))
+                loss = loss + l_parse
+                logs["parse_" + pname] = float(l_parse.detach())
+                bes = (("bridge", BEb), ("randproc", BEr)) if pname == "P" else (("noproc_e2e", BEn),)
+                for k, BE in bes:
+                    inj, aux = BE(a, lg, b["valid"], train_ev=b["train_ev"])
+                    l_ans = F.cross_entropy(answer_logits(LM, z, inj, rows_d).float(), y_rows)
+                    a_neg = an if BE.core is None else an.detach()
+                    l_g = gate_loss(aux["gate_logit"], b["gate_t"]) + gate_loss(BE.gate(a_neg.float()).squeeze(-1), nb["gate_t"])
+                    loss = loss + l_ans + l_g
+                    logs["ans_" + k] = float(l_ans.detach())
+                    logs["gate_" + k] = float(l_g.detach())
+        if torch.isfinite(loss):
+            loss.backward()
+            for k, gs in groups.items():
+                nn.utils.clip_grad_norm_([p for g in gs for p in g["params"]], 1.0)
+            for o in opts.values():
+                o.step()
+        else:
+            print(f"  [UYARI] st={st} sonlu olmayan kayıp", flush=True)
+        if st % args.log_every == 0 or st == 1:
+            ev = {}
+            if st % args.log_every == 0:
+                ev = eval_nlvars(LM, variants, tk.tok, dev, "val", ("iid", "ood"), args.n_val_log, oracle_for=())
+                for m in (P, P2, BEb, BEr, BEn):
+                    m.train()
+            sn = round(time.time() - t0, 1)
+            print(f"  st={st:5d}/{args.steps} ({sn:7.1f}s) " + " ".join(f"{k}={v:.3f}" for k, v in logs.items()), flush=True)
+            for k, v in ev.items():
+                print(f"      VAL {k:11s} {v}", flush=True)
+            if ev:
+                hist.append({"step": st, "sn": sn, "losses": logs, "val": ev})
+    el = round(time.time() - t0, 1)
+    os.makedirs(RES_DIR, exist_ok=True)
+    names = {}
+    for k, (p, be) in variants.items():
+        sd = {**{"parser." + kk: vv.detach().cpu() for kk, vv in p.state_dict().items()},
+              **{"backend." + kk: vv.detach().cpu() for kk, vv in be.state_dict().items()}}
+        name = f"p8b_{k}{args.tag}_s{args.seed}"
+        torch.save({"bridge": sd, "kind": be.kind, "seed": args.seed, "args": {**ia, **vars(args)},
+                    "init_from": f"v52p_A_bridge_s{args.seed}", "lm_sha256": sha}, os.path.join(OUT_W, name + ".pt"))
+        names[k] = name
+    json.dump({"phase": "P8b", "seed": args.seed, "args": vars(args), "params_trainable": n_par, "elapsed_s": el,
+               "history": hist, "ckpts": names, "lm_sha256": sha},
+              open(os.path.join(RES_DIR, f"p8b_train{args.tag}_s{args.seed}.json"), "w", encoding="utf-8"),
+              indent=2, ensure_ascii=False)
+    print(f">>> P8b eğitim bitti ({el}s): {names}", flush=True)
+
+
+if __name__ == "__main__":
+    main()

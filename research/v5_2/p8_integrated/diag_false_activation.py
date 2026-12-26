@@ -27,10 +27,10 @@ from research.v5_2.v52_model import OUT_W, build_v52, lm_features  # noqa: E402
 
 
 def load_model(spec: str, dev):
-    if spec.startswith("P:"):
+    if spec.startswith("P:") or spec.startswith("PN:"):
         from research.v5_2.v52p_model import BackEndP, ParserP
-        s = int(spec[2:])
-        ck = torch.load(os.path.join(OUT_W, f"v52p_A_bridge_s{s}.pt"), map_location="cpu", weights_only=False)
+        name = f"v52p_A_bridge_s{int(spec[2:])}" if spec.startswith("P:") else spec[3:]   # PN:<ad> (ör. P8b köprüsü)
+        ck = torch.load(os.path.join(OUT_W, name + ".pt"), map_location="cpu", weights_only=False)
         ca = ck["args"]
         M = build_v52("bridge", device="cpu", d_a=ca["d_a"], n_a=ca["n_a"])
         M.parser = ParserP(d_lm=M.lm_cfg["d"], n_feats=M.lm_cfg["n"] + 2, d=ca["d_a"], n=ca["n_a"])
