@@ -36,6 +36,8 @@ def main():
     ap.add_argument("--split", default="test")
     ap.add_argument("--regimes", default=",".join(D.REGIMES52))
     ap.add_argument("--device", default="xpu")
+    ap.add_argument("--part", default="", help="parçalı koşu: çıktı adına _part{part} eklenir (XPU segfault yedeği)")
+    ap.add_argument("--greedy", type=int, default=1)
     args = ap.parse_args()
     dev = torch.device(args.device)
     tk = DigitTokenizer()
@@ -47,14 +49,14 @@ def main():
     with torch.no_grad():
         res = eval_variants(LM, V, tk, dev, args.split, args.regimes.split(","), args.n, oracle_for=("bridge",))
         from research.v5_2.eval_v52a import greedy_check
-        gc = greedy_check(LM, *V["bridge"], tk, dev, n=32) if args.split == "test" else None
+        gc = greedy_check(LM, *V["bridge"], tk, dev, n=32) if (args.split == "test" and args.greedy) else None
     for k, v in res.items():
         print(f"{k:16s} {v}", flush=True)
     print("greedy_check", gc)
     os.makedirs(RES_DIR, exist_ok=True)
     out = {"seed": args.seed, "tag": args.tag, "split": args.split, "n": args.n, "results": res, "greedy_check": gc,
            "elapsed_s": round(time.time() - t0, 1)}
-    name = f"v52p_A{args.tag}_s{args.seed}_{args.split}"
+    name = f"v52p_A{args.tag}_s{args.seed}_{args.split}" + (f"_part{args.part}" if args.part else "")
     json.dump(out, open(os.path.join(RES_DIR, name + ".json"), "w", encoding="utf-8"), indent=2, ensure_ascii=False)
     print(">>> SAVED", name)
 

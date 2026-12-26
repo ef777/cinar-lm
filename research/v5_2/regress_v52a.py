@@ -90,7 +90,8 @@ def main():
     ap.add_argument("--device", default="xpu")
     args = ap.parse_args()
     from research.v5_2.gpu_turn import wait_turn
-    wait_turn('regress')
+    if not args.model.startswith("P:"):     # V5.2a+ kuyruğunun kendi adımı: PAUSE'u bu kuyruk tutuyor (kilitlenme düzeltmesi)
+        wait_turn('regress')
     dev = torch.device(args.device)
     tok = Tokenizer(TOK_YOL)
     val_arr = np.memmap(os.path.join(VERI_DIR, "temiz_tr_val.u16"), dtype=np.uint16, mode="r")
