@@ -6,3 +6,12 @@
 [2026-12-26 17:17:56] HATA: p8b_st2_train_s0 rc=139 — kuyruk durdu
 [2026-12-26 17:17:56] PAUSE_FIX kaldırıldı; DONE p8b_ek2 (HATA)
 [2026-12-26 17:24:34] DÜZELTME: kuyruk 'DONE p8b_ek1' satırını Ek 1'in ilk (çöken, 15:56) denemesinden gördü ve BEKLEMEDEN başladı → 17:13–17:18 arası Ek 1 tohum 1 eğitimiyle EŞZAMANLI GPU işi; Ek 2 s0 eğitimi 1. adımdan sonra segfault (rc=139, logs/p8b_st2_train_s0_CRASH_concurrent.log). Ek 2 koşulmamış sayılır; bekleme koşulu düzeltilip (yeni DONE satırı sayımı) yeniden kuyruğa alınıyor. Ek 1 tohum 1 süreci etkilenmedi (yalnız yavaşladı; 250. adım 1233 s, s0'da 914 s).
+[2026-12-26 17:24:42] (v2) PAUSE_FIX kondu; yeni DONE p8b_ek1 bekleniyor (mevcut sayı 1)
+[2026-12-26 19:23:58] START p8b_st2_xpusmoke
+[2026-12-26 19:24:24] END p8b_st2_xpusmoke rc=0
+[2026-12-26 19:24:24] START p8b_st2_train_s0
+[2026-12-26 20:16:08] END p8b_st2_train_s0 rc=0
+[2026-12-26 20:16:08] START p8b_st2_eval_nlvars_s0
+[2026-12-26 20:17:00] END p8b_st2_eval_nlvars_s0 rc=0
+[2026-12-26 20:17:00] tohum 0 test bridge ood = 88.67
+[2026-12-26 20:17:00] START p8b_st2_train_s1
