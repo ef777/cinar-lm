@@ -1,0 +1,21 @@
+{
+  "device": "cpu",
+  "dtype": "fp32",
+  "chunk": 256,
+  "model": "P:0",
+  "min_events": 1,
+  "python": {
+    "n": 32,
+    "stream_acc": 96.88,
+    "full_acc": 96.88,
+    "max_abs_dlogit_answer_rows": 0.0005588531494140625,
+    "max_abs_dlogit_all_rows": 0.0011749267578125
+  },
+  "turkish": {
+    "n": 32,
+    "stream_acc": 100.0,
+    "full_acc": 100.0,
+    "max_abs_dlogit_answer_rows": 0.002743244171142578,
+    "max_abs_dlogit_all_rows": 0.0941002368927002
+  }
+}

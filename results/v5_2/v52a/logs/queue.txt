@@ -13,3 +13,9 @@
 [2026-12-26 05:42:23] START evalA_s2
 [2026-12-26 06:07:13] END evalA_s2 rc=0
 [2026-12-26 06:07:13] START regress_A_s0
+[2026-12-26 12:16:36] END regress_A_s0 rc=0
+[2026-12-26 12:16:36] START regress_A_s1
+[2026-12-26 13:46:54] END regress_A_s1 rc=0
+[2026-12-26 13:46:54] START regress_A_s2
+[2026-12-26 14:41:55] END regress_A_s2 rc=0
+[2026-12-26 14:41:55] START stream_s0

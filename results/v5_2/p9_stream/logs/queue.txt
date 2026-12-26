@@ -1,0 +1,6 @@
+[2026-12-26 14:34:42] PAUSE_FIX kondu; DONE p8b bekleniyor
+[2026-12-26 15:33:57] START p9_xpu
+[2026-12-26 15:51:57] END p9_xpu rc=0
+[2026-12-26 15:51:57] START p9_long_xpu
+[2026-12-26 15:55:18] END p9_long_xpu rc=0
+[2026-12-26 15:55:18] PAUSE_FIX kaldırıldı; DONE p9

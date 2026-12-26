@@ -105,7 +105,7 @@ class PointerSymbolTable(nn.Module):
             sj = torch.arange(Lk, device=a.device)[None, :]
             diff = ti - sj
             inband = (diff >= 0) & (diff < self.W)
-            relb = self.rel[:, diff.clamp(0, self.W - 1)]                               # (F,T,Lk)
+            relb = self.rel.index_select(1, diff.clamp(0, self.W - 1).reshape(-1)).view(len(FIELDS), T, Lk)  # XPU: fancy indexing yok
             sc = sc + relb.unsqueeze(0) + torch.where(inband, 0.0, -1e4)[None, None]
             alpha = sc.softmax(-1)
             nq = (alpha @ l_all.unsqueeze(1)).permute(0, 2, 1, 3)                       # (B,T,F,64)
