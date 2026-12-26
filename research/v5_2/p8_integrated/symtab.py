@@ -14,6 +14,14 @@ Mekanizma (her şey öğrenilir, TEK yapısal önsel ad kimliği):
     n^f_t = Σ_s α^f_{t,s} ℓ_s; yuva skoru τ·n·(S_j/w_j) + log(w_j+ε) → p_tab ∈ Δ^K (yuva j = yazmaç r_j).
   * KARIŞIM: g^f_t = σ(G^f a_t); p^f = g·p_tab + (1−g)·softmax(eski başlık^f) → lg[f] = log p^f.
 Durum (akış): C (K+1), S (K×64), w (K), son 15 token'ın a ve ℓ tamponu — L'den bağımsız, sabit.
+
+P8b Ek 2 (`mode=2`, ön kayıt DESIGN_P8b_Ek2.md) — AD-BAĞIMSIZ OKUMA (Ek 1 doğrulama teşhisi: görülmemiş adlarda takas src1 %73,
+uzun + yeni adlı programlarda COPY olaylarının %13'ü kaçıyor; ekintok adı bağlama göre '(a' / '(' 'k' / ', s' diye böldüğü için
+göreli token konumu ada bağlı):
+  * İŞARETÇİ ANAHTARI = AD SIRASI: α^f_{t,s} ∝ exp(q_f(a_t) · E[r(t,s)]) yalnız ad token'larında (ad değil → −5e3), r(t,s) = (s, t]
+    aralığındaki ad token'ı sayısı ("kaçıncı en yakın ad"). Anahtar token'ın kimliğini/biçimini görmez; sorgu (op türü) LM'den gelir.
+    E ∈ R^{W×dp} öğrenilir. Ek 1'in içerik anahtarı (pk) ve göreli-konum yanlılığı (rel) kullanılmaz.
+  * AD GÖSTERGESİ GİRDİSİ: ayrıştırıcı gövdesine 1[token ad] · u (u ∈ R^d öğrenilir, 0'dan başlar) eklenir.
 """
 from __future__ import annotations
 
@@ -53,15 +61,20 @@ def build_name_table(tok, V: int = 64_064, max_len: int = 2, seed: int = 2026122
 
 
 class PointerSymbolTable(nn.Module):
-    def __init__(self, d: int, name_id: torch.Tensor, name_vec: torch.Tensor, K: int = 6, W_ptr: int = 16, dp: int = 32):
+    def __init__(self, d: int, name_id: torch.Tensor, name_vec: torch.Tensor, K: int = 6, W_ptr: int = 16, dp: int = 32, mode: int = 1):
         super().__init__()
-        self.K, self.W, self.dp = K, W_ptr, dp
+        self.K, self.W, self.dp, self.mode, self.d = K, W_ptr, dp, mode, d
         self.register_buffer("name_id", name_id, persistent=False)
         self.register_buffer("name_vec", name_vec, persistent=False)
         self.decl = nn.Linear(d, 1)
         self.pq = nn.Linear(d, dp * len(FIELDS))
-        self.pk = nn.Linear(d, dp)
-        self.rel = nn.Parameter(torch.zeros(len(FIELDS), W_ptr))
+        if mode == 1:
+            self.pk = nn.Linear(d, dp)
+            self.rel = nn.Parameter(torch.zeros(len(FIELDS), W_ptr))
+            self.name_in = None
+        else:      # Ek 2: ad-sırası anahtarı + ad göstergesi girdisi
+            self.krank = nn.Parameter(torch.randn(W_ptr, dp) * 0.02)
+            self.name_in = nn.Parameter(torch.zeros(d))
         self.gate = nn.Linear(d, len(FIELDS))
         self.log_tau = nn.Parameter(torch.tensor(math.log(8.0)))
         with torch.no_grad():
@@ -72,7 +85,14 @@ class PointerSymbolTable(nn.Module):
         C = torch.zeros(B, self.K + 1, device=device)
         C[:, 0] = 1.0
         return {"C": C, "S": torch.zeros(B, self.K, NAME_DIM, device=device), "w": torch.zeros(B, self.K, device=device),
-                "a": torch.zeros(B, 0, self.pk.in_features, device=device), "l": torch.zeros(B, 0, NAME_DIM, device=device)}
+                "a": torch.zeros(B, 0, self.d, device=device), "l": torch.zeros(B, 0, NAME_DIM, device=device)}
+
+    def name_input(self, ids: torch.Tensor) -> Optional[torch.Tensor]:
+        """Ek 2: ayrıştırıcı gövdesine eklenen ad göstergesi (B,T,d); mode 1'de None."""
+        if self.name_in is None:
+            return None
+        isn = (self.name_id.index_select(0, ids.reshape(-1)).view(ids.shape) > 0).float()
+        return isn.unsqueeze(-1) * self.name_in
 
     def forward(self, a: torch.Tensor, ids: torch.Tensor, valid: torch.Tensor, state: Optional[Dict] = None):
         """a (B,T,d), ids (B,T). Döner: p_tab {f: (B,T,K)}, gate (B,T,F), decl_logit (B,T), yeni durum."""
@@ -98,15 +118,24 @@ class PointerSymbolTable(nn.Module):
             l_all = torch.cat([st["l"], ell], dim=1)
             P0 = st["a"].shape[1]
             Lk = a_all.shape[1]
-            kq = self.pk(a_all)                                                        # (B,Lk,dp)
             qf = self.pq(a).view(B, T, len(FIELDS), self.dp).permute(0, 2, 1, 3)       # (B,F,T,dp)
-            sc = (qf @ kq.unsqueeze(1).transpose(-1, -2)) / math.sqrt(self.dp)            # (B,F,T,Lk)
             ti = torch.arange(P0, P0 + T, device=a.device)[:, None]
             sj = torch.arange(Lk, device=a.device)[None, :]
             diff = ti - sj
             inband = (diff >= 0) & (diff < self.W)
-            relb = self.rel.index_select(1, diff.clamp(0, self.W - 1).reshape(-1)).view(len(FIELDS), T, Lk)  # XPU: fancy indexing yok
-            sc = sc + relb.unsqueeze(0) + torch.where(inband, 0.0, -1e4)[None, None]
+            if self.mode == 1:
+                kq = self.pk(a_all)                                                    # (B,Lk,dp)
+                sc = (qf @ kq.unsqueeze(1).transpose(-1, -2)) / math.sqrt(self.dp)        # (B,F,T,Lk)
+                relb = self.rel.index_select(1, diff.clamp(0, self.W - 1).reshape(-1)).view(len(FIELDS), T, Lk)  # XPU: fancy indexing yok
+                sc = sc + relb.unsqueeze(0) + torch.where(inband, 0.0, -1e4)[None, None]
+            else:
+                isn = (l_all.abs().sum(-1) > 0).float()                                # (B,Lk) ad mı
+                cs = torch.cumsum(isn, dim=1)
+                rank = cs[:, P0:P0 + T].unsqueeze(-1) - cs.unsqueeze(1)                 # (B,T,Lk): (s,t] aralığındaki ad sayısı
+                rk = rank.clamp(0, self.W - 1).long()
+                qE = (qf @ self.krank.t()) / math.sqrt(self.dp)                         # (B,F,T,W)
+                sc = qE.gather(-1, rk.unsqueeze(1).expand(B, len(FIELDS), T, Lk))       # (B,F,T,Lk)
+                sc = sc + torch.where(inband, 0.0, -1e4)[None, None] + ((1.0 - isn) * -5e3)[:, None, None, :]
             alpha = sc.softmax(-1)
             nq = (alpha @ l_all.unsqueeze(1)).permute(0, 2, 1, 3)                       # (B,T,F,64)
             Sn = S / w.clamp_min(1e-4).unsqueeze(-1)
@@ -133,12 +162,12 @@ def mix_fields(lg: Dict[str, torch.Tensor], ptab: Dict[str, torch.Tensor], g: to
 class ParserS(ParserP):
     """ParserP + öğrenilen sabit bellekli sembol tablosu. forward(feats, valid, ids) — ids yoksa ParserP gibi davranır."""
 
-    def __init__(self, *args, name_id: torch.Tensor = None, name_vec: torch.Tensor = None, K: int = 6, **kw):
+    def __init__(self, *args, name_id: torch.Tensor = None, name_vec: torch.Tensor = None, K: int = 6, mode: int = 1, **kw):
         super().__init__(*args, **kw)
-        self.symtab = PointerSymbolTable(self.d, name_id, name_vec, K=K)
+        self.symtab = PointerSymbolTable(self.d, name_id, name_vec, K=K, mode=mode)
 
     def forward(self, feats, valid, ids: Optional[torch.Tensor] = None):
-        a, lg = super().forward(feats, valid)
+        a, lg = super().forward(feats, valid, extra=None if ids is None else self.symtab.name_input(ids))
         if ids is None:
             return a, lg
         ptab, g, dlog, _ = self.symtab(a, ids, valid)
@@ -152,7 +181,7 @@ class ParserS(ParserP):
         return c
 
     def stream(self, feats, cache: Dict, ids: Optional[torch.Tensor] = None):
-        a, lg = super().stream(feats, cache)
+        a, lg = super().stream(feats, cache, extra=None if ids is None else self.symtab.name_input(ids))
         if ids is None:
             return a, lg
         valid = torch.ones(ids.shape, device=ids.device)
@@ -175,4 +204,5 @@ def get_name_table():
 
 def make_parser_s(d_lm: int, n_feats: int, a: dict) -> ParserS:
     nid, vec, _ = get_name_table()
-    return ParserS(d_lm=d_lm, n_feats=n_feats, d=a["d_a"], n=a["n_a"], name_id=nid, name_vec=vec, K=a.get("symtab_K", 6))
+    return ParserS(d_lm=d_lm, n_feats=n_feats, d=a["d_a"], n=a["n_a"], name_id=nid, name_vec=vec, K=a.get("symtab_K", 6),
+                   mode=int(a.get("symtab", 1) or 1))

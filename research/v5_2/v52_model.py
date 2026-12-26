@@ -161,8 +161,10 @@ class Parser(nn.Module):
             x = w[i] * f if x is None else x + w[i] * f
         return self.proj(x)
 
-    def forward(self, feats: List[torch.Tensor], valid: torch.Tensor) -> Tuple[torch.Tensor, Dict[str, torch.Tensor]]:
+    def forward(self, feats: List[torch.Tensor], valid: torch.Tensor, extra: Optional[torch.Tensor] = None) -> Tuple[torch.Tensor, Dict[str, torch.Tensor]]:
         a = self.mix(feats)
+        if extra is not None:      # P8b Ek 2: ek girdi kanalı (ad göstergesi); None iken eski davranış birebir
+            a = a + extra.to(a.dtype)
         T = a.shape[1]
         co, si = _rope_table(0, T, self.d // self.h, a.device)
         key_bias = (1.0 - valid) * -1e4
@@ -205,8 +207,10 @@ class Parser(nn.Module):
         g, u = blk.w13(blk.n2(x)).chunk(2, dim=-1)
         return x + blk.w2(F.silu(g) * u)
 
-    def stream(self, feats: List[torch.Tensor], cache: Dict) -> Tuple[torch.Tensor, Dict[str, torch.Tensor]]:
+    def stream(self, feats: List[torch.Tensor], cache: Dict, extra: Optional[torch.Tensor] = None) -> Tuple[torch.Tensor, Dict[str, torch.Tensor]]:
         a = self.mix(feats)
+        if extra is not None:
+            a = a + extra.to(a.dtype)
         for blk, ce in zip(self.blocks, cache["kv"]):
             a = self._blk_stream(blk, a, ce, cache["pos"])
         cache["pos"] += a.shape[1]

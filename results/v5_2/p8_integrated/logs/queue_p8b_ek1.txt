@@ -8,3 +8,11 @@
 [2026-12-26 15:56:02] PAUSE kaldırıldı; DONE p8b_ek1
 [2026-12-26 15:57:23] DÜZELTME: yukarıdaki 'ERKEN DURDURMA' satırı YANLIŞ — p8b_st_train_s0 XPU'da başlangıçta çöktü (UR_RESULT_ERROR_UNKNOWN, logs/p8b_st_train_s0.log), değerlendirme dosyası oluşmadı; kuyruk betiği rc kontrol etmiyordu. Ek 1 koşulmamış sayılır; düzeltilip yeniden kuyruğa alınacak.
 [2026-12-26 15:58:17] (v2) PAUSE kondu; V5.2a stream_s0 bitişi bekleniyor
+[2026-12-26 16:07:33] START p8b_st_xpusmoke
+[2026-12-26 16:08:14] END p8b_st_xpusmoke rc=0
+[2026-12-26 16:08:14] START p8b_st_train_s0
+[2026-12-26 16:58:45] END p8b_st_train_s0 rc=0
+[2026-12-26 16:58:45] START p8b_st_eval_nlvars_s0
+[2026-12-26 16:59:31] END p8b_st_eval_nlvars_s0 rc=0
+[2026-12-26 16:59:31] tohum 0 test bridge ood = 57.62
+[2026-12-26 16:59:31] START p8b_st_train_s1

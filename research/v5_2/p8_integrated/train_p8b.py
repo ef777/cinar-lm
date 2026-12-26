@@ -97,7 +97,7 @@ def load_init(seed: int, d_lm: int, n_feats: int, symtab: int = 0):
     if symtab:   # Ek 1: ParserP ağırlıkları aynen + yeni sembol tablosu (aynı tohumla aynı başlangıç, P ve P2 özdeş)
         def mk_p():
             torch.manual_seed(1_000 + seed)
-            return make_parser_s(d_lm, n_feats, a)
+            return make_parser_s(d_lm, n_feats, {**a, "symtab": symtab})
     else:
         mk_p = lambda: ParserP(d_lm=d_lm, n_feats=n_feats, d=a["d_a"], n=a["n_a"])  # noqa: E731
     P, P2 = mk_p(), mk_p()
@@ -192,7 +192,7 @@ def main():
     ap.add_argument("--log_every", type=int, default=250)
     ap.add_argument("--tag", default="")
     ap.add_argument("--device", default="xpu")
-    ap.add_argument("--symtab", type=int, default=0, help="Ek 1: öğrenilen sabit bellekli sembol tablosu (ParserS)")
+    ap.add_argument("--symtab", type=int, default=0, help="Ek 1 (1): öğrenilen sabit bellekli sembol tablosu (ParserS); Ek 2 (2): ad-sırası işaretçisi + ad göstergesi girdisi")
     ap.add_argument("--decl_w", type=float, default=1.0, help="Ek 1: tanım (yazma) etiketi BCE ağırlığı")
     args = ap.parse_args()
     dev = torch.device(args.device)

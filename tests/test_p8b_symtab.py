@@ -62,6 +62,59 @@ class TestSymtab(unittest.TestCase):
         self.assertGreater(float(p["dst"][0, 4, 1]), 0.95)
         self.assertAlmostEqual(float(st["w"][0, :3].sum()), 3.0, places=3)
 
+    def test_stream_equals_full_mode2(self):
+        torch.manual_seed(1)
+        nid, vec = toy_table()
+        m = PointerSymbolTable(16, nid, vec, K=4, W_ptr=5, mode=2).eval()
+        with torch.no_grad():
+            m.decl.bias.fill_(0.0)
+            m.krank.normal_()
+        a = torch.randn(2, 37, 16)
+        ids = torch.randint(0, 50, (2, 37))
+        valid = torch.ones(2, 37)
+        with torch.no_grad():
+            pf, gf, df, _ = m(a, ids, valid)
+            for C in (1, 6, 37):
+                st = None
+                outs = []
+                for s in range(0, 37, C):
+                    p, g, d, st = m(a[:, s:s + C], ids[:, s:s + C], valid[:, s:s + C], st)
+                    outs.append(p["src1"])
+                self.assertLess((torch.cat(outs, 1) - pf["src1"]).abs().max().item(), 1e-5, f"C={C}")
+
+    def test_mode2_rank_pointer_ignores_token_form(self):
+        """Ek 2: 'takas(x, y' kalıbı iki farklı token bölünmesiyle ('(x' tek token / '(' + 'x'); dst işaretçisi 'ikinci en yakın ad'
+        (rank 1) olarak kurulunca, iki bölünmede de ve görülmemiş ad biçimiyle aynı yuva seçilmeli."""
+        nid, vec = toy_table()
+        d = 8
+        m = PointerSymbolTable(d, nid, vec, K=4, W_ptr=6, mode=2).eval()
+        with torch.no_grad():
+            m.decl.weight.zero_(); m.decl.weight[0, 0] = 20.0; m.decl.bias.fill_(-10.0)
+            m.pq.weight.zero_(); m.pq.bias.zero_(); m.pq.bias[0] = 1.0                    # dst sorgusu sabit
+            m.krank.zero_(); m.krank[1, 0] = 60.0                                           # rank 1 = ikinci en yakın ad
+            m.log_tau.fill_(3.0)
+        for seq in ([1, 2, 3, 0, 22, 0, 3], [1, 2, 3, 0, 0, 2, 0, 23]):                  # tanım 1,2,3; sonra (x, y)
+            ids = torch.tensor([seq])
+            a = torch.zeros(1, len(seq), d)
+            a[0, :3, 0] = 1.0
+            with torch.no_grad():
+                p, g, dl, st = m(a, ids, torch.ones(1, len(seq)))
+            self.assertEqual(int(p["dst"][0, -1].argmax()), 1, seq)
+            self.assertGreater(float(p["dst"][0, -1, 1]), 0.95, seq)
+
+    def test_mode1_unchanged_params(self):
+        nid, vec = toy_table()
+        torch.manual_seed(3)
+        m1 = PointerSymbolTable(16, nid, vec, K=4, W_ptr=5)
+        names = [n for n, _ in m1.named_parameters()]
+        self.assertEqual(names, ["rel", "log_tau", "decl.weight", "decl.bias", "pq.weight", "pq.bias", "pk.weight", "pk.bias",
+                                 "gate.weight", "gate.bias"])
+        torch.manual_seed(3)
+        m1b = PointerSymbolTable(16, nid, vec, K=4, W_ptr=5, mode=1)
+        for (n, x), (_, y) in zip(m1.state_dict().items(), m1b.state_dict().items()):
+            self.assertTrue(torch.equal(x, y), n)
+        self.assertIsNone(m1.name_input(torch.tensor([[1, 2]])))
+
 
 if __name__ == "__main__":
     unittest.main()

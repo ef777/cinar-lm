@@ -19,6 +19,7 @@ from research.v5_2.p8_integrated import nlvars_data as N  # noqa: E402
 from research.v5_2.p8_integrated.diag_false_activation import load_model  # noqa: E402
 from research.v5_2.train_v52a import answer_logits, answer_rows, gen_correct  # noqa: E402
 from research.v5_2.v52_model import MODULUS, lm_features, oracle_packets52  # noqa: E402
+from research.v5.v5g_bridge.bridge import NOP  # noqa: E402
 
 FIELDS = ("op", "dst", "src1", "src2")
 
@@ -29,6 +30,8 @@ def run(M, tk, reg, n, bs=32):
     acc = {f: [0, 0] for f in FIELDS + ("imm", "q")}
     far = {f: [0, 0] for f in FIELDS}
     gen = {"model": 0, "oracle": 0}
+    ordb = {}            # olay sırası kovası -> alan -> [doğru, toplam] (eğitim: ≤ 9 olay/program)
+    seg = {"missed": 0, "extra": 0, "n_true": 0, "items_exact": 0, "missed_ord_ge9": 0, "extra_after_q": 0}
     for off in range(0, n, bs):
         chunk = items[off:off + bs]
         bc = D.pack52(chunk)
@@ -40,16 +43,26 @@ def run(M, tk, reg, n, bs=32):
         for name, oP in (("model", None), ("oracle", oracle_packets52(bc))):
             inj, aux = M.backend(a, lg, bc["valid"], oracle_P=oP)
             gen[name] += int(gen_correct(answer_logits(M, z, inj, rows), y_rows, rows // bc["ids"].shape[1], B).sum())
+        pnop = torch.softmax(lg["op"].float(), -1)[..., NOP].cpu()
+        validc = bc["valid"].cpu()
         for i, (r, _) in enumerate(chunk):
             first = r.ev_pos[0]
-            for p, e in zip(r.ev_pos, r.events):
+            pred = set(torch.nonzero((pnop[i] < 0.5) & (validc[i] > 0), as_tuple=False).flatten().tolist())
+            true = set(r.ev_pos)
+            seg["n_true"] += len(true); seg["missed"] += len(true - pred); seg["extra"] += len(pred - true)
+            seg["items_exact"] += int(pred == true)
+            seg["missed_ord_ge9"] += sum(1 for j, p in enumerate(r.ev_pos) if j >= 9 and p not in pred)
+            seg["extra_after_q"] += sum(1 for p in pred - true if p > max(true))
+            for j, (p, e) in enumerate(zip(r.ev_pos, r.events)):
                 isfar = (p - first) > 64
+                ob = ordb.setdefault("ord<9" if j < 9 else "ord>=9", {f: [0, 0] for f in FIELDS})
                 for f in FIELDS:
                     lab = int(bc[f][i, p])
                     if lab < 0:
                         continue
                     ok = int(lg[f][i, p].argmax()) == lab
                     acc[f][0] += ok; acc[f][1] += 1
+                    ob[f][0] += ok; ob[f][1] += 1
                     if isfar:
                         far[f][0] += ok; far[f][1] += 1
                 if int(bc["imm_bits"][i, p, 0]) >= 0:
@@ -60,7 +73,8 @@ def run(M, tk, reg, n, bs=32):
     pct = lambda v: round(100.0 * v[0] / max(1, v[1]), 2)  # noqa: E731
     return {"n": n, "gen_model": round(100.0 * gen["model"] / n, 2), "gen_oracle_packets": round(100.0 * gen["oracle"] / n, 2),
             "field_acc": {f: pct(v) for f, v in acc.items()}, "field_acc_far_gt64": {f: pct(v) for f, v in far.items()},
-            "n_far_events": far["op"][1]}
+            "n_far_events": far["op"][1], "field_acc_by_event_ordinal": {k: {f: pct(v) for f, v in d.items()} for k, d in ordb.items()},
+            "n_by_ordinal": {k: d["op"][1] for k, d in ordb.items()}, "seg": seg}
 
 
 def main():

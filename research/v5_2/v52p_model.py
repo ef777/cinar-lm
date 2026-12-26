@@ -97,8 +97,8 @@ class ParserP(Parser):
         super().__init__(*args, **kw)
         self.reader = HornerReader(self.d)
 
-    def forward(self, feats, valid):
-        a, lg = super().forward(feats, valid)
+    def forward(self, feats, valid, extra=None):
+        a, lg = super().forward(feats, valid, extra=extra)
         L, dl, _ = self.reader(a)
         lg["imm_L"] = L
         lg["digit"] = dl
@@ -110,8 +110,8 @@ class ParserP(Parser):
         c["reader"] = self.reader.init_state(B, device)
         return c
 
-    def stream(self, feats, cache: Dict):
-        a, lg = super().stream(feats, cache)
+    def stream(self, feats, cache: Dict, extra=None):
+        a, lg = super().stream(feats, cache, extra=extra)
         L, dl, st = self.reader(a, cache.get("reader"))
         cache["reader"] = st
         lg["imm_L"] = L
