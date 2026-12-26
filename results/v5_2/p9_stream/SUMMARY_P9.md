@@ -45,3 +45,39 @@ L=16384:
 | old | 410.8 | 15.08 | 66.3 | 4194 | 0.533 |
 | exact | 422.9 | 15.59 | 64.1 | 3958 | 0.554 |
 
+## P9-B/C XPU (Intel(R) Arc(TM) A770 Graphics, torch 2.15.0+xpu, sürücü 1.17.39894+6; LM ağırlıkları bf16 + autocast; köprü (parser+backend) fp32; C=256; ağırlık 328.0 MB)
+
+| yapılandırma | L | tepe VRAM MB | önek tok/s | üretim tok/s |
+|---|---|---|---|---|
+| old_bridge_off | 1024 | 348.8 | 911.5 | 6.18 |
+| old_bridge_off | 4096 | 348.8 | 968.4 | 6.42 |
+| old_bridge_off | 16384 | 348.8 | 952.9 | 6.36 |
+| old_bridge_off | 65536 | 348.8 | 942.4 | 6.57 |
+| exact_bridge_off | 1024 | 352.9 | 956.0 | 5.88 |
+| exact_bridge_off | 4096 | 352.9 | 867.2 | 5.29 |
+| exact_bridge_off | 16384 | 352.9 | 886.2 | 5.3 |
+| exact_bridge_off | 65536 | 352.9 | 959.1 | 6.18 |
+| old_bridge_on | 1024 | 353.4 | 552.8 | 5.09 |
+| old_bridge_on | 4096 | 353.4 | 591.3 | 5.05 |
+| old_bridge_on | 16384 | 353.4 | 565.0 | 4.98 |
+| old_bridge_on | 65536 | 353.4 | 544.4 | 4.4 |
+| exact_bridge_on | 1024 | 353.0 | 463.8 | 3.99 |
+| exact_bridge_on | 4096 | 353.0 | 583.3 | 4.72 |
+| exact_bridge_on | 16384 | 353.0 | 571.0 | 4.63 |
+| exact_bridge_on | 65536 | 353.0 | 573.6 | 4.88 |
+
+Köprülü kesin akış durum baytı (bf16 KV, fp32 diğerleri): lm_swa_kv 1,277,952, lm_s3_mem 414,080, lm_monoid_slot 1,088, lm_stack 2,304, lm_v5_exec 104, lm_total 1,695,528, parser_kv 131,072, horner 512, core_and_evidence 516, total 1,827,628
+KV dışı toplam: 418,604 B
+
+P9-D python: akış 98.44 / tam 98.44 (n=64), cevap satırı max |Δlogit| 0.92188
+P9-D turkish: akış 100.0 / tam 100.0 (n=64), cevap satırı max |Δlogit| 1.5
+
+**P9-2 (sabit bellek):** PASS · **P9-3 (KV dışı ≤ 500 KB):** True · **P9-4 (köprü eşdeğerliği):** False
+
+## P9-A XPU 65K (bf16, 1 dizi; betimsel)
+
+| motor | 0_256 | 256_512 | 512_1024 | 1024_4096 | 4096_16384 | 16384_65536 | üretim kuyruğu |
+|---|---|---|---|---|---|---|---|
+| old | 1.2606 | 1.5926 | 1.7167 | 1.6649 | 1.4838 | 1.5934 | 1.4736 |
+| exact | 1.2606 | 1.5961 | 1.7227 | 1.6649 | 1.4959 | 1.6326 | 1.4441 |
+
