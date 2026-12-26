@@ -1,0 +1,16 @@
+{
+  "task": "linear_eq",
+  "model": "transformer_math",
+  "seed": 1,
+  "device": "cpu",
+  "params": 125315,
+  "state_bytes": 81920,
+  "steps": 1500,
+  "elapsed_s": 47.7,
+  "final_scores": {
+    "iid": 66.02,
+    "ood_sym": 46.88,
+    "ood_coeff": 7.81,
+    "ood_tree": 6.45
+  }
+}

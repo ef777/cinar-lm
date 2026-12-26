@@ -1,0 +1,16 @@
+{
+  "task": "linear_eq",
+  "model": "cinar_semantic_proto",
+  "seed": 2,
+  "device": "cpu",
+  "params": 145763,
+  "state_bytes": 768,
+  "steps": 1500,
+  "elapsed_s": 138.0,
+  "final_scores": {
+    "iid": 56.84,
+    "ood_sym": 34.77,
+    "ood_coeff": 6.45,
+    "ood_tree": 8.2
+  }
+}

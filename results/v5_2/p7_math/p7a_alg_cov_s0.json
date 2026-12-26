@@ -1,0 +1,346 @@
+{
+ "name": "p7a_alg_cov_s0",
+ "variant": "alg",
+ "data": "cov",
+ "seed": 0,
+ "params": 254688,
+ "args": {
+  "variant": "alg",
+  "data": "cov",
+  "seed": 0,
+  "steps": 1500,
+  "B": 128,
+  "lr": 0.003,
+  "d": 96,
+  "ev_w": 10.0,
+  "n_val": 256,
+  "n_test": 512,
+  "threads": 2,
+  "tag": ""
+ },
+ "computer": {
+  "seed": 0,
+  "val_mean": 100.0,
+  "val_min": 100.0,
+  "w_pc": "E:\\cinar_cikti\\v5_2\\p3c\\pc8_s0.pt",
+  "rem": "E:\\cinar_cikti\\v5_2\\p3c\\rem_v3_s0.pt"
+ },
+ "computer_state_bytes": {
+  "regs": 1024,
+  "cf": 192,
+  "frame_addr": 3120,
+  "frame_loop": 96,
+  "pc": 260
+ },
+ "val_hist": [
+  {
+   "step": 250,
+   "loss": 0.0033,
+   "parse": 0.0033,
+   "val": {
+    "iid": {
+     "acc": 100.0,
+     "chain": 100.0,
+     "sym": 100.0,
+     "halt": 100.0,
+     "too_long": 0.0,
+     "ceiling": 0.0,
+     "ovf": 0.0
+    },
+    "ood_sym": {
+     "acc": 38.67,
+     "chain": 29.69,
+     "sym": 38.67,
+     "halt": 100.0,
+     "too_long": 0.0,
+     "ceiling": 0.0,
+     "ovf": 0.0
+    },
+    "ood_coeff": {
+     "acc": 95.7,
+     "chain": 96.09,
+     "sym": 95.7,
+     "halt": 100.0,
+     "too_long": 0.0,
+     "ceiling": 0.0,
+     "ovf": 0.39
+    },
+    "ood_tree": {
+     "acc": 99.61,
+     "chain": 99.61,
+     "sym": 99.61,
+     "halt": 100.0,
+     "too_long": 0.0,
+     "ceiling": 0.0,
+     "ovf": 0.0
+    }
+   }
+  },
+  {
+   "step": 500,
+   "loss": 0.0011,
+   "parse": 0.0011,
+   "val": {
+    "iid": {
+     "acc": 100.0,
+     "chain": 100.0,
+     "sym": 100.0,
+     "halt": 100.0,
+     "too_long": 0.0,
+     "ceiling": 0.0,
+     "ovf": 0.0
+    },
+    "ood_sym": {
+     "acc": 39.45,
+     "chain": 29.69,
+     "sym": 39.45,
+     "halt": 100.0,
+     "too_long": 0.0,
+     "ceiling": 0.0,
+     "ovf": 0.0
+    },
+    "ood_coeff": {
+     "acc": 97.66,
+     "chain": 98.05,
+     "sym": 97.66,
+     "halt": 100.0,
+     "too_long": 0.0,
+     "ceiling": 0.0,
+     "ovf": 0.39
+    },
+    "ood_tree": {
+     "acc": 100.0,
+     "chain": 100.0,
+     "sym": 100.0,
+     "halt": 100.0,
+     "too_long": 0.0,
+     "ceiling": 0.0,
+     "ovf": 0.0
+    }
+   }
+  },
+  {
+   "step": 750,
+   "loss": 0.0007,
+   "parse": 0.0007,
+   "val": {
+    "iid": {
+     "acc": 100.0,
+     "chain": 100.0,
+     "sym": 100.0,
+     "halt": 100.0,
+     "too_long": 0.0,
+     "ceiling": 0.0,
+     "ovf": 0.0
+    },
+    "ood_sym": {
+     "acc": 37.89,
+     "chain": 29.3,
+     "sym": 37.89,
+     "halt": 100.0,
+     "too_long": 0.0,
+     "ceiling": 0.0,
+     "ovf": 0.0
+    },
+    "ood_coeff": {
+     "acc": 98.44,
+     "chain": 98.83,
+     "sym": 98.44,
+     "halt": 100.0,
+     "too_long": 0.0,
+     "ceiling": 0.0,
+     "ovf": 0.39
+    },
+    "ood_tree": {
+     "acc": 100.0,
+     "chain": 100.0,
+     "sym": 100.0,
+     "halt": 100.0,
+     "too_long": 0.0,
+     "ceiling": 0.0,
+     "ovf": 0.0
+    }
+   }
+  },
+  {
+   "step": 1000,
+   "loss": 0.0005,
+   "parse": 0.0005,
+   "val": {
+    "iid": {
+     "acc": 100.0,
+     "chain": 100.0,
+     "sym": 100.0,
+     "halt": 100.0,
+     "too_long": 0.0,
+     "ceiling": 0.0,
+     "ovf": 0.0
+    },
+    "ood_sym": {
+     "acc": 38.28,
+     "chain": 29.3,
+     "sym": 38.28,
+     "halt": 100.0,
+     "too_long": 0.0,
+     "ceiling": 0.0,
+     "ovf": 0.0
+    },
+    "ood_coeff": {
+     "acc": 98.83,
+     "chain": 99.22,
+     "sym": 98.83,
+     "halt": 100.0,
+     "too_long": 0.0,
+     "ceiling": 0.0,
+     "ovf": 0.39
+    },
+    "ood_tree": {
+     "acc": 100.0,
+     "chain": 100.0,
+     "sym": 100.0,
+     "halt": 100.0,
+     "too_long": 0.0,
+     "ceiling": 0.0,
+     "ovf": 0.0
+    }
+   }
+  },
+  {
+   "step": 1250,
+   "loss": 0.0004,
+   "parse": 0.0004,
+   "val": {
+    "iid": {
+     "acc": 100.0,
+     "chain": 100.0,
+     "sym": 100.0,
+     "halt": 100.0,
+     "too_long": 0.0,
+     "ceiling": 0.0,
+     "ovf": 0.0
+    },
+    "ood_sym": {
+     "acc": 37.89,
+     "chain": 28.91,
+     "sym": 37.89,
+     "halt": 100.0,
+     "too_long": 0.0,
+     "ceiling": 0.0,
+     "ovf": 0.0
+    },
+    "ood_coeff": {
+     "acc": 98.83,
+     "chain": 99.22,
+     "sym": 98.83,
+     "halt": 100.0,
+     "too_long": 0.0,
+     "ceiling": 0.0,
+     "ovf": 0.39
+    },
+    "ood_tree": {
+     "acc": 100.0,
+     "chain": 100.0,
+     "sym": 100.0,
+     "halt": 100.0,
+     "too_long": 0.0,
+     "ceiling": 0.0,
+     "ovf": 0.0
+    }
+   }
+  },
+  {
+   "step": 1500,
+   "loss": 0.0004,
+   "parse": 0.0004,
+   "val": {
+    "iid": {
+     "acc": 100.0,
+     "chain": 100.0,
+     "sym": 100.0,
+     "halt": 100.0,
+     "too_long": 0.0,
+     "ceiling": 0.0,
+     "ovf": 0.0
+    },
+    "ood_sym": {
+     "acc": 37.89,
+     "chain": 28.91,
+     "sym": 37.89,
+     "halt": 100.0,
+     "too_long": 0.0,
+     "ceiling": 0.0,
+     "ovf": 0.0
+    },
+    "ood_coeff": {
+     "acc": 98.83,
+     "chain": 99.22,
+     "sym": 98.83,
+     "halt": 100.0,
+     "too_long": 0.0,
+     "ceiling": 0.0,
+     "ovf": 0.39
+    },
+    "ood_tree": {
+     "acc": 100.0,
+     "chain": 100.0,
+     "sym": 100.0,
+     "halt": 100.0,
+     "too_long": 0.0,
+     "ceiling": 0.0,
+     "ovf": 0.0
+    }
+   }
+  }
+ ],
+ "test": {
+  "iid": {
+   "acc": 100.0,
+   "chain": 100.0,
+   "sym": 100.0,
+   "halt": 100.0,
+   "too_long": 0.0,
+   "ceiling": 0.0,
+   "ovf": 0.0
+  },
+  "ood_sym": {
+   "acc": 35.35,
+   "chain": 25.98,
+   "sym": 35.35,
+   "halt": 100.0,
+   "too_long": 0.0,
+   "ceiling": 0.0,
+   "ovf": 0.0
+  },
+  "ood_coeff": {
+   "acc": 98.44,
+   "chain": 99.41,
+   "sym": 98.44,
+   "halt": 100.0,
+   "too_long": 0.0,
+   "ceiling": 0.0,
+   "ovf": 0.98
+  },
+  "ood_tree": {
+   "acc": 100.0,
+   "chain": 100.0,
+   "sym": 100.0,
+   "halt": 100.0,
+   "too_long": 0.0,
+   "ceiling": 0.0,
+   "ovf": 0.0
+  }
+ },
+ "test_ceiling_oracle_program": {
+  "iid": 100.0,
+  "ood_sym": 100.0,
+  "ood_coeff": 99.02,
+  "ood_tree": 100.0
+ },
+ "test_in_train_first1500": {
+  "iid": 338,
+  "ood_sym": 0,
+  "ood_coeff": 0,
+  "ood_tree": 0
+ },
+ "elapsed_s": 447.7
+}
