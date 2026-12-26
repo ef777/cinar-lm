@@ -24,6 +24,7 @@ from research.v5_2.p3_program.p3_core import load_core  # noqa: E402
 from research.v5_2.p3c import isa8 as I  # noqa: E402
 from research.v5_2.p3c.core8 import ProgramCore8, RemAutomaton, program_memory8, values8  # noqa: E402
 from research.v5_2.p7_math import p7_eq as Q  # noqa: E402
+from research.v5_2.p7_math import p7_poly as QP  # noqa: E402
 
 RES = os.path.join(os.path.dirname(__file__), "..", "..", "..", "results", "v5_2", "p7_math")
 OUT = r"E:\cinar_cikti\v5_2\p7"
@@ -35,7 +36,7 @@ N_CLS = 35
 
 
 class CharParser(nn.Module):
-    def __init__(self, d: int = 96, E: int = Q.E_SLOTS, n_act: int = 3):
+    def __init__(self, d: int = 96, E: int = Q.E_SLOTS, n_act: int = 3, n_cls: int = N_CLS):
         super().__init__()
         self.E = E
         self.emb = nn.Embedding(Q.VOCAB, d, padding_idx=0)
@@ -45,7 +46,7 @@ class CharParser(nn.Module):
         self.heads = nn.ModuleDict({k: nn.Linear(d, E * n) for k, n in FIELDS})
         self.r_act = nn.Linear(d, n_act)
         self.r_dig = nn.Linear(d, 10)
-        self.cls = nn.Sequential(nn.Linear(d, d), nn.GELU(), nn.Linear(d, N_CLS))
+        self.cls = nn.Sequential(nn.Linear(d, d), nn.GELU(), nn.Linear(d, n_cls))
 
     def forward(self, x):
         e = self.emb(x)
@@ -224,6 +225,7 @@ def ceiling(comp, split, n, signed=False):
 
 
 def main():
+    global Q
     ap = argparse.ArgumentParser()
     ap.add_argument("--variant", required=True, choices=["alg", "noproc", "noproc_aux"])
     ap.add_argument("--data", default="v5d", choices=["v5d", "cov"])
@@ -240,14 +242,19 @@ def main():
     ap.add_argument("--reader", default="unsigned", choices=["unsigned", "signed"], help="Ek 1 iterasyon 2: signed")
     ap.add_argument("--E", type=int, default=Q.E_SLOTS, help="Ek 1 iterasyon 2: 8")
     ap.add_argument("--lit", type=int, default=0, help="Ek 1 iterasyon 2: adım başına EK okuryazarlık dizisi (32)")
+    ap.add_argument("--task", default="linear", choices=["linear", "poly"], help="P7b: poly (V5-D poly_equiv)")
     a = ap.parse_args()
     SG = a.reader == "signed"
+    if a.task == "poly":
+        Q = QP
+        assert SG, "P7b yalnız işaretli okuyucu"
     torch.set_num_threads(a.threads)
     torch.manual_seed(a.seed)
     os.makedirs(RES, exist_ok=True)
     os.makedirs(OUT, exist_ok=True)
-    name = f"p7a_{a.variant}{'_cov' if a.data == 'cov' else ''}{a.tag}_s{a.seed}"
-    model = CharParser(d=a.d, E=a.E, n_act=5 if SG else 3)
+    pre = "p7b" if a.task == "poly" else "p7a"
+    name = f"{pre}_{a.variant}{'_cov' if a.data == 'cov' else ''}{a.tag}_s{a.seed}"
+    model = CharParser(d=a.d, E=a.E, n_act=5 if SG else 3, n_cls=QP.N_CLS if a.task == "poly" else N_CLS)
     comp, sel = load_computer()
     n_par = sum(p.numel() for p in model.parameters())
     print(f"=== {name} params={n_par:,} W_pc={sel['w_pc']} ===", flush=True)
