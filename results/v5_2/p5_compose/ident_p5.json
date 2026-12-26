@@ -1,0 +1,36 @@
+{
+ "n_seen_joint": 96,
+ "n_seen_ctrl": 42,
+ "iid": {
+  "lookup": 100.0,
+  "equiv": 100.0
+ },
+ "ood_single_long": {
+  "lookup": 100.0,
+  "equiv": 100.0
+ },
+ "ood_comp3": {
+  "lookup": 100.0,
+  "equiv": 100.0
+ },
+ "ood_comp4": {
+  "lookup": 54.69,
+  "equiv": 73.83
+ },
+ "ood_comp8": {
+  "lookup": 36.91,
+  "equiv": 53.12
+ },
+ "ood_comp16": {
+  "lookup": 15.43,
+  "equiv": 20.51
+ },
+ "ood_walk4": {
+  "lookup": 52.34,
+  "equiv": 64.65
+ },
+ "ood_walk8": {
+  "lookup": 21.48,
+  "equiv": 25.78
+ }
+}
