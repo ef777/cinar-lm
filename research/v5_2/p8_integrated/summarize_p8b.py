@@ -1,8 +1,11 @@
-r"""P8b özeti (ön kayıt: DESIGN_P8b.md §5) — tüm sayılar ham JSON'dan. Çıktı: results/v5_2/p8_integrated/SUMMARY_P8b.md"""
+r"""P8b özeti (ön kayıt: DESIGN_P8b.md §5; Ek 1: DESIGN_P8b_Ek1.md §4, aynı kapılar) — tüm sayılar ham JSON'dan.
+Çıktı: results/v5_2/p8_integrated/SUMMARY_P8b{tag}.md. Kullanım: summarize_p8b.py [--tag _st]"""
 from __future__ import annotations
 
+import argparse
 import json
 import os
+import sys
 import statistics as stt
 
 R = os.path.join(os.path.dirname(__file__), "..", "..", "..", "results", "v5_2", "p8_integrated")
@@ -28,10 +31,14 @@ def f(ms):
 
 
 def main():
-    L = ["# P8b — doğal-dil `nl_vars` işlemciyle (161M LM) — ÖZET (otomatik, ham JSON)", "",
+    sys.stdout.reconfigure(encoding="utf-8")
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--tag", default="")
+    T = ap.parse_args().tag
+    L = [f"# P8b{T} — doğal-dil `nl_vars` işlemciyle (161M LM) — ÖZET (otomatik, ham JSON)", "",
          "TEST, n=512/rejim, gen = LM çıkış başının ürettiği cevap (öğretmen zorlamalı tam eşleşme = açgözlü). "
          "reg = işlemci durumu (işaretli) mod 10. Tohum ortalaması ± std.", ""]
-    nl = {s: jl(f"p8b_test_nlvars_s{s}.json") for s in range(3)}
+    nl = {s: jl(f"p8b_test_nlvars{T}_s{s}.json") for s in range(3)}
     seeds = [s for s, v in nl.items() if v]
     L += [f"Tohumlar: {seeds}", "", "| varyant | " + " | ".join(REGS) + " |", "|---|" + "---|" * len(REGS)]
     agg = {}
@@ -52,7 +59,7 @@ def main():
     for s in range(3):
         cells_b, cells_p = [], []
         for r in PROG:
-            j = jl(f"p8b_test_prog_{r}_s{s}.json")
+            j = jl(f"p8b_test_prog_{r}{T}_s{s}.json")
             if not j:
                 continue
             for fmt in ("python", "turkish"):
@@ -66,7 +73,7 @@ def main():
     # yanlış etkinlik + resmî nl_vars
     L += ["", "## Resmî NL_OOD (regress soruları, n=50/alan): köprü kapalı / açık", "",
           "| tohum | nl_vars | " + " | ".join(OTHER) + " |", "|---|---|" + "---|" * len(OTHER)]
-    dg = {s: jl(f"diag_false_act_PNp8b_bridge_s{s}.json") for s in range(3)}
+    dg = {s: jl(f"diag_false_act_PNp8b_bridge{T}_s{s}.json") for s in range(3)}
     dseeds = [s for s, v in dg.items() if v]
     for s in dseeds:
         sm = dg[s]["summary"]
@@ -102,10 +109,12 @@ def main():
         vo = [dg[s]["summary"]["nl_vars"]["acc_on"] for s in dseeds]
         vf = [dg[s]["summary"]["nl_vars"]["acc_off"] for s in dseeds]
         L.append(f"* İkincil — resmî 50 nl_vars OOD: köprü kapalı {stt.mean(vf):.1f} → açık **{stt.mean(vo):.1f}** (tohumlar {vo})")
+    if seeds == [0] and b_ood is not None and b_ood < 40:
+        L.append(f"* **Karar: FAIL** (ön kayıtlı erken durdurma: tohum 0 test bridge ood {b_ood:.2f} < 40; tohum 1–2 koşulmadı)")
     if full and len(gates) == 5:
         dec = "PASS" if all(gates.values()) else ("PARTIAL" if gates["G8b-1"] else "FAIL")
         L.append(f"* **Karar: {dec}**")
-    out = os.path.join(R, "SUMMARY_P8b.md")
+    out = os.path.join(R, f"SUMMARY_P8b{T}.md")
     open(out, "w", encoding="utf-8").write("\n".join(L) + "\n")
     print("\n".join(L))
 
