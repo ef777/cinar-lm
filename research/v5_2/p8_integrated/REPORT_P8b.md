@@ -97,7 +97,15 @@ Diğer NL alanları (köprü kapalı → açık, kanıt kapısı KAPALI, 3 tohum
 **Ön kayıtlı karar: FAIL.** Ama ön kayıtlı karşılaştırmaların ikisi açıkça geçti (lm_only + 30 ve noproc_e2e + 20): eşit gözetimli,
 aynı sembol tablolu yürütücüsüz model 26,2'de kalırken köprü 57,4 — **doğal Türkçe değişken sorularında işlemcinin nedensel katkısı
 var**, ama yeni ad + uzun program birleşiminde ayrıştırma yetersiz. G8b-5 düşüşü (nl_graph) kanıt kapısı kapalıyken ölçüldü; P8a kanıt
-kapısıyla (k=1) ikincil ölçüm CPU'da koşuyor (kapı dışı).
+kapısıyla (k=1) ikincil ölçüm (kapı dışı, sonradan; CPU fp32, `diag_false_act_PNp8b_bridge_st_s*_ev1.json`):
+
+| k=1, 3 tohum (kapalı → açık) | nl_perm | **nl_vars** | nl_arith | nl_bool | nl_geom | nl_graph |
+|---|---|---|---|---|---|---|
+| doğruluk | 0 → 0 | **28 → 59,3** (64 / 54 / 60) | 10 → 10 | 68 → 68 | 26 → 26 | 54 → 54 |
+| istem başına işlemci olayı | 0 | 14,2 | 0 | 0 | 0 | 0–0,04 |
+
+Kanıt kapısıyla diğer beş alan **birebir** korunuyor (işlemci bu sorularda tek komut bulmuyor), `nl_vars` kazancı korunuyor. Yani
+G8b-5 düşüşü tamamen "boştaki işlemcinin karışması"dır ve P8a kuralı onu giderir. Ön kayıtlı G8b-5 (k=0) FAIL olarak kalır.
 
 ## E1.3 Teşhis (DOĞRULAMA, tohum 0, n=128; seçim için kullanılmadı)
 | | iid | ood | ood_len | ood_name |
