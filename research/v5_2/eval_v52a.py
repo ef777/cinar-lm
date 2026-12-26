@@ -7,8 +7,10 @@ Ek: 32 örnek/biçim GERÇEK açgözlü üretim, öğretmen zorlamalı ölçütl
 from __future__ import annotations
 
 import argparse
+import glob
 import json
 import os
+import subprocess
 import sys
 import time
 
@@ -74,6 +76,52 @@ def greedy_check(LM, p, be, tk, dev, n: int = 32) -> dict:  # noqa: C901
     return out
 
 
+def merge_parts(name: str, regs, n: int, res_dir: str = None) -> dict:
+    """`{name}_part{r}.json` (r ∈ regs) + `{name}_partgreedy.json` → `{name}.json`. Sayılar değiştirilmez."""
+    res_dir = res_dir or RES_DIR
+    res, el, used = {}, 0.0, []
+    for r in regs:
+        f = os.path.join(res_dir, f"{name}_part{r}.json")
+        d = json.load(open(f, encoding="utf-8"))
+        for var, m in d["results"].items():
+            res.setdefault(var, {}).update(m)
+        el += d["elapsed_s"]
+        used.append(os.path.basename(f))
+    fg = os.path.join(res_dir, f"{name}_partgreedy.json")
+    dg = json.load(open(fg, encoding="utf-8"))           # yalnız açgözlü denetim (n=1 iid sonucu alınmaz)
+    used.append(os.path.basename(fg))
+    rec = {"name": name, "n": n, "regimes": list(regs), "results": res, "greedy_check": dg["greedy_check"],
+           "elapsed_s": round(el + dg["elapsed_s"], 1), "merged_from": used,
+           "note": "XPU tek-süreç değerlendirmesi segfault (rc=139) verdi; rejim başına ayrı süreç, sayılar aynen birleştirildi"}
+    with open(os.path.join(res_dir, name + ".json"), "w", encoding="utf-8") as f:
+        json.dump(rec, f, indent=2, ensure_ascii=False)
+    return rec
+
+
+def run_split(args, regs) -> int:
+    name = args.phaseB + "_test"
+    env = dict(os.environ, V52_PRIORITY="1")              # alt süreçler PAUSE beklemez (sıra ana süreçte alındı)
+    base = [sys.executable, "-X", "faulthandler", os.path.abspath(__file__), "--phaseB", args.phaseB, "--device", args.device]
+    jobs = [(r, ["--regimes", r, "--n", str(args.n), "--part", r, "--greedy", "0"]) for r in regs]
+    jobs.append(("greedy", ["--regimes", "iid", "--n", "1", "--part", "greedy", "--greedy", "1"]))
+    for part, extra in jobs:
+        out = os.path.join(RES_DIR, f"{name}_part{part}.json")
+        for k in range(1, 4):
+            if os.path.exists(out):
+                break
+            print(f"[split] {name} part {part} deneme {k}", flush=True)
+            rc = subprocess.run(base + extra, env=env).returncode
+            print(f"[split] {name} part {part} deneme {k} rc={rc}", flush=True)
+        if not os.path.exists(out):
+            print(f"[split] {name} part {part} 3 denemede de başarısız", flush=True)
+            return 1
+    rec = merge_parts(name, regs, args.n)
+    for k, v in rec["results"].items():
+        print(f"{k:16s} {v}", flush=True)
+    print(f"greedy_check {rec['greedy_check']}\n>>> SAVED {name} (birleştirildi, {rec['elapsed_s']}s)", flush=True)
+    return 0
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--phaseA_seed", type=int, default=None)
@@ -82,6 +130,11 @@ def main():
     ap.add_argument("--n", type=int, default=256)
     ap.add_argument("--regimes", default=",".join(D.REGIMES52))
     ap.add_argument("--device", default="xpu")
+    # 12-27 eki (ölçüm DEĞİŞMEZ, yalnız süreç bölünür): Faz B tek-süreç XPU değerlendirmesi segfault (rc=139) verdi →
+    # rejim başına ayrı alt süreç (+ en çok 3 deneme) ve ayrı açgözlü denetim süreci; parçalar sayı değiştirilmeden birleştirilir.
+    ap.add_argument("--part", default="", help="parçalı koşu: çıktı adına _part{part} eklenir")
+    ap.add_argument("--greedy", type=int, default=1)
+    ap.add_argument("--split_procs", type=int, default=1, help="Faz B: rejim başına ayrı süreç (0 = eski tek süreç)")
     args = ap.parse_args()
     dev = torch.device(args.device)
     tk = DigitTokenizer()
@@ -99,13 +152,15 @@ def main():
     else:
         from research.v5_2.gpu_turn import wait_turn
         wait_turn("evalB")
+        if args.split_procs and not args.part:
+            sys.exit(run_split(args, regs))
         ck = torch.load(os.path.join(OUT_W, args.phaseB + ".pt"), map_location="cpu", weights_only=False)
         M = build_v52("bridge", device="cpu", d_a=ck["args"]["d_a"], n_a=ck["args"]["n_a"])
         M.load_state_dict(ck["model"], strict=True)
         M = M.to(dev).eval()
         res = eval_variants(M, {"bridge": (M.parser, M.backend)}, tk, dev, "test", regs, args.n, oracle_for=("bridge",))
-        gc = greedy_check(M, M.parser, M.backend, tk, dev)
-        name = args.phaseB + "_test"
+        gc = greedy_check(M, M.parser, M.backend, tk, dev) if args.greedy else None
+        name = args.phaseB + "_test" + (f"_part{args.part}" if args.part else "")
     rec = {"name": name, "n": args.n, "regimes": regs, "results": res, "greedy_check": gc,
            "elapsed_s": round(time.time() - t0, 1)}
     os.makedirs(RES_DIR, exist_ok=True)
