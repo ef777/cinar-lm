@@ -179,7 +179,17 @@ karışması. P8a kanıt kapısıyla (k=1) aynı ölçüm ikincil olarak koşulu
 göstergesi) olduğu için iyileşme bu değişikliğe atfedilebilir; iki ek de ayrı kayıttır, Ek 1 FAIL olarak kalır.
 
 ## E2.3 İkincil: kanıt kapısı k=1 ile yanlış etkinlik (kapı dışı, sonradan; CPU fp32)
-_(koşuyor — `run_ek2_ev1_cpu.sh`; sonuç gelince bu bölüm doldurulacak)_
+`diag_false_act_PNp8b_bridge_st2_s*_ev1.json` (`run_ek2_ev1_cpu.sh`, Ek 1 ile birebir aynı ölçüm). CPU fp32 olduğu için "kapalı"
+sütunu XPU bf16 ölçümünden birkaç soru farklı (arith 10 / geom 26 / graph 54; Ek 1'in CPU ölçümüyle aynı).
+
+| k=1, 3 tohum (kapalı → açık) | nl_perm | **nl_vars** | nl_arith | nl_bool | nl_geom | nl_graph |
+|---|---|---|---|---|---|---|
+| doğruluk | 0 → 0 | **28 → 85,3** (92 / 82 / 82) | 10 → 10 | 68 → 68 | 26 → 26 | 54 → 54 |
+| istem başına işlemci olayı | 0 | 13,7 | 0 | 0 | 0 | 0 |
+
+Kanıt kapısıyla diğer beş alan üç tohumda da **birebir** korunuyor (işlemci bu sorularda tek komut bulmuyor; olay sayısı 0), `nl_vars`
+kazancı korunuyor (28 → 85,3). G8b-5 düşüşü Ek 1'deki gibi tamamen "boştaki işlemcinin çıkış başına karışması"dır ve P8a kuralı onu
+giderir. Ön kayıtlı G8b-5 (k=0) **FAIL olarak kalır**; karar PARTIAL değişmez.
 
 ## E2.4 Ön kayıtlı ikincil teşhis (DOĞRULAMA, n=128; seçim için kullanılmadı)
 _(koşuyor — `run_ek2_fields_cpu.sh`, tohum 0 ve 1; kaçan olay oranı + SWAP/COPY src1 doğruluğu, Ek 1 ile aynı döküm)_

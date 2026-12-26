@@ -1,13 +1,13 @@
 # ÇINAR V5.2 — A Learned Neural Processor Inside a Language Model
 
-_Research report · branch research/v5.2 · built 2026-12-26 20:41 · Intel Arc A770 16 GB · all headline numbers read from raw JSON_
+_Research report · branch research/v5.2 · built 2026-12-26 23:06 · Intel Arc A770 16 GB · all headline numbers read from raw JSON_
 
 ## Abstract
 
 ÇINAR plugs a small, learned **neural processor** into a 161M-parameter Turkish language model trained from scratch on a single consumer GPU. While reading text the model emits its own instructions to the processor (SET, COPY, SWAP, ADD, IF, …); the processor executes them in a fixed-size register state; the answer is still produced by the language model's own output head. At inference there is **no** external Python, parser, symbolic solver or oracle.
 
 * **Program language (V5.2a+, test, 3 seeds):** the bridge matches the oracle-packet ceiling — IID Py/TR 97.8/97.4, numeric 96.7/96.9; random processor 5.5/7.0.
-* **Natural-Turkish variable questions (P8b → Ext. 1 → Ext. 2):** official OOD (unseen names + 2–3× longer) 28.1 → 57.4 → **88.7** (LM only 20.5; equal-supervision no-processor 25.4). **1/3 seeds complete**; remaining seeds are running on the GPU — the final verdict uses all 3 seeds.
+* **Natural-Turkish variable questions (P8b → Ext. 1 → Ext. 2):** official OOD (unseen names + 2–3× longer) 28.1 → 57.4 → **84.6** (LM only 20.5; equal-supervision no-processor 26.2). 3/3 seeds; pre-registered verdict **PARTIAL** (G8b-1..4 passed; G8b-5: with the processor idle, 2 of 50 graph questions lost, measured with the evidence gate off).
 * **The language model is preserved:** Turkish BPB with the bridge on 1.6034 (base 1.6034); with the evidence gate, interference on non-program questions is zero.
 * **Constant memory:** with the exact streaming engine, peak VRAM 353.0 → 353.0 MB from L=1,024 to 65,536 tokens; non-KV state 418,604 B (< 500 KB).
 
@@ -47,18 +47,18 @@ Task (V4 nl_vars): "Değişkenler: p=3, q=7, r=1, s=9. İşlemler: takas(p, s); 
 |---|---|---|---|---|---|
 | P8b bridge | 46.7 | 28.1 | 26.2 | 32.2 | 1 |
 | Ext. 1 bridge | 99.8 ± 0.0 | 57.4 ± 0.2 | 83.3 ± 4.3 | 91.1 ± 1.8 | 3 |
-| Ext. 2 bridge | 99.8 | 88.7 | 99.6 | 96.1 | 1 |
-| Ext. 2 oracle ceiling | 99.8 | 99.2 | 99.6 | 100.0 | 1 |
-| Ext. 2 random processor | 33.8 | 22.5 | 24.6 | 27.3 | 1 |
-| Ext. 2 no processor (equal supervision) | 34.6 | 25.4 | 25.0 | 32.8 | 1 |
+| Ext. 2 bridge | 99.8 ± 0.0 | 84.6 ± 3.1 | 99.2 ± 0.4 | 93.2 ± 2.1 | 3 |
+| Ext. 2 oracle ceiling | 99.8 ± 0.0 | 98.7 ± 0.4 | 99.5 ± 0.2 | 99.9 ± 0.1 | 3 |
+| Ext. 2 random processor | 32.7 ± 0.8 | 22.0 ± 0.4 | 23.5 ± 0.8 | 26.0 ± 1.0 | 3 |
+| Ext. 2 no processor (equal supervision) | 34.0 ± 0.4 | 26.2 ± 0.6 | 26.7 ± 1.2 | 30.8 ± 1.7 | 3 |
 | LM only | 30.7 ± 0.0 | 20.5 ± 0.0 | 21.1 ± 0.0 | 24.4 ± 0.0 | 3 |
 
 _TEST n=512/regime. Source: results/v5_2/p8_integrated/p8b_test_nlvars{,_st,_st2}_s*.json._
 
-* **Official 50-question NL_OOD nl_vars** (the 161M model's legacy evaluation; bridge off → on, evidence-gated): Ext. 1 28→64, 28→54, 28→60 (mean 59.3); Ext. 2 being measured.
+* **Official 50-question NL_OOD nl_vars** (the 161M model's legacy evaluation; bridge off → on, evidence-gated): Ext. 1 28→64, 28→54, 28→60 (mean 59.3); Ext. 2 28→92, 28→82, 28→82.
 * **P8b (pre-registered):** FAIL — the parser finds what to do perfectly but name → register binding is weak (dst 79%, src1 50%).
 * **Ext. 1 (symbol table):** FAIL (G8b-1/2/5), OOD 57.4 — the remaining error comes from the tokenizer splitting a name differently by context: '(a' one token, '(' 'k' two tokens, ', s' merged. The pointer looks at the wrong name in swaps and misses COPYs in long programs.
-* **Ext. 2 (name-rank pointer, the last hypothesis of the P8b line):** key = 'which nearest name'; OOD 88.7. **1/3 seeds complete**; remaining seeds are running on the GPU — the final verdict uses all 3 seeds.
+* **Ext. 2 (name-rank pointer, the last hypothesis of the P8b line):** key = 'which nearest name'; OOD 84.6. 3/3 seeds; pre-registered verdict **PARTIAL** (G8b-1..4 passed; G8b-5: with the processor idle, 2 of 50 graph questions lost, measured with the evidence gate off).
 
 Demo (CPU, Ext. 1 model): on the 9-operation question above the LM alone answers '3' (wrong), LM + processor '6' (correct); all 14 instructions the processor extracted from the text are correct. Command: python research/v5_2/demo/demo_cinar.py --model PN:p8b_bridge_st_s0 --soru "…"
 

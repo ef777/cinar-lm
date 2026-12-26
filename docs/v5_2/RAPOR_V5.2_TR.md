@@ -1,13 +1,13 @@
 # ÇINAR V5.2 — Dil Modelinin İçinde Öğrenilmiş Bir Sinirsel İşlemci
 
-_Araştırma raporu · dal research/v5.2 · üretildi 2026-12-26 20:41 · Intel Arc A770 16 GB · tüm ana sayılar ham JSON'dan_
+_Araştırma raporu · dal research/v5.2 · üretildi 2026-12-26 23:06 · Intel Arc A770 16 GB · tüm ana sayılar ham JSON'dan_
 
 ## Özet
 
 ÇINAR, tek bir tüketici ekran kartında sıfırdan eğitilen 161M parametrelik bir Türkçe dil modelinin içine küçük, öğrenilmiş bir **sinirsel işlemci** takar. Model metni okurken işlemciye kendi komutlarını gönderir (SET, COPY, SWAP, ADD, IF, …); işlemci sabit boyutlu bir yazmaç durumunda hesabı yürütür; cevap yine dil modelinin kendi çıkış başından üretilir. Çıkarımda harici Python, ayrıştırıcı, sembolik çözücü veya oracle **yoktur**.
 
 * **Program dili (V5.2a+, test, 3 tohum):** köprü, doğru komutlarla elde edilen tavana eşit — IID Py/TR 97,8/97,4, sayısal 96,7/96,9; rastgele işlemci 5,5/7,0.
-* **Doğal Türkçe değişken soruları (P8b → Ek 1 → Ek 2):** resmî OOD (görülmemiş adlar + 2–3 kat uzun) 28,1 → 57,4 → **88,7** (yalnız LM 20,5; eşit gözetimli işlemcisiz 25,4). **1/3 tohum tamamlandı**; kalan tohumlar GPU'da — nihai karar 3 tohum sonunda verilir.
+* **Doğal Türkçe değişken soruları (P8b → Ek 1 → Ek 2):** resmî OOD (görülmemiş adlar + 2–3 kat uzun) 28,1 → 57,4 → **84,6** (yalnız LM 20,5; eşit gözetimli işlemcisiz 26,2). 3/3 tohum; ön kayıtlı karar **PARTIAL** (G8b-1..4 geçti; G8b-5: işlemci boştayken graf sorularında 50 soruda 2 soru kaybı, kanıt kapısı kapalı ölçümde).
 * **Dil modeli korunur:** köprü açıkken Türkçe BPB 1,6034 (taban 1,6034); kanıt kapısıyla program olmayan sorulara karışma sıfır.
 * **Sabit bellek:** kesin akış motoruyla L=1.024 → 65.536 token tepe VRAM 353,0 → 353,0 MB; KV dışı durum 418.604 B (< 500 KB).
 
@@ -47,18 +47,18 @@ Görev (V4 nl_vars): "Değişkenler: p=3, q=7, r=1, s=9. İşlemler: takas(p, s)
 |---|---|---|---|---|---|
 | P8b köprü | 46,7 | 28,1 | 26,2 | 32,2 | 1 |
 | Ek 1 köprü | 99,8 ± 0,0 | 57,4 ± 0,2 | 83,3 ± 4,3 | 91,1 ± 1,8 | 3 |
-| Ek 2 köprü | 99,8 | 88,7 | 99,6 | 96,1 | 1 |
-| Ek 2 doğru komut tavanı | 99,8 | 99,2 | 99,6 | 100,0 | 1 |
-| Ek 2 rastgele işlemci | 33,8 | 22,5 | 24,6 | 27,3 | 1 |
-| Ek 2 işlemcisiz (eşit gözetim) | 34,6 | 25,4 | 25,0 | 32,8 | 1 |
+| Ek 2 köprü | 99,8 ± 0,0 | 84,6 ± 3,1 | 99,2 ± 0,4 | 93,2 ± 2,1 | 3 |
+| Ek 2 doğru komut tavanı | 99,8 ± 0,0 | 98,7 ± 0,4 | 99,5 ± 0,2 | 99,9 ± 0,1 | 3 |
+| Ek 2 rastgele işlemci | 32,7 ± 0,8 | 22,0 ± 0,4 | 23,5 ± 0,8 | 26,0 ± 1,0 | 3 |
+| Ek 2 işlemcisiz (eşit gözetim) | 34,0 ± 0,4 | 26,2 ± 0,6 | 26,7 ± 1,2 | 30,8 ± 1,7 | 3 |
 | yalnız LM | 30,7 ± 0,0 | 20,5 ± 0,0 | 21,1 ± 0,0 | 24,4 ± 0,0 | 3 |
 
 _TEST n=512/rejim. Kaynak: results/v5_2/p8_integrated/p8b_test_nlvars{,_st,_st2}_s*.json._
 
-* **Resmî 50 soruluk NL_OOD nl_vars** (161M'nin eski değerlendirmesi; köprü kapalı → açık, kanıt kapılı): Ek 1 28→64, 28→54, 28→60 (ort. 59,3); Ek 2 ölçülüyor.
+* **Resmî 50 soruluk NL_OOD nl_vars** (161M'nin eski değerlendirmesi; köprü kapalı → açık, kanıt kapılı): Ek 1 28→64, 28→54, 28→60 (ort. 59,3); Ek 2 28→92, 28→82, 28→82.
 * **P8b (ön kayıtlı):** FAIL — ayrıştırıcı ne yapılacağını kusursuz buluyor, ama ad → yazmaç bağlaması zayıf (dst %79, src1 %50).
 * **Ek 1 (sembol tablosu):** FAIL (G8b-1/2/5), OOD 57,4 — kalan hata tokenizer'ın adı bağlama göre farklı bölmesinden: '(a' tek token, '(' 'k' iki token, ', s' birleşik. İşaretçi takaslarda yanlış ada bakıyor, uzun programlarda COPY kaçıyor.
-* **Ek 2 (ad-sırası işaretçisi, P8b çizgisinin son hipotezi):** anahtar = 'kaçıncı en yakın ad'; OOD 88,7. **1/3 tohum tamamlandı**; kalan tohumlar GPU'da — nihai karar 3 tohum sonunda verilir.
+* **Ek 2 (ad-sırası işaretçisi, P8b çizgisinin son hipotezi):** anahtar = 'kaçıncı en yakın ad'; OOD 84,6. 3/3 tohum; ön kayıtlı karar **PARTIAL** (G8b-1..4 geçti; G8b-5: işlemci boştayken graf sorularında 50 soruda 2 soru kaybı, kanıt kapısı kapalı ölçümde).
 
 Demo (CPU, Ek 1 modeli): yukarıdaki 9 işlemli soruda LM tek başına '3' (yanlış), LM + işlemci '6' (doğru); işlemcinin metinden kendi çıkardığı 14 komutun hepsi doğru. Komut: python research/v5_2/demo/demo_cinar.py --model PN:p8b_bridge_st_s0 --soru "…"
 
