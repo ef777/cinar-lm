@@ -1,6 +1,6 @@
 # ÇINAR V5.2 — P1 RAPORU: öğrenilmiş hiyerarşik sözdizimi (girinti sayacı) pilotu
 
-**Ön kayıt:** `research/v5_2/p1_syntax/DESIGN.md` (Ek 1: softstack tek tohum; Ek 2: v2 iterasyonu) · **Ham sonuçlar:**
+**Ön kayıt:** `research/v5_2/p1_syntax/DESIGN.md` (Ek 1: softstack tek tohum; Ek 2: v2 iterasyonu) · **Ham sonuçlar (tümü 3 tohum, `softstack` 1):**
 `results/v5_2/p1_syntax/p1_*_s*.json`; tüm tablolar `results/v5_2/p1_syntax/SUMMARY.md` (`summarize_p1.py`, elle kopya yok) ·
 **Donanım:** CPU (boşta öncelik), koşu başına ~1–2 saat · **Durum:** ön kayıtlı `counter` **FAIL**; iterasyon 2: `counter2` **PARTIAL**,
 `counter2_ctx` **PASS** (3 tohum, tüm rejimler ≥ %96)
@@ -17,7 +17,7 @@ Rakamlar `SUMMARY.md`'den (3 tohum ortalaması ± std; tohum sayısı tabloda). 
 | varyant | iid | long_block (5–32) | deep (3–8) | deep_long | ladder | cascade (tek token'da 3–8 kapanış) |
 |---|---|---|---|---|---|---|
 | `flat` (düz SWA) | 100 | 100 | **0** | 0 | 0 | 0 |
-| `flat_cov` (eğitim derinlik ≤3, blok ≤8; 2 tohum) | 100 | 100 | 18,8 | 19,1 | 26,2 | 18,6 |
+| `flat_cov` (eğitim derinlik ≤3, blok ≤8) | 100 | 100 | 18,6 | 19,1 | 26,0 | 18,1 |
 | `softstack` (V4, 1 tohum) | 100 | 100 | 0 | 0 | 0 | 0 |
 | `counter` (ön kayıtlı, v1) | **0** | 0 | 0 | 0 | 0 | 0 |
 | `counter_ctx` (v1) | 100 | 100 | 1,2 | 0 | 2,9 | 4,3 |
@@ -53,7 +53,7 @@ cebiri (Z_D ötelemeleri) elle seçilmiş yapısal önseldir; hangi token'ın s�
 yalnız segmentasyonu ölçer; yürütme ve 161M entegrasyonu (V5.2b) ayrıdır.
 
 ## 6. Açık kalanlar
-* `flat_cov` tohum 2 koşuyor (kapıları etkilemez; bitince `SUMMARY.md` yeniden üretilir).
+* Yok (tüm kollar 3 tohum; `softstack` ön kayıt Ek 1 gereği 1 tohum).
 
 ## 7. Kısa Türkçe özet (§15)
 **Ölçülen:** öğrenilmiş girinti sayacının görülmemiş derinlik/blok/kapanış sayısına genellemesi. **Değişen:** v2'de sayaç ara
