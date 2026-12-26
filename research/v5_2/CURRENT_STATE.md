@@ -1,6 +1,6 @@
 # ÇINAR V5.2 — CURRENT_STATE (canlı durum belgesi)
 
-_Son güncelleme: 2026-12-26 13:10 (TSİ). Rakamlar ham JSON'dan; bu belge özet ve yön gösterir, sonuç belgesi değildir._
+_Son güncelleme: 2026-12-26 14:30 (TSİ). Rakamlar ham JSON'dan; bu belge özet ve yön gösterir, sonuç belgesi değildir._
 
 ## Dallar ve commitler (yerel; push YOK)
 - `research/v5` — V5-G kapanışı `8307aa9` (PARTIAL 4/5).
@@ -28,7 +28,11 @@ _Son güncelleme: 2026-12-26 13:10 (TSİ). Rakamlar ham JSON'dan; bu belge özet
 | **P6 uyarlamalı planlama** (`p6_adaptive/REPORT.md`) | **PARTIAL** | G6-1 PASS: tam mesafe uyarlamalı %100 (eğitim ≤4 → d18–24), eşit bütçeli sabitten +28,5. G6-2 FAIL üç iterasyonda (en iyi 85,8/87,3 < 90; bozma %0) → öz-denetim çizgisi kapatıldı. |
 | **P5 bileşim** (`p5_compose/REPORT.md`) | **FAIL** (G5-1..4) | Kontrollü eylem C4 %27,8; en iyi kontrol v5b_dense %32,6; kontrolsüz %32,7. Prob: durum temsili C4'te çöküyor (perm %87→%6). C4 çizgisi kapatıldı (V5-B ×3 + P5); öneri: ayrık simpleks faktör durumu (ayrı ön kayıt). |
 | **P7a matematik** (`p7_math/REPORT.md`) | İterasyon 1 (ön kayıtlı) **PARTIAL** (ood_coeff 73,4); **iterasyon 2 PASS** (ood_coeff **99,02** = 8-bit tavanı, 3 tohum std 0; kontroller ≤ 7,7) | V5-D linear_eq değiştirilmeden; ikincil: eğitimde dağıtma görülünce ood_tree **%100** (kontroller %15). Sürekli kontroller ayrıştırmayı %94–97 öğreniyor ama cevap %6–16 → duvar aritmetikteydi. P7b (poly_equiv) CPU'da. |
-| P8–P10 | NOT RUN | |
+| **P7b polinom** (`p7_math/REPORT_P7b.md`, taslak) | Ön kayıtlı **FAIL** (G7b-1/2 FAIL, G7b-3 PASS) | `alg` ood_coeff **%99,54** (V5-D en iyi 57,2) ama ood_tree %47,85 (hep "eşit değil"; eğitimde E2'de dağıtma yok). Ek 1 (kapsam kolu `alg_cov`, ikincil) CPU'da koşuyor. |
+| **P7c fizik** (`p7_math/REPORT_P7c.md`, taslak) | Ön kayıtlı **FAIL** (G7c-1 FAIL: Kepler `geo` kaçış, blow %98; G7c-2 0/3, G7c-3/4 1/3); H-dim FAIL (sarkaç 0,0047 > 2×iid) | Birim önseli `geo_dim` parametre OOD'de sarkaç **~190×**, Kepler 4,5× daha iyi; V5-E Kepler üstünlüğü tekrarlanmadı (HNN en sağlam). Ek 1 `hnn_dim` CPU'da. |
+| **P8a yanlış etkinlik** (`p8_integrated/DESIGN_P8a.md`) | Tanı: köprü açıkken nl_vars 28→14 (P0 ve A0; kapı yanıt konumunda 0,99, istem başına olay 0,3); kanıt kapısı k=1 ile P0: **6 alanın hepsi kapalı düzeyine döndü** (nl_vars 28/28) | CPU kuyruğu (s1, s2, A modelleri, köprü testi kapılı/kapısız) koşuyor; `summarize_p8a.py` hazır. |
+| **P8b doğal-dil nl_vars işlemciyle** (`p8_integrated/DESIGN_P8b.md`, ön kayıt `0a1d537`) | GPU kuyruğunda (V5.2a regress_A_s2 bitince, PAUSE ile V5.2a kuyruğunun önüne) | 161M LM tek başına NL_OOD nl_vars %28; hedef ood ≥ 80 ve +30. Varyantlar bridge/randproc/noproc_e2e/lm_only/zeroshot/oracle. |
+| P9–P10 | NOT RUN | |
 
 ## Çalışan kuyruklar
 - GPU: `run_v52p.sh` (V5.2a+) → `regress_A_s0` → `run_v52p_fix.sh` (evalAp onarımı; evalAp_s0 ve s1 XPU'da rc=139) → `run_v52a.sh` kalanı (ön kayıtlı) → `p3c/run_p3c_b.sh` (09:30 kararı: V5.2b/P3b'ye bağlı olmadığı için öne alındı) → `v52b/run_v52b.sh` → `p3_program/run_p3b.sh`.

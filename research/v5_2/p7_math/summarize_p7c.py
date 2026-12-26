@@ -7,7 +7,7 @@ import statistics as st
 R = "results/v5_2/p7_math"
 SYS = ("pendulum", "kepler", "rigid")
 REG = ("iid", "ood_ic", "ood_par")
-ARMS = ("geo", "geo_dim", "plain", "hnn", "mlp")
+ARMS = ("geo", "geo_dim", "plain", "hnn", "mlp", "hnn_dim")   # hnn_dim: Ek 1
 CTRL = ("plain", "hnn", "mlp")
 FLOOR = 1e-6
 
@@ -97,6 +97,17 @@ def main():
                 hd.append((s, ok, f"{s}: ood_par {fmt(op)} vs 2×iid {fmt(2 * ii)}, geo ood_par {fmt(gg)} → {'✓' if ok else '✗'}"))
         if len(hd) == 2:
             L.append(f"* İkincil H-dim: {'PASS' if all(x[1] for x in hd) else 'FAIL'} — " + "; ".join(x[2] for x in hd))
+    ek = []
+    for s in ("pendulum", "kepler"):
+        if len(d.get((s, "hnn_dim"), [])) == 3 and len(d.get((s, "hnn"), [])) == 3:
+            he, hh = m(d[(s, "hnn_dim")], "ood_par", 100, "err")[0], m(d[(s, "hnn")], "ood_par", 100, "err")[0]
+            de, dh = m(d[(s, "hnn_dim")], "ood_par", 2000, "dE")[0], m(d[(s, "hnn")], "ood_par", 2000, "dE")[0]
+            ok = he < hh / 2 and de <= dh
+            ek.append((ok, f"{s}: err@100 {fmt(he)} vs hnn/2 {fmt(hh / 2)}, dE@2000 {fmt(de)} vs hnn {fmt(dh)} → {'✓' if ok else '✗'}"))
+    if len(ek) == 2:
+        L.append(f"* Ek 1 ikincil (`hnn_dim` vs `hnn`, ood_par): {'PASS' if all(x[0] for x in ek) else 'FAIL'} — " + "; ".join(x[1] for x in ek))
+    elif d.get(("pendulum", "hnn_dim")) or d.get(("kepler", "hnn_dim")):
+        L.append("* Ek 1 ikincil: eksik tohum — beklemede")
     txt = "\n".join(L) + "\n"
     open(os.path.join(R, "SUMMARY_P7c.md"), "w", encoding="utf-8").write(txt)
     print(txt)
