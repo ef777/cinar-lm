@@ -45,3 +45,14 @@ doğrulama 7.2M+, test 7.3M+ (rejim başına ayrık RNG). Cevap = tam mesafe (ya
 * "Ulaşıldı" başı + ilk-geçiş sayacı yapısal bir okuma önselidir; mesafe sınıf başı yerine yineleme sayısından okunur (`class`
   kontrolü bu önselin etkisini gösterir). Bağımlı/bağımsız alt görev planlaması ve paralel yürütme bu fazda ÇALIŞTIRILMADI.
 * CPU (A770 başka işte); 3 tohum; tahmini ~30 dk/koşu.
+
+## Ek 1 (2026-12-26 ~11:15, test sonuçları görüldükten SONRA; iterasyon 2 olarak etiketlenir)
+**Ön kayıtlı sonuç (iterasyon 1) değişmez:** G6-1 PASS (+28,5), G6-2 FAIL (doğrula+yeniden 73,9 / 77,5 < 90), karar PARTIAL.
+**Teşhis (doğrulama, tohum 0):** enjeksiyon hatalarının %72–82'si "çok küçük" cevap (dst bayrağı erken yanıyor; ilk-geçiş okuması geri
+alınamaz). Doğrulayıcı ayırt ediyor ama kalibrasyonsuz: yanlışlarda ort. p(doğru) 0,65–0,77, doğrularda 0,96; sabit eşik 0,5 ile
+tespit %12–22.
+**İterasyon 2 (yeniden eğitim YOK):** yeniden hesap eşiği τ YALNIZ DOĞRULAMADAN seçilir: τ ∈ {0,5, 0,6, 0,7, 0,8, 0,85, 0,9, 0,95,
+0,97, 0,99}; kural: temiz doğrulamada ortalama yanlış alarm ≤ %5 (hesap bütçesi) koşuluyla 5 rejimin enjeksiyon doğrula+yeniden
+ortalamasını en çoklayan τ (eşitlikte küçük τ). Tohum başına ayrı τ. Test aynı enjeksiyon protokolüyle bir kez ölçülür.
+G6-2 aynı eşiklerle "iterasyon 2" olarak değerlendirilir (≥ 0,9 × temiz, bozma ≤ %2) ve ek adım maliyeti raporlanır.
+Not: geçici hatada yeniden hesap girdiden temiz koşar → bozma yapı gereği ~0; asıl ödünleşim yanlış alarm × ek adım.
