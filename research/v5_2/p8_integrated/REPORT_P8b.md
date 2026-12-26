@@ -209,8 +209,8 @@ giderir. Ön kayıtlı G8b-5 (k=0) **FAIL olarak kalır**; karar PARTIAL değiş
 **tamamı** COPY olayının (`x = y`) hiç tespit edilmemesi: ayrıştırıcı kaynak adın token'ında NOP diyor (p(NOP) 0,52–0,99). Kaydedilen
 kaçan örneklerin kaynağı hep `' r'` ya da noktayla birleşmiş `' s.'` (`q = r; …`, `p = s. Son durumda`). Ek 2 bu tespiti Ek 1'den
 biraz daha sık kaçırıyor (ood 50 → 66 / 91), ama kaçmayan olayları kusursuz bağladığı için cevap doğruluğu çok daha yüksek.
-Olası neden (sınanmadı): eğitim adlarında `r`/`s` yok; ad göstergesi "1–2 harfli alfabetik içerik" kuralıyla `' s.'` gibi
-noktalı token'ları ad saymayabilir. P8b çizgisi kapandığı için bu, sonraki çalışmaya not olarak bırakılır (eğitimde ad
+Neden sınanmadı: p, q de görülmemiş adlar olduğu hâlde kaçanlar `r`/`s` kaynaklarında yoğunlaşıyor; `' s.'` gibi noktayla
+birleşmiş token'lar ad göstergesinin "1–2 harfli alfabetik içerik" kuralıyla farklı davranıyor olabilir. P8b çizgisi kapandığı için bu, sonraki çalışmaya not olarak bırakılır (eğitimde ad
 alfabesini genişletmek veya COPY'yi `=` token'ında tetiklemek).
 
 ## E2.5 Operasyon kayıtları (silinmedi)
