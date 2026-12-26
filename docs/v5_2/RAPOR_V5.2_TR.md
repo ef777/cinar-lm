@@ -1,6 +1,6 @@
 # ÇINAR V5.2 — Dil Modelinin İçinde Öğrenilmiş Bir Sinirsel İşlemci
 
-_Araştırma raporu · dal research/v5.2 · üretildi 2026-12-26 20:22 · Intel Arc A770 16 GB · tüm ana sayılar ham JSON'dan_
+_Araştırma raporu · dal research/v5.2 · üretildi 2026-12-26 20:41 · Intel Arc A770 16 GB · tüm ana sayılar ham JSON'dan_
 
 ## Özet
 
@@ -17,7 +17,7 @@ _Araştırma raporu · dal research/v5.2 · üretildi 2026-12-26 20:22 · Intel 
 
 * **Gövde:** CinarV5LM 161,3M (d=832, 12 blok): çift bloklar Lie SO(5)/HP-SO(6) taramalı + Hipokamp delta bellekli S3 hafıza, tek bloklar W=64 kayan pencereli dikkat; monoid yuva ve SoftStack katmanları. Ağırlıklar V5.2 boyunca DONMUŞ (SHA-256 doğrulanır).
 * **Ayrıştırıcı:** 14 katman özelliğinin karışımı + 2 bloklu SWA (d=256) + Horner sayı okuyucu; her token'da bir komut paketi (op, hedef, kaynak, sabit). Paket etiketleri yalnız eğitimde kullanılır.
-* **İşlemci:** öğrenilmiş tensör otomatı (V5-A, 2.813 parametre; çekirdek v2), 8 yazmaç × 6 bit, donmuş; yalnız modelin seçtiği olay token'larında adım atar. Okuma katmanı yazmaç değerini LM'nin gizli durumuna kapılı olarak enjekte eder.
+* **İşlemci:** öğrenilmiş tensör otomatı (V5-A, 2.813 parametre; çekirdek v2), görevlerde 4 yazmaç × 6 bit (0–63), donmuş; yalnız modelin seçtiği olay token'larında adım atar. Okuma katmanı yazmaç değerini LM'nin gizli durumuna kapılı olarak enjekte eder.
 * **Sembol tablosu (P8b Ek 1/2):** öğrenilen, sabit bellekli ad → yazmaç bağlaması; tek sabit önsel 'ad kimliği' (1–2 harfli alfabetik token → sabit rastgele vektör). Ek 2'de işaretçi adın token biçimine değil 'kaçıncı en yakın ad' olduğuna bakar.
 * **Kanıt kapısı (P8a):** işlemci en az bir komut yürütmediyse enjeksiyon kapalı (elle tasarlanmış, belgeli kural).
 

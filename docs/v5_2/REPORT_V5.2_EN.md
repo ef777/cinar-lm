@@ -1,6 +1,6 @@
 # ÇINAR V5.2 — A Learned Neural Processor Inside a Language Model
 
-_Research report · branch research/v5.2 · built 2026-12-26 20:22 · Intel Arc A770 16 GB · all headline numbers read from raw JSON_
+_Research report · branch research/v5.2 · built 2026-12-26 20:41 · Intel Arc A770 16 GB · all headline numbers read from raw JSON_
 
 ## Abstract
 
@@ -17,7 +17,7 @@ _Research report · branch research/v5.2 · built 2026-12-26 20:22 · Intel Arc 
 
 * **Body:** CinarV5LM 161.3M (d=832, 12 blocks): even blocks are S3 memory with Lie SO(5)/HP-SO(6) scans + hippocampal delta memory, odd blocks are W=64 sliding-window attention; monoid slot and SoftStack layers. Weights stay FROZEN throughout V5.2 (SHA-256 verified).
 * **Parser:** a mix of 14 layer features + 2-block SWA (d=256) + Horner number reader; one instruction packet per token (op, destination, source, immediate). Packet labels are used only in training.
-* **Processor:** a learned tensor automaton (V5-A, 2,813 parameters; core v2), 8 registers × 6 bits, frozen; it steps only on the event tokens the model selects. A readout injects the queried register into the LM hidden state through a gate.
+* **Processor:** a learned tensor automaton (V5-A, 2,813 parameters; core v2), 4 registers × 6 bits (0–63) in these tasks, frozen; it steps only on the event tokens the model selects. A readout injects the queried register into the LM hidden state through a gate.
 * **Symbol table (P8b Ext. 1/2):** a learned constant-memory name → register binding; the only fixed prior is 'name identity' (1–2 letter alphabetic token → fixed random vector). In Ext. 2 the pointer looks at 'which nearest name' rather than the token form.
 * **Evidence gate (P8a):** injection is off until the processor has executed at least one instruction (hand-designed, documented rule).
 

@@ -283,9 +283,9 @@ def content(D, tr):
           "(op, hedef, kaynak, sabit). Paket etiketleri yalnız eğitimde kullanılır.",
           "<b>Parser:</b> a mix of 14 layer features + 2-block SWA (d=256) + Horner number reader; one instruction packet per token "
           "(op, destination, source, immediate). Packet labels are used only in training."),
-        T("<b>İşlemci:</b> öğrenilmiş tensör otomatı (V5-A, 2.813 parametre; çekirdek v2), 8 yazmaç × 6 bit, donmuş; yalnız modelin seçtiği "
+        T("<b>İşlemci:</b> öğrenilmiş tensör otomatı (V5-A, 2.813 parametre; çekirdek v2), görevlerde 4 yazmaç × 6 bit (0–63), donmuş; yalnız modelin seçtiği "
           "olay token'larında adım atar. Okuma katmanı yazmaç değerini LM'nin gizli durumuna kapılı olarak enjekte eder.",
-          "<b>Processor:</b> a learned tensor automaton (V5-A, 2,813 parameters; core v2), 8 registers × 6 bits, frozen; it steps only on the "
+          "<b>Processor:</b> a learned tensor automaton (V5-A, 2,813 parameters; core v2), 4 registers × 6 bits (0–63) in these tasks, frozen; it steps only on the "
           "event tokens the model selects. A readout injects the queried register into the LM hidden state through a gate."),
         T("<b>Sembol tablosu (P8b Ek 1/2):</b> öğrenilen, sabit bellekli ad → yazmaç bağlaması; tek sabit önsel 'ad kimliği' (1–2 harfli "
           "alfabetik token → sabit rastgele vektör). Ek 2'de işaretçi adın token biçimine değil 'kaçıncı en yakın ad' olduğuna bakar.",
