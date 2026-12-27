@@ -1,6 +1,6 @@
 # ÇINAR V5.2 — Dil Modelinin İçinde Öğrenilmiş Bir Sinirsel İşlemci
 
-_Araştırma raporu · dal research/v5.2 · üretildi 2026-12-27 05:31 · Intel Arc A770 16 GB · tüm ana sayılar ham JSON'dan_
+_Araştırma raporu · dal research/v5.2 · üretildi 2026-12-27 08:39 · Intel Arc A770 16 GB · tüm ana sayılar ham JSON'dan_
 
 ## Özet
 
@@ -111,7 +111,8 @@ _XPU Intel(R) Arc(TM) A770 Graphics, torch 2.15.0+xpu, bf16 LM + fp32 köprü, C
 | P8a | PASS | kanıt kapısı NL kaybını sıfırladı | p8_integrated/REPORT_P8a.md |
 | P9 | 1/2/3 PASS, 4 FAIL | kesin akış motoru | p9_stream/REPORT_P9.md |
 | V5.2a Faz B (ortak eğitim) | FAIL | Türkçe tekrarla BPB 1,5964 (taban 1,6034, tekrarsız 1,6116); tutmayan tek ölçüt Py IID 92,2 = çekirdek tavanı 92,2 | V5.2a_REPORT.md |
-| P3b, P3c-b, V5.2b, P4 | KUYRUKTA | GPU kuyruğunda; sonuçlar sonraki sürümde | CURRENT_STATE.md |
+| P3c-b 161M + V4 code_exec | PARTIAL | ham metinden OOD %54,0 (işlemcisiz kontrol 21,0; LM tek başına 5,9); IID 77,4 < 90 (F1 ayrıştırma) | p3c/REPORT_b.md |
+| P3b, V5.2b, P4 | KUYRUKTA | GPU kuyruğunda; sonuçlar sonraki sürümde | CURRENT_STATE.md |
 
 _Kararlar fazların ön kayıtlı kapılarıdır (research/v5_2/**/DESIGN*.md); sayılar o raporlardan._
 

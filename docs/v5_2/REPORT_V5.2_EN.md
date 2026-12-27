@@ -1,6 +1,6 @@
 # ÇINAR V5.2 — A Learned Neural Processor Inside a Language Model
 
-_Research report · branch research/v5.2 · built 2026-12-27 05:31 · Intel Arc A770 16 GB · all headline numbers read from raw JSON_
+_Research report · branch research/v5.2 · built 2026-12-27 08:39 · Intel Arc A770 16 GB · all headline numbers read from raw JSON_
 
 ## Abstract
 
@@ -111,7 +111,8 @@ _XPU Intel(R) Arc(TM) A770 Graphics, torch 2.15.0+xpu, bf16 LM + fp32 bridge, C=
 | P8a | PASS | evidence gate removed NL loss | p8_integrated/REPORT_P8a.md |
 | P9 | 1/2/3 PASS, 4 FAIL | exact streaming engine | p9_stream/REPORT_P9.md |
 | V5.2a Phase B (joint training) | FAIL | with Turkish replay BPB 1.5964 (base 1.6034, no replay 1.6116); only failing criterion Py IID 92.2 = core ceiling 92.2 | V5.2a_REPORT.md |
-| P3b, P3c-b, V5.2b, P4 | QUEUED | in the GPU queue; results in the next revision | CURRENT_STATE.md |
+| P3c-b 161M + V4 code_exec | PARTIAL | from raw text OOD 54.0% (no-processor control 21.0; LM alone 5.9); IID 77.4 < 90 (F1 parsing) | p3c/REPORT_b.md |
+| P3b, V5.2b, P4 | QUEUED | in the GPU queue; results in the next revision | CURRENT_STATE.md |
 
 _Verdicts are each phase's pre-registered gates (research/v5_2/**/DESIGN*.md); numbers from those reports._
 

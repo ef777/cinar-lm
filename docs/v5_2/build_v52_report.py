@@ -430,7 +430,8 @@ def content(D, tr):
            f"tutmayan tek ölçüt Py IID {f1(D['b1']['py_iid'])} = çekirdek tavanı {f1(D['b1']['py_iid_or'])}",
            f"with Turkish replay BPB {f1(D['b1']['bpb_B'], 4)} (base {f1(D['a6']['bpb_base'], 4)}, no replay {f1(D['b1']['bpb_N'], 4)}); "
            f"only failing criterion Py IID {f1(D['b1']['py_iid'])} = core ceiling {f1(D['b1']['py_iid_or'])}"), "V5.2a_REPORT.md"),
-        ("P3b, P3c-b, V5.2b, P4", T("KUYRUKTA", "QUEUED"), T("GPU kuyruğunda; sonuçlar sonraki sürümde", "in the GPU queue; results in the next revision"), "CURRENT_STATE.md"),
+        ("P3c-b 161M + V4 code_exec", "PARTIAL", T("ham metinden OOD %54,0 (işlemcisiz kontrol 21,0; LM tek başına 5,9); IID 77,4 < 90 (F1 ayrıştırma)", "from raw text OOD 54.0% (no-processor control 21.0; LM alone 5.9); IID 77.4 < 90 (F1 parsing)"), "p3c/REPORT_b.md"),
+        ("P3b, V5.2b, P4", T("KUYRUKTA", "QUEUED"), T("GPU kuyruğunda; sonuçlar sonraki sürümde", "in the GPU queue; results in the next revision"), "CURRENT_STATE.md"),
     ]
     rows += [[a, b, c, d] for a, b, c, d in sc]
     B.append(("tbl", rows, T("Kararlar fazların ön kayıtlı kapılarıdır (research/v5_2/**/DESIGN*.md); sayılar o raporlardan.",

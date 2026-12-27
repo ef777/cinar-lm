@@ -1,0 +1,7 @@
+[2026-12-27 05:29:51] W_PC E:\cinar_cikti\v5_2\p3c\pc8_s0.pt REM E:\cinar_cikti\v5_2\p3c\rem_v3_s0.pt
+[2026-12-27 05:29:51] START P3c_b_s0
+[2026-12-27 06:28:26] END P3c_b_s0 rc=0
+[2026-12-27 06:28:26] START P3c_b_s1
+[2026-12-27 07:35:40] END P3c_b_s1 rc=0
+[2026-12-27 07:35:40] START P3c_b_s2
+[2026-12-27 08:36:36] END P3c_b_s2 rc=0
