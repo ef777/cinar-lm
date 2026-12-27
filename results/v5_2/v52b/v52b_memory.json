@@ -1,0 +1,49 @@
+{
+  "gate": "R7 sabit çekirdek (köprü dahil) < 500 KB",
+  "per_regime_core": {
+    "iid": {
+      "T": 143,
+      "core_state_bytes": 576,
+      "core_state_parts": {
+        "M": 384,
+        "cf": 192
+      }
+    },
+    "deep": {
+      "T": 454,
+      "core_state_bytes": 576,
+      "core_state_parts": {
+        "M": 384,
+        "cf": 192
+      }
+    },
+    "deep_long": {
+      "T": 689,
+      "core_state_bytes": 576,
+      "core_state_parts": {
+        "M": 384,
+        "cf": 192
+      }
+    },
+    "len128": {
+      "T": 1070,
+      "core_state_bytes": 576,
+      "core_state_parts": {
+        "M": 384,
+        "cf": 192
+      }
+    }
+  },
+  "components_bytes": {
+    "lm_fixed_core (P9 ölçümü: s3_mem+monoid+stack+v5_exec)": 417576,
+    "horner (P9)": 512,
+    "indent_scan (c,p,ep_prev)": 640,
+    "v52b_core_and_evidence (ölçülen, en büyük rejim)": 576
+  },
+  "fixed_core_bytes": 419304,
+  "fixed_core_kb": 409.5,
+  "window_kv_bytes (lm_swa_kv + parser_kv; sabit, çekirdek dışı)": 1409024,
+  "total_state_bytes": 1828328,
+  "pass": true,
+  "source_p9": "results/v5_2/p9_stream/p9_xpu.json exact_bridge_on L=65536"
+}
