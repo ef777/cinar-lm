@@ -48,7 +48,7 @@ Bu iterasyon, ön kayıtlı V5.2b'nin TEST sonucu (**FAIL**; `REPORT.md`) görü
 GPU kuyruğunda P3b → P4 → V5.2b doğrulama eğrisinden **sonra** (`run_v52b_it2.sh`, `queue_v52b_val_done.txt` bekler). Tahmini süre:
 3 × (~1,8 sa eğitim + ~45 dk test2 + ~45 dk test) + ~1 sa R6 ≈ 8,5 sa.
 
-## Ek 1 — sıra (2026-12-27 ~21:15, herhangi bir iterasyon-2 eğitiminden ÖNCE)
+## Ek 1 — sıra (2026-12-27 ~21:05, commit `0296da8`; herhangi bir iterasyon-2 eğitiminden ÖNCE)
 Kullanıcı talimatıyla sıra değişti: iterasyon 2, V5.2b kuyruğundan hemen sonra ve **P3b'den önce** koşar (`queue_v52b_done.txt` bekler).
 Gerekçe: P3b başlangıç ağırlıkları kısa yolu taşıyor (`diag_count_p3b_val_python.json`). P3b'ye aktarım kuralı `DESIGN_P3b.md` Ek 2'de:
 I1 ve I2 PASS ise P3b `v52b_bridge_it2_s{seed}` + `--cnt_gate_w 1.0` ile, aksi halde ön kayıtlı haliyle koşar. Bu raporun kapıları ve

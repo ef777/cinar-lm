@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # V5.2b iterasyon 2 kuyruğu (ön kayıt: research/v5_2/v52b/DESIGN_it2.md). A770, tek iş.
-# Ek 1 (2026-12-27 ~21:15, kullanıcı talimatı): V5.2b kuyruğundan HEMEN sonra, P3b'den ÖNCE başlar (queue_v52b_done.txt).
+# Ek 1 (2026-12-27 ~21:05, kullanıcı talimatı): V5.2b kuyruğundan HEMEN sonra, P3b'den ÖNCE başlar (queue_v52b_done.txt).
 # Tek değişiklik: --cnt_gate_w 1.0 (sayım kapısı ara gözetimi). Birincil test: yeni bağımsız test2; ikincil: eski test.
 cd "$(dirname "$0")/../../.."
 PY="/e/code/turkce_llm/.venv/Scripts/python.exe -X faulthandler"

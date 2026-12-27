@@ -51,7 +51,7 @@ M = {iid, len32} × {Python, Türkçe} `hard` ortalaması; Z = aynı hücrelerde
   konumları eklenir — V5-G ile aynı; etiketsiz satırlarda eklenmez).
 * Yönlendirici (router) bu kurulumda yok → "yönlendirici kullanımı" NOT RUN.
 
-## Ek 1 — Ara etiket bağımlılığı ve yalnız-nihai-cevap öğrenme kapasitesi (2026-12-27 ~21:20, hiçbir P4 ana koşusundan ÖNCE)
+## Ek 1 — Ara etiket bağımlılığı ve yalnız-nihai-cevap öğrenme kapasitesi (2026-12-27 ~21:05, commit `0296da8`; hiçbir P4 ana koşusundan ÖNCE)
 Kullanıcı talimatı: P4'te özellikle ara etiketlere bağımlılığı ve yalnız nihai cevap üzerinden öğrenme kapasitesini araştır.
 §4'teki keşif koşuları (1 tohum) bu iki soru için yetersiz; yeni yöntem eklenmez, var olan koşullar 3 tohuma tamamlanır.
 

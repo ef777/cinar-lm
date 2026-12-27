@@ -39,7 +39,7 @@ arka uç: döngü gövdesi bir kez), `noproc` (ayrı parser, çekirdeksiz), `bri
 ISA sentetik (V5-A ISA + while); gerçek `code_exec` (for-range, `%`, işaretli sayılar, listeler) bu fazın kapsamı DIŞINDA (P3c).
 Program belleği sınırlı (64 komut); iç adım sınırı 2.048.
 
-## Ek 2 — V5.2b iterasyon 2 mekanizmasının aktarımı (2026-12-27 ~21:15, herhangi bir P3b ana eğitiminden ÖNCE)
+## Ek 2 — V5.2b iterasyon 2 mekanizmasının aktarımı (2026-12-27 ~21:05, commit `0296da8`; herhangi bir P3b ana eğitiminden ÖNCE)
 **Neden:** V5.2b testi (`research/v5_2/v52b/REPORT.md`) Python sayım kapısında tohuma bağlı bir kısa yol buldu. P3b'nin başlangıç
 ağırlıkları (`v52b_bridge_s{1,2}`) bu kısa yolu taşıyor: P3b doğrulama rejimlerinde girinti token'larında kapı kapalı %0 (tohum 0: %100),
 sıfırı kaydırma üretiyor (`results/v5_2/v52b/diag_count_p3b_val_python.json`). P3b rejimlerinde iç içe derinlik ≤ 2 olduğu için kusur
