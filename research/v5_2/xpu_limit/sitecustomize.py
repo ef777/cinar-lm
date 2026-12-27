@@ -19,6 +19,18 @@ if _f or os.environ.get("CINAR_XPU_REPORT"):
         if torch.xpu.is_available():
             if _f:
                 torch.xpu.set_per_process_memory_fraction(float(_f))
+            _n = int(os.environ.get("CINAR_XPU_EMPTY_EVERY", "0") or 0)
+            if _n > 0:
+                # 15:05: her N optimizer adımından sonra önbelleği boşalt (parçalanma commit'i şişirmesin).
+                # expandable_segments eğitimde güvenilmez çıktı (B_s1 ilk adımda UR_RESULT_ERROR_UNKNOWN).
+                from torch.optim.optimizer import register_optimizer_step_post_hook
+                _cnt = [0]
+
+                def _hook(opt, args, kwargs):
+                    _cnt[0] += 1
+                    if _cnt[0] % _n == 0:
+                        torch.xpu.empty_cache()
+                register_optimizer_step_post_hook(_hook)
 
             def _report():
                 try:

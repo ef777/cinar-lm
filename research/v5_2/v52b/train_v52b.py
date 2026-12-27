@@ -106,6 +106,8 @@ def eval52b(LM, variants, tk, dev, split, regimes, n, oracle_for=(), fmts=D.FMTS
                                     ok_c = bool(((pc[i] == b["cnt"][i].clamp_min(0)) | ~v[i]).all())
                                     cnt[key][2] += int(ok_ev and ok_c)
                                     cnt[key][3] += int(ok_c)
+                if dev.type == "xpu":
+                    torch.xpu.empty_cache()      # 15:05: artan uzunluklu batch'lerde parçalanma → commit baskısı
             for key in res:
                 res[key][f"{fmt}_{reg}"] = round(100.0 * cnt[key][0] / n, 2)
                 base = key.split("@")[0]

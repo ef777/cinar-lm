@@ -17,5 +17,8 @@ mem_wait() {
 # bunun yerine genişleyebilen bölümler (artan uzunluk testinde ayrılmış 5,69 → 1,48 GB, commit 6,77 → 0,73 GB).
 export CINAR_XPU_FRAC=${CINAR_XPU_FRAC:-}
 export CINAR_XPU_REPORT=1
-export PYTORCH_ALLOC_CONF=${PYTORCH_ALLOC_CONF:-expandable_segments:True}
+# 15:05: expandable_segments eğitimde güvenilmez (B_s1 ilk adımda 4/4 UR_RESULT_ERROR_UNKNOWN; aynı tohum ayarsız koşmuştu) → KAPALI.
+# Yerine: her optimizer adımından sonra torch.xpu.empty_cache() (sitecustomize kancası); eval döngüleri batch başına boşaltır.
+unset PYTORCH_ALLOC_CONF
+export CINAR_XPU_EMPTY_EVERY=${CINAR_XPU_EMPTY_EVERY:-1}
 export PYTHONPATH="$(pwd)/research/v5_2/xpu_limit${PYTHONPATH:+;$PYTHONPATH}"
