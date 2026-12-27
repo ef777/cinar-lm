@@ -1,0 +1,89 @@
+{
+  "phase": "V5.2b",
+  "seed": 1,
+  "args": {
+    "seed": 1,
+    "steps": 1200,
+    "batch_size": 48,
+    "lr_new": 0.001,
+    "lr_base": 0.0002,
+    "d_a": 256,
+    "n_a": 2,
+    "ev_w": 10.0,
+    "digit_w": 1.0,
+    "aux_w": 1.0,
+    "lit_frac": 0.25,
+    "nest_frac": 0.35,
+    "n_tr_neg": 8,
+    "n_nl_neg": 8,
+    "n_val_log": 48,
+    "log_every": 300,
+    "init_from": "v52p_A_bridge_s{seed}",
+    "core": "E:/cinar_cikti/v5_2/core_v2_p2h4_s0.pt",
+    "tag": "",
+    "device": "xpu",
+    "val_inproc": 0,
+    "resume": 1
+  },
+  "params_trainable": {
+    "parser": 1949405,
+    "parser_n": 1949405,
+    "be_bridge": 567361,
+    "be_randproc": 567361,
+    "be_noproc": 567361
+  },
+  "elapsed_s": 6459.6,
+  "history": [
+    {
+      "step": 300,
+      "sn": 1650.9,
+      "losses": {
+        "parse": 0.00022780653671361506,
+        "ans_bridge": 0.005231194663792849,
+        "ans_randproc": 1.0633493661880493,
+        "parse_n": 0.0010302468435838819,
+        "ans_noproc": 1.3401798009872437
+      }
+    },
+    {
+      "step": 600,
+      "sn": 3246.0,
+      "losses": {
+        "parse": 9.989775571739301e-05,
+        "ans_bridge": 0.010310270823538303,
+        "ans_randproc": 0.8886253833770752,
+        "parse_n": 0.0007216042722575366,
+        "ans_noproc": 0.7988823652267456
+      }
+    },
+    {
+      "step": 900,
+      "sn": 4836.2,
+      "losses": {
+        "parse": 7.78565154178068e-05,
+        "ans_bridge": 0.00521901436150074,
+        "ans_randproc": 1.0009368658065796,
+        "parse_n": 0.0008358283084817231,
+        "ans_noproc": 0.7843879461288452
+      }
+    },
+    {
+      "step": 1200,
+      "sn": 6459.6,
+      "losses": {
+        "parse": 7.417862070724368e-05,
+        "ans_bridge": 0.0032563728746026754,
+        "ans_randproc": 1.3318125009536743,
+        "parse_n": 0.0007956862100400031,
+        "ans_noproc": 1.1408021450042725
+      }
+    }
+  ],
+  "ckpts": {
+    "bridge": "v52b_bridge_s1",
+    "randproc": "v52b_randproc_s1",
+    "noproc": "v52b_noproc_s1"
+  },
+  "lm_sha256": "006c9d0384b45fcb4e1a44bf00ff61359883496f6499f22983348df55e690938",
+  "val_note": "eğitim-içi doğrulama kapalı (XPU segfault); eğri ayrı süreçte: v52b{tag}_st{st}_s{seed}_val.json"
+}

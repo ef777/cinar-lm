@@ -32,6 +32,9 @@ for k in 0 1 2; do
   q it2_diag$([ $k -gt 0 ] && echo _retry$k) $PY research/v5_2/v52b/diag_count.py --tag _it2 --seeds 0,1,2 --regimes deep,cascade --n 24 --fmt python --device xpu
 done
 q it2_regress_V_s0 $PY research/v5_2/regress_v52a.py --model V:0 --tag _it2
+# Ek 2 (raporlanır, kapı değil): P8a kanıt kapısı açık (min_events=1) — V5.2b ve it2 tohum 0
+q it2_regress_V_s0_ev1 $PY research/v5_2/regress_v52a.py --model V:0 --tag _it2 --min_events 1
+q regress_V_s0_ev1 $PY research/v5_2/regress_v52a.py --model V:0 --min_events 1
 q it2_summarize_test2 $PY research/v5_2/v52b/summarize_v52b.py --tag _it2 --split test2
 q it2_summarize_test $PY research/v5_2/v52b/summarize_v52b.py --tag _it2 --split test
 echo "[$(date '+%F %T')] DONE" >> $Q

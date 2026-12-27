@@ -114,6 +114,28 @@ class TestV52b(unittest.TestCase):
         (l1 - l0).backward()
         self.assertGreater(float(p.scan.gate.weight.grad.abs().sum()), 0.0)
 
+    @unittest.skipUnless(os.path.exists(CORE), "çekirdek ağırlığı yok")
+    def test_evidence_gate_backendb(self):
+        # P8a kanıt kapısı V5.2b arka ucunda: min_events=0 eski çıktı; min_events=1 ilk komuttan önce enjeksiyon sıfır.
+        ck = torch.load(CORE, map_location="cpu", weights_only=False)
+        torch.manual_seed(0)
+        be = BackEndB("bridge", d=32, d_lm=64, core_sd=ck["state_dict"],
+                      core_flags={"product_exec": True, "local_frames": True}).eval()
+        ss = BD.eval_set52b("val", "iid", "python", 4, TK)
+        b = BD.pack52b([BD.render52b(s, "python", TK) for s in ss])
+        B, T = b["ids"].shape
+        a = torch.randn(B, T, 32)
+        lg = {"cnt": torch.zeros(B, T, 16)}
+        P = oracle_packets52(b)
+        with torch.no_grad():
+            inj0, _ = be(a, lg, b["valid"], oracle_P=P, cnt=b["cnt"])
+            be.min_events = 1
+            inj1, aux = be(a, lg, b["valid"], oracle_P=P, cnt=b["cnt"])
+        n_t = aux["n_events"]
+        self.assertTrue(bool((inj1[n_t < 1].abs().max() == 0) if (n_t < 1).any() else True))
+        self.assertLess(float((inj1 - inj0)[n_t >= 1].abs().max()), 1e-6)
+
+
 
 if __name__ == "__main__":
     unittest.main()

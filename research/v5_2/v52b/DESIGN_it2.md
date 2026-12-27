@@ -53,3 +53,11 @@ Kullanıcı talimatıyla sıra değişti: iterasyon 2, V5.2b kuyruğundan hemen 
 Gerekçe: P3b başlangıç ağırlıkları kısa yolu taşıyor (`diag_count_p3b_val_python.json`). P3b'ye aktarım kuralı `DESIGN_P3b.md` Ek 2'de:
 I1 ve I2 PASS ise P3b `v52b_bridge_it2_s{seed}` + `--cnt_gate_w 1.0` ile, aksi halde ön kayıtlı haliyle koşar. Bu raporun kapıları ve
 değerlendirmesi değişmez.
+
+## Ek 2 — P8a kanıt kapısıyla LM korunumu (raporlanır; 2026-12-27 ~21:30, iterasyon-2 eğitiminden ÖNCE)
+V5.2b R6 tohum 0'da FAIL çıktı (`REPORT.md` §6): `nl_vars` 28 → 14 (n=25), `k2` −4,0. Aynı düşüş V5.2a/V5.2a+ köprülerinde görülmüş ve
+P8a "kanıt kapısı" (işlemci en az bir komut yürütmediyse enjeksiyon yok; `min_events=1`, eğitimsiz, belgeli kural) ile kapanmıştı.
+V5.2b arka ucunda bu kapı bağlı değildi; şimdi çıkarım bayrağı olarak bağlandı (varsayılan 0 → V5.2b ve it2 birincil ölçümleri birebir).
+Ek ölçüm: `regress_v52a.py --model V:0 [--tag _it2] --min_events 1` (V5.2b ve it2, tohum 0). **Kapı değildir**; R6 birincil hükmü
+`min_events=0` ile kalır. Program rejimlerinde kapının etkisi P8a'da 0,00 ölçülmüştü; V5.2b için ayrıca ölçülmez.
+

@@ -86,6 +86,7 @@ def main():
     ap.add_argument("--model", default="base")
     ap.add_argument("--bridge_off", type=int, default=0)
     ap.add_argument("--tag", default="")
+    ap.add_argument("--min_events", type=int, default=0, help="P8a kanıt kapısı (raporlanır)")
     ap.add_argument("--fast", type=int, default=0)
     ap.add_argument("--device", default="xpu")
     args = ap.parse_args()
@@ -155,6 +156,9 @@ def main():
     if args.bridge_off:
         M.bridge_on = False
         name += "_bridgeoff"
+    if args.min_events > 0:
+        M.backend.min_events = args.min_events
+        name += f"_ev{args.min_events}"
     M.eval()
     t0 = time.time()
     res = suite(M, tok, dev, val_arr, pb, fast=bool(args.fast))

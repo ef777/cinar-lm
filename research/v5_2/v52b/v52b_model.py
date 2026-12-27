@@ -12,7 +12,7 @@ import torch.nn.functional as F
 
 from research.v5_2.p1_syntax.p1_models import SHIFTS_V2, IndentScan
 from research.v5_2.v52_model import MODULUS, NOP, NUM_BITS, NUM_OPS, R_MAX
-from research.v5_2.v52p_model import N_DEC, BackEndP, ParserP, parse_loss52p
+from research.v5_2.v52p_model import N_DEC, BackEndP, ParserP, evidence_gate, parse_loss52p
 from research.v5.v5a_execution.oracle import OP2ID
 
 ENDIF = OP2ID["ENDIF"]
@@ -127,10 +127,13 @@ class BackEndB(BackEndP):
             r_in = torch.cat([p_val @ self.dec_mat, a_in.float()], dim=-1)
         else:
             a_in = a
+            P = None
             r_in = torch.cat([torch.zeros(B, T, N_DEC, device=a.device), a_in.float()], dim=-1)
         g_logit = self.gate(a_in.float()).squeeze(-1)
         inj = torch.sigmoid(g_logit).unsqueeze(-1) * self.r_out(F.silu(self.r_in(r_in)))
         aux["gate_logit"] = g_logit
+        # P8a kanıt kapısı (çıkarım bayrağı `min_events`, varsayılan 0 = KAPALI → V5.2b davranışı birebir)
+        inj = evidence_gate(self, inj, P if self.core is not None else None, valid, state, aux)
         return inj, aux
 
 
