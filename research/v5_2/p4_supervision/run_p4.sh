@@ -4,8 +4,9 @@ cd /c/Users/efe/cinar-lm
 PY="E:/code/turkce_llm/.venv/Scripts/python.exe -X faulthandler"
 LOG=results/v5_2/p4_supervision/logs
 mkdir -p $LOG
+source research/v5_2/mem_guard.sh
 until [ -f results/v5_2/p3_program/p3b/logs/queue_p3b_done.txt ]; do sleep 120; done   # düzeltme 12-26 17:30: P3b bitiş dosyası p3b/logs altında
-q() { local name=$1; shift; echo "[$(date '+%F %T')] START $name" >> $LOG/queue.txt; "$@" > $LOG/$name.log 2>&1; local rc=$?; echo "[$(date '+%F %T')] END $name rc=$rc" >> $LOG/queue.txt; return $rc; }
+q() { local name=$1; shift; mem_wait; echo "[$(date '+%F %T')] START $name" >> $LOG/queue.txt; "$@" > $LOG/$name.log 2>&1; local rc=$?; echo "[$(date '+%F %T')] END $name rc=$rc" >> $LOG/queue.txt; return $rc; }
 T=research/v5_2/p4_supervision/train_p4.py
 run() { local m=$1 f=$2 fs=$3 s=$4; local nm="p4_${m}_f${fs}_s$s"
   [ -f results/v5_2/p4_supervision/$nm.json ] && return 0

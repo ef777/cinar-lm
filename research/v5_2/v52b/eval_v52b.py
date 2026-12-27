@@ -45,19 +45,33 @@ def main():
     LM.eval()
     d_lm, n_feats = cfg["d"], cfg["n"] + 2
     V = {k: load_b(f"v52b_{k}{args.tag}_s{args.seed}", d_lm, n_feats, dev) for k in ("bridge", "randproc", "noproc")}
-    t0 = time.time()
-    res = {}
+    os.makedirs(RES_DIR, exist_ok=True)
+    name = f"v52b{args.tag}_s{args.seed}_{args.split}"
+    part = os.path.join(RES_DIR, name + ".partial.json")
+    # XPU segfault'una karşı: her rejimden sonra kısmi JSON; yeniden çalıştırmada tamamlanan rejimler atlanır.
+    res, done, t_prev = {}, [], 0.0
+    if os.path.exists(part):
+        P0 = json.load(open(part, encoding="utf-8"))
+        if P0.get("n") == args.n:
+            res, done, t_prev = P0["results"], P0["done"], P0.get("elapsed_s", 0.0)
+            print(f"=== kısmi sonuçtan devam: {done} ===", flush=True)
+    t0 = time.time() - t_prev
     for reg in args.regimes.split(","):
+        if reg in done:
+            continue
         n = min(args.n, N_SMALL.get(reg, args.n))
         r = eval52b(LM, V, tk, dev, args.split, [reg], n, oracle_for=("bridge",))
         for k, v in r.items():
             res.setdefault(k, {}).update(v)
             res[k][f"n_{reg}"] = n
         print(reg, {k: {kk: vv for kk, vv in v.items() if not kk.startswith(("reg_", "n_"))} for k, v in r.items()}, flush=True)
+        done.append(reg)
+        json.dump({"n": args.n, "done": done, "results": res, "elapsed_s": round(time.time() - t0, 1)},
+                  open(part, "w", encoding="utf-8"), ensure_ascii=False)
     out = {"seed": args.seed, "tag": args.tag, "split": args.split, "results": res, "elapsed_s": round(time.time() - t0, 1)}
-    os.makedirs(RES_DIR, exist_ok=True)
-    name = f"v52b{args.tag}_s{args.seed}_{args.split}"
     json.dump(out, open(os.path.join(RES_DIR, name + ".json"), "w", encoding="utf-8"), indent=2, ensure_ascii=False)
+    if os.path.exists(part):
+        os.remove(part)
     print(">>> SAVED", name, out["elapsed_s"])
 
 

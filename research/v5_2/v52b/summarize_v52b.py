@@ -3,6 +3,9 @@ import glob
 import json
 import os
 import statistics as st
+import sys
+
+sys.stdout.reconfigure(encoding="utf-8")  # Windows cp1254 konsolunda '≥' yazılamıyordu (2026-12-27 rc=1)
 
 R = os.path.join(os.path.dirname(__file__), "..", "..", "..", "results", "v5_2", "v52b")
 REGS = ("iid", "len32", "len64", "len128", "struct", "num_arith", "num_held",

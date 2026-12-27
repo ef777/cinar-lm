@@ -7,11 +7,12 @@ PY="/e/code/turkce_llm/.venv/Scripts/python.exe -X faulthandler"
 LOG=results/v5_2/p3_program/p3b/logs
 RES=results/v5_2/p3_program/p3b
 mkdir -p $LOG
+source research/v5_2/mem_guard.sh
 until [ -f results/v5_2/v52b/logs/queue_v52b_done.txt ]; do sleep 60; done
 until grep -q DONE results/v5_2/p3_program/logs/queue.txt 2>/dev/null; do sleep 60; done
 $PY research/v5_2/p3_program/select_wpc.py > $LOG/select_wpc.log 2>&1
 WPC=$($PY -c "import json;print(json.load(open('results/v5_2/p3_program/wpc_select_val.json',encoding='utf-8'))['selected'])")
-q() { local name=$1; shift; echo "[$(date '+%F %T')] START $name" >> $LOG/queue.txt; "$@" > $LOG/$name.log 2>&1; local rc=$?; echo "[$(date '+%F %T')] END $name rc=$rc" >> $LOG/queue.txt; return $rc; }
+q() { local name=$1; shift; mem_wait; echo "[$(date '+%F %T')] START $name" >> $LOG/queue.txt; "$@" > $LOG/$name.log 2>&1; local rc=$?; echo "[$(date '+%F %T')] END $name rc=$rc" >> $LOG/queue.txt; return $rc; }
 echo "[$(date '+%F %T')] W_PC $WPC" >> $LOG/queue.txt
 for s in 0 1 2; do
   A="research/v5_2/p3_program/train_p3b.py --seed $s --w_pc $WPC"

@@ -141,6 +141,12 @@ def main():
     ap.add_argument("--core", default=CORE_DEFAULT)
     ap.add_argument("--tag", default="")
     ap.add_argument("--device", default="xpu")
+    # 2026-12-27 düzeltmesi: eğitim-içi doğrulama (eval52b) XPU'da 3 tohumda da st=300'de segfault (rc=139) verdi ve
+    # ağırlık kaydedilmeden süreç öldü. Varsayılan artık: eğitim-içi doğrulama KAPALI; her log adımında ara checkpoint
+    # (v52b_{k}{tag}_st{st}_s{seed}) + devam durumu kaydedilir; doğrulama eğrisi ayrı süreçte eval_v52b.py --split val ile.
+    # Doğrulama seçim için kullanılmıyordu (yalnız izleme); eğitim verisi/adımlar/hiperparametreler aynı.
+    ap.add_argument("--val_inproc", type=int, default=0, help="1: eski davranış (eğitim-içi doğrulama)")
+    ap.add_argument("--resume", type=int, default=0, help="1: varsa devam durumundan sürdür")
     args = ap.parse_args()
     dev = torch.device(args.device)
     bf16 = dev.type == "xpu"
@@ -172,9 +178,45 @@ def main():
     variants = {"bridge": (P, BEb), "randproc": (P, BEr), "noproc": (Pn, BEn)}
     eg_arr = np.memmap(os.path.join(VERI_DIR, "temiz_tr_egitim.u16"), dtype=np.uint16, mode="r")
     rng_neg = random.Random(D.SEED_TRAIN + 177 + 9_973 * args.seed)
-    t0 = time.time()
-    hist = []
-    for st in range(1, args.steps + 1):
+    modules = {"P": P, "Pn": Pn, "BEb": BEb, "BEr": BEr, "BEn": BEn}
+    resume_path = os.path.join(OUT_W, f"v52b_resume{args.tag}_s{args.seed}.pt")
+
+    def save_variants(suffix):
+        out = {}
+        for k, (p, be) in variants.items():
+            sd = {**{"parser." + kk: vv.detach().cpu() for kk, vv in p.state_dict().items()},
+                  **{"backend." + kk: vv.detach().cpu() for kk, vv in be.state_dict().items()}}
+            name = f"v52b_{k}{args.tag}{suffix}_s{args.seed}"
+            torch.save({"bridge": sd, "kind": k, "seed": args.seed, "args": vars(args), "init_from": init_name, "core": args.core,
+                        "core_flags": CORE_FLAGS, "lm_sha256": sha}, os.path.join(OUT_W, name + ".pt"))
+            out[k] = name
+        return out
+
+    def save_resume(st_done, hist, t_used):
+        st_ = {"st": st_done, "hist": hist, "t_used": t_used, "rng_neg": rng_neg.getstate(),
+               "torch_rng": torch.get_rng_state(),
+               "xpu_rng": torch.xpu.get_rng_state() if dev.type == "xpu" else None,
+               "modules": {k: {kk: vv.detach().cpu() for kk, vv in m.state_dict().items()} for k, m in modules.items()},
+               "opts": {k: o.state_dict() for k, o in opts.items()}}
+        torch.save(st_, resume_path + ".tmp")
+        os.replace(resume_path + ".tmp", resume_path)
+
+    st0, hist, t_prev = 0, [], 0.0
+    if args.resume and os.path.exists(resume_path):
+        R = torch.load(resume_path, map_location="cpu", weights_only=False)
+        for k, m in modules.items():
+            m.load_state_dict(R["modules"][k], strict=True)
+        for k, o in opts.items():
+            o.load_state_dict(R["opts"][k])
+        rng_neg.setstate(R["rng_neg"])
+        torch.set_rng_state(R["torch_rng"])
+        if R["xpu_rng"] is not None and dev.type == "xpu":
+            torch.xpu.set_rng_state(R["xpu_rng"])
+        st0, hist, t_prev = R["st"], R["hist"], R["t_used"]
+        hist.append({"resumed_at": st0})
+        print(f"=== DEVAM: st={st0} durumundan (önceki süre {t_prev:.0f}s) ===", flush=True)
+    t0 = time.time() - t_prev
+    for st in range(st0 + 1, args.steps + 1):
         for k, o in opts.items():
             for g, b0 in zip(o.param_groups, base_lr[k]):
                 g["lr"] = lr_at(st, args.steps, b0)
@@ -218,27 +260,28 @@ def main():
             print(f"  [UYARI] st={st} sonlu olmayan kayıp", flush=True)
         if st % args.log_every == 0 or st == 1:
             ev = {}
-            if st % args.log_every == 0:
+            if st % args.log_every == 0 and args.val_inproc:
                 ev = eval52b(LM, variants, tk, dev, "val", ["iid", "num_held", "deep", "cascade"], args.n_val_log)
             sn = round(time.time() - t0, 1)
             print(f"  st={st:5d}/{args.steps} ({sn:7.1f}s) " + " ".join(f"{k}={v:.3f}" for k, v in logs.items()), flush=True)
             for k, v in ev.items():
                 print(f"      VAL {k:9s} {v}", flush=True)
-            if ev:
-                hist.append({"step": st, "sn": sn, "losses": logs, "val": ev})
+            if st % args.log_every == 0:
+                hist.append({"step": st, "sn": sn, "losses": logs, **({"val": ev} if ev else {})})
+                if st < args.steps:
+                    ck = save_variants(f"_st{st}")
+                    save_resume(st, hist, time.time() - t0)
+                    print(f"      ara checkpoint: {ck['bridge']} (+randproc/noproc) ve devam durumu kaydedildi", flush=True)
     el = round(time.time() - t0, 1)
     os.makedirs(RES_DIR, exist_ok=True)
-    names = {}
-    for k, (p, be) in variants.items():
-        sd = {**{"parser." + kk: vv.detach().cpu() for kk, vv in p.state_dict().items()},
-              **{"backend." + kk: vv.detach().cpu() for kk, vv in be.state_dict().items()}}
-        name = f"v52b_{k}{args.tag}_s{args.seed}"
-        torch.save({"bridge": sd, "kind": k, "seed": args.seed, "args": vars(args), "init_from": init_name, "core": args.core,
-                    "core_flags": CORE_FLAGS, "lm_sha256": sha}, os.path.join(OUT_W, name + ".pt"))
-        names[k] = name
+    names = save_variants("")
     json.dump({"phase": "V5.2b", "seed": args.seed, "args": vars(args), "params_trainable": n_par, "elapsed_s": el,
-               "history": hist, "ckpts": names, "lm_sha256": sha},
+               "history": hist, "ckpts": names, "lm_sha256": sha,
+               "val_note": None if args.val_inproc else
+               "eğitim-içi doğrulama kapalı (XPU segfault); eğri ayrı süreçte: v52b{tag}_st{st}_s{seed}_val.json"},
               open(os.path.join(RES_DIR, f"v52b_train{args.tag}_s{args.seed}.json"), "w", encoding="utf-8"), indent=2, ensure_ascii=False)
+    if os.path.exists(resume_path):
+        os.remove(resume_path)
     print(f">>> V5.2b bitti ({el}s): {names}", flush=True)
 
 

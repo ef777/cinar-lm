@@ -1,0 +1,24 @@
+{
+ "rule": "DESIGN_P3b \u00a72",
+ "ranking": [
+  {
+   "seed": 0,
+   "val_mean": 100.0,
+   "val_min": 100.0,
+   "path": "E:\\cinar_cikti\\v5_2\\p3\\p3_pc_s0.pt"
+  },
+  {
+   "seed": 1,
+   "val_mean": 100.0,
+   "val_min": 100.0,
+   "path": "E:\\cinar_cikti\\v5_2\\p3\\p3_pc_s1.pt"
+  },
+  {
+   "seed": 2,
+   "val_mean": 100.0,
+   "val_min": 100.0,
+   "path": "E:\\cinar_cikti\\v5_2\\p3\\p3_pc_s2.pt"
+  }
+ ],
+ "selected": "E:\\cinar_cikti\\v5_2\\p3\\p3_pc_s0.pt"
+}
