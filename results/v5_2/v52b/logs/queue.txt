@@ -1,0 +1,68 @@
+[2026-12-27 08:36:57] CORE E:/cinar_cikti/v5_2/core_v2_p2h4_s0.pt
+[2026-12-27 08:36:58] START B_s0
+[2026-12-27 09:13:16] NOT: B_s0 (08:36:58) ~09:00 Claude Code bellek baskısıyla kuyruğu sonlandırdı (rc yazılamadı); log B_s0_killed_mem_0927.log. Bellek bekçisiyle (mem_guard.sh, MIN_FREE_GB=20) yeniden başlatıldı.
+[2026-12-27 09:13:19] CORE E:/cinar_cikti/v5_2/core_v2_p2h4_s0.pt
+[2026-12-27 09:13:20] START B_s0
+[2026-12-27 09:48:56] END B_s0 rc=139
+[2026-12-27 09:48:57] START evalB_s0
+[2026-12-27 09:49:14] END evalB_s0 rc=1
+[2026-12-27 09:49:15] START evalB_s0_retry
+[2026-12-27 09:49:19] END evalB_s0_retry rc=1
+[2026-12-27 09:49:20] START B_s1
+[2026-12-27 10:23:30] END B_s1 rc=139
+[2026-12-27 10:23:31] START evalB_s1
+[2026-12-27 10:23:48] END evalB_s1 rc=1
+[2026-12-27 10:23:49] START evalB_s1_retry
+[2026-12-27 10:23:54] END evalB_s1_retry rc=1
+[2026-12-27 10:23:54] START B_s2
+[2026-12-27 10:58:11] END B_s2 rc=139
+[2026-12-27 10:58:12] START evalB_s2
+[2026-12-27 10:58:28] END evalB_s2 rc=1
+[2026-12-27 10:58:29] START evalB_s2_retry
+[2026-12-27 10:58:33] END evalB_s2_retry rc=1
+[2026-12-27 10:58:34] START regress_V_s0
+[2026-12-27 10:58:37] END regress_V_s0 rc=1
+[2026-12-27 10:58:37] START summarize
+[2026-12-27 10:58:38] END summarize rc=1
+[2026-12-27 10:59:59] NOT: B_s0/B_s1/B_s2 üçü de st=300 ara doğrulamasında (eval52b) XPU segfault rc=139; ağırlık kaydedilmedi. evalB/regress bu yüzden rc=1, summarize cp1254 rc=1. done dosyası queue_v52b_FAILED_1058.txt'ye çevrildi; P3b (V5.2b ağırlığı ister) durduruldu. Düzeltme: eğitim içi doğrulama ayrı sürece taşınır, ara checkpoint kaydı.
+[2026-12-27 11:04:00] CORE E:/cinar_cikti/v5_2/core_v2_p2h4_s0.pt
+[2026-12-27 11:04:01] START B_s0
+[2026-12-27 14:08:42] END B_s0 rc=0
+[2026-12-27 14:08:43] START evalB_s0
+[2026-12-27 14:27:00] NOT: B_s0 14:08 rc=0 bitti (11073 s). evalB_s0 (14:08) ~14:20 Claude Code bellek baskısıyla sonlandırıldı (kısmi JSON: iid,len32,len64; log evalB_s0_killed_mem_1424.log). Neden ölçüldü: XPU ayrımları süreç commit'ine bire bir yazılıyor (6 GB tensör → +6 GB private); önbellekli ayırıcı ~16 GB tutuyordu. Düzeltme: CINAR_XPU_FRAC=0.65 tavanı (research/v5_2/xpu_limit/sitecustomize.py, mem_guard.sh); hesap sonucu değişmez.
+[2026-12-27 14:27:04] CORE E:/cinar_cikti/v5_2/core_v2_p2h4_s0.pt
+[2026-12-27 14:27:05] START evalB_s0
+[2026-12-27 14:28:33] END evalB_s0 rc=139
+[2026-12-27 14:28:33] START evalB_s0_resume1
+[2026-12-27 14:30:08] END evalB_s0_resume1 rc=1
+[2026-12-27 14:30:10] START evalB_s0_resume2
+[2026-12-27 14:31:39] END evalB_s0_resume2 rc=139
+[2026-12-27 14:31:40] START evalB_s0_resume3
+[2026-12-27 14:32:57] NOT: tavan 0.65 ile evalB_s0 len128'de 4 kez çöktü (rc=139 / UR_RESULT_ERROR_UNKNOWN; tepe ayrılan 2,58 GB, ayrılmış 9,86 GB). Kuyruk durduruldu; tavan kapatıldı, PYTORCH_ALLOC_CONF=expandable_segments:True ile devam.
+[2026-12-27 14:32:57] START evalB_s0_expseg
+[2026-12-27 14:48:58] END evalB_s0_expseg rc=0
+[2026-12-27 14:49:30] CORE E:/cinar_cikti/v5_2/core_v2_p2h4_s0.pt
+[2026-12-27 14:49:30] START B_s1
+[2026-12-27 14:49:48] END B_s1 rc=1
+[2026-12-27 14:49:48] START B_s1_resume1
+[2026-12-27 14:49:58] END B_s1_resume1 rc=1
+[2026-12-27 14:49:59] START B_s1_resume2
+[2026-12-27 14:50:09] END B_s1_resume2 rc=1
+[2026-12-27 14:50:09] START B_s1_resume3
+[2026-12-27 14:50:19] END B_s1_resume3 rc=1
+[2026-12-27 14:50:20] START B_s2
+[2026-12-27 15:00:45] NOT: expandable_segments ile B_s1 ilk adımda (lm_features, batch 48×353) 4 kez UR_RESULT_ERROR_UNKNOWN (tepe ayrılan 1,44 GB); aynı tohum 09:49'da bu ayar olmadan 300 adım koşmuştu → ayar eğitimde güvenilmez. B_s2 (14:50, ~st 100) durduruldu (*_expseg_fail1449.log, B_s2_stopped_1502.log). Yeni yol: expandable kapalı + her adım/batch sonrası torch.xpu.empty_cache().
+[2026-12-27 15:03:18] NOT: 15:05 deneme (tohum 1, 12 adım, expandable kapalı + her adım empty_cache): rc=0, ilk adım kayıpları önceki s1 koşusuyla aynı (parse 0,640), ~5,4 s/adım, tepe ayrılan 7,54 GB, süreç commit 12–14 GB (öncesi 17,7). Kuyruk bu ayarla yeniden başlatılıyor.
+[2026-12-27 15:03:24] CORE E:/cinar_cikti/v5_2/core_v2_p2h4_s0.pt
+[2026-12-27 15:03:24] START B_s1
+[2026-12-27 16:51:13] END B_s1 rc=0
+[2026-12-27 16:51:13] START evalB_s1
+[2026-12-27 17:38:30] END evalB_s1 rc=0
+[2026-12-27 17:38:32] MEMWAIT boş commit 17 GB < 20 GB
+[2026-12-27 17:45:37] MEMOK boş commit 21 GB
+[2026-12-27 17:45:37] START B_s2
+[2026-12-27 19:42:49] END B_s2 rc=0
+[2026-12-27 19:42:50] START evalB_s2
+[2026-12-27 20:22:22] END evalB_s2 rc=0
+[2026-12-27 20:22:23] START regress_V_s0
+[2026-12-27 21:06:00] NOT: kullanıcı talimatı — P3b başlangıç ağırlıkları kısa yolu taşıyor (diag_count_p3b_val_python.json, P3b rejimlerinde tetiklenmiyor); V5.2b iterasyon 2, P3b'den ÖNCE koşacak. P3b/P4/it2 bekleyen kuyrukları durduruldu (GPU işi yoktu).

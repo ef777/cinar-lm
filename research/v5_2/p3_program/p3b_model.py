@@ -138,9 +138,10 @@ class BackEndL(BackEndB):
         return torch.softmax(logp, dim=-1), rows, {"halted": halted, "steps_run": o["steps_run"]}
 
 
-def parse_loss_p3b(lg, b, ev_w: float = 10.0, digit_w: float = 1.0, aux_w: float = 1.0, loop_w: float = 1.0):
+def parse_loss_p3b(lg, b, ev_w: float = 10.0, digit_w: float = 1.0, aux_w: float = 1.0, loop_w: float = 1.0,
+                   cnt_gate_w: float = 0.0):
     from research.v5_2.train_v52a import ce_safe
-    l = parse_loss52b(lg, b, ev_w, digit_w, aux_w)
+    l = parse_loss52b(lg, b, ev_w, digit_w, aux_w, cnt_gate_w)   # cnt_gate_w > 0: DESIGN_P3b Ek 2 (V5.2b it2 mekanizması)
     if "loop" in b and loop_w > 0:
         l = l + loop_w * ce_safe(lg["loop"], b["loop"])
     return l

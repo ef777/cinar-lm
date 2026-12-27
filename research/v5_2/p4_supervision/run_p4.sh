@@ -16,4 +16,6 @@ for s in 0 1 2; do
 done
 for s in 0 1 2; do run self 0.1 010 $s; run final 0.1 010 $s; done
 run evst 0.5 050 0; run lab 0.5 050 0; run evst 0.02 002 0; run lab 0.02 002 0; run evst 0.0 000 0; run final 0.0 000 0
+# Ek 1 (2026-12-27): yalnız-nihai-cevap (f=0) ve düşük etiket (f=0,02) koşulları 3 tohuma tamamlanır.
+for s in 1 2; do run evst 0.0 000 $s; run final 0.0 000 $s; run evst 0.02 002 $s; run lab 0.02 002 $s; done
 echo DONE > $LOG/queue_p4_done.txt

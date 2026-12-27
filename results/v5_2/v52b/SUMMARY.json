@@ -1,0 +1,29 @@
+{
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "gates": {
+    "R1 iid ≥ 97": {
+      "status": "PASS",
+      "values": "python 100.0, turkish 100.0"
+    },
+    "R2 len128 ≥ 90": {
+      "status": "PASS",
+      "values": "python 99.5, turkish 99.2"
+    },
+    "R3 deep/ladder/cascade/struct ≥ 90": {
+      "status": "FAIL",
+      "values": "python: deep 58.6, ladder 76.4, cascade 62.9, struct 100.0; turkish: deep 100.0, ladder 100.0, cascade 100.0, struct 100.0"
+    },
+    "R4 num_arith ≥ 90, num_held ≥ 85, deep_held ≥ 80": {
+      "status": "FAIL",
+      "values": "python: num_arith 100.0, num_held 100.0, deep_held 62.9; turkish: num_arith 100.0, num_held 100.0, deep_held 100.0"
+    },
+    "R5 ablasyon": {
+      "status": "FAIL",
+      "values": "python: iid−rand 88.8, deep−noproc 4.4, held−noproc 97.1; turkish: iid−rand 91.0, deep−noproc 39.1, held−noproc 92.1"
+    }
+  }
+}

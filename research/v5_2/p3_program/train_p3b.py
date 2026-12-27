@@ -129,6 +129,7 @@ def main():
     ap.add_argument("--log_every", type=int, default=200)
     ap.add_argument("--n_val_log", type=int, default=32)
     ap.add_argument("--init_from", default="v52b_bridge_s{seed}")
+    ap.add_argument("--cnt_gate_w", type=float, default=0.0, help="Ek 2: V5.2b it2 sayım kapısı ara gözetimi (0 = ön kayıt)")
     ap.add_argument("--w_pc", required=True)
     ap.add_argument("--core", default=CORE)
     ap.add_argument("--tag", default="")
@@ -196,7 +197,7 @@ def main():
             for pname, p in (("parse", P), ("parse_n", Pn)):
                 a, lg = p(feats, b["valid"])
                 an, lgn = p(feats_n, nb["valid"])
-                lp = parse_loss_p3b(lg, b) + parse_loss_p3b(lgn, nb, aux_w=0.0)
+                lp = parse_loss_p3b(lg, b, cnt_gate_w=args.cnt_gate_w) + parse_loss_p3b(lgn, nb, aux_w=0.0, cnt_gate_w=args.cnt_gate_w)
                 loss = loss + lp
                 logs[pname] = float(lp.detach())
                 pairs = (("bridge", BEl), ("noprog", BEb)) if pname == "parse" else (("noproc", BEn),)

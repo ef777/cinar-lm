@@ -113,7 +113,10 @@ def main():
     L.append("\nR6 (LM korunur) ve R7 (bellek) ayrı JSON'lardan raporlanır (regress_v52b / bellek profili).")
     if len(seeds) < 3:
         L.append(f"\n**UYARI:** yalnız {len(seeds)} tohum — kapı hükmü kesin değil.")
-    open(os.path.join(R, "SUMMARY.md" if (args.tag, args.split) == ("", "test") else f"SUMMARY{args.tag}_{args.split}.md"), "w", encoding="utf-8").write("\n".join(L) + "\n")
+    stem = "SUMMARY" if (args.tag, args.split) == ("", "test") else f"SUMMARY{args.tag}_{args.split}"
+    json.dump({"seeds": seeds, "gates": {n_: {"status": s_, "values": t_} for n_, s_, t_ in G}},
+              open(os.path.join(R, stem + ".json"), "w", encoding="utf-8"), indent=2, ensure_ascii=False)
+    open(os.path.join(R, stem + ".md"), "w", encoding="utf-8").write("\n".join(L) + "\n")
     print("\n".join(L))
 
 

@@ -1,0 +1,1012 @@
+{
+  "split": "val",
+  "fmt": "python",
+  "n": 24,
+  "regimes": "nested,nested_long,loop_in_if,it32",
+  "tag": "",
+  "source": "p3b",
+  "seeds": {
+    "0": {
+      "it32/UNIT_p-c=1/gate_closed": {
+        "acc": 100.0,
+        "n": 21
+      },
+      "it32/UNIT_p-c=1/shift=-1": {
+        "acc": 100.0,
+        "n": 21
+      },
+      "it32/UNIT_p-c=1/shift=-2": {
+        "acc": 0.0,
+        "n": 21
+      },
+      "it32/UNIT_p-c=1/shift=0": {
+        "acc": 0.0,
+        "n": 21
+      },
+      "it32/c_acc/lab=0": {
+        "acc": 100.0,
+        "n": 1289
+      },
+      "it32/c_acc/lab=1": {
+        "acc": 100.0,
+        "n": 1157
+      },
+      "it32/c_acc/lab=2": {
+        "acc": 100.0,
+        "n": 259
+      },
+      "it32/cnt_acc/true=0": {
+        "acc": 100.0,
+        "n": 2734
+      },
+      "it32/cnt_acc/true=1": {
+        "acc": 100.0,
+        "n": 31
+      },
+      "it32/false_close/kind=UNIT/p-c=1-2": {
+        "acc": 0.0,
+        "n": 21
+      },
+      "it32/false_close/kind=UNIT/p-c=<=0": {
+        "acc": 0.0,
+        "n": 105
+      },
+      "it32/false_close/kind=first_after_UNIT/p-c=1-2": {
+        "acc": 0.0,
+        "n": 7
+      },
+      "it32/false_close/kind=first_after_UNIT/p-c=<=0": {
+        "acc": 0.0,
+        "n": 91
+      },
+      "it32/false_close/kind=other/p-c=1-2": {
+        "acc": 0.0,
+        "n": 323
+      },
+      "it32/false_close/kind=other/p-c=<=0": {
+        "acc": 0.0,
+        "n": 2187
+      },
+      "it32/inc_act_plus1/new_depth=1": {
+        "acc": 100.0,
+        "n": 105
+      },
+      "it32/inc_act_plus1/new_depth=2": {
+        "acc": 100.0,
+        "n": 21
+      },
+      "it32/p_acc/lab=0": {
+        "acc": 100.0,
+        "n": 1411
+      },
+      "it32/p_acc/lab=1": {
+        "acc": 100.0,
+        "n": 1034
+      },
+      "it32/p_acc/lab=2": {
+        "acc": 100.0,
+        "n": 260
+      },
+      "it32/p_minus_c_eq_true/true=1": {
+        "acc": 100.0,
+        "n": 31
+      },
+      "loop_in_if/UNIT_p-c=1/gate_closed": {
+        "acc": 100.0,
+        "n": 50
+      },
+      "loop_in_if/UNIT_p-c=1/shift=-1": {
+        "acc": 100.0,
+        "n": 50
+      },
+      "loop_in_if/UNIT_p-c=1/shift=-2": {
+        "acc": 0.0,
+        "n": 50
+      },
+      "loop_in_if/UNIT_p-c=1/shift=0": {
+        "acc": 0.0,
+        "n": 50
+      },
+      "loop_in_if/c_acc/lab=0": {
+        "acc": 100.0,
+        "n": 1077
+      },
+      "loop_in_if/c_acc/lab=1": {
+        "acc": 100.0,
+        "n": 1204
+      },
+      "loop_in_if/c_acc/lab=2": {
+        "acc": 100.0,
+        "n": 1130
+      },
+      "loop_in_if/cnt_acc/true=0": {
+        "acc": 100.0,
+        "n": 3430
+      },
+      "loop_in_if/cnt_acc/true=1": {
+        "acc": 100.0,
+        "n": 22
+      },
+      "loop_in_if/cnt_acc/true=2": {
+        "acc": 100.0,
+        "n": 13
+      },
+      "loop_in_if/false_close/kind=UNIT/p-c=1-2": {
+        "acc": 0.0,
+        "n": 50
+      },
+      "loop_in_if/false_close/kind=UNIT/p-c=<=0": {
+        "acc": 0.0,
+        "n": 218
+      },
+      "loop_in_if/false_close/kind=first_after_UNIT/p-c=<=0": {
+        "acc": 0.0,
+        "n": 194
+      },
+      "loop_in_if/false_close/kind=other/p-c=1-2": {
+        "acc": 0.0,
+        "n": 351
+      },
+      "loop_in_if/false_close/kind=other/p-c=<=0": {
+        "acc": 0.0,
+        "n": 2617
+      },
+      "loop_in_if/inc_act_plus1/new_depth=1": {
+        "acc": 100.0,
+        "n": 194
+      },
+      "loop_in_if/inc_act_plus1/new_depth=2": {
+        "acc": 100.0,
+        "n": 74
+      },
+      "loop_in_if/p_acc/lab=0": {
+        "acc": 100.0,
+        "n": 1206
+      },
+      "loop_in_if/p_acc/lab=1": {
+        "acc": 100.0,
+        "n": 1223
+      },
+      "loop_in_if/p_acc/lab=2": {
+        "acc": 100.0,
+        "n": 982
+      },
+      "loop_in_if/p_minus_c_eq_true/true=1": {
+        "acc": 50.0,
+        "n": 22
+      },
+      "loop_in_if/p_minus_c_eq_true/true=2": {
+        "acc": 100.0,
+        "n": 13
+      },
+      "nested/UNIT_p-c=1/gate_closed": {
+        "acc": 100.0,
+        "n": 70
+      },
+      "nested/UNIT_p-c=1/shift=-1": {
+        "acc": 100.0,
+        "n": 70
+      },
+      "nested/UNIT_p-c=1/shift=-2": {
+        "acc": 0.0,
+        "n": 70
+      },
+      "nested/UNIT_p-c=1/shift=0": {
+        "acc": 0.0,
+        "n": 70
+      },
+      "nested/c_acc/lab=0": {
+        "acc": 100.0,
+        "n": 1158
+      },
+      "nested/c_acc/lab=1": {
+        "acc": 100.0,
+        "n": 910
+      },
+      "nested/c_acc/lab=2": {
+        "acc": 100.0,
+        "n": 1055
+      },
+      "nested/cnt_acc/true=0": {
+        "acc": 100.0,
+        "n": 3129
+      },
+      "nested/cnt_acc/true=1": {
+        "acc": 100.0,
+        "n": 48
+      },
+      "nested/false_close/kind=UNIT/p-c=1-2": {
+        "acc": 0.0,
+        "n": 70
+      },
+      "nested/false_close/kind=UNIT/p-c=<=0": {
+        "acc": 0.0,
+        "n": 166
+      },
+      "nested/false_close/kind=first_after_UNIT/p-c=<=0": {
+        "acc": 0.0,
+        "n": 142
+      },
+      "nested/false_close/kind=other/p-c=1-2": {
+        "acc": 0.0,
+        "n": 598
+      },
+      "nested/false_close/kind=other/p-c=<=0": {
+        "acc": 0.0,
+        "n": 2153
+      },
+      "nested/inc_act_plus1/new_depth=1": {
+        "acc": 100.0,
+        "n": 166
+      },
+      "nested/inc_act_plus1/new_depth=2": {
+        "acc": 100.0,
+        "n": 70
+      },
+      "nested/p_acc/lab=0": {
+        "acc": 100.0,
+        "n": 992
+      },
+      "nested/p_acc/lab=1": {
+        "acc": 100.0,
+        "n": 969
+      },
+      "nested/p_acc/lab=2": {
+        "acc": 100.0,
+        "n": 1162
+      },
+      "nested/p_minus_c_eq_true/true=1": {
+        "acc": 100.0,
+        "n": 48
+      },
+      "nested_long/UNIT_p-c=1/gate_closed": {
+        "acc": 100.0,
+        "n": 69
+      },
+      "nested_long/UNIT_p-c=1/shift=-1": {
+        "acc": 100.0,
+        "n": 69
+      },
+      "nested_long/UNIT_p-c=1/shift=-2": {
+        "acc": 0.0,
+        "n": 69
+      },
+      "nested_long/UNIT_p-c=1/shift=0": {
+        "acc": 0.0,
+        "n": 69
+      },
+      "nested_long/c_acc/lab=0": {
+        "acc": 100.0,
+        "n": 1264
+      },
+      "nested_long/c_acc/lab=1": {
+        "acc": 100.0,
+        "n": 909
+      },
+      "nested_long/c_acc/lab=2": {
+        "acc": 100.0,
+        "n": 1041
+      },
+      "nested_long/cnt_acc/true=0": {
+        "acc": 100.0,
+        "n": 3223
+      },
+      "nested_long/cnt_acc/true=1": {
+        "acc": 100.0,
+        "n": 48
+      },
+      "nested_long/false_close/kind=UNIT/p-c=1-2": {
+        "acc": 0.0,
+        "n": 69
+      },
+      "nested_long/false_close/kind=UNIT/p-c=<=0": {
+        "acc": 0.0,
+        "n": 165
+      },
+      "nested_long/false_close/kind=first_after_UNIT/p-c=<=0": {
+        "acc": 0.0,
+        "n": 141
+      },
+      "nested_long/false_close/kind=other/p-c=1-2": {
+        "acc": 0.0,
+        "n": 597
+      },
+      "nested_long/false_close/kind=other/p-c=<=0": {
+        "acc": 0.0,
+        "n": 2251
+      },
+      "nested_long/inc_act_plus1/new_depth=1": {
+        "acc": 100.0,
+        "n": 165
+      },
+      "nested_long/inc_act_plus1/new_depth=2": {
+        "acc": 100.0,
+        "n": 69
+      },
+      "nested_long/p_acc/lab=0": {
+        "acc": 100.0,
+        "n": 1099
+      },
+      "nested_long/p_acc/lab=1": {
+        "acc": 100.0,
+        "n": 969
+      },
+      "nested_long/p_acc/lab=2": {
+        "acc": 100.0,
+        "n": 1146
+      },
+      "nested_long/p_minus_c_eq_true/true=1": {
+        "acc": 100.0,
+        "n": 48
+      }
+    },
+    "1": {
+      "it32/UNIT_p-c=1/gate_closed": {
+        "acc": 0.0,
+        "n": 21
+      },
+      "it32/UNIT_p-c=1/shift=-1": {
+        "acc": 0.0,
+        "n": 21
+      },
+      "it32/UNIT_p-c=1/shift=-2": {
+        "acc": 100.0,
+        "n": 21
+      },
+      "it32/UNIT_p-c=1/shift=0": {
+        "acc": 0.0,
+        "n": 21
+      },
+      "it32/c_acc/lab=0": {
+        "acc": 100.0,
+        "n": 1289
+      },
+      "it32/c_acc/lab=1": {
+        "acc": 100.0,
+        "n": 1157
+      },
+      "it32/c_acc/lab=2": {
+        "acc": 100.0,
+        "n": 259
+      },
+      "it32/cnt_acc/true=0": {
+        "acc": 100.0,
+        "n": 2734
+      },
+      "it32/cnt_acc/true=1": {
+        "acc": 100.0,
+        "n": 31
+      },
+      "it32/false_close/kind=UNIT/p-c=1-2": {
+        "acc": 0.0,
+        "n": 21
+      },
+      "it32/false_close/kind=UNIT/p-c=<=0": {
+        "acc": 0.0,
+        "n": 105
+      },
+      "it32/false_close/kind=first_after_UNIT/p-c=1-2": {
+        "acc": 0.0,
+        "n": 7
+      },
+      "it32/false_close/kind=first_after_UNIT/p-c=<=0": {
+        "acc": 0.0,
+        "n": 91
+      },
+      "it32/false_close/kind=other/p-c=1-2": {
+        "acc": 0.0,
+        "n": 323
+      },
+      "it32/false_close/kind=other/p-c=<=0": {
+        "acc": 0.0,
+        "n": 2187
+      },
+      "it32/inc_act_plus1/new_depth=1": {
+        "acc": 100.0,
+        "n": 105
+      },
+      "it32/inc_act_plus1/new_depth=2": {
+        "acc": 100.0,
+        "n": 21
+      },
+      "it32/p_acc/lab=0": {
+        "acc": 100.0,
+        "n": 1411
+      },
+      "it32/p_acc/lab=1": {
+        "acc": 100.0,
+        "n": 1034
+      },
+      "it32/p_acc/lab=2": {
+        "acc": 100.0,
+        "n": 260
+      },
+      "it32/p_minus_c_eq_true/true=1": {
+        "acc": 100.0,
+        "n": 31
+      },
+      "loop_in_if/UNIT_p-c=1/gate_closed": {
+        "acc": 0.0,
+        "n": 50
+      },
+      "loop_in_if/UNIT_p-c=1/shift=-1": {
+        "acc": 0.0,
+        "n": 50
+      },
+      "loop_in_if/UNIT_p-c=1/shift=-2": {
+        "acc": 100.0,
+        "n": 50
+      },
+      "loop_in_if/UNIT_p-c=1/shift=0": {
+        "acc": 0.0,
+        "n": 50
+      },
+      "loop_in_if/c_acc/lab=0": {
+        "acc": 100.0,
+        "n": 1077
+      },
+      "loop_in_if/c_acc/lab=1": {
+        "acc": 100.0,
+        "n": 1204
+      },
+      "loop_in_if/c_acc/lab=2": {
+        "acc": 100.0,
+        "n": 1130
+      },
+      "loop_in_if/cnt_acc/true=0": {
+        "acc": 100.0,
+        "n": 3430
+      },
+      "loop_in_if/cnt_acc/true=1": {
+        "acc": 100.0,
+        "n": 22
+      },
+      "loop_in_if/cnt_acc/true=2": {
+        "acc": 100.0,
+        "n": 13
+      },
+      "loop_in_if/false_close/kind=UNIT/p-c=1-2": {
+        "acc": 0.0,
+        "n": 50
+      },
+      "loop_in_if/false_close/kind=UNIT/p-c=<=0": {
+        "acc": 0.0,
+        "n": 218
+      },
+      "loop_in_if/false_close/kind=first_after_UNIT/p-c=<=0": {
+        "acc": 0.0,
+        "n": 194
+      },
+      "loop_in_if/false_close/kind=other/p-c=1-2": {
+        "acc": 0.0,
+        "n": 351
+      },
+      "loop_in_if/false_close/kind=other/p-c=<=0": {
+        "acc": 0.0,
+        "n": 2617
+      },
+      "loop_in_if/inc_act_plus1/new_depth=1": {
+        "acc": 100.0,
+        "n": 194
+      },
+      "loop_in_if/inc_act_plus1/new_depth=2": {
+        "acc": 100.0,
+        "n": 74
+      },
+      "loop_in_if/p_acc/lab=0": {
+        "acc": 100.0,
+        "n": 1206
+      },
+      "loop_in_if/p_acc/lab=1": {
+        "acc": 100.0,
+        "n": 1223
+      },
+      "loop_in_if/p_acc/lab=2": {
+        "acc": 100.0,
+        "n": 982
+      },
+      "loop_in_if/p_minus_c_eq_true/true=1": {
+        "acc": 50.0,
+        "n": 22
+      },
+      "loop_in_if/p_minus_c_eq_true/true=2": {
+        "acc": 100.0,
+        "n": 13
+      },
+      "nested/UNIT_p-c=1/gate_closed": {
+        "acc": 0.0,
+        "n": 70
+      },
+      "nested/UNIT_p-c=1/shift=-1": {
+        "acc": 0.0,
+        "n": 70
+      },
+      "nested/UNIT_p-c=1/shift=-2": {
+        "acc": 100.0,
+        "n": 70
+      },
+      "nested/UNIT_p-c=1/shift=0": {
+        "acc": 0.0,
+        "n": 70
+      },
+      "nested/c_acc/lab=0": {
+        "acc": 100.0,
+        "n": 1158
+      },
+      "nested/c_acc/lab=1": {
+        "acc": 100.0,
+        "n": 910
+      },
+      "nested/c_acc/lab=2": {
+        "acc": 100.0,
+        "n": 1055
+      },
+      "nested/cnt_acc/true=0": {
+        "acc": 100.0,
+        "n": 3129
+      },
+      "nested/cnt_acc/true=1": {
+        "acc": 100.0,
+        "n": 48
+      },
+      "nested/false_close/kind=UNIT/p-c=1-2": {
+        "acc": 0.0,
+        "n": 70
+      },
+      "nested/false_close/kind=UNIT/p-c=<=0": {
+        "acc": 0.0,
+        "n": 166
+      },
+      "nested/false_close/kind=first_after_UNIT/p-c=<=0": {
+        "acc": 0.0,
+        "n": 142
+      },
+      "nested/false_close/kind=other/p-c=1-2": {
+        "acc": 0.0,
+        "n": 598
+      },
+      "nested/false_close/kind=other/p-c=<=0": {
+        "acc": 0.0,
+        "n": 2153
+      },
+      "nested/inc_act_plus1/new_depth=1": {
+        "acc": 100.0,
+        "n": 166
+      },
+      "nested/inc_act_plus1/new_depth=2": {
+        "acc": 100.0,
+        "n": 70
+      },
+      "nested/p_acc/lab=0": {
+        "acc": 100.0,
+        "n": 992
+      },
+      "nested/p_acc/lab=1": {
+        "acc": 100.0,
+        "n": 969
+      },
+      "nested/p_acc/lab=2": {
+        "acc": 100.0,
+        "n": 1162
+      },
+      "nested/p_minus_c_eq_true/true=1": {
+        "acc": 100.0,
+        "n": 48
+      },
+      "nested_long/UNIT_p-c=1/gate_closed": {
+        "acc": 0.0,
+        "n": 69
+      },
+      "nested_long/UNIT_p-c=1/shift=-1": {
+        "acc": 0.0,
+        "n": 69
+      },
+      "nested_long/UNIT_p-c=1/shift=-2": {
+        "acc": 100.0,
+        "n": 69
+      },
+      "nested_long/UNIT_p-c=1/shift=0": {
+        "acc": 0.0,
+        "n": 69
+      },
+      "nested_long/c_acc/lab=0": {
+        "acc": 100.0,
+        "n": 1264
+      },
+      "nested_long/c_acc/lab=1": {
+        "acc": 100.0,
+        "n": 909
+      },
+      "nested_long/c_acc/lab=2": {
+        "acc": 100.0,
+        "n": 1041
+      },
+      "nested_long/cnt_acc/true=0": {
+        "acc": 100.0,
+        "n": 3223
+      },
+      "nested_long/cnt_acc/true=1": {
+        "acc": 100.0,
+        "n": 48
+      },
+      "nested_long/false_close/kind=UNIT/p-c=1-2": {
+        "acc": 0.0,
+        "n": 69
+      },
+      "nested_long/false_close/kind=UNIT/p-c=<=0": {
+        "acc": 0.0,
+        "n": 165
+      },
+      "nested_long/false_close/kind=first_after_UNIT/p-c=<=0": {
+        "acc": 0.0,
+        "n": 141
+      },
+      "nested_long/false_close/kind=other/p-c=1-2": {
+        "acc": 0.0,
+        "n": 597
+      },
+      "nested_long/false_close/kind=other/p-c=<=0": {
+        "acc": 0.0,
+        "n": 2251
+      },
+      "nested_long/inc_act_plus1/new_depth=1": {
+        "acc": 100.0,
+        "n": 165
+      },
+      "nested_long/inc_act_plus1/new_depth=2": {
+        "acc": 100.0,
+        "n": 69
+      },
+      "nested_long/p_acc/lab=0": {
+        "acc": 100.0,
+        "n": 1099
+      },
+      "nested_long/p_acc/lab=1": {
+        "acc": 100.0,
+        "n": 969
+      },
+      "nested_long/p_acc/lab=2": {
+        "acc": 100.0,
+        "n": 1146
+      },
+      "nested_long/p_minus_c_eq_true/true=1": {
+        "acc": 100.0,
+        "n": 48
+      }
+    },
+    "2": {
+      "it32/UNIT_p-c=1/gate_closed": {
+        "acc": 0.0,
+        "n": 21
+      },
+      "it32/UNIT_p-c=1/shift=-1": {
+        "acc": 100.0,
+        "n": 21
+      },
+      "it32/UNIT_p-c=1/shift=-2": {
+        "acc": 0.0,
+        "n": 21
+      },
+      "it32/UNIT_p-c=1/shift=0": {
+        "acc": 0.0,
+        "n": 21
+      },
+      "it32/c_acc/lab=0": {
+        "acc": 100.0,
+        "n": 1289
+      },
+      "it32/c_acc/lab=1": {
+        "acc": 100.0,
+        "n": 1157
+      },
+      "it32/c_acc/lab=2": {
+        "acc": 100.0,
+        "n": 259
+      },
+      "it32/cnt_acc/true=0": {
+        "acc": 100.0,
+        "n": 2734
+      },
+      "it32/cnt_acc/true=1": {
+        "acc": 100.0,
+        "n": 31
+      },
+      "it32/false_close/kind=UNIT/p-c=1-2": {
+        "acc": 0.0,
+        "n": 21
+      },
+      "it32/false_close/kind=UNIT/p-c=<=0": {
+        "acc": 0.0,
+        "n": 105
+      },
+      "it32/false_close/kind=first_after_UNIT/p-c=1-2": {
+        "acc": 0.0,
+        "n": 7
+      },
+      "it32/false_close/kind=first_after_UNIT/p-c=<=0": {
+        "acc": 0.0,
+        "n": 91
+      },
+      "it32/false_close/kind=other/p-c=1-2": {
+        "acc": 0.0,
+        "n": 323
+      },
+      "it32/false_close/kind=other/p-c=<=0": {
+        "acc": 0.0,
+        "n": 2187
+      },
+      "it32/inc_act_plus1/new_depth=1": {
+        "acc": 100.0,
+        "n": 105
+      },
+      "it32/inc_act_plus1/new_depth=2": {
+        "acc": 100.0,
+        "n": 21
+      },
+      "it32/p_acc/lab=0": {
+        "acc": 100.0,
+        "n": 1411
+      },
+      "it32/p_acc/lab=1": {
+        "acc": 100.0,
+        "n": 1034
+      },
+      "it32/p_acc/lab=2": {
+        "acc": 100.0,
+        "n": 260
+      },
+      "it32/p_minus_c_eq_true/true=1": {
+        "acc": 100.0,
+        "n": 31
+      },
+      "loop_in_if/UNIT_p-c=1/gate_closed": {
+        "acc": 0.0,
+        "n": 50
+      },
+      "loop_in_if/UNIT_p-c=1/shift=-1": {
+        "acc": 100.0,
+        "n": 50
+      },
+      "loop_in_if/UNIT_p-c=1/shift=-2": {
+        "acc": 0.0,
+        "n": 50
+      },
+      "loop_in_if/UNIT_p-c=1/shift=0": {
+        "acc": 0.0,
+        "n": 50
+      },
+      "loop_in_if/c_acc/lab=0": {
+        "acc": 100.0,
+        "n": 1077
+      },
+      "loop_in_if/c_acc/lab=1": {
+        "acc": 100.0,
+        "n": 1204
+      },
+      "loop_in_if/c_acc/lab=2": {
+        "acc": 100.0,
+        "n": 1130
+      },
+      "loop_in_if/cnt_acc/true=0": {
+        "acc": 100.0,
+        "n": 3430
+      },
+      "loop_in_if/cnt_acc/true=1": {
+        "acc": 100.0,
+        "n": 22
+      },
+      "loop_in_if/cnt_acc/true=2": {
+        "acc": 100.0,
+        "n": 13
+      },
+      "loop_in_if/false_close/kind=UNIT/p-c=1-2": {
+        "acc": 0.0,
+        "n": 50
+      },
+      "loop_in_if/false_close/kind=UNIT/p-c=<=0": {
+        "acc": 0.0,
+        "n": 218
+      },
+      "loop_in_if/false_close/kind=first_after_UNIT/p-c=<=0": {
+        "acc": 0.0,
+        "n": 194
+      },
+      "loop_in_if/false_close/kind=other/p-c=1-2": {
+        "acc": 0.0,
+        "n": 351
+      },
+      "loop_in_if/false_close/kind=other/p-c=<=0": {
+        "acc": 0.0,
+        "n": 2617
+      },
+      "loop_in_if/inc_act_plus1/new_depth=1": {
+        "acc": 100.0,
+        "n": 194
+      },
+      "loop_in_if/inc_act_plus1/new_depth=2": {
+        "acc": 100.0,
+        "n": 74
+      },
+      "loop_in_if/p_acc/lab=0": {
+        "acc": 100.0,
+        "n": 1206
+      },
+      "loop_in_if/p_acc/lab=1": {
+        "acc": 100.0,
+        "n": 1223
+      },
+      "loop_in_if/p_acc/lab=2": {
+        "acc": 100.0,
+        "n": 982
+      },
+      "loop_in_if/p_minus_c_eq_true/true=1": {
+        "acc": 50.0,
+        "n": 22
+      },
+      "loop_in_if/p_minus_c_eq_true/true=2": {
+        "acc": 100.0,
+        "n": 13
+      },
+      "nested/UNIT_p-c=1/gate_closed": {
+        "acc": 0.0,
+        "n": 70
+      },
+      "nested/UNIT_p-c=1/shift=-1": {
+        "acc": 100.0,
+        "n": 70
+      },
+      "nested/UNIT_p-c=1/shift=-2": {
+        "acc": 0.0,
+        "n": 70
+      },
+      "nested/UNIT_p-c=1/shift=0": {
+        "acc": 0.0,
+        "n": 70
+      },
+      "nested/c_acc/lab=0": {
+        "acc": 100.0,
+        "n": 1158
+      },
+      "nested/c_acc/lab=1": {
+        "acc": 100.0,
+        "n": 910
+      },
+      "nested/c_acc/lab=2": {
+        "acc": 100.0,
+        "n": 1055
+      },
+      "nested/cnt_acc/true=0": {
+        "acc": 100.0,
+        "n": 3129
+      },
+      "nested/cnt_acc/true=1": {
+        "acc": 100.0,
+        "n": 48
+      },
+      "nested/false_close/kind=UNIT/p-c=1-2": {
+        "acc": 0.0,
+        "n": 70
+      },
+      "nested/false_close/kind=UNIT/p-c=<=0": {
+        "acc": 0.0,
+        "n": 166
+      },
+      "nested/false_close/kind=first_after_UNIT/p-c=<=0": {
+        "acc": 0.0,
+        "n": 142
+      },
+      "nested/false_close/kind=other/p-c=1-2": {
+        "acc": 0.0,
+        "n": 598
+      },
+      "nested/false_close/kind=other/p-c=<=0": {
+        "acc": 0.0,
+        "n": 2153
+      },
+      "nested/inc_act_plus1/new_depth=1": {
+        "acc": 100.0,
+        "n": 166
+      },
+      "nested/inc_act_plus1/new_depth=2": {
+        "acc": 100.0,
+        "n": 70
+      },
+      "nested/p_acc/lab=0": {
+        "acc": 100.0,
+        "n": 992
+      },
+      "nested/p_acc/lab=1": {
+        "acc": 100.0,
+        "n": 969
+      },
+      "nested/p_acc/lab=2": {
+        "acc": 100.0,
+        "n": 1162
+      },
+      "nested/p_minus_c_eq_true/true=1": {
+        "acc": 100.0,
+        "n": 48
+      },
+      "nested_long/UNIT_p-c=1/gate_closed": {
+        "acc": 0.0,
+        "n": 69
+      },
+      "nested_long/UNIT_p-c=1/shift=-1": {
+        "acc": 100.0,
+        "n": 69
+      },
+      "nested_long/UNIT_p-c=1/shift=-2": {
+        "acc": 0.0,
+        "n": 69
+      },
+      "nested_long/UNIT_p-c=1/shift=0": {
+        "acc": 0.0,
+        "n": 69
+      },
+      "nested_long/c_acc/lab=0": {
+        "acc": 100.0,
+        "n": 1264
+      },
+      "nested_long/c_acc/lab=1": {
+        "acc": 100.0,
+        "n": 909
+      },
+      "nested_long/c_acc/lab=2": {
+        "acc": 100.0,
+        "n": 1041
+      },
+      "nested_long/cnt_acc/true=0": {
+        "acc": 100.0,
+        "n": 3223
+      },
+      "nested_long/cnt_acc/true=1": {
+        "acc": 100.0,
+        "n": 48
+      },
+      "nested_long/false_close/kind=UNIT/p-c=1-2": {
+        "acc": 0.0,
+        "n": 69
+      },
+      "nested_long/false_close/kind=UNIT/p-c=<=0": {
+        "acc": 0.0,
+        "n": 165
+      },
+      "nested_long/false_close/kind=first_after_UNIT/p-c=<=0": {
+        "acc": 0.0,
+        "n": 141
+      },
+      "nested_long/false_close/kind=other/p-c=1-2": {
+        "acc": 0.0,
+        "n": 597
+      },
+      "nested_long/false_close/kind=other/p-c=<=0": {
+        "acc": 0.0,
+        "n": 2251
+      },
+      "nested_long/inc_act_plus1/new_depth=1": {
+        "acc": 100.0,
+        "n": 165
+      },
+      "nested_long/inc_act_plus1/new_depth=2": {
+        "acc": 100.0,
+        "n": 69
+      },
+      "nested_long/p_acc/lab=0": {
+        "acc": 100.0,
+        "n": 1099
+      },
+      "nested_long/p_acc/lab=1": {
+        "acc": 100.0,
+        "n": 969
+      },
+      "nested_long/p_acc/lab=2": {
+        "acc": 100.0,
+        "n": 1146
+      },
+      "nested_long/p_minus_c_eq_true/true=1": {
+        "acc": 100.0,
+        "n": 48
+      }
+    }
+  }
+}

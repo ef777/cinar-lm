@@ -50,3 +50,19 @@ M = {iid, len32} × {Python, Türkçe} `hard` ortalaması; Z = aynı hücrelerde
 * Olay seçimi eğitimde de etiketsiz programlar için yalnız modelin kendi kararıdır (`final`'de etiketli satırlarda oracle olay
   konumları eklenir — V5-G ile aynı; etiketsiz satırlarda eklenmez).
 * Yönlendirici (router) bu kurulumda yok → "yönlendirici kullanımı" NOT RUN.
+
+## Ek 1 — Ara etiket bağımlılığı ve yalnız-nihai-cevap öğrenme kapasitesi (2026-12-27 ~21:20, hiçbir P4 ana koşusundan ÖNCE)
+Kullanıcı talimatı: P4'te özellikle ara etiketlere bağımlılığı ve yalnız nihai cevap üzerinden öğrenme kapasitesini araştır.
+§4'teki keşif koşuları (1 tohum) bu iki soru için yetersiz; yeni yöntem eklenmez, var olan koşullar 3 tohuma tamamlanır.
+
+**Ek koşular** (§4 listesinden SONRA, aynı reçete): tohum 1 ve 2 için `evst f=0`, `final f=0` (yalnız nihai cevap; hiç ara etiket yok),
+`evst f=0,02`, `lab f=0,02`. Böylece f ∈ {0; 0,02; 0,1; 1,0} 3 tohum, f=0,5 1 tohum.
+
+**Ek ön kayıtlı ölçütler** (test, 3 tohum; M ve Z §5'teki gibi):
+* **G4-F0 (yalnız-cevap kapasitesi):** f=0 yöntemlerinden {evst, final} doğrulama M'si yüksek olan seçilir (testten değil).
+  PASS ⇔ M ≥ 0,5 × M(`lab f=1,0`) **ve** Z ≥ 0,5 × Z(`lab f=1,0`) (cevap doğru ama zincir yanlışsa öğrenilmiş sayılmaz).
+* **G4-D (etiket bağımlılık eğrisi, raporlanır):** `lab` ve `evst` için M(f), Z(f), spurious(f); f* = M ≥ 0,9 × M(`lab f=1,0`) olan en küçük f;
+  cevap sinyalinin ara etiketin yerini tutma oranı ρ(f) = (M_evst(f) − M_lab(f)) / (M_lab(1,0) − M_lab(f)), f ∈ {0,02; 0,1}.
+* **G4-G (raporlanır):** `final` koşularında ‖∇ cevap‖ / ‖∇ ayrıştırma‖ (kayıtlı), `evst`'te doğrulanma oranı ve sözde etiket hassasiyeti eğitim boyunca.
+* Taban (raporlanır): test cevaplarında en sık cevabın oranı (sabit-cevap tabanı) ve f=0'da eğitimsiz ayrıştırıcının M'si (ilk değerlendirme).
+* §5'teki G4-1/G4-2 ve karar kuralı DEĞİŞMEZ; G4-F0 ayrı hüküm olarak raporlanır.

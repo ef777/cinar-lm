@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # V5.2b iterasyon 2 kuyruğu (ön kayıt: research/v5_2/v52b/DESIGN_it2.md). A770, tek iş.
-# Mevcut kuyruğun tamamından SONRA başlar: P3b → P4 → V5.2b doğrulama eğrisi (queue_v52b_val_done.txt).
+# Ek 1 (2026-12-27 ~21:15, kullanıcı talimatı): V5.2b kuyruğundan HEMEN sonra, P3b'den ÖNCE başlar (queue_v52b_done.txt).
 # Tek değişiklik: --cnt_gate_w 1.0 (sayım kapısı ara gözetimi). Birincil test: yeni bağımsız test2; ikincil: eski test.
 cd "$(dirname "$0")/../../.."
 PY="/e/code/turkce_llm/.venv/Scripts/python.exe -X faulthandler"
@@ -8,7 +8,7 @@ LOG=results/v5_2/v52b/logs
 R=results/v5_2/v52b
 mkdir -p $LOG
 source research/v5_2/mem_guard.sh
-until [ -f $LOG/queue_v52b_val_done.txt ]; do sleep 60; done
+until [ -f $LOG/queue_v52b_done.txt ]; do sleep 60; done
 CORE=E:/cinar_cikti/v5_2/$($PY -c "import json;print(json.load(open('results/v5_2/v52b/core_select_val.json',encoding='utf-8'))['selected'])").pt
 Q=$LOG/queue_it2.txt
 q() { local name=$1; shift; mem_wait; echo "[$(date '+%F %T')] START $name" >> $Q; "$@" > $LOG/$name.log 2>&1; local rc=$?; echo "[$(date '+%F %T')] END $name rc=$rc" >> $Q; return $rc; }

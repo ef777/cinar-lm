@@ -38,3 +38,20 @@ arka uç: döngü gövdesi bir kez), `noproc` (ayrı parser, çekirdeksiz), `bri
 ## 6. Sınırlar (önceden)
 ISA sentetik (V5-A ISA + while); gerçek `code_exec` (for-range, `%`, işaretli sayılar, listeler) bu fazın kapsamı DIŞINDA (P3c).
 Program belleği sınırlı (64 komut); iç adım sınırı 2.048.
+
+## Ek 2 — V5.2b iterasyon 2 mekanizmasının aktarımı (2026-12-27 ~21:15, herhangi bir P3b ana eğitiminden ÖNCE)
+**Neden:** V5.2b testi (`research/v5_2/v52b/REPORT.md`) Python sayım kapısında tohuma bağlı bir kısa yol buldu. P3b'nin başlangıç
+ağırlıkları (`v52b_bridge_s{1,2}`) bu kısa yolu taşıyor: P3b doğrulama rejimlerinde girinti token'larında kapı kapalı %0 (tohum 0: %100),
+sıfırı kaydırma üretiyor (`results/v5_2/v52b/diag_count_p3b_val_python.json`). P3b rejimlerinde iç içe derinlik ≤ 2 olduğu için kusur
+**tetiklenmiyor** (sayım %100, yanlış kapanış %0), ama ağırlıklarda gizli kalıyor. Kullanıcı talimatı (2026-12-27): devralınıyorsa
+iterasyon 2'yi P3b'den önce koş; başarılıysa doğrulanmış mekanizmayı P3b'ye aktar; ön kayıtlı sonuçları ayrı koru.
+
+**Kural (sonuçlar görülmeden önce sabitlendi):**
+* P3b, V5.2b iterasyon 2 kuyruğu bittikten sonra başlar (`queue_v52b_it2_done.txt`).
+* İterasyon 2 hipotezi **desteklenirse** (`results/v5_2/v52b/SUMMARY_it2_test2.json`'da I1 **ve** I2 PASS): P3b başlangıcı
+  `v52b_bridge_it2_s{seed}` ve P3b eğitiminde aynı sayım kapısı ara gözetimi (`--cnt_gate_w 1.0`); etiket `_it2`
+  (çıktılar `p3b_*_it2_s{seed}`, `p3b_train_it2_s{seed}.json`, `regress_L_it2_s0.json`).
+* Desteklenmezse: P3b ön kayıtlı haliyle koşar (`v52b_bridge_s{seed}`, `--cnt_gate_w 0`, etiket yok).
+* Diğer her şey (veri, adım, W_pc seçimi, test, kapılar B1–B6, karar kuralı) değişmez. Hangi kolun koştuğu kuyruk günlüğüne yazılır.
+* Sınır: aktarılan mekanizmanın etkisi P3b rejimlerinde (derinlik ≤ 2) gözlenemez; bu ek P3b kapılarını değiştirmez, yalnız P3b
+  ağırlıklarının V6'ya taşınacak doğrulanmış mekanizmayı içermesini sağlar.

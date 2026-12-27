@@ -29,16 +29,23 @@ def bucket(v: int) -> str:
 
 
 @torch.no_grad()
-def diag_seed(LM, tk, dev, seed, regimes, n, fmt, tag=""):
+def diag_seed(LM, tk, dev, seed, regimes, n, fmt, tag="", source="v52b"):
     p, _ = load_b(f"v52b_bridge{tag}_s{seed}", LM_CFG["d"], LM_CFG["n"] + 2, dev)
     cap = {}
     h = p.scan.register_forward_hook(lambda m, inp, out: cap.__setitem__("f", inp[0].detach()))
     acc = defaultdict(lambda: [0, 0])
     for reg in regimes:
-        samples = BD.eval_set52b("val", reg, fmt, n, tk)
+        if source == "p3b":   # P3b doğrulama rejimleri (döngülü programlar), V5.2b başlangıç ağırlığıyla: devralma kontrolü
+            from research.v5_2.p3_program import p3b_data as PB
+            all_items = PB.eval_items("val", reg, fmt, n, tk)
+        else:
+            samples = BD.eval_set52b("val", reg, fmt, n, tk)
         for i in range(0, n, 8):
-            items = [BD.render52b(s, fmt, tk) for s in samples[i:i + 8]]
-            b = D.to_dev(BD.pack52b(items), dev)
+            if source == "p3b":
+                b = D.to_dev(PB.pack_p3b(all_items[i:i + 8]), dev)
+            else:
+                items = [BD.render52b(s, fmt, tk) for s in samples[i:i + 8]]
+                b = D.to_dev(BD.pack52b(items), dev)
             _, feats = lm_features(LM, b["ids"])
             _, lg = p(feats, b["valid"])
             f = cap["f"]
@@ -100,17 +107,18 @@ def main():
     ap.add_argument("--fmt", default="python")
     ap.add_argument("--device", default="cpu")
     ap.add_argument("--tag", default="")
+    ap.add_argument("--source", default="v52b", choices=("v52b", "p3b"))
     args = ap.parse_args()
     dev = torch.device(args.device)
     tk = DigitTokenizer()
     LM_CFG, LM = load_lm(dev, T_max=2048)
     LM.eval()
-    out = {"split": "val", "fmt": args.fmt, "n": args.n, "regimes": args.regimes, "tag": args.tag, "seeds": {}}
+    out = {"split": "val", "fmt": args.fmt, "n": args.n, "regimes": args.regimes, "tag": args.tag, "source": args.source, "seeds": {}}
     for s in [int(x) for x in args.seeds.split(",")]:
-        out["seeds"][s] = diag_seed(LM, tk, dev, s, args.regimes.split(","), args.n, args.fmt, args.tag)
+        out["seeds"][s] = diag_seed(LM, tk, dev, s, args.regimes.split(","), args.n, args.fmt, args.tag, args.source)
         print(f"seed {s}:", json.dumps(out["seeds"][s], ensure_ascii=False), flush=True)
     os.makedirs(RES_DIR, exist_ok=True)
-    with open(os.path.join(RES_DIR, f"diag_count{args.tag}_val_{args.fmt}.json"), "w", encoding="utf-8", newline="\n") as fh:
+    with open(os.path.join(RES_DIR, f"diag_count{args.tag}{'' if args.source == 'v52b' else '_' + args.source}_val_{args.fmt}.json"), "w", encoding="utf-8", newline="\n") as fh:
         json.dump(out, fh, indent=2, ensure_ascii=False)
 
 
