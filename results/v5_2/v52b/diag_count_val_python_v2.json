@@ -1,0 +1,638 @@
+{
+  "split": "val",
+  "fmt": "python",
+  "n": 24,
+  "regimes": "deep,cascade",
+  "seeds": {
+    "0": {
+      "cascade/c_acc/lab=0": {
+        "acc": 100.0,
+        "n": 2065
+      },
+      "cascade/c_acc/lab=1": {
+        "acc": 100.0,
+        "n": 2006
+      },
+      "cascade/c_acc/lab=2": {
+        "acc": 100.0,
+        "n": 1853
+      },
+      "cascade/c_acc/lab=3+": {
+        "acc": 100.0,
+        "n": 5742
+      },
+      "cascade/cnt_acc/true=0": {
+        "acc": 99.87,
+        "n": 11620
+      },
+      "cascade/cnt_acc/true=1": {
+        "acc": 100.0,
+        "n": 63
+      },
+      "cascade/cnt_acc/true=2": {
+        "acc": 100.0,
+        "n": 10
+      },
+      "cascade/cnt_acc/true=3+": {
+        "acc": 100.0,
+        "n": 25
+      },
+      "cascade/false_close/kind=UNIT/p-c=1-2": {
+        "acc": 0.0,
+        "n": 1067
+      },
+      "cascade/false_close/kind=UNIT/p-c=3+": {
+        "acc": 0.0,
+        "n": 807
+      },
+      "cascade/false_close/kind=UNIT/p-c=<=0": {
+        "acc": 0.0,
+        "n": 898
+      },
+      "cascade/false_close/kind=first_after_UNIT/p-c=1-2": {
+        "acc": 0.0,
+        "n": 52
+      },
+      "cascade/false_close/kind=first_after_UNIT/p-c=<=0": {
+        "acc": 0.0,
+        "n": 668
+      },
+      "cascade/false_close/kind=other/p-c=1-2": {
+        "acc": 0.0,
+        "n": 695
+      },
+      "cascade/false_close/kind=other/p-c=3+": {
+        "acc": 2.5,
+        "n": 599
+      },
+      "cascade/false_close/kind=other/p-c=<=0": {
+        "acc": 0.0,
+        "n": 6834
+      },
+      "cascade/inc_act_plus1/new_depth=1": {
+        "acc": 100.0,
+        "n": 782
+      },
+      "cascade/inc_act_plus1/new_depth=2": {
+        "acc": 100.0,
+        "n": 643
+      },
+      "cascade/inc_act_plus1/new_depth=3+": {
+        "acc": 100.0,
+        "n": 1347
+      },
+      "cascade/p_acc/lab=0": {
+        "acc": 100.0,
+        "n": 1556
+      },
+      "cascade/p_acc/lab=1": {
+        "acc": 100.0,
+        "n": 1589
+      },
+      "cascade/p_acc/lab=2": {
+        "acc": 100.0,
+        "n": 1600
+      },
+      "cascade/p_acc/lab=3+": {
+        "acc": 100.0,
+        "n": 6921
+      },
+      "cascade/p_minus_c_eq_true/true=1": {
+        "acc": 74.6,
+        "n": 63
+      },
+      "cascade/p_minus_c_eq_true/true=2": {
+        "acc": 30.0,
+        "n": 10
+      },
+      "cascade/p_minus_c_eq_true/true=3+": {
+        "acc": 60.0,
+        "n": 25
+      },
+      "deep/c_acc/lab=0": {
+        "acc": 100.0,
+        "n": 2371
+      },
+      "deep/c_acc/lab=1": {
+        "acc": 100.0,
+        "n": 1826
+      },
+      "deep/c_acc/lab=2": {
+        "acc": 100.0,
+        "n": 1825
+      },
+      "deep/c_acc/lab=3+": {
+        "acc": 100.0,
+        "n": 5582
+      },
+      "deep/cnt_acc/true=0": {
+        "acc": 99.96,
+        "n": 11534
+      },
+      "deep/cnt_acc/true=1": {
+        "acc": 100.0,
+        "n": 90
+      },
+      "deep/cnt_acc/true=2": {
+        "acc": 100.0,
+        "n": 21
+      },
+      "deep/cnt_acc/true=3+": {
+        "acc": 100.0,
+        "n": 11
+      },
+      "deep/false_close/kind=UNIT/p-c=1-2": {
+        "acc": 0.0,
+        "n": 986
+      },
+      "deep/false_close/kind=UNIT/p-c=3+": {
+        "acc": 0.0,
+        "n": 861
+      },
+      "deep/false_close/kind=UNIT/p-c=<=0": {
+        "acc": 0.0,
+        "n": 810
+      },
+      "deep/false_close/kind=first_after_UNIT/p-c=1-2": {
+        "acc": 0.0,
+        "n": 55
+      },
+      "deep/false_close/kind=first_after_UNIT/p-c=<=0": {
+        "acc": 0.0,
+        "n": 592
+      },
+      "deep/false_close/kind=other/p-c=1-2": {
+        "acc": 0.0,
+        "n": 1179
+      },
+      "deep/false_close/kind=other/p-c=3+": {
+        "acc": 0.9,
+        "n": 558
+      },
+      "deep/false_close/kind=other/p-c=<=0": {
+        "acc": 0.0,
+        "n": 6493
+      },
+      "deep/inc_act_plus1/new_depth=1": {
+        "acc": 100.0,
+        "n": 736
+      },
+      "deep/inc_act_plus1/new_depth=2": {
+        "acc": 100.0,
+        "n": 600
+      },
+      "deep/inc_act_plus1/new_depth=3+": {
+        "acc": 100.0,
+        "n": 1321
+      },
+      "deep/p_acc/lab=0": {
+        "acc": 100.0,
+        "n": 1794
+      },
+      "deep/p_acc/lab=1": {
+        "acc": 100.0,
+        "n": 1398
+      },
+      "deep/p_acc/lab=2": {
+        "acc": 100.0,
+        "n": 1630
+      },
+      "deep/p_acc/lab=3+": {
+        "acc": 100.0,
+        "n": 6782
+      },
+      "deep/p_minus_c_eq_true/true=1": {
+        "acc": 74.44,
+        "n": 90
+      },
+      "deep/p_minus_c_eq_true/true=2": {
+        "acc": 85.71,
+        "n": 21
+      },
+      "deep/p_minus_c_eq_true/true=3+": {
+        "acc": 90.91,
+        "n": 11
+      }
+    },
+    "1": {
+      "cascade/c_acc/lab=0": {
+        "acc": 100.0,
+        "n": 2065
+      },
+      "cascade/c_acc/lab=1": {
+        "acc": 100.0,
+        "n": 2006
+      },
+      "cascade/c_acc/lab=2": {
+        "acc": 100.0,
+        "n": 1853
+      },
+      "cascade/c_acc/lab=3+": {
+        "acc": 100.0,
+        "n": 5742
+      },
+      "cascade/cnt_acc/true=0": {
+        "acc": 96.82,
+        "n": 11620
+      },
+      "cascade/cnt_acc/true=1": {
+        "acc": 100.0,
+        "n": 63
+      },
+      "cascade/cnt_acc/true=2": {
+        "acc": 100.0,
+        "n": 10
+      },
+      "cascade/cnt_acc/true=3+": {
+        "acc": 100.0,
+        "n": 25
+      },
+      "cascade/false_close/kind=UNIT/p-c=1-2": {
+        "acc": 0.0,
+        "n": 1067
+      },
+      "cascade/false_close/kind=UNIT/p-c=3+": {
+        "acc": 45.85,
+        "n": 807
+      },
+      "cascade/false_close/kind=UNIT/p-c=<=0": {
+        "acc": 0.0,
+        "n": 898
+      },
+      "cascade/false_close/kind=first_after_UNIT/p-c=1-2": {
+        "acc": 0.0,
+        "n": 52
+      },
+      "cascade/false_close/kind=first_after_UNIT/p-c=<=0": {
+        "acc": 0.0,
+        "n": 668
+      },
+      "cascade/false_close/kind=other/p-c=1-2": {
+        "acc": 0.0,
+        "n": 695
+      },
+      "cascade/false_close/kind=other/p-c=3+": {
+        "acc": 0.0,
+        "n": 599
+      },
+      "cascade/false_close/kind=other/p-c=<=0": {
+        "acc": 0.0,
+        "n": 6834
+      },
+      "cascade/inc_act_plus1/new_depth=1": {
+        "acc": 100.0,
+        "n": 782
+      },
+      "cascade/inc_act_plus1/new_depth=2": {
+        "acc": 100.0,
+        "n": 643
+      },
+      "cascade/inc_act_plus1/new_depth=3+": {
+        "acc": 100.0,
+        "n": 1347
+      },
+      "cascade/p_acc/lab=0": {
+        "acc": 100.0,
+        "n": 1556
+      },
+      "cascade/p_acc/lab=1": {
+        "acc": 100.0,
+        "n": 1589
+      },
+      "cascade/p_acc/lab=2": {
+        "acc": 100.0,
+        "n": 1600
+      },
+      "cascade/p_acc/lab=3+": {
+        "acc": 100.0,
+        "n": 6921
+      },
+      "cascade/p_minus_c_eq_true/true=1": {
+        "acc": 74.6,
+        "n": 63
+      },
+      "cascade/p_minus_c_eq_true/true=2": {
+        "acc": 30.0,
+        "n": 10
+      },
+      "cascade/p_minus_c_eq_true/true=3+": {
+        "acc": 60.0,
+        "n": 25
+      },
+      "deep/c_acc/lab=0": {
+        "acc": 100.0,
+        "n": 2371
+      },
+      "deep/c_acc/lab=1": {
+        "acc": 100.0,
+        "n": 1826
+      },
+      "deep/c_acc/lab=2": {
+        "acc": 100.0,
+        "n": 1825
+      },
+      "deep/c_acc/lab=3+": {
+        "acc": 100.0,
+        "n": 5582
+      },
+      "deep/cnt_acc/true=0": {
+        "acc": 97.13,
+        "n": 11534
+      },
+      "deep/cnt_acc/true=1": {
+        "acc": 100.0,
+        "n": 90
+      },
+      "deep/cnt_acc/true=2": {
+        "acc": 100.0,
+        "n": 21
+      },
+      "deep/cnt_acc/true=3+": {
+        "acc": 100.0,
+        "n": 11
+      },
+      "deep/false_close/kind=UNIT/p-c=1-2": {
+        "acc": 0.0,
+        "n": 986
+      },
+      "deep/false_close/kind=UNIT/p-c=3+": {
+        "acc": 38.44,
+        "n": 861
+      },
+      "deep/false_close/kind=UNIT/p-c=<=0": {
+        "acc": 0.0,
+        "n": 810
+      },
+      "deep/false_close/kind=first_after_UNIT/p-c=1-2": {
+        "acc": 0.0,
+        "n": 55
+      },
+      "deep/false_close/kind=first_after_UNIT/p-c=<=0": {
+        "acc": 0.0,
+        "n": 592
+      },
+      "deep/false_close/kind=other/p-c=1-2": {
+        "acc": 0.0,
+        "n": 1179
+      },
+      "deep/false_close/kind=other/p-c=3+": {
+        "acc": 0.0,
+        "n": 558
+      },
+      "deep/false_close/kind=other/p-c=<=0": {
+        "acc": 0.0,
+        "n": 6493
+      },
+      "deep/inc_act_plus1/new_depth=1": {
+        "acc": 100.0,
+        "n": 736
+      },
+      "deep/inc_act_plus1/new_depth=2": {
+        "acc": 100.0,
+        "n": 600
+      },
+      "deep/inc_act_plus1/new_depth=3+": {
+        "acc": 100.0,
+        "n": 1321
+      },
+      "deep/p_acc/lab=0": {
+        "acc": 100.0,
+        "n": 1794
+      },
+      "deep/p_acc/lab=1": {
+        "acc": 100.0,
+        "n": 1398
+      },
+      "deep/p_acc/lab=2": {
+        "acc": 100.0,
+        "n": 1630
+      },
+      "deep/p_acc/lab=3+": {
+        "acc": 100.0,
+        "n": 6782
+      },
+      "deep/p_minus_c_eq_true/true=1": {
+        "acc": 74.44,
+        "n": 90
+      },
+      "deep/p_minus_c_eq_true/true=2": {
+        "acc": 85.71,
+        "n": 21
+      },
+      "deep/p_minus_c_eq_true/true=3+": {
+        "acc": 90.91,
+        "n": 11
+      }
+    },
+    "2": {
+      "cascade/c_acc/lab=0": {
+        "acc": 100.0,
+        "n": 2065
+      },
+      "cascade/c_acc/lab=1": {
+        "acc": 100.0,
+        "n": 2006
+      },
+      "cascade/c_acc/lab=2": {
+        "acc": 100.0,
+        "n": 1853
+      },
+      "cascade/c_acc/lab=3+": {
+        "acc": 100.0,
+        "n": 5742
+      },
+      "cascade/cnt_acc/true=0": {
+        "acc": 95.67,
+        "n": 11620
+      },
+      "cascade/cnt_acc/true=1": {
+        "acc": 100.0,
+        "n": 63
+      },
+      "cascade/cnt_acc/true=2": {
+        "acc": 100.0,
+        "n": 10
+      },
+      "cascade/cnt_acc/true=3+": {
+        "acc": 100.0,
+        "n": 25
+      },
+      "cascade/false_close/kind=UNIT/p-c=1-2": {
+        "acc": 11.06,
+        "n": 1067
+      },
+      "cascade/false_close/kind=UNIT/p-c=3+": {
+        "acc": 45.85,
+        "n": 807
+      },
+      "cascade/false_close/kind=UNIT/p-c=<=0": {
+        "acc": 0.0,
+        "n": 898
+      },
+      "cascade/false_close/kind=first_after_UNIT/p-c=1-2": {
+        "acc": 0.0,
+        "n": 52
+      },
+      "cascade/false_close/kind=first_after_UNIT/p-c=<=0": {
+        "acc": 0.0,
+        "n": 668
+      },
+      "cascade/false_close/kind=other/p-c=1-2": {
+        "acc": 0.0,
+        "n": 695
+      },
+      "cascade/false_close/kind=other/p-c=3+": {
+        "acc": 2.5,
+        "n": 599
+      },
+      "cascade/false_close/kind=other/p-c=<=0": {
+        "acc": 0.0,
+        "n": 6834
+      },
+      "cascade/inc_act_plus1/new_depth=1": {
+        "acc": 100.0,
+        "n": 782
+      },
+      "cascade/inc_act_plus1/new_depth=2": {
+        "acc": 100.0,
+        "n": 643
+      },
+      "cascade/inc_act_plus1/new_depth=3+": {
+        "acc": 100.0,
+        "n": 1347
+      },
+      "cascade/p_acc/lab=0": {
+        "acc": 100.0,
+        "n": 1556
+      },
+      "cascade/p_acc/lab=1": {
+        "acc": 100.0,
+        "n": 1589
+      },
+      "cascade/p_acc/lab=2": {
+        "acc": 100.0,
+        "n": 1600
+      },
+      "cascade/p_acc/lab=3+": {
+        "acc": 100.0,
+        "n": 6921
+      },
+      "cascade/p_minus_c_eq_true/true=1": {
+        "acc": 74.6,
+        "n": 63
+      },
+      "cascade/p_minus_c_eq_true/true=2": {
+        "acc": 30.0,
+        "n": 10
+      },
+      "cascade/p_minus_c_eq_true/true=3+": {
+        "acc": 60.0,
+        "n": 25
+      },
+      "deep/c_acc/lab=0": {
+        "acc": 100.0,
+        "n": 2371
+      },
+      "deep/c_acc/lab=1": {
+        "acc": 100.0,
+        "n": 1826
+      },
+      "deep/c_acc/lab=2": {
+        "acc": 100.0,
+        "n": 1825
+      },
+      "deep/c_acc/lab=3+": {
+        "acc": 100.0,
+        "n": 5582
+      },
+      "deep/cnt_acc/true=0": {
+        "acc": 96.04,
+        "n": 11534
+      },
+      "deep/cnt_acc/true=1": {
+        "acc": 100.0,
+        "n": 90
+      },
+      "deep/cnt_acc/true=2": {
+        "acc": 100.0,
+        "n": 21
+      },
+      "deep/cnt_acc/true=3+": {
+        "acc": 100.0,
+        "n": 11
+      },
+      "deep/false_close/kind=UNIT/p-c=1-2": {
+        "acc": 12.27,
+        "n": 986
+      },
+      "deep/false_close/kind=UNIT/p-c=3+": {
+        "acc": 38.44,
+        "n": 861
+      },
+      "deep/false_close/kind=UNIT/p-c=<=0": {
+        "acc": 0.0,
+        "n": 810
+      },
+      "deep/false_close/kind=first_after_UNIT/p-c=1-2": {
+        "acc": 0.0,
+        "n": 55
+      },
+      "deep/false_close/kind=first_after_UNIT/p-c=<=0": {
+        "acc": 0.0,
+        "n": 592
+      },
+      "deep/false_close/kind=other/p-c=1-2": {
+        "acc": 0.0,
+        "n": 1179
+      },
+      "deep/false_close/kind=other/p-c=3+": {
+        "acc": 0.9,
+        "n": 558
+      },
+      "deep/false_close/kind=other/p-c=<=0": {
+        "acc": 0.0,
+        "n": 6493
+      },
+      "deep/inc_act_plus1/new_depth=1": {
+        "acc": 100.0,
+        "n": 736
+      },
+      "deep/inc_act_plus1/new_depth=2": {
+        "acc": 100.0,
+        "n": 600
+      },
+      "deep/inc_act_plus1/new_depth=3+": {
+        "acc": 100.0,
+        "n": 1321
+      },
+      "deep/p_acc/lab=0": {
+        "acc": 100.0,
+        "n": 1794
+      },
+      "deep/p_acc/lab=1": {
+        "acc": 100.0,
+        "n": 1398
+      },
+      "deep/p_acc/lab=2": {
+        "acc": 100.0,
+        "n": 1630
+      },
+      "deep/p_acc/lab=3+": {
+        "acc": 100.0,
+        "n": 6782
+      },
+      "deep/p_minus_c_eq_true/true=1": {
+        "acc": 74.44,
+        "n": 90
+      },
+      "deep/p_minus_c_eq_true/true=2": {
+        "acc": 85.71,
+        "n": 21
+      },
+      "deep/p_minus_c_eq_true/true=3+": {
+        "acc": 90.91,
+        "n": 11
+      }
+    }
+  }
+}

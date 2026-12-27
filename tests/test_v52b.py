@@ -86,6 +86,34 @@ class TestV52b(unittest.TestCase):
             te = {s.prog_hash for s in BD.eval_set52b("test", reg, "python", 32, TK)}
             self.assertEqual(len(te & tr), 0, reg)
 
+    def test_test2_split_is_new(self):
+        # İterasyon 2: test2 eski test ve doğrulamadan farklı programlar üretmeli.
+        for reg in ("deep", "cascade", "num_held"):
+            t2 = {s.prog_hash for s in BD.eval_set52b("test2", reg, "python", 32, TK)}
+            t1 = {s.prog_hash for s in BD.eval_set52b("test", reg, "python", 32, TK)}
+            va = {s.prog_hash for s in BD.eval_set52b("val", reg, "python", 32, TK)}
+            self.assertEqual(len(t2 & t1), 0, reg)
+            self.assertEqual(len(t2 & va), 0, reg)
+
+    def test_cnt_gate_loss_off_by_default_and_trains_gate(self):
+        from research.v5_2.v52b.v52b_model import parse_loss52b
+        torch.manual_seed(0)
+        p = ParserB(d_lm=64, n_feats=6, d=32, n=2)
+        ss = BD.eval_set52b("val", "deep", "python", 4, TK)
+        b = BD.pack52b([BD.render52b(s, "python", TK) for s in ss])
+        T = b["ids"].shape[1]
+        feats = [torch.randn(len(ss), T, 64) for _ in range(6)]
+        _, lg = p(feats, b["valid"])
+        self.assertIn("_g", lg)
+        l0 = parse_loss52b(lg, b)
+        l0b = parse_loss52b(lg, b, cnt_gate_w=0.0)
+        self.assertEqual(float(l0), float(l0b))
+        l1 = parse_loss52b(lg, b, cnt_gate_w=1.0)
+        self.assertGreater(float(l1), float(l0))
+        p.zero_grad()
+        (l1 - l0).backward()
+        self.assertGreater(float(p.scan.gate.weight.grad.abs().sum()), 0.0)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -33,7 +33,7 @@ class ParserB(ParserP):
             ep_prev = F.pad(ep[:, :-1], (0, 0, 1, 0))
             aux: Dict = {}
             lg["cnt"] = self.scan(torch.cat([a.float(), ep, ep_prev], -1), aux)
-            lg["_c"], lg["_p"] = aux["c"], aux["p"]
+            lg["_c"], lg["_p"], lg["_g"] = aux["c"], aux["p"], aux["g"]
         return a, lg
 
 
@@ -135,13 +135,20 @@ class BackEndB(BackEndP):
 
 
 def parse_loss52b(lg: Dict[str, torch.Tensor], b: Dict[str, torch.Tensor], ev_w: float = 10.0, digit_w: float = 1.0,
-                  aux_w: float = 1.0) -> torch.Tensor:
+                  aux_w: float = 1.0, cnt_gate_w: float = 0.0) -> torch.Tensor:
     l = parse_loss52p(lg, b, ev_w, digit_w)
     cnt = b["cnt"]
     m = (cnt >= 0).float()
     w = m * (1.0 + (ev_w - 1.0) * (cnt > 0).float())
     lp = lg["cnt"].float().gather(-1, cnt.clamp_min(0).unsqueeze(-1)).squeeze(-1)
     l = l + (-(lp * w)).sum() / w.sum().clamp_min(1.0)
+    if cnt_gate_w > 0 and "_g" in lg:
+        # İterasyon 2 (ön kayıt DESIGN_it2.md): sayım kapısı g, mevcut sayım etiketinden doğrudan gözetilir: g → [cnt > 0].
+        # Yeni bilgi yok (hedef aynı `cnt` etiketinden); sayım-0 token'larında sıfırı kaydırmayla değil kapıyla üretmeyi seçtirir.
+        g = lg["_g"].float().squeeze(-1).clamp(1e-6, 1.0 - 1e-6)
+        tg = (cnt > 0).float()
+        bce = -(tg * g.log() + (1.0 - tg) * (1.0 - g).log())
+        l = l + cnt_gate_w * (bce * w).sum() / w.sum().clamp_min(1.0)
     if aux_w > 0:
         mc = (b["c_lab"] >= 0).float()
         if float(mc.sum()) > 0:

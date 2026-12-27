@@ -179,7 +179,7 @@ def pack_negatives_b(seqs, lm_targets: bool = False) -> Dict[str, torch.Tensor]:
 def eval_set52b(split: str, reg: str, fmt: str, n: int, tk) -> List[ProgramSample]:
     if reg in D.REGIMES52:
         return D.eval_set(split, reg, fmt, n)
-    base = {"val": 7_100_000, "test": 7_700_000}[split]          # V5.2b iç içe rejimleri için yeni ayrık tohum uzayı
+    base = {"val": 7_100_000, "test": 7_700_000, "test2": 11_500_000}[split]          # V5.2b iç içe rejimleri için yeni ayrık tohum uzayı
     rng = random.Random(base + 7919 * list(P1B).index(reg) + 104_729 * D.FMTS.index(fmt))
     return [sample_p1b(rng, reg, tk, fmt) for _ in range(n)]
 

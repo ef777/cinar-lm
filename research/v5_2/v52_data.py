@@ -36,6 +36,7 @@ IID_VALUES: Tuple[int, ...] = tuple(range(16))
 SEED_TRAIN = 5_200_000
 SEED_VAL = 6_100_000
 SEED_TEST = 6_900_000
+SEED_TEST2 = 11_000_000   # V5.2b iterasyon 2: test sonuçları görüldükten sonra açılan bağımsız test kümesi (2026-12-27)
 PILOT_SEED = 100
 
 FMTS = ("python", "turkish")
@@ -83,7 +84,7 @@ def sample_lit_program(rng: random.Random, n_regs: int = 4) -> ProgramSample:
 
 
 def split_rng(split: str, reg: str, fmt: str) -> random.Random:
-    base = {"val": SEED_VAL, "test": SEED_TEST}[split]
+    base = {"val": SEED_VAL, "test": SEED_TEST, "test2": SEED_TEST2}[split]
     return random.Random(base + 7919 * list(REGIMES52).index(reg) + 104_729 * FMTS.index(fmt))
 
 

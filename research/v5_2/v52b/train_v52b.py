@@ -133,6 +133,7 @@ def main():
     ap.add_argument("--ev_w", type=float, default=10.0)
     ap.add_argument("--digit_w", type=float, default=1.0)
     ap.add_argument("--aux_w", type=float, default=1.0)
+    ap.add_argument("--cnt_gate_w", type=float, default=0.0, help="iterasyon 2: sayım kapısı ara gözetimi (g → [cnt>0]); 0 = V5.2b")
     ap.add_argument("--lit_frac", type=float, default=0.25)
     ap.add_argument("--nest_frac", type=float, default=0.35)
     ap.add_argument("--n_tr_neg", type=int, default=8)
@@ -241,7 +242,8 @@ def main():
             for pname, p in (("parse", P), ("parse_n", Pn)):
                 a, lg = p(feats, b["valid"])
                 an, lgn = p(feats_n, nb["valid"])
-                lp = parse_loss52b(lg, b, args.ev_w, args.digit_w, args.aux_w) + parse_loss52b(lgn, nb, args.ev_w, args.digit_w, 0.0)
+                lp = (parse_loss52b(lg, b, args.ev_w, args.digit_w, args.aux_w, args.cnt_gate_w)
+                      + parse_loss52b(lgn, nb, args.ev_w, args.digit_w, 0.0, args.cnt_gate_w))
                 loss = loss + lp
                 logs[pname] = float(lp.detach())
                 pairs = (("bridge", BEb), ("randproc", BEr)) if pname == "parse" else (("noproc", BEn),)

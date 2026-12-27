@@ -105,6 +105,7 @@ class IndentScan(nn.Module):
         q = torch.cat([q[..., :1] + (1.0 - g), q[..., 1:]], -1)
         if aux is not None:
             aux["c"], aux["p"] = C, P
+            aux["g"] = g                                               # sayım kapısı (V5.2b iterasyon 2 ara gözetimi için)
         return torch.log(q.clamp_min(1e-6))
 
 
