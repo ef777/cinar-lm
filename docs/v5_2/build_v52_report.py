@@ -81,6 +81,16 @@ def load():
                "fixed_core": base["memory_profile_256"]["fixed_core_bytes"]}
     s7 = jl(R / "v52a" / "v52a_stream_s0.json")
     D["a7"] = s7
+    # Faz B (B1): ortak eğitim + Türkçe tekrar, 3 tohum; tekrarsız kontrol 1 tohum
+    rB = [jl(R / "v52a" / f"regress_v52a_B_replay_s{s}.json") for s in range(3)]
+    rN = jl(R / "v52a" / "regress_v52a_B_noreplay_s0.json")
+    tB = [jl(R / "v52a" / f"v52a_B_replay_s{s}_test.json")["results"] for s in range(3)]
+    v32m = lambda r: mean(list(r["v32"].values()))
+    D["b1"] = {"bpb_B": mean([x["bpb_canon"] for x in rB]), "bpb_N": rN["bpb_canon"],
+               "nl_B": mean([x["nl_ood"]["avg"] for x in rB]), "v32_B": mean([v32m(x) for x in rB]), "v32_base": v32m(base),
+               "code_B": mean([x["code_iid"]["avg"] for x in rB]),
+               "py_iid": mean([x["bridge"]["python_iid"] for x in tB]), "tr_iid": mean([x["bridge"]["turkish_iid"] for x in tB]),
+               "py_iid_or": mean([x["bridge@oracle"]["python_iid"] for x in tB])}
     # P8a (kanıt kapısı)
     D["p8a"] = {}
     for fam in ("P",):
@@ -415,7 +425,12 @@ def content(D, tr):
         ("P7c " + T("fizik", "physics"), T("FAIL; Ek 1 PASS", "FAIL; Ext. 1 PASS"), T("birim önseli: sarkaç hata 1,21 → 0,006 (önsel, keşif değil)", "unit prior: pendulum error 1.21 → 0.006 (a prior, not discovery)"), "p7_math/REPORT_P7c.md"),
         ("P8a", "PASS", T("kanıt kapısı NL kaybını sıfırladı", "evidence gate removed NL loss"), "p8_integrated/REPORT_P8a.md"),
         ("P9", "1/2/3 PASS, 4 FAIL", T("kesin akış motoru", "exact streaming engine"), "p9_stream/REPORT_P9.md"),
-        ("V5.2a " + T("Faz B, P3b, P3c-b, V5.2b, P4", "Phase B, P3b, P3c-b, V5.2b, P4"), T("KUYRUKTA", "QUEUED"), T("GPU kuyruğunda; sonuçlar sonraki sürümde", "in the GPU queue; results in the next revision"), "CURRENT_STATE.md"),
+        ("V5.2a " + T("Faz B (ortak eğitim)", "Phase B (joint training)"), "FAIL",
+         T(f"Türkçe tekrarla BPB {f1(D['b1']['bpb_B'], 4)} (taban {f1(D['a6']['bpb_base'], 4)}, tekrarsız {f1(D['b1']['bpb_N'], 4)}); "
+           f"tutmayan tek ölçüt Py IID {f1(D['b1']['py_iid'])} = çekirdek tavanı {f1(D['b1']['py_iid_or'])}",
+           f"with Turkish replay BPB {f1(D['b1']['bpb_B'], 4)} (base {f1(D['a6']['bpb_base'], 4)}, no replay {f1(D['b1']['bpb_N'], 4)}); "
+           f"only failing criterion Py IID {f1(D['b1']['py_iid'])} = core ceiling {f1(D['b1']['py_iid_or'])}"), "V5.2a_REPORT.md"),
+        ("P3b, P3c-b, V5.2b, P4", T("KUYRUKTA", "QUEUED"), T("GPU kuyruğunda; sonuçlar sonraki sürümde", "in the GPU queue; results in the next revision"), "CURRENT_STATE.md"),
     ]
     rows += [[a, b, c, d] for a, b, c, d in sc]
     B.append(("tbl", rows, T("Kararlar fazların ön kayıtlı kapılarıdır (research/v5_2/**/DESIGN*.md); sayılar o raporlardan.",
@@ -438,11 +453,11 @@ def content(D, tr):
     B.append(("p", T(
         "V6 (500M) eğitimi BAŞLATILMADI ve kullanıcı onayı olmadan başlatılmayacak. Asgari koşullar (ajan belgesi §14): gerçek doğal-dil görevinde "
         "işlemci katkısı (P8b Ek 2 ile kanıtlanmaya en yakın), tekrarlanabilir yürütme (doğrula-ve-dondur protokolü), eski yeteneklerin korunması "
-        "(donmuş gövdeyle evet; ortak eğitim Faz B bekliyor), 65K akış (kesin motorla evet). Bileşim modülü V6 dışında kalmalı. Asıl darboğaz "
+        "(donmuş gövdeyle evet; ortak eğitimde Türkçe tekrarla evet, Faz B), 65K akış (kesin motorla evet). Bileşim modülü V6 dışında kalmalı. Asıl darboğaz "
         "veri: 161M yalnız ~55M Türkçe token gördü; 500M için ~5–10B temizlenmiş token gerekir. Ayrıntılı plan: research/v5_2/V5.2_FINAL.md.",
         "V6 (500M) training has NOT been started and will not be without the user's approval. Minimum conditions (agent brief §14): processor "
         "contribution on a real natural-language task (closest to proven with P8b Ext. 2), reproducible execution (verify-and-freeze protocol), "
-        "preservation of old abilities (yes with a frozen body; joint training Phase B pending), 65K streaming (yes with the exact engine). The "
+        "preservation of old abilities (yes with a frozen body; with Turkish replay also under joint training, Phase B), 65K streaming (yes with the exact engine). The "
         "composition module should stay out of V6. The real bottleneck is data: the 161M model saw only ~55M Turkish tokens; 500M needs "
         "~5–10B cleaned tokens. Detailed plan: research/v5_2/V5.2_FINAL.md.")))
     # --- yeniden üretim

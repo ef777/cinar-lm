@@ -1,6 +1,6 @@
 # ÇINAR V5.2 — Dil Modelinin İçinde Öğrenilmiş Bir Sinirsel İşlemci
 
-_Araştırma raporu · dal research/v5.2 · üretildi 2026-12-26 23:06 · Intel Arc A770 16 GB · tüm ana sayılar ham JSON'dan_
+_Araştırma raporu · dal research/v5.2 · üretildi 2026-12-27 05:31 · Intel Arc A770 16 GB · tüm ana sayılar ham JSON'dan_
 
 ## Özet
 
@@ -110,7 +110,8 @@ _XPU Intel(R) Arc(TM) A770 Graphics, torch 2.15.0+xpu, bf16 LM + fp32 köprü, C
 | P7c fizik | FAIL; Ek 1 PASS | birim önseli: sarkaç hata 1,21 → 0,006 (önsel, keşif değil) | p7_math/REPORT_P7c.md |
 | P8a | PASS | kanıt kapısı NL kaybını sıfırladı | p8_integrated/REPORT_P8a.md |
 | P9 | 1/2/3 PASS, 4 FAIL | kesin akış motoru | p9_stream/REPORT_P9.md |
-| V5.2a Faz B, P3b, P3c-b, V5.2b, P4 | KUYRUKTA | GPU kuyruğunda; sonuçlar sonraki sürümde | CURRENT_STATE.md |
+| V5.2a Faz B (ortak eğitim) | FAIL | Türkçe tekrarla BPB 1,5964 (taban 1,6034, tekrarsız 1,6116); tutmayan tek ölçüt Py IID 92,2 = çekirdek tavanı 92,2 | V5.2a_REPORT.md |
+| P3b, P3c-b, V5.2b, P4 | KUYRUKTA | GPU kuyruğunda; sonuçlar sonraki sürümde | CURRENT_STATE.md |
 
 _Kararlar fazların ön kayıtlı kapılarıdır (research/v5_2/**/DESIGN*.md); sayılar o raporlardan._
 
@@ -125,7 +126,7 @@ _Kararlar fazların ön kayıtlı kapılarıdır (research/v5_2/**/DESIGN*.md); 
 
 ## 8. V6 / 500M — durum
 
-V6 (500M) eğitimi BAŞLATILMADI ve kullanıcı onayı olmadan başlatılmayacak. Asgari koşullar (ajan belgesi §14): gerçek doğal-dil görevinde işlemci katkısı (P8b Ek 2 ile kanıtlanmaya en yakın), tekrarlanabilir yürütme (doğrula-ve-dondur protokolü), eski yeteneklerin korunması (donmuş gövdeyle evet; ortak eğitim Faz B bekliyor), 65K akış (kesin motorla evet). Bileşim modülü V6 dışında kalmalı. Asıl darboğaz veri: 161M yalnız ~55M Türkçe token gördü; 500M için ~5–10B temizlenmiş token gerekir. Ayrıntılı plan: research/v5_2/V5.2_FINAL.md.
+V6 (500M) eğitimi BAŞLATILMADI ve kullanıcı onayı olmadan başlatılmayacak. Asgari koşullar (ajan belgesi §14): gerçek doğal-dil görevinde işlemci katkısı (P8b Ek 2 ile kanıtlanmaya en yakın), tekrarlanabilir yürütme (doğrula-ve-dondur protokolü), eski yeteneklerin korunması (donmuş gövdeyle evet; ortak eğitimde Türkçe tekrarla evet, Faz B), 65K akış (kesin motorla evet). Bileşim modülü V6 dışında kalmalı. Asıl darboğaz veri: 161M yalnız ~55M Türkçe token gördü; 500M için ~5–10B temizlenmiş token gerekir. Ayrıntılı plan: research/v5_2/V5.2_FINAL.md.
 
 ## 9. Yeniden üretim
 
