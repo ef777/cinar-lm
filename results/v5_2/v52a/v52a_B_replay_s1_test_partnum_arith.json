@@ -1,0 +1,25 @@
+{
+  "name": "v52a_B_replay_s1_test_partnum_arith",
+  "n": 256,
+  "regimes": [
+    "num_arith"
+  ],
+  "results": {
+    "bridge": {
+      "python_num_arith": 68.36,
+      "reg_python_num_arith": 73.05,
+      "seg_python_num_arith": 100.0,
+      "turkish_num_arith": 68.36,
+      "reg_turkish_num_arith": 69.92,
+      "seg_turkish_num_arith": 100.0
+    },
+    "bridge@oracle": {
+      "python_num_arith": 92.19,
+      "reg_python_num_arith": 98.44,
+      "turkish_num_arith": 93.36,
+      "reg_turkish_num_arith": 96.09
+    }
+  },
+  "greedy_check": null,
+  "elapsed_s": 15.3
+}

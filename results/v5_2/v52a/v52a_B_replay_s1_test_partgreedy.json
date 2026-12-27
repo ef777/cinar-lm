@@ -1,0 +1,36 @@
+{
+  "name": "v52a_B_replay_s1_test_partgreedy",
+  "n": 1,
+  "regimes": [
+    "iid"
+  ],
+  "results": {
+    "bridge": {
+      "python_iid": 100.0,
+      "reg_python_iid": 100.0,
+      "seg_python_iid": 100.0,
+      "turkish_iid": 100.0,
+      "reg_turkish_iid": 100.0,
+      "seg_turkish_iid": 100.0
+    },
+    "bridge@oracle": {
+      "python_iid": 100.0,
+      "reg_python_iid": 100.0,
+      "turkish_iid": 100.0,
+      "reg_turkish_iid": 100.0
+    }
+  },
+  "greedy_check": {
+    "python": {
+      "n": 32,
+      "greedy_acc": 90.62,
+      "agreement": 100.0
+    },
+    "turkish": {
+      "n": 32,
+      "greedy_acc": 96.88,
+      "agreement": 100.0
+    }
+  },
+  "elapsed_s": 116.1
+}

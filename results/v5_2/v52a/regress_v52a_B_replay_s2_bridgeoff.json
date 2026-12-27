@@ -1,0 +1,106 @@
+{
+  "bpb_canon": 1.5964,
+  "bpb_ext": 1.5923,
+  "gate_activity_tr": {},
+  "nl_ood": {
+    "nl_perm": 0.0,
+    "nl_vars": 18.0,
+    "nl_arith": 6.0,
+    "nl_bool": 66.0,
+    "nl_geom": 26.0,
+    "nl_graph": 54.0,
+    "avg": 28.33,
+    "latency_ms_per_q": 350.31
+  },
+  "k_curve": {
+    "k0": {
+      "nl_perm": 0.0,
+      "nl_vars": 0.0,
+      "nl_arith": 0.0,
+      "nl_bool": 12.0,
+      "nl_geom": 0.0,
+      "nl_graph": 0.0,
+      "avg": 2.0,
+      "latency_ms_per_q": 1064.08
+    },
+    "k1": {
+      "nl_perm": 0.0,
+      "nl_vars": 24.0,
+      "nl_arith": 12.0,
+      "nl_bool": 72.0,
+      "nl_geom": 32.0,
+      "nl_graph": 40.0,
+      "avg": 30.0,
+      "latency_ms_per_q": 335.32
+    },
+    "k2": {
+      "nl_perm": 0.0,
+      "nl_vars": 20.0,
+      "nl_arith": 8.0,
+      "nl_bool": 72.0,
+      "nl_geom": 32.0,
+      "nl_graph": 40.0,
+      "avg": 28.67,
+      "latency_ms_per_q": 338.34
+    },
+    "k4": {
+      "nl_perm": 0.0,
+      "nl_vars": 20.0,
+      "nl_arith": 12.0,
+      "nl_bool": 68.0,
+      "nl_geom": 20.0,
+      "nl_graph": 32.0,
+      "avg": 25.33,
+      "latency_ms_per_q": 345.74
+    }
+  },
+  "v32": {
+    "3_nesne_k4_mc": 30.0,
+    "3_nesne_k8_mc": 13.33,
+    "3_nesne_k16_mc": 20.0,
+    "5_nesne_k4_mc": 79.17,
+    "5_nesne_k4_parite": 100.0,
+    "5_nesne_k8_mc": 20.83,
+    "5_nesne_k8_parite": 100.0,
+    "yazmac_mc": 30.0,
+    "yazmac_serbest": 20.0
+  },
+  "code_iid": {
+    "code_exec": 29.17,
+    "code_gen": 100.0,
+    "code_algo": 100.0,
+    "code_fix": 75.0,
+    "avg": 76.04
+  },
+  "code_ood": {
+    "code_exec": 12.5,
+    "code_gen": 25.0,
+    "code_algo": 16.67,
+    "code_fix": 29.17,
+    "avg": 20.84
+  },
+  "memory_profile_256": {
+    "params_total": 163724739,
+    "params_v4_added": 8362517,
+    "fixed_core_bytes": 400896,
+    "dynamic_stack_bytes": 1152,
+    "attention_kv_bytes_at_L": 2686976,
+    "total_state_bytes_at_L": 3089248,
+    "dynamic_exec_bytes": 224,
+    "bridge_core_state_bytes": 512,
+    "bridge_adapter_kv_bytes": 131072,
+    "params_bridge": 2429304,
+    "params_bridge_trainable": 2426504
+  },
+  "timing_s": {
+    "bpb": 28.0,
+    "nl_ood": 105.1,
+    "k_curve": 312.5,
+    "v32": 396.3,
+    "code": 752.9
+  },
+  "name": "regress_v52a_B_replay_s2_bridgeoff",
+  "model": "B:v52a_B_replay_s2",
+  "bridge_on": false,
+  "elapsed_s": 1594.9
+}

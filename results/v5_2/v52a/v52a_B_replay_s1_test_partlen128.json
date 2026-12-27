@@ -1,0 +1,25 @@
+{
+  "name": "v52a_B_replay_s1_test_partlen128",
+  "n": 256,
+  "regimes": [
+    "len128"
+  ],
+  "results": {
+    "bridge": {
+      "python_len128": 71.88,
+      "reg_python_len128": 75.39,
+      "seg_python_len128": 100.0,
+      "turkish_len128": 73.44,
+      "reg_turkish_len128": 76.95,
+      "seg_turkish_len128": 100.0
+    },
+    "bridge@oracle": {
+      "python_len128": 71.88,
+      "reg_python_len128": 75.39,
+      "turkish_len128": 73.83,
+      "reg_turkish_len128": 77.34
+    }
+  },
+  "greedy_check": null,
+  "elapsed_s": 221.7
+}

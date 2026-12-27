@@ -1,0 +1,25 @@
+{
+  "name": "v52a_B_replay_s1_test_partlen64",
+  "n": 256,
+  "regimes": [
+    "len64"
+  ],
+  "results": {
+    "bridge": {
+      "python_len64": 78.91,
+      "reg_python_len64": 83.2,
+      "seg_python_len64": 100.0,
+      "turkish_len64": 82.81,
+      "reg_turkish_len64": 85.94,
+      "seg_turkish_len64": 100.0
+    },
+    "bridge@oracle": {
+      "python_len64": 79.3,
+      "reg_python_len64": 83.59,
+      "turkish_len64": 83.2,
+      "reg_turkish_len64": 86.33
+    }
+  },
+  "greedy_check": null,
+  "elapsed_s": 50.0
+}

@@ -21,3 +21,42 @@
 [2026-12-26 14:41:55] START stream_s0
 [2026-12-26 16:06:28] END stream_s0 rc=0
 [2026-12-26 16:06:28] START B_replay_s0
+[2026-12-26 23:02:32] END B_replay_s0 rc=139
+[2026-12-26 23:02:32] START B_replay_s1
+[2026-12-26 23:33:06] DÜZELTME: B_replay_s0 rc=139 (segfault, 23:02; muhtemelen eşzamanlı CPU teşhislerinin commit bellek baskısı). PAUSE_QUEUE_FIX ile B_replay_s1 sonrası araya yeniden koşu alınıyor (aynı komut).
+[2026-12-26 23:41:31] END B_replay_s1 rc=0
+[2026-12-26 23:41:31] START B_replay_s2
+[2026-12-26 23:42:36] START B_replay_s0_rerun
+[2026-12-27 00:15:23] END B_replay_s0_rerun rc=0
+[2026-12-27 00:15:23] PAUSE_QUEUE_FIX kaldırıldı (B_replay_s0_rerun bitti)
+[2026-12-27 00:44:40] END B_replay_s2 rc=0
+[2026-12-27 00:44:40] START B_noreplay_s0
+[2026-12-27 01:21:20] END B_noreplay_s0 rc=0
+[2026-12-27 01:21:20] START evalB_replay_s0
+[2026-12-27 01:29:29] END evalB_replay_s0 rc=139
+[2026-12-27 01:29:29] START regress_B_replay_s0
+[2026-12-27 01:32:07] DÜZELTME: evalB_replay_s0 rc=139 (XPU segfault). eval_v52a.py Faz B rejim başına süreç; regress_B_replay_s0 sonrası araya yeniden değerlendirme (PAUSE_QUEUE_FIX).
+[2026-12-27 02:04:41] END regress_B_replay_s0 rc=0
+[2026-12-27 02:04:41] START evalB_replay_s1
+[2026-12-27 02:05:29] START evalB_replay_s0_rerun
+[2026-12-27 02:13:05] END evalB_replay_s0_rerun rc=0
+[2026-12-27 02:13:05] PAUSE_QUEUE_FIX kaldırıldı (evalB_replay_s0_rerun bitti, rc=0)
+[2026-12-27 02:21:43] END evalB_replay_s1 rc=0
+[2026-12-27 02:21:43] START regress_B_replay_s1
+[2026-12-27 02:54:58] END regress_B_replay_s1 rc=0
+[2026-12-27 02:54:58] START evalB_replay_s2
+[2026-12-27 03:02:35] END evalB_replay_s2 rc=0
+[2026-12-27 03:02:35] START regress_B_replay_s2
+[2026-12-27 03:33:01] END regress_B_replay_s2 rc=0
+[2026-12-27 03:33:01] START evalB_noreplay_s0
+[2026-12-27 03:40:36] END evalB_noreplay_s0 rc=0
+[2026-12-27 03:40:36] START regress_B_noreplay_s0
+[2026-12-27 04:09:44] END regress_B_noreplay_s0 rc=0
+[2026-12-27 04:09:44] START regress_B_replay_s0_off
+[2026-12-27 04:36:32] END regress_B_replay_s0_off rc=0
+[2026-12-27 04:36:32] START regress_B_replay_s1_off
+[2026-12-27 05:03:03] END regress_B_replay_s1_off rc=0
+[2026-12-27 05:03:03] START regress_B_replay_s2_off
+[2026-12-27 05:29:43] END regress_B_replay_s2_off rc=0
+[2026-12-27 05:29:43] START summarize
+[2026-12-27 05:29:44] END summarize rc=0

@@ -1,0 +1,25 @@
+{
+  "name": "v52a_B_replay_s1_test_partstruct",
+  "n": 256,
+  "regimes": [
+    "struct"
+  ],
+  "results": {
+    "bridge": {
+      "python_struct": 51.95,
+      "reg_python_struct": 59.77,
+      "seg_python_struct": 23.44,
+      "turkish_struct": 74.61,
+      "reg_turkish_struct": 82.42,
+      "seg_turkish_struct": 100.0
+    },
+    "bridge@oracle": {
+      "python_struct": 69.53,
+      "reg_python_struct": 77.34,
+      "turkish_struct": 74.61,
+      "reg_turkish_struct": 82.42
+    }
+  },
+  "greedy_check": null,
+  "elapsed_s": 17.8
+}

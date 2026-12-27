@@ -1,0 +1,25 @@
+{
+  "name": "v52a_B_noreplay_s0_test_partnum_held",
+  "n": 256,
+  "regimes": [
+    "num_held"
+  ],
+  "results": {
+    "bridge": {
+      "python_num_held": 38.67,
+      "reg_python_num_held": 42.19,
+      "seg_python_num_held": 100.0,
+      "turkish_num_held": 37.89,
+      "reg_turkish_num_held": 44.14,
+      "seg_turkish_num_held": 100.0
+    },
+    "bridge@oracle": {
+      "python_num_held": 80.08,
+      "reg_python_num_held": 95.31,
+      "turkish_num_held": 75.78,
+      "reg_turkish_num_held": 96.09
+    }
+  },
+  "greedy_check": null,
+  "elapsed_s": 13.5
+}

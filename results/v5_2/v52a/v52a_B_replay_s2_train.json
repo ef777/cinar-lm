@@ -1,0 +1,171 @@
+{
+  "phase": "B",
+  "seed": 2,
+  "replay": 1,
+  "args": {
+    "phase": "B",
+    "seed": 2,
+    "steps": 800,
+    "batch_size": 16,
+    "lr": 0.001,
+    "d_a": 256,
+    "n_a": 2,
+    "ev_w": 10.0,
+    "lit_frac": 0.25,
+    "neg_w": 1.0,
+    "n_tr_neg": 8,
+    "n_nl_neg": 4,
+    "n_val_log": 64,
+    "log_every": 200,
+    "tag": "",
+    "device": "xpu",
+    "init_from": "E:/cinar_cikti/v5_2/v52a_A_bridge_s2.pt",
+    "replay": 1,
+    "lr_lm": 1e-05,
+    "lr_b": 0.0002,
+    "lm_w": 1.0,
+    "mon_batches": 8,
+    "abort_delta": 0.0
+  },
+  "elapsed_s": 1611.8,
+  "bpb_monitor0": 1.6085,
+  "history": [
+    {
+      "step": 200,
+      "sn": 481.5,
+      "losses": {
+        "lm": 6.881251335144043,
+        "parse": 3.23213544106693e-06,
+        "ans": 0.6808427572250366,
+        "gate": 0.06751400977373123,
+        "neg": 0.0017211599042639136
+      },
+      "val": {
+        "bridge": {
+          "python_iid": 96.88,
+          "reg_python_iid": 100.0,
+          "seg_python_iid": 100.0,
+          "python_len32": 93.75,
+          "reg_python_len32": 95.31,
+          "seg_python_len32": 100.0,
+          "python_num_arith": 67.19,
+          "reg_python_num_arith": 71.88,
+          "seg_python_num_arith": 100.0,
+          "turkish_iid": 95.31,
+          "reg_turkish_iid": 96.88,
+          "seg_turkish_iid": 100.0,
+          "turkish_len32": 90.62,
+          "reg_turkish_len32": 90.62,
+          "seg_turkish_len32": 100.0,
+          "turkish_num_arith": 68.75,
+          "reg_turkish_num_arith": 70.31,
+          "seg_turkish_num_arith": 100.0
+        },
+        "bpb_monitor": 1.6058
+      }
+    },
+    {
+      "step": 400,
+      "sn": 865.1,
+      "losses": {
+        "lm": 6.640839099884033,
+        "parse": 2.331393886834121e-07,
+        "ans": 0.008003666996955872,
+        "gate": 0.09224926680326462,
+        "neg": 0.01591106317937374
+      },
+      "val": {
+        "bridge": {
+          "python_iid": 95.31,
+          "reg_python_iid": 100.0,
+          "seg_python_iid": 100.0,
+          "python_len32": 92.19,
+          "reg_python_len32": 95.31,
+          "seg_python_len32": 100.0,
+          "python_num_arith": 68.75,
+          "reg_python_num_arith": 71.88,
+          "seg_python_num_arith": 100.0,
+          "turkish_iid": 95.31,
+          "reg_turkish_iid": 96.88,
+          "seg_turkish_iid": 100.0,
+          "turkish_len32": 87.5,
+          "reg_turkish_len32": 90.62,
+          "seg_turkish_len32": 100.0,
+          "turkish_num_arith": 68.75,
+          "reg_turkish_num_arith": 70.31,
+          "seg_turkish_num_arith": 100.0
+        },
+        "bpb_monitor": 1.6024
+      }
+    },
+    {
+      "step": 600,
+      "sn": 1235.7,
+      "losses": {
+        "lm": 6.026177406311035,
+        "parse": 1.0885322154763344e-07,
+        "ans": 0.02350039593875408,
+        "gate": 0.07703880965709686,
+        "neg": 0.019677359610795975
+      },
+      "val": {
+        "bridge": {
+          "python_iid": 96.88,
+          "reg_python_iid": 100.0,
+          "seg_python_iid": 100.0,
+          "python_len32": 92.19,
+          "reg_python_len32": 95.31,
+          "seg_python_len32": 100.0,
+          "python_num_arith": 68.75,
+          "reg_python_num_arith": 71.88,
+          "seg_python_num_arith": 100.0,
+          "turkish_iid": 95.31,
+          "reg_turkish_iid": 96.88,
+          "seg_turkish_iid": 100.0,
+          "turkish_len32": 90.62,
+          "reg_turkish_len32": 90.62,
+          "seg_turkish_len32": 100.0,
+          "turkish_num_arith": 68.75,
+          "reg_turkish_num_arith": 70.31,
+          "seg_turkish_num_arith": 100.0
+        },
+        "bpb_monitor": 1.6011
+      }
+    },
+    {
+      "step": 800,
+      "sn": 1611.8,
+      "losses": {
+        "lm": 6.097085952758789,
+        "parse": 1.1235875518877947e-07,
+        "ans": 0.00958929117769003,
+        "gate": 0.09371167421340942,
+        "neg": 0.020033635199069977
+      },
+      "val": {
+        "bridge": {
+          "python_iid": 96.88,
+          "reg_python_iid": 100.0,
+          "seg_python_iid": 100.0,
+          "python_len32": 92.19,
+          "reg_python_len32": 95.31,
+          "seg_python_len32": 100.0,
+          "python_num_arith": 68.75,
+          "reg_python_num_arith": 71.88,
+          "seg_python_num_arith": 100.0,
+          "turkish_iid": 95.31,
+          "reg_turkish_iid": 96.88,
+          "seg_turkish_iid": 100.0,
+          "turkish_len32": 89.06,
+          "reg_turkish_len32": 90.62,
+          "seg_turkish_len32": 100.0,
+          "turkish_num_arith": 67.19,
+          "reg_turkish_num_arith": 70.31,
+          "seg_turkish_num_arith": 100.0
+        },
+        "bpb_monitor": 1.6007
+      }
+    }
+  ],
+  "ckpt": "v52a_B_replay_s2"
+}

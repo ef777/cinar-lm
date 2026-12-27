@@ -29,12 +29,23 @@ Test kümeleri n=256/rejim/biçim; hücre = Python / Türkçe, ort.±örneklem s
 - tohum 1: {'python': {'n': 32, 'greedy_acc': 90.62, 'agreement': 100.0}, 'turkish': {'n': 32, 'greedy_acc': 93.75, 'agreement': 100.0}}
 - tohum 2: {'python': {'n': 32, 'greedy_acc': 90.62, 'agreement': 100.0}, 'turkish': {'n': 32, 'greedy_acc': 96.88, 'agreement': 100.0}}
 
+## Faz B — test, gen (%)
+
+| Model | iid | len32 | len64 | len128 | struct | num_arith | num_held |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| ortak eğitim + Türkçe tekrar (n_tohum=3) | 92.2±0.4 / 95.8±0.5 | 86.7±0.7 / 88.7±0.4 | 80.0±1.0 / 83.3±0.6 | 72.9±0.9 / 71.5±2.2 | 54.0±14.2 / 74.3±0.8 | 69.3±0.8 / 68.9±0.5 | 40.5±4.7 / 43.0±4.9 |
+| tavan (aynı model, oracle paket) (n_tohum=3) | 92.2±0.4 / 95.7±0.0 | 86.2±0.5 / 88.9±0.2 | 80.1±0.8 / 83.6±0.7 | 72.5±0.6 / 72.3±1.8 | 69.9±0.7 / 75.8±1.7 | 93.4±1.0 / 93.6±0.5 | 79.4±1.2 / 79.2±2.5 |
+| ortak eğitim, tekrarsız (keşif) (n_tohum=1) | 91.8 / 96.1 | 86.7 / 88.7 | 80.9 / 84.0 | 73.8 / 73.0 | 73.0 / 74.6 | 70.3 / 69.5 | 38.7 / 37.9 |
+
 ## LM gerileme paketi (eşleştirilmiş; taban = orijinal 161M)
 
 | Model | BPB kanonik | BPB genişletilmiş | NL_OOD ort. | k0 / k1 / k2 / k4 | V3.2 ort. (9) | 5N-k4 mc | kod IID ort. | kod OOD ort. (exec) | Türkçe kapı ort. / olay oranı |
 |---|---:|---:|---:|---|---:|---:|---:|---:|---|
 | taban (orijinal 161M) (n=1) | 1.6034 | 1.5998 | 29.7 | 2.7 / 30.7 / 32.0 / 31.3 | 46.6 | 79.2 | 75.0 | 18.8 (4.2) | — |
 | Faz A köprü AÇIK (n=3) | 1.6034±0.0001 | 1.5998±0.0000 | 27.4±1.2 | 3.3±1.8 / 30.4±0.8 / 32.0±0.7 / 30.9±1.0 | 46.6±0.0 | 79.2±0.0 | 74.3±2.2 | 18.4±0.6 (2.8±2.4) | 0.0±0.0 / 0.0±0.0 |
+| Faz B tekrar, köprü AÇIK (n=3) | 1.5964±0.0001 | 1.5925±0.0001 | 28.2±1.1 | 6.2±0.8 / 31.6±3.8 / 31.8±1.0 / 28.9±2.5 | 45.8±0.6 | 79.2±0.0 | 76.4±2.2 | 18.8±1.0 (4.2±4.2) | 0.0±0.0 / 0.0±0.0 |
+| Faz B tekrar, köprü KAPALI (n=3) | 1.5964±0.0001 | 1.5925±0.0002 | 27.6±1.3 | 1.8±0.4 / 31.8±1.5 / 31.3±2.3 / 28.7±2.9 | 45.6±0.3 | 79.2±0.0 | 75.3±0.6 | 20.1±0.6 (9.7±2.4) | — |
+| Faz B tekrarsız (keşif), köprü AÇIK (n=1) | 1.6116 | 1.6087 | 28.0 | 6.0 / 31.3 / 32.0 / 30.7 | 47.0 | 83.3 | 74.0 | 16.7 (4.2) | 0.0 / 0.0 |
 
 ## Akış (tohum 0, B=1, C=256, gerçek Türkçe val)
 
@@ -60,3 +71,6 @@ Akış modu doğruluğu (len64, ilk 64 test örneği/biçim): {'python': {'n': 6
 | A5 ablasyon (−noproc len32/num_arith ≥ +30; −randproc IID ≥ +30) | PASS | noproc len32 +67.6 · num_arith +57.4 · randproc IID +86.8 |
 | A6 LM korunur (Faz A, köprü AÇIK) | PASS | BPB 1.6034 (taban 1.6034) · NL -2.2 · V3.2 +0.0 · kod IID -0.7 · OOD -0.3 · k k0+0.7 k1-0.2 k2+0.0 k4-0.4 |
 | A7 bellek (sabit çekirdek < 512.000 B; tepe VRAM 65K ≤ 1K×1,01) | PASS | sabit çekirdek 400896 B · tepe 349.4 → 349.4 MB |
+| B1 ortak eğitim + tekrar | FAIL | IID Py 92.2 / TR 95.8 · BPB 1.5964 · NL -1.4 · V3.2 -0.8 · kod IID +1.4 |
+
+**Karar: `FAIL`** · V5.2a başarılı (A1–A7): **False**

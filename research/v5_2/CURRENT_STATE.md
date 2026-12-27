@@ -14,7 +14,7 @@ _Son güncelleme: 2026-12-26 19:30 (TSİ). Rakamlar ham JSON'dan; bu belge özet
 
 | Faz | Durum | Not |
 |---|---|---|
-| **P0 V5.2a** (ön kayıtlı) | Faz A bitti: **FAIL** (A1 Py IID 91,9; A4 sayılar 68/40); A2/A3/A5 PASS | Gerileme/akış/Faz B kuyrukta (V5.2a+ GPU bitince). `V5.2a_REPORT.md` TASLAK. |
+| **P0 V5.2a** (ön kayıtlı) | **TAMAM: FAIL** (A1 Py IID 91,9; A4 sayılar 68/40); A2/A3/A5/A6/A7 PASS; **B1 FAIL** yalnız Py IID 92,2 (tavan da 92,2) — BPB 1,6034 → **1,5964** (tekrarsız 1,6116), NL −1,4, V3.2 −0,8, kod +1,4 | `V5.2a_REPORT.md` tamam (12-27 05:30). |
 | **V5.2a+** (`DESIGN_v52a_plus.md`) | **Test 3 tohum: P1–P6 PASS, C1 FAIL → ön kayıtlı yetenek iddiası FAIL** | Köprü = tavan (±0,1); IID 97,8/97,4, len32 93,9, len64 90,1, num_arith 96,8, num_held 95,8 (V5.2a: 68/40); randproc ~%5. C1: tohum 1 çekirdeği kusurlu (IF_GT 32, IF_EQ 64 /4096). P6 (s0): BPB 1,6034, nl_vars 28→14. `V5.2a_REPORT.md` §5. |
 | **P1 sözdizimi** (`p1_syntax/REPORT.md`) | Ön kayıtlı `counter` **FAIL**; iterasyon 2: `counter2` PARTIAL, **`counter2_ctx` PASS** (3 tohum, tüm rejimler ≥ %96; derinlik 3–8, tek token'da 3–8 kapanış) | Düz SWA derinlikte %0, geniş veri `flat_cov` %18–26, SoftStack %0. V5.2b `counter2_ctx` reçetesini kullanır. |
 | **P2-W genişlik** (`p2_core/REPORT_width.md`) | **W1 PASS, W2 PASS** | Donmuş 6-bit çekirdek 6/8/12/16/24/32 bitte 0 hata; öğrenilen otomatlardan ayrık anlam çıkarıldı, sınıf-düzeyi marj sertifikası ε_R=0,013 (her genişlik/uzunluk ADD/SUB/ADDI/IF kesin; yığın/PC ampirik). |
@@ -39,7 +39,7 @@ _Son güncelleme: 2026-12-26 19:30 (TSİ). Rakamlar ham JSON'dan; bu belge özet
 | **P10 final** (`V5.2_FINAL.md`) | TASLAK | Faz karnesi, V6 asgari koşulları (henüz sağlanmadı), 500M planı (eğitim YOK). Demo: `research/v5_2/demo/demo_cinar.py` (LM yalnız vs LM+işlemci + komut izi). |
 
 ## Çalışan kuyruklar (19:30)
-- **GPU** (tek iş): P8b Ek 2 BİTTİ (12-26 22:36) → V5.2a Faz B. **B_replay_s0 23:02'de rc=139** (200. adım izleme kuralı tetiklenmemişti: 1,6087 → 1,6065); muhtemel neden eşzamanlı CPU teşhislerinin commit baskısı (Faz B süreci ~19 GB). B_replay_s1 koşuyor; `run_v52a_B_s0_rerun.sh` PAUSE_QUEUE_FIX ile s1'den sonra aynı komutu araya alıyor; ilk log silinmedi. Sonra P3c-b → V5.2b → P3b → P4.
+- **GPU** (tek iş, 12-27 05:30): V5.2a kuyruğu BİTTİ (Faz B dahil) → **P3c-b koşuyor** → V5.2b → P3b → P4. Önceki not: P8b Ek 2 BİTTİ (12-26 22:36) → V5.2a Faz B. **B_replay_s0 23:02'de rc=139** (200. adım izleme kuralı tetiklenmemişti: 1,6087 → 1,6065); muhtemel neden eşzamanlı CPU teşhislerinin commit baskısı (Faz B süreci ~19 GB). B_replay_s1 koşuyor; `run_v52a_B_s0_rerun.sh` PAUSE_QUEUE_FIX ile s1'den sonra aynı komutu araya alıyor; ilk log silinmedi. Sonra P3c-b → V5.2b → P3b → P4.
 - **CPU:** Ek 1 kanıt kapılı (k=1) yanlış etkinlik, ikincil (`run_ek1_ev1_cpu.sh`).
 - Kuyruk dersleri: bekleme koşulunu eski "DONE" satırlarına karşı sayımla yaz; bağımlılık dosya yollarını doğrula.
 

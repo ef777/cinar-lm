@@ -1,0 +1,25 @@
+{
+  "name": "v52a_B_replay_s0_test_partiid",
+  "n": 256,
+  "regimes": [
+    "iid"
+  ],
+  "results": {
+    "bridge": {
+      "python_iid": 91.8,
+      "reg_python_iid": 94.14,
+      "seg_python_iid": 100.0,
+      "turkish_iid": 96.09,
+      "reg_turkish_iid": 97.27,
+      "seg_turkish_iid": 100.0
+    },
+    "bridge@oracle": {
+      "python_iid": 91.8,
+      "reg_python_iid": 94.53,
+      "turkish_iid": 95.7,
+      "reg_turkish_iid": 96.88
+    }
+  },
+  "greedy_check": null,
+  "elapsed_s": 28.0
+}

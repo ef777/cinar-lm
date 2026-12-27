@@ -1,0 +1,25 @@
+{
+  "name": "v52a_B_replay_s0_test_partnum_held",
+  "n": 256,
+  "regimes": [
+    "num_held"
+  ],
+  "results": {
+    "bridge": {
+      "python_num_held": 36.72,
+      "reg_python_num_held": 43.36,
+      "seg_python_num_held": 100.0,
+      "turkish_num_held": 39.06,
+      "reg_turkish_num_held": 47.27,
+      "seg_turkish_num_held": 100.0
+    },
+    "bridge@oracle": {
+      "python_num_held": 78.12,
+      "reg_python_num_held": 95.31,
+      "turkish_num_held": 77.73,
+      "reg_turkish_num_held": 96.09
+    }
+  },
+  "greedy_check": null,
+  "elapsed_s": 13.0
+}

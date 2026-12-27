@@ -1,0 +1,25 @@
+{
+  "name": "v52a_B_noreplay_s0_test_partlen32",
+  "n": 256,
+  "regimes": [
+    "len32"
+  ],
+  "results": {
+    "bridge": {
+      "python_len32": 86.72,
+      "reg_python_len32": 91.02,
+      "seg_python_len32": 100.0,
+      "turkish_len32": 88.67,
+      "reg_turkish_len32": 90.62,
+      "seg_turkish_len32": 100.0
+    },
+    "bridge@oracle": {
+      "python_len32": 86.33,
+      "reg_python_len32": 90.62,
+      "turkish_len32": 88.67,
+      "reg_turkish_len32": 90.62
+    }
+  },
+  "greedy_check": null,
+  "elapsed_s": 19.2
+}
