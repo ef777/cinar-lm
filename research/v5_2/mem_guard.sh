@@ -12,3 +12,10 @@ mem_wait() {
   [ $said = 1 ] && echo "[$(date '+%F %T')] MEMOK boş commit ${f} GB" >> $LOG/queue.txt
   return 0
 }
+# XPU bellek tavanı (12-27 14:40): XPU ayrımları commit'e bire bir yazılıyor; tavan önbelleği sınırlar (xpu_limit/sitecustomize.py).
+# 14:45: tavan 0.65 len128 değerlendirmesinde çökertti (tepe ayrılan 2,58 GB, ayrılmış 9,86 GB = parçalanma) → tavan KAPALI;
+# bunun yerine genişleyebilen bölümler (artan uzunluk testinde ayrılmış 5,69 → 1,48 GB, commit 6,77 → 0,73 GB).
+export CINAR_XPU_FRAC=${CINAR_XPU_FRAC:-}
+export CINAR_XPU_REPORT=1
+export PYTORCH_ALLOC_CONF=${PYTORCH_ALLOC_CONF:-expandable_segments:True}
+export PYTHONPATH="$(pwd)/research/v5_2/xpu_limit${PYTHONPATH:+;$PYTHONPATH}"
