@@ -10,3 +10,11 @@
 [2026-12-28 23:37:48] NOT P4 koşuları XPU'da rc=139 (AssertHandler, boolean indeksleme: safe_ce / labels_from_choice). Kuyruk durduruldu; günlükler *_xpufail2336.log olarak saklandı; float-maske eşdeğer düzeltme sonrası yeniden başlatılacak.
 [2026-12-28 23:44:24] RESTART Ek 2: XPU-güvenli kayıp (eşdeğer) + kanca kapalı; duman testi 4/4 yöntem OK
 [2026-12-28 23:44:27] START p4_lab_f100_s0
+[2026-12-28 23:55:09] END p4_lab_f100_s0 rc=0
+[2026-12-28 23:55:10] START p4_lab_f010_s0
+[2026-12-29 00:05:37] END p4_lab_f010_s0 rc=0
+[2026-12-29 00:05:38] START p4_evst_f010_s0
+[2026-12-29 00:26:58] END p4_evst_f010_s0 rc=127
+[2026-12-29 00:26:58] START p4_evst_f010_s0_retry
+[2026-12-29 01:31:28] END p4_evst_f010_s0_retry rc=0
+[2026-12-29 01:31:29] START p4_lab_f100_s1
