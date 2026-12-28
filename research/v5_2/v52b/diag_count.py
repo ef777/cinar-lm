@@ -79,6 +79,16 @@ def diag_seed(LM, tk, dev, seed, regimes, n, fmt, tag="", source="v52b"):
                         if k >= 1:
                             a = acc[f"{reg}/p_minus_c_eq_true/true={bucket(k)}"]
                             a[0] += int(int(p_hat[bi, t]) - int(c_hat[bi, t]) == k); a[1] += 1
+                            # it2 ek teşhisi: gerçek kapanışlarda (p−c) − sayım farkına göre doğruluk, kapı ve kaydırma seçimi
+                            rel = (pl - cl) - k
+                            rk = str(rel) if rel in (-1, 0, 1, 2) else ("<-1" if rel < -1 else ">2")
+                            a = acc[f"{reg}/true_close/rel={rk}/cnt_acc"]
+                            a[0] += int(n_hat[bi, t] == k); a[1] += 1
+                            a = acc[f"{reg}/true_close/rel={rk}/gate_open"]
+                            a[0] += int(gate[bi, t] >= 0.5); a[1] += 1
+                            for si, sv in enumerate(p.scan.shifts):
+                                a = acc[f"{reg}/true_close/rel={rk}/shift={sv}"]
+                                a[0] += int(shift[bi, t] == si); a[1] += 1
                         if k == 0:
                             # yanlış kapanış (gerçek 0, tahmin > 0): token türü ve p−c farkına göre oran
                             tid, prv = int(ids[bi, t]), (int(ids[bi, t - 1]) if t > 0 else -1)
@@ -108,6 +118,7 @@ def main():
     ap.add_argument("--device", default="cpu")
     ap.add_argument("--tag", default="")
     ap.add_argument("--source", default="v52b", choices=("v52b", "p3b"))
+    ap.add_argument("--suffix", default="", help="çıktı dosya adı eki (ek teşhis; önceki dosyalar korunur)")
     args = ap.parse_args()
     dev = torch.device(args.device)
     tk = DigitTokenizer()
@@ -118,7 +129,7 @@ def main():
         out["seeds"][s] = diag_seed(LM, tk, dev, s, args.regimes.split(","), args.n, args.fmt, args.tag, args.source)
         print(f"seed {s}:", json.dumps(out["seeds"][s], ensure_ascii=False), flush=True)
     os.makedirs(RES_DIR, exist_ok=True)
-    with open(os.path.join(RES_DIR, f"diag_count{args.tag}{'' if args.source == 'v52b' else '_' + args.source}_val_{args.fmt}.json"), "w", encoding="utf-8", newline="\n") as fh:
+    with open(os.path.join(RES_DIR, f"diag_count{args.tag}{'' if args.source == 'v52b' else '_' + args.source}_val_{args.fmt}{args.suffix}.json"), "w", encoding="utf-8", newline="\n") as fh:
         json.dump(out, fh, indent=2, ensure_ascii=False)
 
 
