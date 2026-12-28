@@ -39,10 +39,10 @@ Ortak eğitim Türkçe tekrarla zararsızdır (Faz B: BPB 1,6034 → 1,5964; tek
 | V5-B yönlendirici / P5 bileşim | **GİRMEZ** | V5-B ×3 + P5 FAIL (C4 ≤ %32,6) | — |
 | Donmuş sertifikalı çekirdek (`core_v2_*`) | **GİRER** (V6-B) | P2-W W1/W2 PASS (6–32 bit 0 hata, ε_R = 0,013); P2-S oracle tavanı 14/14 %100 | Çekirdek eğitimi başlatmaya hassas (P2 H4 FAIL, P2-R 4/15) → bir kez seçilip sertifikalanır, yeniden eğitilmez |
 | Ayrıştırıcı + Horner sayı okuyucu + rakam bölme | **GİRER** | V5.2a+ P1–P6 PASS (num_held 95,8; V5.2a 40) | — |
-| P8a kanıt kapısı (`min_events=1`) | **GİRER** (çıkarım kuralı, belgeli) | P8a PASS (NL 29,1 → 31,0 = köprü kapalı; program farkı 0,00) | Elle kural, öğrenilmiş değil |
+| P8a kanıt kapısı (`min_events=1`) | **GİRER, varsayılan AÇIK** (çıkarım kuralı, belgeli) | P8a PASS (NL 29,1 → 31,0 = köprü kapalı; program farkı 0,00); V5.2b ve it2'de kapıyla NL_OOD 26,67 → 29,33, k-eğrisi farkları ≥ −1 (`v52b/REPORT_it2.md` §5) | Elle kural, öğrenilmiş değil |
 | Sembol tablosu + ad-sırası işaretçisi | **GİRER** | P8b Ek 2 PARTIAL: ood 84,6 ± 3,1 (işlemcisiz 26,2; rastgele 22,0) | G8b-5 FAIL; kontrollü üreteç |
 | Girinti sayacı (`counter2_ctx`) | **GİRER** | P1 iterasyon 2 PASS (≥ %96, derinlik 3–8) | V5.2b'de 161M içinde Python derinlikte tohuma bağlı kısa yol (FAIL) |
-| Sayım kapısı gözetimi (it2) | **BEKLEMEDE** | `v52b/DESIGN_it2.md` (I1/I2/I3) | — |
+| Sayım kapısı gözetimi (it2, `g → [sayım > 0]`) | **GİRMEZ** | it2 FAIL, H-it2 desteklenmedi (I1 FAIL: Python deep 72,0 ± 0,5; I2/I3 PASS; `v52b/REPORT_it2.md`) | Kısa yolu eledi (yanlış kapanış %0) ama kapı derin gerçek kapanışlarda %26–55 açık kaldı. **Önerilen (denenmedi, ayrı ön kayıt):** kapıyı token türüne bağlayan yapısal önsel (girinti birimi / satır başı), V5.2b tohum 0'ın kendiliğinden bulduğu ve her derinliğe genellenen çözüm |
 | Öğrenilmiş PC / döngü | Küçük ölçekte **GİRER**; 161M **BEKLEMEDE** | P3a PASS (it63, %100); P3b BEKLEMEDE | — |
 | ISA-8 + gerçek `code_exec` | **PARTIAL** ile girer | P3c-b: OOD 54,0 ± 5,2 (işlemcisiz 21,0), IID 77,4 < 90 | IID kapısı FAIL |
 | Matematik modülleri (P7a/P7b) | Görev modülü olarak **GİRER** | P7a it2 ood_coeff 99,02; P7b Ek 1 ood_tree/coeff 100 | Sentetik; ood_sym ~%58 |

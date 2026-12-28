@@ -168,3 +168,7 @@ P4 ve doğrulama eğrisinden sonra koşar (`run_v52b_it2.sh`, ~8,5 sa).
 
 Not: P3b ön kaydı başlangıç ağırlığı olarak bu raporun `v52b_bridge_s{seed}` ağırlıklarını kullanır (değiştirilmedi); Python iç içe
 yapılarda aynı kısa yolu devralabilir. P3b raporunda bu, ayrıca incelenecek.
+
+**Ek (2026-12-28):** Kullanıcı talimatıyla iterasyon 2, P3b'den önce koştu (`DESIGN_it2.md` Ek 1). Sonuç `REPORT_it2.md`: **FAIL**,
+H-it2 desteklenmedi (I1 FAIL: Python deep 72,0 ± 0,5, üç tohum aynı çözüm; I2, I3 PASS; R6 PASS sınırda). Kapı gözetimi kısa yolu
+eledi ama derin gerçek kapanışlarda kapı kapalı kaldı. P3b ön kayıtlı haliyle bu raporun ağırlıklarıyla koşuyor. Bu raporun hükmü değişmez.

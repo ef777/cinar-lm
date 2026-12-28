@@ -1,0 +1,32 @@
+[2026-12-28 00:57:49] CORE E:/cinar_cikti/v5_2/core_v2_p2h4_s0.pt
+[2026-12-28 00:57:50] START it2_B_s0
+[2026-12-28 03:02:00] END it2_B_s0 rc=0
+[2026-12-28 03:02:01] START it2_eval_test2_s0
+[2026-12-28 03:39:20] END it2_eval_test2_s0 rc=0
+[2026-12-28 03:39:21] START it2_eval_test_s0
+[2026-12-28 04:15:50] END it2_eval_test_s0 rc=0
+[2026-12-28 04:15:51] START it2_B_s1
+[2026-12-28 06:04:41] END it2_B_s1 rc=0
+[2026-12-28 06:04:42] START it2_eval_test2_s1
+[2026-12-28 06:42:09] END it2_eval_test2_s1 rc=0
+[2026-12-28 06:42:09] START it2_eval_test_s1
+[2026-12-28 07:18:32] END it2_eval_test_s1 rc=0
+[2026-12-28 07:18:32] START it2_B_s2
+[2026-12-28 09:05:38] END it2_B_s2 rc=0
+[2026-12-28 09:05:38] START it2_eval_test2_s2
+[2026-12-28 09:42:56] END it2_eval_test2_s2 rc=0
+[2026-12-28 09:42:56] START it2_eval_test_s2
+[2026-12-28 10:19:25] END it2_eval_test_s2 rc=0
+[2026-12-28 10:19:26] START it2_diag
+[2026-12-28 10:20:02] END it2_diag rc=0
+[2026-12-28 10:20:03] START it2_regress_V_s0
+[2026-12-28 11:09:31] END it2_regress_V_s0 rc=0
+[2026-12-28 11:09:32] START it2_regress_V_s0_ev1
+[2026-12-28 12:01:07] END it2_regress_V_s0_ev1 rc=0
+[2026-12-28 12:01:07] START regress_V_s0_ev1
+[2026-12-28 12:53:59] END regress_V_s0_ev1 rc=0
+[2026-12-28 12:53:59] START it2_summarize_test2
+[2026-12-28 12:54:02] END it2_summarize_test2 rc=0
+[2026-12-28 12:54:03] START it2_summarize_test
+[2026-12-28 12:54:05] END it2_summarize_test rc=0
+[2026-12-28 12:54:05] DONE

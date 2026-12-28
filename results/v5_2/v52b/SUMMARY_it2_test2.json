@@ -1,0 +1,41 @@
+{
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "gates": {
+    "R1 iid ≥ 97": {
+      "status": "PASS",
+      "values": "python 100.0, turkish 100.0"
+    },
+    "R2 len128 ≥ 90": {
+      "status": "PASS",
+      "values": "python 98.4, turkish 99.7"
+    },
+    "R3 deep/ladder/cascade/struct ≥ 90": {
+      "status": "FAIL",
+      "values": "python: deep 72.0, ladder 92.5, cascade 90.9, struct 100.0; turkish: deep 100.0, ladder 99.9, cascade 100.0, struct 100.0"
+    },
+    "R4 num_arith ≥ 90, num_held ≥ 85, deep_held ≥ 80": {
+      "status": "FAIL",
+      "values": "python: num_arith 100.0, num_held 100.0, deep_held 72.8; turkish: num_arith 100.0, num_held 99.9, deep_held 100.0"
+    },
+    "R5 ablasyon": {
+      "status": "FAIL",
+      "values": "python: iid−rand 90.5, deep−noproc 13.2, held−noproc 96.4; turkish: iid−rand 92.5, deep−noproc 38.9, held−noproc 94.4"
+    },
+    "I1 Python derin rejimler her tohumda ≥ 90": {
+      "status": "FAIL",
+      "values": "s0: deep 72.3, ladder 93.0, cascade 90.2, deep_held 73.0; s1: deep 72.3, ladder 93.4, cascade 91.0, deep_held 72.7; s2: deep 71.5, ladder 91.0, cascade 91.4, deep_held 72.7"
+    },
+    "I2 yanlış kapanış < %0,5 (doğrulama)": {
+      "status": "PASS",
+      "values": "s0: deep 0.10%, cascade 0.00%; s1: deep 0.16%, cascade 0.03%; s2: deep 0.00%, cascade 0.00%"
+    },
+    "I3 iid/len128/num_held ≥ V5.2b − 2": {
+      "status": "PASS",
+      "values": "python: iid +0.0, len128 -1.0, num_held +0.0; turkish: iid +0.0, len128 +0.5, num_held -0.1"
+    }
+  }
+}
