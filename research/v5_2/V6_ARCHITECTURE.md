@@ -43,7 +43,7 @@ Ortak eğitim Türkçe tekrarla zararsızdır (Faz B: BPB 1,6034 → 1,5964; tek
 | Sembol tablosu + ad-sırası işaretçisi | **GİRER** | P8b Ek 2 PARTIAL: ood 84,6 ± 3,1 (işlemcisiz 26,2; rastgele 22,0) | G8b-5 FAIL; kontrollü üreteç |
 | Girinti sayacı (`counter2_ctx`) | **GİRER** | P1 iterasyon 2 PASS (≥ %96, derinlik 3–8) | V5.2b'de 161M içinde Python derinlikte tohuma bağlı kısa yol (FAIL) |
 | Sayım kapısı gözetimi (it2, `g → [sayım > 0]`) | **GİRMEZ** | it2 FAIL, H-it2 desteklenmedi (I1 FAIL: Python deep 72,0 ± 0,5; I2/I3 PASS; `v52b/REPORT_it2.md`) | Kısa yolu eledi (yanlış kapanış %0) ama kapı derin gerçek kapanışlarda %26–55 açık kaldı. **Önerilen (denenmedi, ayrı ön kayıt):** kapıyı token türüne bağlayan yapısal önsel (girinti birimi / satır başı), V5.2b tohum 0'ın kendiliğinden bulduğu ve her derinliğe genellenen çözüm |
-| Öğrenilmiş PC / döngü | Küçük ölçekte **GİRER**; 161M **BEKLEMEDE** | P3a PASS (it63, %100); P3b BEKLEMEDE | — |
+| Öğrenilmiş PC + program belleği (döngü) | **GİRER** | P3a PASS (it63 %100); **P3b PASS** (161M, 3 tohum, B1–B6): eğitim ≤ 8 yineleme → it63 Py 99,9 / TR 100, iç içe / dal içi / art arda ≥ 98,2, durma %100; it32'de programsıza +89,5/+91,4, işlemcisize +82,2/+83,9; LM korunur (BPB +0,0001) | Gecikme: NL soru başına 394 → 1.921 ms (çekirdek döngüsü Python'da; V6'da toplu yürütme + kanıt kapısı); ISA sentetik; P3b ağırlıkları V5.2b kısa yolunu taşıyor (derinlik ≤ 2'de tetiklenmez) |
 | ISA-8 + gerçek `code_exec` | **PARTIAL** ile girer | P3c-b: OOD 54,0 ± 5,2 (işlemcisiz 21,0), IID 77,4 < 90 | IID kapısı FAIL |
 | Matematik modülleri (P7a/P7b) | Görev modülü olarak **GİRER** | P7a it2 ood_coeff 99,02; P7b Ek 1 ood_tree/coeff 100 | Sentetik; ood_sym ~%58 |
 | Fizik (`hnn_dim`) | **Önsel olarak**, ayrı modül | P7c Ek 1 (boyut analizi elle) | Yasa keşfi değil; Kepler ood_ic zayıf |
@@ -51,7 +51,8 @@ Ortak eğitim Türkçe tekrarla zararsızdır (Faz B: BPB 1,6034 → 1,5964; tek
 
 ## 3. Bellek bütçesi (sabit çekirdek ≤ 500 KB)
 V5.2b R7: köprü dahil sabit çekirdek **409,5 KB**; işlemci durumu 576 B, program uzunluğundan bağımsız. 65K akış 353 MB sabit (P9).
-V6-B aynı köprüyü kullandığı için bütçe aynı kalır; sembol tablosu/PC eklerinin bayt hesabı BEKLEMEDE (it2/P3b sonrası ölçülür).
+V6-B aynı köprüyü kullandığı için bütçe aynı kalır. P3b ölçümü (`regress_L_s0.json`, L=256): sabit çekirdek 419.424 B + program belleği
+13.260 B + PC çerçeveleri 4.052 B = 436.736 B < 512.000 B. Sembol tablosu (P8b Ek 2) eki V6-B'de aynı profille ölçülür.
 
 ## 4. Arayüz (eğitim ve çıkarım)
 * **Eğitim:** token-düzeyi komut etiketleri (op/yazmaç/sabit/sorgu) yalnız sentetik görev akışında; LM ön-eğitimine görev verisi

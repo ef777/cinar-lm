@@ -1,6 +1,6 @@
 # ÇINAR V5.2 — CURRENT_STATE (canlı durum belgesi)
 
-_Son güncelleme: 2026-12-27 22:15 (TSİ). Rakamlar ham JSON'dan; bu belge özet ve yön gösterir, sonuç belgesi değildir._
+_Son güncelleme: 2026-12-28 23:45 (TSİ). Rakamlar ham JSON'dan; bu belge özet ve yön gösterir, sonuç belgesi değildir._
 
 ## Dallar ve commitler (yerel; push YOK)
 - `research/v5` — V5-G kapanışı `8307aa9` (PARTIAL 4/5).
@@ -23,7 +23,7 @@ _Son güncelleme: 2026-12-27 22:15 (TSİ). Rakamlar ham JSON'dan; bu belge özet
 | **P2-R güvenilirlik protokolü** (`p2_core/REPORT_reliability.md`) | **PARTIAL** (R1 2/3, R2 0/3) | Yeniden başlat + 0..15 doğrulamasıyla seç: kusursuz başlatma oranı toplam 4/15; 0..15 ölçütü 0..63'ü garanti etmedi (s11); `cf` tarifesi P1 deep %32–43. Öneri: çekirdeği bir kez 0..63 + P1 sertifikasıyla sabitle, LM tohumlarında donmuş kullan. |
 | **V5.2b** birleşik 161M (`v52b/REPORT.md`) | **TAMAM: FAIL** (R1 R2 R7 PASS; R3 R4 R5 R6 FAIL; 3 tohum) | Türkçe 13 rejimde %100; Python sığ rejimler ≥ %99,5 ama derin iç içe 58,6 ± 34,5 (98,0 / 43,4 / 34,4). Teşhis (doğrulama): sayaçlar her derinlikte %100; hata girinti token'larında p−c ≥ 2'de yanlış kapanış = tohuma bağlı kısa yol (s0 kapıyı kapatır; s1/s2 kaydırmayla sıfırlar). R6: BPB birebir, k2 −4,0 (`nl_vars` 28 → 14 = P8a sızıntısı; kanıt kapısı V5.2b'ye bayrak olarak bağlandı, kapı-açık ölçüm raporlanır). Çekirdek 409,5 KB. **İterasyon 2** (`REPORT_it2.md`): **FAIL, H-it2 desteklenmedi** (test2, 3 tohum: Python deep 72,0 ± 0,5, deep_held 72,8; I1 FAIL, I2 PASS yanlış kapanış ≤ %0,16, I3 PASS; R6 PASS sınırda, kanıt kapısıyla NL_OOD 29,33). Teşhis: kısa yol elendi (yanlış kapanış %0) ama kapı derin gerçek kapanışların yarısında kapalı; tohumlar aynı çözüme yakınsadı (std 34,5 → 0,4). |
 | **P3a programlanabilirlik** (`p3_program/REPORT.md`) | **PASS** (L1–L5, 3 tohum) | 104 parametrelik öğrenilmiş PC: eğitim ≤8 yineleme → it63, iç içe, dal içi döngü %100, durma %100; `final_only` (PC etiketsiz) da %100; GRU %18, tek geçiş %8 (it32). |
-| **P3b** 161M + döngülü metin (`p3_program/DESIGN_P3b.md`) | **KOŞUYOR** (12-28 12:54, ön kayıtlı kol: `it2_destek=0`) | Devralma teşhisi (12-27): başlangıç ağırlıkları kısa yolu taşıyor (s1/s2 UNIT'te kapı %0 kapalı) ama P3b rejimleri derinlik ≤ 2 → yanlış kapanış %0 (gizli). **Ek 2:** it2 I1+I2 PASS ise P3b it2 ağırlıkları + kapı gözetimiyle (`_it2`), değilse ön kayıtlı haliyle; kapılar B1–B6 aynı. |
+| **P3b** 161M + döngülü metin (`p3_program/REPORT_P3b.md`) | **TAMAM: PASS** (B1–B5, 3 tohum; B6 PASS; ön kayıtlı kol `it2_destek=0`) | Eğitim ≤ 8 yineleme → it16/32/63 Py 100/100/99,9, TR 100; iç içe, uzun iç içe, dal içi (TR 98,2), art arda ≥ 98,2; durma ve bölütleme %100; it32 programsıza +89,5/+91,4, işlemcisize +82,2/+83,9; köprü = oracle tavanı. LM: BPB 1,6035 (+0,0001), NL −1,67 (graph 50→40), V3.2/kod 0. Gecikme NL 394 → 1.921 ms. 16:40 bellek baskısıyla kuyruk durdu, tohum 1 baştan (günlük saklandı). |
 | **P3c** ISA-8 + V4 `code_exec` (`p3c/`) | **P3c-a PASS** (C1–C3, `REPORT_a.md`); **P3c-b PARTIAL** (3 tohum, `REPORT_b.md`): 161M LM ham metinden **OOD %54,0 ± 5,2** (K1 PASS; eşit bütçeli işlemcisiz 21,0 → +33,0; LM tek başına 5,9; sızıntısız en kötü durum ≥ 53,9), **IID %77,4 < 90 (K2 FAIL)**; K4 BPB +0,0001 PASS, K5 durma %100 PASS. | Kayıp ayrıştırmada: F1 (sıralı güncelleme + takas + tek satır if/else) IID 22,5 / OOD 9,9 (oracle 95). Sonraki: F1 çok-komutlu satır ayrıştırma (yeni ön kayıt); örnek başına sızıntısız yeniden değerlendirme (GPU, kısa). |
 | **P4 gözetim azaltma** (`p4_supervision/DESIGN.md`) | Ön kayıt + kod + testler; kuyrukta P3b'den sonra | V5-G ölçeği; etiket oranı f=1/0,5/0,1/0,02/0; `lab`/`self`/`evst`/`final`; kapılar G4-1 cevap ≥0,9×, G4-2 doğru işlem zinciri ≥0,9×. **Ek 1:** f=0 ve f=0,02 3 tohum; G4-F0 (yalnız cevaptan öğrenme ≥ 0,5× tam etiket, M ve Z); etiket eğrisi + gradyan oranları raporlanır. |
 | **P6 uyarlamalı planlama** (`p6_adaptive/REPORT.md`) | **PARTIAL** | G6-1 PASS: tam mesafe uyarlamalı %100 (eğitim ≤4 → d18–24), eşit bütçeli sabitten +28,5. G6-2 FAIL üç iterasyonda (en iyi 85,8/87,3 < 90; bozma %0) → öz-denetim çizgisi kapatıldı. |
@@ -38,13 +38,13 @@ _Son güncelleme: 2026-12-27 22:15 (TSİ). Rakamlar ham JSON'dan; bu belge özet
 | **P9 bellek/akış** (`p9_stream/REPORT_P9.md`) | **P9-1/2/3 PASS, P9-4 FAIL** | Kesin akış motoru (V5-F motoru durum taşımıyordu; C=1 BPB 1,7553 → 1,7145). 65K XPU 353 MB sabit; KV dışı 418.604 B; köprülü akış cevapları tam geçişle birebir ama bf16 logit farkı 1,5 (fp32'de 2,7e-3). XPU üretim 6,2 tok/s < CPU 15,6. 16K–65K önek BPB kesin motorda 1,63 (eğitim uzunluğu ötesi). |
 | **P10 final** (`V5.2_FINAL.md`) | TASLAK | Faz karnesi, V6 asgari koşulları (henüz sağlanmadı), 500M planı (eğitim YOK). Demo: `research/v5_2/demo/demo_cinar.py` (LM yalnız vs LM+işlemci + komut izi). |
 
-## Çalışan kuyruklar (2026-12-28 12:57)
-- **GPU** (tek iş; her işten önce `mem_guard.sh` ≥ 20 GB boş commit bekler): V5.2b BİTTİ → it2 BİTTİ (12:54) → **P3b KOŞUYOR** (ön kayıtlı kol) → **P4** (Ek 1 dahil) → V5.2b doğrulama eğrisi (`run_v52b_val.sh`).
+## Çalışan kuyruklar (2026-12-28 23:45)
+- **GPU** (tek iş; her işten önce `mem_guard.sh` ≥ 20 GB boş commit bekler): it2 BİTTİ → P3b BİTTİ (23:35, PASS) → **P4 KOŞUYOR** (23:35; Ek 1 dahil 29 koşu) → V5.2b doğrulama eğrisi (`run_v52b_val.sh`).
 - XPU bellek: adım başına `torch.xpu.empty_cache()` (sitecustomize) zorunlu; expandable_segments eğitimde çöker, memory_fraction segfault.
 - Kuyruk dersleri: bekleme koşulunu eski "DONE" satırlarına karşı sayımla yaz; bağımlılık dosya yollarını doğrula; kullanıcının oyunları commit belleğini tüketir (bekçi bekler, öldürme).
 
 ## Sıradaki adımlar
 1. ~~it2 raporu~~ TAMAM (`v52b/REPORT_it2.md`).
-2. P3b (hangi kol koştuğu kuyruk günlüğünde) → B1–B6 → REPORT.
+2. ~~P3b~~ TAMAM: PASS (`p3_program/REPORT_P3b.md`).
 3. P4 → özet betiği → G4-1/G4-2/G4-F0 + etiket eğrisi → REPORT.
 4. V5.2'yi kapat (yeni araştırma dalı YOK): `V5.2_FINAL.md` karnesi + iki dilli PDF; **V6 nihai mimari önerisi**. V6 eğitimi kullanıcı onayıyla, kullanıcı başlatır.
