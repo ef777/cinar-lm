@@ -5,6 +5,8 @@ PY="E:/code/turkce_llm/.venv/Scripts/python.exe -X faulthandler"
 LOG=results/v5_2/p4_supervision/logs
 mkdir -p $LOG
 source research/v5_2/mem_guard.sh
+# DESIGN Ek 2 (12-28 23:40): adım-sonu empty_cache kancası bu 14M modelde XPU DEVICE_LOST veriyor → P4'te kanca KAPALI.
+unset PYTHONPATH CINAR_XPU_EMPTY_EVERY CINAR_XPU_REPORT CINAR_XPU_FRAC
 until [ -f results/v5_2/p3_program/p3b/logs/queue_p3b_done.txt ]; do sleep 120; done   # düzeltme 12-26 17:30: P3b bitiş dosyası p3b/logs altında
 q() { local name=$1; shift; mem_wait; echo "[$(date '+%F %T')] START $name" >> $LOG/queue.txt; "$@" > $LOG/$name.log 2>&1; local rc=$?; echo "[$(date '+%F %T')] END $name rc=$rc" >> $LOG/queue.txt; return $rc; }
 T=research/v5_2/p4_supervision/train_p4.py

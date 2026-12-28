@@ -53,10 +53,16 @@ USE_I = _mask_table(_USES_IMM)
 
 
 def safe_ce(logits, target, weight=None):
+    """-100 hedefleri dışlanmış (ağırlıklı) ortalama CE. XPU düzeltmesi (2026-12-28 23:40): boolean indeksleme (`logits[m]`)
+    A770'te AssertHandler/rc=139 verdiği için float maske; F.cross_entropy(logits[m], target[m], weight) ile matematiksel
+    olarak birebir aynı (pay Σ w[t]·nll, payda Σ w[t]; boş küme → 0). Eşdeğerlik testi: tests/test_p4.py."""
     m = target != -100
-    if not bool(m.any()):
-        return logits.sum() * 0.0
-    return F.cross_entropy(logits[m], target[m], weight=weight)
+    t = torch.where(m, target, torch.zeros_like(target))
+    per = F.cross_entropy(logits, t, reduction="none")
+    wt = m.to(per.dtype)
+    if weight is not None:
+        wt = wt * weight.index_select(0, t.reshape(-1)).view_as(t).to(per.dtype)
+    return (per * wt).sum() / wt.sum().clamp_min(1e-12)
 
 
 def parse_loss_rows(lg, lab, rows: torch.Tensor, ev_w: float) -> torch.Tensor:
@@ -65,12 +71,14 @@ def parse_loss_rows(lg, lab, rows: torch.Tensor, ev_w: float) -> torch.Tensor:
         return lg["op"].sum() * 0.0
     w_op = torch.full((NUM_OPS,), float(ev_w), device=lg["op"].device)
     w_op[NOP] = 1.0
-    r = rows
-    l = safe_ce(lg["op"][r].reshape(-1, NUM_OPS), lab["op"][r].reshape(-1), w_op)
+    # XPU düzeltmesi (23:40): satır seçimi boolean indeksleme yerine seçilmeyen satırların etiketini -100 yaparak (eşdeğer).
+    def sel(t):
+        return torch.where(rows.view(-1, *([1] * (t.dim() - 1))), t, torch.full_like(t, -100))
+    l = safe_ce(lg["op"].reshape(-1, NUM_OPS), sel(lab["op"]).reshape(-1), w_op)
     for k_lg, k_lab in (("dst", "dst"), ("src1", "src1"), ("src2", "src2")):
-        l = l + safe_ce(lg[k_lg][r].reshape(-1, R_MAX), lab[k_lab][r].reshape(-1))
-    l = l + safe_ce(lg["imm"][r].reshape(-1, 2), lab["imm_bits"][r].reshape(-1))
-    l = l + safe_ce(lg["q"][r], lab["query"][r])
+        l = l + safe_ce(lg[k_lg].reshape(-1, R_MAX), sel(lab[k_lab]).reshape(-1))
+    l = l + safe_ce(lg["imm"].reshape(-1, 2), sel(lab["imm_bits"]).reshape(-1))
+    l = l + safe_ce(lg["q"], sel(lab["query"]))
     return l
 
 
@@ -81,9 +89,9 @@ def labels_from_choice(ch: Dict[str, torch.Tensor], valid: torch.Tensor) -> Dict
     v = valid > 0
     out = {"op": torch.where(v, op, torch.full_like(op, -100))}
     for k, tbl in (("dst", USE_D), ("src1", USE_S1), ("src2", USE_S2)):
-        use = tbl.to(dev)[op] & v
+        use = tbl.to(dev).index_select(0, op.reshape(-1)).view_as(op) & v  # XPU: fancy indexing yerine index_select
         out[k] = torch.where(use, ch[k], torch.full_like(ch[k], -100))
-    use_i = (USE_I.to(dev)[op] & v).unsqueeze(-1).expand_as(ch["imm"])
+    use_i = (USE_I.to(dev).index_select(0, op.reshape(-1)).view_as(op) & v).unsqueeze(-1).expand_as(ch["imm"])
     out["imm_bits"] = torch.where(use_i, ch["imm"], torch.full_like(ch["imm"], -100))
     out["query"] = ch["q"]
     return out

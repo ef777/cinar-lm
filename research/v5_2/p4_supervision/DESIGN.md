@@ -66,3 +66,15 @@ Kullanıcı talimatı: P4'te özellikle ara etiketlere bağımlılığı ve yaln
 * **G4-G (raporlanır):** `final` koşularında ‖∇ cevap‖ / ‖∇ ayrıştırma‖ (kayıtlı), `evst`'te doğrulanma oranı ve sözde etiket hassasiyeti eğitim boyunca.
 * Taban (raporlanır): test cevaplarında en sık cevabın oranı (sabit-cevap tabanı) ve f=0'da eğitimsiz ayrıştırıcının M'si (ilk değerlendirme).
 * §5'teki G4-1/G4-2 ve karar kuralı DEĞİŞMEZ; G4-F0 ayrı hüküm olarak raporlanır.
+
+## Ek 2 — XPU uygulama düzeltmesi (2026-12-28 ~23:40; hiçbir P4 ana koşusu tamamlanmadan ÖNCE; yöntem/veri/kapı DEĞİŞMEDİ)
+İlk kuyruk denemesinde (23:35) bütün koşular A770'te saniyeler içinde çöktü (rc=139, `AssertHandler::printMessage`;
+günlükler `logs/*_xpufail2336.log`). Duman testleriyle (20 adım) iki bağımsız neden ayrıldı:
+1. **Boolean / fancy indeksleme** (`safe_ce`'de `logits[m]`, `parse_loss_rows`'ta `lg[...][rows]`, `labels_from_choice`'ta `tbl[op]`):
+   eski kod kanca olmadan da çöküyor. Düzeltme: float maske (seçilmeyen satır/alan etiketi −100, ağırlıklı ortalama Σw·nll/Σw) ve
+   `index_select`. Eski sürümle **matematiksel olarak birebir aynı**: `tests/test_p4.py::TestP4XpuSafeLoss` (float64, 10 ondalık;
+   boş küme dahil).
+2. **Adım-sonu `torch.xpu.empty_cache()` kancası** (`xpu_limit/sitecustomize.py`, 161M işler için eklenmişti): yeni kodla bile
+   bu 14M modelde ilk eşitlemede `UR_RESULT_ERROR_DEVICE_LOST`. Kanca olmadan dört yöntem (`lab`, `evst`, `final`, `self`) sorunsuz.
+   → P4 kuyruğunda kanca KAPALI (`run_p4.sh`, PYTHONPATH temizlenir); bellek bekçisi (`mem_wait`) aynen çalışır.
+Duman çıktıları `results/v5_2/p4_supervision/smoke/` altında (etiket `_xpusmoke`; özet betiği okumaz).

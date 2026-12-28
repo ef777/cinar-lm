@@ -50,5 +50,61 @@ class TestP4(unittest.TestCase):
         self.assertFalse(bool(chain_exact(ch, self.b).any()))
 
 
+class TestP4XpuSafeLoss(unittest.TestCase):
+    """XPU duzeltmesi (2026-12-28): float-maske safe_ce / parse_loss_rows, eski boolean-indeksleme surumuyle esdeger."""
+
+    @staticmethod
+    def _ref_ce(logits, target, weight=None):
+        m = target != -100
+        if not bool(m.any()):
+            return logits.sum() * 0.0
+        return torch.nn.functional.cross_entropy(logits[m], target[m], weight=weight)
+
+    def test_safe_ce_equivalent(self):
+        from research.v5_2.p4_supervision.train_p4 import safe_ce
+        g = torch.Generator().manual_seed(0)
+        for trial in range(20):
+            n, c = 37, 9
+            lg = torch.randn(n, c, generator=g, dtype=torch.float64)
+            t = torch.randint(0, c, (n,), generator=g)
+            t[torch.rand(n, generator=g) < (0.0 if trial == 0 else 0.4)] = -100
+            if trial == 1:
+                t[:] = -100
+            w = (torch.rand(c, generator=g, dtype=torch.float64) * 9 + 1) if trial % 2 else None
+            a, r = safe_ce(lg, t, w), self._ref_ce(lg, t, w)
+            self.assertAlmostEqual(float(a), float(r), places=10)
+
+    def test_parse_loss_rows_equivalent(self):
+        from research.v5_2.p4_supervision import train_p4 as T
+        g = torch.Generator().manual_seed(1)
+        B, L = 6, 11
+        lg = {"op": torch.randn(B, L, T.NUM_OPS, generator=g, dtype=torch.float64),
+              "dst": torch.randn(B, L, T.R_MAX, generator=g, dtype=torch.float64),
+              "src1": torch.randn(B, L, T.R_MAX, generator=g, dtype=torch.float64),
+              "src2": torch.randn(B, L, T.R_MAX, generator=g, dtype=torch.float64),
+              "imm": torch.randn(B, L, 6, 2, generator=g, dtype=torch.float64),
+              "q": torch.randn(B, T.R_MAX, generator=g, dtype=torch.float64)}
+
+        def lab_like(shape, c):
+            x = torch.randint(0, c, shape, generator=g)
+            x[torch.rand(shape, generator=g) < 0.3] = -100
+            return x
+        lab = {"op": lab_like((B, L), T.NUM_OPS), "dst": lab_like((B, L), T.R_MAX), "src1": lab_like((B, L), T.R_MAX),
+               "src2": lab_like((B, L), T.R_MAX), "imm_bits": lab_like((B, L, 6), 2),
+               "query": torch.randint(0, T.R_MAX, (B,), generator=g)}
+        rows = torch.tensor([True, False, True, True, False, False])
+        w_op = torch.full((T.NUM_OPS,), 10.0, dtype=torch.float64)
+        w_op[T.NOP] = 1.0
+        r = rows
+        ref = self._ref_ce(lg["op"][r].reshape(-1, T.NUM_OPS), lab["op"][r].reshape(-1), w_op)
+        for k in ("dst", "src1", "src2"):
+            ref = ref + self._ref_ce(lg[k][r].reshape(-1, T.R_MAX), lab[k][r].reshape(-1))
+        ref = ref + self._ref_ce(lg["imm"][r].reshape(-1, 2), lab["imm_bits"][r].reshape(-1))
+        ref = ref + self._ref_ce(lg["q"][r], lab["query"][r])
+        got = T.parse_loss_rows(lg, lab, rows, 10.0)
+        self.assertAlmostEqual(float(got), float(ref), places=10)
+        self.assertEqual(float(T.parse_loss_rows(lg, lab, torch.zeros(B, dtype=torch.bool), 10.0)), 0.0)
+
+
 if __name__ == "__main__":
     unittest.main()
