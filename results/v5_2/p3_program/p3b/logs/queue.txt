@@ -16,3 +16,7 @@
 [2026-12-28 16:43:15] W_PC E:\cinar_cikti\v5_2\p3\p3_pc_s0.pt
 [2026-12-28 16:43:18] EK2 it2_destek=0 kol=on_kayit ek_argumanlar: 
 [2026-12-28 16:43:19] MEMWAIT boş commit 10 GB < 20 GB
+[2026-12-28 17:12:38] MEMOK boş commit 20 GB
+[2026-12-28 17:12:38] START P3b_s1
+[2026-12-28 19:03:45] END P3b_s1 rc=0
+[2026-12-28 19:03:46] START P3b_s2
