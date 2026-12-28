@@ -12,3 +12,7 @@
 [2026-12-28 12:54:32] START P3b_s0
 [2026-12-28 15:41:09] END P3b_s0 rc=0
 [2026-12-28 15:41:09] START P3b_s1
+[2026-12-28 16:43:02] NOT Claude Code bellek baskısında kuyruk kabuklarını sonlandırdı (~16:40); P3b_s1 st~400'de öldü (eğitimde devam yok → tohum 1 baştan). Kısmi günlük: P3b_s1_reaped1640.log. Yeniden başlatma: tamamlanan tohumlar atlanır.
+[2026-12-28 16:43:15] W_PC E:\cinar_cikti\v5_2\p3\p3_pc_s0.pt
+[2026-12-28 16:43:18] EK2 it2_destek=0 kol=on_kayit ek_argumanlar: 
+[2026-12-28 16:43:19] MEMWAIT boş commit 10 GB < 20 GB
