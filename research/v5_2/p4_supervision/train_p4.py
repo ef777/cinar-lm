@@ -143,6 +143,33 @@ def run_choice(model: BridgeModel, ch, valid):
     return model.proc(Pc, vc)["logits"].argmax(-1)
 
 
+@torch.no_grad()
+def run_choices_batched(model: BridgeModel, chs, valid):
+    """Ek 3 (hız): birden çok ayrık seçimi donmuş çekirdekte TEK çağrıda koşar (satırlar bağımsız) → (n, B) cevap.
+    Her biri için ayrı run_choice ile aynı sonuç (tests/test_p4.py)."""
+    n = len(chs)
+    cat = {k: torch.cat([c[k] for c in chs], 0) for k in chs[0]}
+    return run_choice(model, cat, valid.repeat(n, *([1] * (valid.dim() - 1)))).view(n, -1)
+
+
+def evst_verify(model: BridgeModel, ch, lg0, b, unl, gen, n_samp: int):
+    """evst doğrulaması (Ek 3: toplu). argmax önce, sonra örnekler sırayla; bir satır ilk doğrulayan adayı alır.
+    Ön kayıtlı sıralı döngüyle aynı kural; fark yalnız örneklerin hep (n_samp−1 kez) çekilmesi (RNG akışı)."""
+    chs = [ch] + [choice_sample(lg0, gen) for _ in range(n_samp - 1)]
+    good = run_choices_batched(model, chs, b["valid"]) == b["target"].view(1, -1)
+    verified = good[0] & unl
+    out = dict(ch)
+    by_sample = 0
+    for j in range(1, len(chs)):
+        oks = good[j] & unl & ~verified
+        for k in out:
+            m = oks.view(-1, *([1] * (out[k].dim() - 1)))
+            out[k] = torch.where(m, chs[j][k], out[k])
+        by_sample += int(oks.sum())
+        verified = verified | oks
+    return out, verified, by_sample
+
+
 def chain_exact(ch, b) -> torch.Tensor:
     """Doğru işlem zinciri: tüm geçerli token'larda op == etiket; kullanılan alanlar (conv=1) == etiket; sorgu == etiket."""
     v = b["valid"] > 0
@@ -250,18 +277,9 @@ def train(args) -> Dict:
                 if args.method == "self":
                     pseudo_rows = unl.clone()
                 else:
-                    ok = (run_choice(model, ch, b["valid"]) == b["target"]) & unl
-                    verified = ok.clone()
-                    for _ in range(args.n_samp - 1):
-                        if not bool((unl & ~verified).any()):
-                            break
-                        chs = choice_sample(lg0, gen)
-                        oks = (run_choice(model, chs, b["valid"]) == b["target"]) & unl & ~verified
-                        for k in ch:
-                            m = oks.view(-1, *([1] * (ch[k].dim() - 1)))
-                            ch[k] = torch.where(m, chs[k], ch[k])
-                        stats["verified_by_sample"] += int(oks.sum())
-                        verified |= oks
+                    # Ek 3 (2026-12-29 ~00:35): argmax + örnekler tek toplu çekirdek çağrısında (aynı doğrulama kuralı)
+                    ch, verified, nbs = evst_verify(model, ch, lg0, b, unl, gen, args.n_samp)
+                    stats["verified_by_sample"] += nbs
                     pseudo_rows = verified
                 pseudo = labels_from_choice(ch, b["valid"])
                 pr = pseudo_rows.cpu()

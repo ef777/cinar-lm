@@ -50,6 +50,70 @@ class TestP4(unittest.TestCase):
         self.assertFalse(bool(chain_exact(ch, self.b).any()))
 
 
+@unittest.skipUnless(HAS, "tokenizer/core yok")
+class TestP4BatchedEvst(unittest.TestCase):
+    """Ek 3: toplu doğrulama, sıralı (ön kayıtlı) döngüyle aynı örnekler verildiğinde birebir aynı."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tk = DigitTokenizer()
+        rng = random.Random(3)
+        ss = make_samples(rng, 10, 8, 4, 0, 15, False)
+        cls.b = pack([render_sample(s, "python", cls.tk) for s in ss], conv=True)
+        cls.m = BridgeModel(d=32, n=1).eval()
+
+    def _noisy_logits(self, seed):
+        import torch.nn.functional as F
+        g = torch.Generator().manual_seed(seed)
+        tc = true_choice(self.b)
+        sizes = {"op": None, "dst": None, "src1": None, "src2": None, "imm": 2, "q": None}
+        with torch.no_grad():
+            ref = self.m.heads(self.m.body(self.b["ids"], self.b["valid"]))
+        lg = {}
+        for k, v in ref.items():
+            oh = F.one_hot(tc[k], v.shape[-1]).float()
+            lg[k] = 3.8 * oh + torch.randn(v.shape, generator=g)
+        return lg
+
+    def test_batched_equals_individual(self):
+        from research.v5_2.p4_supervision.train_p4 import choice_sample, run_choices_batched
+        lg = self._noisy_logits(0)
+        g = torch.Generator().manual_seed(5)
+        chs = [choice_sample(lg, g) for _ in range(4)]
+        got = run_choices_batched(self.m, chs, self.b["valid"])
+        for j, c in enumerate(chs):
+            self.assertTrue(torch.equal(got[j], run_choice(self.m, c, self.b["valid"])), j)
+
+    def test_evst_verify_equals_sequential(self):
+        from research.v5_2.p4_supervision import train_p4 as T
+        for seed in range(4):
+            lg = self._noisy_logits(10 + seed)
+            ch0 = T.choice_argmax(lg)
+            unl = torch.tensor([i % 3 != 0 for i in range(self.b["ids"].shape[0])])
+            g1 = torch.Generator().manual_seed(100 + seed)
+            got_ch, got_ver, got_n = T.evst_verify(self.m, dict(ch0), lg, self.b, unl, g1, 4)
+            # ön kayıtlı sıralı döngü, aynı örnek akışıyla (kırılma sonucu değiştirmez; örnekler önceden çekilir)
+            g2 = torch.Generator().manual_seed(100 + seed)
+            samples = [T.choice_sample(lg, g2) for _ in range(3)]
+            ch = dict(ch0)
+            ok = (run_choice(self.m, ch, self.b["valid"]) == self.b["target"]) & unl
+            verified = ok.clone()
+            n_bs = 0
+            for chs in samples:
+                if not bool((unl & ~verified).any()):
+                    break
+                oks = (run_choice(self.m, chs, self.b["valid"]) == self.b["target"]) & unl & ~verified
+                for k in ch:
+                    mm = oks.view(-1, *([1] * (ch[k].dim() - 1)))
+                    ch[k] = torch.where(mm, chs[k], ch[k])
+                n_bs += int(oks.sum())
+                verified |= oks
+            self.assertTrue(torch.equal(got_ver, verified), seed)
+            self.assertEqual(got_n, n_bs)
+            for k in ch:
+                self.assertTrue(torch.equal(got_ch[k], ch[k]), (seed, k))
+
+
 class TestP4XpuSafeLoss(unittest.TestCase):
     """XPU duzeltmesi (2026-12-28): float-maske safe_ce / parse_loss_rows, eski boolean-indeksleme surumuyle esdeger."""
 

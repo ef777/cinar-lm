@@ -78,3 +78,12 @@ günlükler `logs/*_xpufail2336.log`). Duman testleriyle (20 adım) iki bağıms
    bu 14M modelde ilk eşitlemede `UR_RESULT_ERROR_DEVICE_LOST`. Kanca olmadan dört yöntem (`lab`, `evst`, `final`, `self`) sorunsuz.
    → P4 kuyruğunda kanca KAPALI (`run_p4.sh`, PYTHONPATH temizlenir); bellek bekçisi (`mem_wait`) aynen çalışır.
 Duman çıktıları `results/v5_2/p4_supervision/smoke/` altında (etiket `_xpusmoke`; özet betiği okumaz).
+
+## Ek 3 — `evst` doğrulamasının toplu yürütülmesi (2026-12-29 ~00:40; hiçbir `evst` koşusu tamamlanmadan ÖNCE; yöntem/veri/kapı DEĞİŞMEDİ)
+İlk `evst` koşusu (`p4_evst_f010_s0`, eski kod) 2,18 sn/adım ölçtü (500 adım 1.091 sn) → koşu başına ~2,4 sa, 10 `evst` koşusuyla P4 ~27 sa.
+Maliyetin çoğu donmuş çekirdeğin adım başına 4 kez sırayla koşması (argmax + 3 örnek). Çekirdek satır-bağımsız olduğundan dört aday tek
+toplu çağrıda koşulur (`run_choices_batched`, `evst_verify`). Doğrulama kuralı aynı: önce argmax, sonra örnekler sırayla; satır ilk
+doğrulayan adayı alır. Tek fark: örnekler (n_samp − 1) her adımda çekilir (eski döngü bütün etiketsiz satırlar doğrulanınca erken
+kırılıyordu) → RNG akışı farklı, dağılım aynı. Eşdeğerlik: `tests/test_p4.py::TestP4BatchedEvst` (toplu = tek tek `run_choice`;
+aynı örneklerle sıralı döngüyle birebir aynı seçim, doğrulanan satırlar ve sayaç). Eski kodla başlamış `p4_evst_f010_s0` durduruldu
+(günlük `logs/p4_evst_f010_s0.log` saklandı) ve kuyruğun yeniden deneme adımıyla yeni kodla baştan koştu; bütün `evst` koşuları aynı koddan.
