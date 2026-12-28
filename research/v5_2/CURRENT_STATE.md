@@ -38,7 +38,7 @@ _Son güncelleme: 2026-12-27 22:15 (TSİ). Rakamlar ham JSON'dan; bu belge özet
 | **P9 bellek/akış** (`p9_stream/REPORT_P9.md`) | **P9-1/2/3 PASS, P9-4 FAIL** | Kesin akış motoru (V5-F motoru durum taşımıyordu; C=1 BPB 1,7553 → 1,7145). 65K XPU 353 MB sabit; KV dışı 418.604 B; köprülü akış cevapları tam geçişle birebir ama bf16 logit farkı 1,5 (fp32'de 2,7e-3). XPU üretim 6,2 tok/s < CPU 15,6. 16K–65K önek BPB kesin motorda 1,63 (eğitim uzunluğu ötesi). |
 | **P10 final** (`V5.2_FINAL.md`) | TASLAK | Faz karnesi, V6 asgari koşulları (henüz sağlanmadı), 500M planı (eğitim YOK). Demo: `research/v5_2/demo/demo_cinar.py` (LM yalnız vs LM+işlemci + komut izi). |
 
-## Çalışan kuyruklar (2026-12-28 13:10)
+## Çalışan kuyruklar (2026-12-28 12:57)
 - **GPU** (tek iş; her işten önce `mem_guard.sh` ≥ 20 GB boş commit bekler): V5.2b BİTTİ → it2 BİTTİ (12:54) → **P3b KOŞUYOR** (ön kayıtlı kol) → **P4** (Ek 1 dahil) → V5.2b doğrulama eğrisi (`run_v52b_val.sh`).
 - XPU bellek: adım başına `torch.xpu.empty_cache()` (sitecustomize) zorunlu; expandable_segments eğitimde çöker, memory_fraction segfault.
 - Kuyruk dersleri: bekleme koşulunu eski "DONE" satırlarına karşı sayımla yaz; bağımlılık dosya yollarını doğrula; kullanıcının oyunları commit belleğini tüketir (bekçi bekler, öldürme).
