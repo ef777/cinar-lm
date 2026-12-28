@@ -277,7 +277,7 @@ def train(args) -> Dict:
                 if args.method == "self":
                     pseudo_rows = unl.clone()
                 else:
-                    # Ek 3 (2026-12-29 ~00:35): argmax + örnekler tek toplu çekirdek çağrısında (aynı doğrulama kuralı)
+                    # Ek 3 (2026-12-29 ~00:25): argmax + örnekler tek toplu çekirdek çağrısında (aynı doğrulama kuralı)
                     ch, verified, nbs = evst_verify(model, ch, lg0, b, unl, gen, args.n_samp)
                     stats["verified_by_sample"] += nbs
                     pseudo_rows = verified

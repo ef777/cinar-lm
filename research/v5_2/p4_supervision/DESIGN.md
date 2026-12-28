@@ -79,7 +79,7 @@ günlükler `logs/*_xpufail2336.log`). Duman testleriyle (20 adım) iki bağıms
    → P4 kuyruğunda kanca KAPALI (`run_p4.sh`, PYTHONPATH temizlenir); bellek bekçisi (`mem_wait`) aynen çalışır.
 Duman çıktıları `results/v5_2/p4_supervision/smoke/` altında (etiket `_xpusmoke`; özet betiği okumaz).
 
-## Ek 3 — `evst` doğrulamasının toplu yürütülmesi (2026-12-29 ~00:40; hiçbir `evst` koşusu tamamlanmadan ÖNCE; yöntem/veri/kapı DEĞİŞMEDİ)
+## Ek 3 — `evst` doğrulamasının toplu yürütülmesi (2026-12-29 ~00:25; hiçbir `evst` koşusu tamamlanmadan ÖNCE; yöntem/veri/kapı DEĞİŞMEDİ)
 İlk `evst` koşusu (`p4_evst_f010_s0`, eski kod) 2,18 sn/adım ölçtü (500 adım 1.091 sn) → koşu başına ~2,4 sa, 10 `evst` koşusuyla P4 ~27 sa.
 Maliyetin çoğu donmuş çekirdeğin adım başına 4 kez sırayla koşması (argmax + 3 örnek). Çekirdek satır-bağımsız olduğundan dört aday tek
 toplu çağrıda koşulur (`run_choices_batched`, `evst_verify`). Doğrulama kuralı aynı: önce argmax, sonra örnekler sırayla; satır ilk
