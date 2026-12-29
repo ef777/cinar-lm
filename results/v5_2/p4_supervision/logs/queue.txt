@@ -18,3 +18,17 @@
 [2026-12-29 00:26:58] START p4_evst_f010_s0_retry
 [2026-12-29 01:31:28] END p4_evst_f010_s0_retry rc=0
 [2026-12-29 01:31:29] START p4_lab_f100_s1
+[2026-12-29 01:44:45] END p4_lab_f100_s1 rc=0
+[2026-12-29 01:44:47] MEMWAIT boş commit 12 GB < 20 GB
+[2026-12-29 01:45:48] MEMOK boş commit 24 GB
+[2026-12-29 01:45:48] START p4_lab_f010_s1
+[2026-12-29 01:56:58] END p4_lab_f010_s1 rc=0
+[2026-12-29 01:56:59] START p4_evst_f010_s1
+[2026-12-29 02:38:05] NOT Claude Code bellek baskısında kuyruğu sonlandırdı (~02:30; başka bir süreç prof.py ~19 GB); p4_evst_f010_s1 yarıda öldü (günlük *_reaped0230.log). Yeniden başlatma: JSON'u olan koşular atlanır.
+[2026-12-29 02:38:06] MEMWAIT boş commit 6 GB < 20 GB
+[2026-12-29 02:40:08] MEMOK boş commit 23 GB
+[2026-12-29 02:40:08] START p4_evst_f010_s1
+[2026-12-29 03:35:17] NOT önceki Claude Code oturumu kapandı; kuyruk kabuğu ve p4_evst_f010_s1 sonlandı (günlük *_sessionend.log). Yeniden başlatma: JSON'u olan koşular atlanır.
+[2026-12-29 03:35:22] START p4_evst_f010_s1
+[2026-12-29 04:54:22] END p4_evst_f010_s1 rc=0
+[2026-12-29 04:54:23] START p4_lab_f100_s2
