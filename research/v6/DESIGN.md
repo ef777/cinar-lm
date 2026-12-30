@@ -119,12 +119,16 @@ raporda açıkça yazılır. K5 yerelde 3 tohumla koşulur.
   olarak aynı** ama daha az işlemli uygulaması. Parçadan bağımsız kısım ((I+L)⁻¹ çözümü, QKᵀ maskesi) tüm parçalar için
   toplu hesaplanır; sıralı döngüde parça başına yalnız 3 `baddbmm` kalır (u = U − W Sᵀ; o = (q − QK W) Sᵀ + QK U;
   Sᵀ ← Sᵀ + kᵀ u). Parametre ve kayıt biçimi aynı; `katmanlar.py` ve önceki deneyler değişmedi.
+- **Hassasiyet:** hızlı sürüm autocast DIŞINDA tamamen fp32 çalışır (başvuruda matmul'lar autocast altında bf16'ya iner;
+  autocast'li `baddbmm` birikmeli durumu da bf16'ya yuvarlayacağı için bu bilinçli seçildi). bf16 eğitim ayarında 3 girdide
+  fp32 başvuruya göre sapma iki sürümde de aynı düzeyde: |Δkayıp| başvuru 1,1e-3 / 4,2e-4 / 6,2e-4, hızlı 1,0e-3 / 4,5e-4 /
+  7,8e-4; gradyan göreli sapması ikisinde de 0,067–0,068.
 - **Eşdeğerlik (ölçüldü):** 161M tam model, T=1024, aynı ağırlık/girdi: kayıp birebir aynı (CPU 11,254817; XPU
   11,233845), logit en büyük farkı 3,9e-6 (CPU) / 8,6e-6 (XPU), gradyan göreli farkı 1,5e-6 / 3,4e-6. Eğitim başında
   cihazda öz-denetim yapılır (ileri+geri, göreli fark ≤ 1e-4); geçmezse başvuru sürümüyle devam edilir ve günlüğe yazılır
   (`fast_delta` sonuç JSON'unda).
 - **Kazanç (A770):** bir ileri+geri adımında aten çağrısı 25.154 → 15.656 (−%38), gerçek çekirdek 10.853 → 7.829
-  (−%28); bf16 + optimizer dahil adım 0,90 → 0,78 s (1,16×; fp32'de 1,26×). A100'de işlem başlatma payı daha büyük
-  olduğundan kazanç benzer ya da daha büyük beklenir; gerçek değer günlükteki `tok/s`.
+  (−%28); bf16 + optimizer dahil adım (mikro 2) 0,91 → 0,74 s (**1,23×**, iki ölçümde aynı); tepe bellek aynı (6,6 GB).
+  A100'de gerçek değer günlükteki `tok/s`.
 - **Bayrak:** `--fast_delta 1` (varsayılan). Ayrıca mikro-parti yoklaması artık bellek dışı `RuntimeError`'ları da
   yakalayıp daha küçük partiye iner.

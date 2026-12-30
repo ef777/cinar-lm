@@ -26,50 +26,63 @@ _REF = katmanlar.delta_parcali
 
 def delta_parcali_hizli(q, k, v, be, CH=64):
     """q, k: (B, H, T, dk), v: (B, H, T, dv), be: (B, H, T, 1) -> (B, H, T, dv). katmanlar.delta_parcali ile aynı."""
-    qf, kf, vf, bf = q.float(), k.float(), v.float(), be.float()
-    b, h, t, dk = kf.shape
-    dv = vf.shape[-1]
-    kalan = t % CH
-    if kalan != 0:
-        ek = CH - kalan
-        qf = F.pad(qf, (0, 0, 0, ek))
-        kf = F.pad(kf, (0, 0, 0, ek))
-        vf = F.pad(vf, (0, 0, 0, ek))
-        bf = F.pad(bf, (0, 0, 0, ek))
-    n = kf.shape[2] // CH
-    bh = b * h
-    qc = qf.reshape(bh, n, CH, dk)
-    kc = kf.reshape(bh, n, CH, dk)
-    vc = vf.reshape(bh, n, CH, dv)
-    bc = bf.reshape(bh, n, CH, 1)
+    # Tüm işlem autocast DIŞINDA, fp32: bf16 eğitimde autocast baddbmm/matmul girdilerini (birikmeli durum Sᵀ dahil) bf16'ya
+    # çevirirdi. Böylece hassasiyet en az başvuru kadardır (başvuruda matmul'lar autocast altında bf16'dır).
+    with torch.autocast(device_type=q.device.type, enabled=False):
+        qf, kf, vf, bf = q.float(), k.float(), v.float(), be.float()
+        b, h, t, dk = kf.shape
+        dv = vf.shape[-1]
+        kalan = t % CH
+        if kalan != 0:
+            ek = CH - kalan
+            qf = F.pad(qf, (0, 0, 0, ek))
+            kf = F.pad(kf, (0, 0, 0, ek))
+            vf = F.pad(vf, (0, 0, 0, ek))
+            bf = F.pad(bf, (0, 0, 0, ek))
+        n = kf.shape[2] // CH
+        bh = b * h
+        qc = qf.reshape(bh, n, CH, dk)
+        kc = kf.reshape(bh, n, CH, dk)
+        vc = vf.reshape(bh, n, CH, dv)
+        bc = bf.reshape(bh, n, CH, 1)
 
-    alt = torch.tril(torch.ones(CH, CH, device=q.device, dtype=torch.float32), -1)
-    I = torch.eye(CH, device=q.device, dtype=torch.float32)
-    dahil = alt + I
-    # toplu (parçadan bağımsız) kısım
-    Lc = (bc * (kc @ kc.transpose(-1, -2))) * alt                              # (bh, n, CH, CH)
-    WU = torch.linalg.solve_triangular(I + Lc, torch.cat([bc * kc, bc * vc], dim=-1), upper=False,
-                                       unitriangular=True)                     # (bh, n, CH, dk+dv)
-    W, U = WU.split([dk, dv], dim=-1)
-    QK = (qc @ kc.transpose(-1, -2)) * dahil                                   # (bh, n, CH, CH)
-    Qt = qc - QK @ W                                                           # (bh, n, CH, dk)
-    QKU = QK @ U                                                               # (bh, n, CH, dv)
-    kT = kc.transpose(-1, -2)                                                  # (bh, n, dk, CH)
+        alt = torch.tril(torch.ones(CH, CH, device=q.device, dtype=torch.float32), -1)
+        I = torch.eye(CH, device=q.device, dtype=torch.float32)
+        dahil = alt + I
+        # toplu (parçadan bağımsız) kısım
+        Lc = (bc * (kc @ kc.transpose(-1, -2))) * alt                              # (bh, n, CH, CH)
+        WU = torch.linalg.solve_triangular(I + Lc, torch.cat([bc * kc, bc * vc], dim=-1), upper=False,
+                                           unitriangular=True)                     # (bh, n, CH, dk+dv)
+        W, U = WU.split([dk, dv], dim=-1)
+        QK = (qc @ kc.transpose(-1, -2)) * dahil                                   # (bh, n, CH, CH)
+        Qt = qc - QK @ W                                                           # (bh, n, CH, dk)
+        QKU = QK @ U                                                               # (bh, n, CH, dv)
+        kT = kc.transpose(-1, -2)                                                  # (bh, n, dk, CH)
 
-    St = qf.new_zeros(bh, dk, dv)                                              # S^T
-    O = []
-    for i in range(n):
-        u = torch.baddbmm(U[:, i], W[:, i], St, alpha=-1.0)                    # U - W S^T
-        O.append(torch.baddbmm(QKU[:, i], Qt[:, i], St))                       # (q - QK W) S^T + QK U
-        St = torch.baddbmm(St, kT[:, i], u)                                    # S^T + k^T u
-    cik = torch.stack(O, dim=1).reshape(b, h, n * CH, dv)
-    if kalan != 0:
-        cik = cik[:, :, :t]
+        St = qf.new_zeros(bh, dk, dv)                                              # S^T
+        O = []
+        for i in range(n):
+            u = torch.baddbmm(U[:, i], W[:, i], St, alpha=-1.0)                    # U - W S^T
+            O.append(torch.baddbmm(QKU[:, i], Qt[:, i], St))                       # (q - QK W) S^T + QK U
+            St = torch.baddbmm(St, kT[:, i], u)                                    # S^T + k^T u
+        cik = torch.stack(O, dim=1).reshape(b, h, n * CH, dv)
+        if kalan != 0:
+            cik = cik[:, :, :t]
     return cik.to(q.dtype)
 
 
 def self_check(device, tol: float = 1e-4) -> float:
-    """Başvuru ile ileri + geri farkını ölç (rastgele, T parça katı olmayan). En büyük göreli farkı döndürür."""
+    """Başvuru ile ileri + geri farkını ölç (rastgele, T parça katı olmayan). En büyük göreli farkı döndürür.
+    Algoritma eşdeğerliği tam fp32'de denetlenir (TF32 geçici kapalı; aksi hâlde iki sürümün TF32 yuvarlaması karışır)."""
+    prec = torch.get_float32_matmul_precision()
+    torch.set_float32_matmul_precision("highest")
+    try:
+        return _self_check(device, tol)
+    finally:
+        torch.set_float32_matmul_precision(prec)
+
+
+def _self_check(device, tol: float) -> float:
     g = torch.Generator().manual_seed(0)
     B, H, T, dk, dv = 2, 3, 150, 16, 8
     base = [torch.randn(B, H, T, d, generator=g) for d in (dk, dk, dv)]
