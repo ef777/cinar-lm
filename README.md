@@ -1,284 +1,235 @@
 ![ÇINAR · Bakır gövdeli, turkuaz yapraklı çınar ağacı](assets/cinar.png)
 
-# ÇINAR v5.2 · Dil Modelinin İçinde Öğrenilmiş Bir Sinirsel İşlemci
+# ÇINAR · İçinde öğrenilmiş bir işlemci taşıyan, sabit bellekli Türkçe dil modeli
 
-**Tek bir tüketici ekran kartında (Intel Arc A770 16 GB) sıfırdan geliştirilen, Transformer'a alternatif geometrik/cebirsel durum bellekli Türkçe dil modeli ailesi — V5.2'de 161M modelin içine takılan, metinden kendi komutlarını çıkararak hesap yapan öğrenilmiş bir işlemci.**
+ÇINAR, tek bir tüketici ekran kartında (Intel Arc A770, 16 GB) sıfırdan geliştirilen bir dil modeli mimarisi araştırmasıdır.
+İki fikir üzerine kurulu:
 
-📄 **[V5.2 Raporu (PDF, TR)](docs/v5_2/CINAR_V5.2_Rapor_TR.pdf)** · **[V5.2 Report (PDF, EN)](docs/v5_2/CINAR_V5.2_Report_EN.pdf)** · [Canlı durum](research/v5_2/CURRENT_STATE.md) · [V5.2 Final](research/v5_2/V5.2_FINAL.md) · [V5 Ana Özet](research/v5/V5_MASTER_SUMMARY.md) · [English](#en52) · [Tarihçe](#tarihce) · [Çalıştırma](#calistirma)
+1. **Sabit boyutlu iç durum.** Model geçmişi büyüyen bir KV önbelleğinde saklamaz. Yakın geçmişi küçük bir pencerede, eskisini
+   matematiksel yapısı olan sabit boyutlu bir durumda (Lie grubu dönmeleri, delta belleği, monoid yuvaları, yığın) tutar.
+   1.000 token da okusa 65.000 token da okusa bellek aynı kalır.
+2. **Modelin içinde öğrenilmiş bir işlemci.** Dil modeli metni okurken küçük bir sinirsel işlemciye kendi komutlarını gönderir
+   (`SET`, `COPY`, `SWAP`, `ADD`, `IF`, döngü…). İşlemci hesabı kesin olarak yürütür, cevabı yine dil modeli yazar.
+   Çıkarımda harici Python, sembolik çözücü ya da araç çağrısı yoktur.
 
-> Bu dal: **`research/v5.2`**. `main`, `research/v4`, `research/v5` dalları ve `v2.7–v5` ağırlıkları değiştirilmedi. Bu bir **araştırma prototipidir**; genel amaçlı sohbet modeli değildir. Görevler sentetik/parametriktir; HumanEval/GSM8K gibi genel benchmark iddiası yoktur. Başarısız ön kayıtlı deneyler silinmeden raporlanır.
+**Belgeler:** [V5.2 raporu (PDF, TR)](docs/v5_2/CINAR_V5.2_Rapor_TR.pdf) · [V5.2 report (PDF, EN)](docs/v5_2/CINAR_V5.2_Report_EN.pdf) ·
+[V5.2 final karnesi](research/v5_2/V5.2_FINAL.md) · [V6 mimari önerisi](research/v5_2/V6_ARCHITECTURE.md) ·
+[V6 ön kaydı](research/v6/DESIGN.md) · [Güncel durum](research/v5_2/CURRENT_STATE.md) · [English summary](#english)
 
----
-
-## 0 · V5.2 Tek Bakışta
-
-ÇINAR V5.2, donmuş 161M Türkçe dil modelinin içine **2.813 parametrelik öğrenilmiş bir işlemci** takar. Model metni okurken işlemciye kendi komutlarını gönderir (`SET`, `COPY`, `SWAP`, `ADD`, `IF` …); işlemci sabit boyutlu yazmaç durumunda hesabı yürütür; **cevap yine dil modelinin kendi çıkış başından** üretilir. Çıkarımda harici Python, ayrıştırıcı, sembolik çözücü veya oracle **yoktur**.
-
-| Soru | Cevap (test kümesi) | Kanıt |
-|---|---|---|
-| 161M LM işlemciyi kayıpsız sürebiliyor mu? | **Evet.** Köprü, doğru komutlarla elde edilen tavana eşit: IID Py/TR `97,8 / 97,4`, 4× uzun `92,8 / 95,1`, 8× uzun `86,6 / 85,7`, sayılar `96,7 / 96,9`. Rastgele işlemci `5,5 / 7,0`, işlemcisiz `24,6 / 20,2`. (3 tohum) | [V5.2a+](results/v5_2/v52a_plus/SUMMARY.md) |
-| **Doğal Türkçe** sorularda işe yarıyor mu? | **Büyük adım.** *"Değişkenler: p=3, q=7 … takas(p, s); r = q … Son durumda s kaçtır?"* — görülmemiş adlar + 2–3× uzun: yalnız LM `20,5` → P8b `28,1` → sembol tablosu `57,4` → **ad-sırası işaretçisi `88,7`** (tohum 0; 3 tohum sürüyor). Tavan `99,2`. | [P8b raporu](research/v5_2/p8_integrated/REPORT_P8b.md) |
-| Dil modeli bozuluyor mu? | **Hayır.** Köprü açıkken Türkçe BPB `1,6034` (taban `1,6034`); kanıt kapısıyla program olmayan 5 NL alanında sonuç birebir aynı. | [V5.2a](research/v5_2/V5.2a_REPORT.md) · [P8a](research/v5_2/p8_integrated/REPORT_P8a.md) |
-| Bellek sabit mi? | **Evet.** Kesin akış motoruyla `L=1.024 → 65.536` token tepe VRAM **353,0 MB** sabit; KV dışı durum `418.604 B` (< 500 KB). V5-F akış motorundaki durum taşıma hatası bulundu ve düzeltildi. | [P9](research/v5_2/p9_stream/REPORT_P9.md) |
-| Matematik duvarı? | **Kırıldı.** Doğrusal denklemde büyük katsayılar `%3–8` → **`%99,0`**; polinomda görülmemiş ifade yapıları `%100` (kontrol `52`). | [P7](research/v5_2/p7_math/REPORT.md) |
-| Döngüler? | Öğrenilmiş program sayacı (104 parametre): ≤8 yinelemeyle eğitim → 63 yineleme, iç içe döngü `%100`; V4 `code_exec` doğru komutlarla IID+OOD `%100`. | [P3a](research/v5_2/p3_program/REPORT.md) · [P3c-a](research/v5_2/p3c/REPORT_a.md) |
-
-![Doğal Türkçe değişken soruları — resmî OOD](docs/v5_2/fig/nlvars_ladder_tr.png)
-
-**Demo** (CPU, gerçek çıktı): *"Değişkenler: p=3, q=7, r=1, s=9. İşlemler: takas(p, s); r = q; q = (q + 2) mod 10; s = r; takas(q, r); p = 4; s = (s - 1) mod 10; takas(p, q); r = p. Son durumda s kaçtır?"* → **yalnız LM: `3` (yanlış)** · **LM + işlemci: `6` (doğru)**; işlemcinin metinden kendi çıkardığı 14 komutun hepsi doğru.
-
-```powershell
-E:\code\turkce_llm\.venv\Scripts\python.exe research/v5_2/demo/demo_cinar.py --model PN:p8b_bridge_st_s0 --soru "..."
-```
-
-**Başarısız / açık kalanlar (dürüst tablo):** ön kayıtlı V5.2a (A1/A4) ve V5.2a+ C1 FAIL; P8b ve Ek 1 FAIL; bileşim (P5, C4 `%27,8`) ve öz-denetim (P6 G6-2) çözülemedi, çizgiler kapatıldı; çekirdek eğitimi başlatmaya hassas (kusursuz başlatma 4/15 → doğrula-ve-dondur protokolü); eğitimde token düzeyinde komut etiketleri (ağır gözetim; P4 sınayacak); XPU'da adım adım üretim yavaş (≈4–6 tok/s). Ortak eğitim (Faz B), P3b, P3c-b, V5.2b ve P4 GPU kuyruğunda. **V6 / 500M eğitimi başlatılmadı.**
-
-<a id="en52"></a>
-
-### V5.2 in English
-
-ÇINAR V5.2 plugs a **2,813-parameter learned processor** into a frozen 161M Turkish language model trained from scratch on one Intel Arc A770. While reading text the model emits its own instructions (`SET`, `COPY`, `SWAP`, `ADD`, `IF`, …); the processor executes them in a fixed-size register state; the answer is produced by the LM's own output head — no external Python, parser, solver or oracle at inference.
-
-* **Program language (test, 3 seeds):** the bridge equals the oracle-packet ceiling — IID Py/TR 97.8/97.4, 4× length 92.8/95.1, 8× length 86.6/85.7, numbers 96.7/96.9; random processor 5.5/7.0.
-* **Natural Turkish variable questions** (unseen names + 2–3× longer, test n=512): LM only 20.5 → P8b 28.1 → symbol table 57.4 → **name-rank pointer 88.7** (seed 0; 3 seeds running); ceiling 99.2.
-* **LM preserved:** Turkish BPB 1.6034 with the bridge on (base 1.6034); with the evidence gate, non-program questions are unchanged.
-* **Constant memory:** exact streaming engine, peak VRAM flat at 353.0 MB from 1,024 to 65,536 tokens; non-KV state 418,604 B.
-* **Failures kept:** pre-registered V5.2a/V5.2a+ C1/P8b/Ext. 1 FAIL; composition and self-checking unsolved; heavy token-level supervision; slow XPU decoding. V6/500M not started.
-
-Full bilingual reports: **[PDF TR](docs/v5_2/CINAR_V5.2_Rapor_TR.pdf)** · **[PDF EN](docs/v5_2/CINAR_V5.2_Report_EN.pdf)** · Markdown: [TR](docs/v5_2/RAPOR_V5.2_TR.md) · [EN](docs/v5_2/REPORT_V5.2_EN.md). All headline numbers are generated from raw JSON (`docs/v5_2/build_v52_report.py`).
+> **Bu bir araştırma prototipidir, sohbet modeli değildir.** İşlemci görevleri kontrollü üreteçlerden gelir (program dili,
+> şablonlu Türkçe sorular, parametrik matematik). HumanEval / GSM8K gibi genel benchmark iddiası yoktur. Her deneyin başarı
+> ölçütü eğitimden önce yazıldı (`DESIGN*.md`), kararlar 3 tohumla ve test kümesinde verildi, başarısız deneyler silinmeden
+> raporlandı. Tablolardaki her sayı ham JSON'dan üretilen özet dosyalarına dayanır.
 
 ---
 
-# V5 dönemi (2026-12-25'e kadar)
-
-## 1 · Tek Bakışta
-
-ÇINAR'ın temel fikri: bir dil modeli, bağlam uzadıkça şişen KV önbelleğine yaslanmak yerine **sabit boyutlu, matematiksel yapısı olan bir iç durum** taşıyabilir. Permütasyon takibi için $SO(n)$ dönmeleri, değişken atama için monoid/slot, iç içe yapı için yığın, uzun muhakeme için tekrarlı (recurrent) iyileştirme… V5'in sorusu şuydu:
-
-> *Bu cebirsel çekirdekler harici araç (Python yorumlayıcı, SymPy) olmadan, sinir ağının içinde **gerçek hesaplama** yapabilir mi, uzun ve görülmemiş problemlere genelleyebilir mi, ve bunu düşük bellekle tek bir dil modelinde birleştirebilir miyiz?*
-
-**Kısa cevap (V5 sonunda):**
-
-| Soru | Cevap | Kanıt |
-|---|---|---|
-| Sinir ağı içinde öğrenilmiş bir "işlemci" mümkün mü? | **Evet (küçük ölçekte).** `2.813` parametrelik çekirdek, ara adım gözetimi olmadan, eğitimdekinin 16 katı uzun programlarda `%77` doğru. | [V5-A](research/v5/v5a_execution/REPORT.md) |
-| Ham Python / Türkçe metinden bu çekirdeğe ulaşılabilir mi? | **Evet (sentetik dilde).** Aynı ağırlıklarla Python `%98` / Türkçe `%99` IID; eşit-veri Transformer `%15`. | [V5-A](research/v5/v5a_execution/REPORT.md#3-çok-biçimli-ham-metin-yürütme-ham-python--ham-türkçe-a770-xpu) |
-| Zor problemde "daha çok düşünmek" işe yarıyor mu? | **Evet.** Eğitimde görülmemiş derinlikte `k=1: %0` → `k=16: %99.6` (3 tohum). | [V5-C](research/v5/v5c_adaptive/REPORT.md) |
-| Bellek bağlamla sabit kalıyor mu? | **Evet.** 161M model `L=1.024 → 65.536` tokenda **sabit 340,5 MB** VRAM. | [Bölüm 8](research/v5/v5f_lm/REPORT.md) |
-| Hepsi tek 160M dil modelinde birleşti mi? | **Kısmen.** Türkçe kalite korundu, NL muhakeme ve `k`-ölçekleme iyileşti; **ama LM içinde kod yürütme hâlâ zayıf**. | [V5-F](research/v5/v5f_lm/REPORT.md) |
-
----
-
-## 2 · Mimari
+## 1 · Nasıl çalışıyor
 
 ```text
-Girdi tokenları (ekintok, V = 64.064: Türkçe + kod)
-   │
-   ▼
-┌──────────────────────────────────────────────────────────────────────────┐
-│ CinarV5LM  (161,3M param · V3.2 ve V4 ağırlıklarının birebir üst kümesi) │
-│                                                                          │
-│  [V3.2] Anchored HP-SO(6) geometrik bellek (det=+1) + seyrek Hipokamp    │
-│  [V3.2] Dar pencereli dikkat SWA (W=64)  → çıkarımda halka tamponu       │
-│  [V4]   MonoidSlotCore   : sütun-stokastik monoid + 8 değer yuvası       │
-│  [V5-A] NeuralExecLayer  : 4 yazmaç × 6 bit öğrenilmiş ikili durum (224B)│
-│  [V4]   SoftStack        : O(log T) paralel türevlenebilir yığın         │
-│  [V5-C] AdaptiveLatentRefiner : ağırlık paylaşımlı gizli düşünme,        │
-│         k ∈ {0,1,2,4,…} + sabit-nokta erken durma (oracle yok)           │
-└──────────────────────────────────────────────────────────────────────────┘
-   │   Çıkarım: stream_forward() → sabit boyutlu önbellek, (L×L) maske yok
-   ▼
-Türkçe yanıt / Python kodu
+ metin ──► ekintok (V = 64.064, Türkçe + kod)
+              │
+              ▼
+ ┌─────────────────────────── CinarV5LM · 161,3M parametre (donmuş) ───────────────────────────┐
+ │  dar pencereli dikkat (W = 64, halka tampon)       → son 64 token birebir                   │
+ │  Anchored HP-SO(6) Lie katmanları                  → sıra / durum takibi (dönme matrisleri)  │
+ │  seyrek delta hipokamp                              → eski bilginin sıkıştırılmış özeti      │
+ │  monoid yuvaları + SoftStack                        → atama, iç içe yapı                     │
+ │  uyarlamalı gizli düşünme (k adım, sabit nokta durması)                                     │
+ └──────────────────────────────┬──────────────────────────────────────────────────────────────┘
+                                │ gizli durumlar
+                                ▼
+ ┌─────────────────────────── işlemci köprüsü (V5.2) ──────────────────────────────────────────┐
+ │  ayrıştırıcı: küçük SWA + Horner sayı okuyucu + girinti sayacı + sembol tablosu              │
+ │      → her token için komut paketi (işlem, yazmaçlar, sabit)                                 │
+ │  DONMUŞ öğrenilmiş çekirdek (~2.800 parametre): 4 yazmaç, karşılaştırma, kontrol yığını,     │
+ │      öğrenilmiş program sayacı (104 parametre) + program belleği                             │
+ │  kanıt kapısı: işlemci bir komut yürütmediyse dil modeline hiçbir şey eklenmez               │
+ └──────────────────────────────┬──────────────────────────────────────────────────────────────┘
+                                ▼
+                  cevap, dil modelinin kendi çıkış başından
 ```
 
-Bağımsız olarak doğrulanan ama **henüz LM'e bağlanmamış** çekirdekler:
-
-- **V5-A `CinarTensorAutomatonCPU`** — her bit-düzeyi aritmetik/karşılaştırma/kontrol adımını simpleks tensör çarpımı üzerinde doğrusal dönüşüm olarak öğrenen işlemci (`2.813` param, `320 B` durum). Tüm geçiş matrisleri rastgele başlatılıp öğrenilir; yapısal önsel olarak 6-bit ikili gösterim ve LSB→MSB tarama yönü kullanılır (açıkça belgelendi).
-- **V5-B** görev-ID'siz seyrek operatör yönlendirici (gerçek top-1 dağıtım).
-- **V5-C** girdi-çapalı tekrarlı graf muhakemecisi + öğrenilmiş/parametresiz durma.
-- **V5-D** Semantic ProtoCE ile cebirsel denklik.
-- **V5-E** $S^1$-periyodik SympNet, merkezi-kuvvet Kepler integratörü, $SO(3)$ Lie-Poisson Cayley integratörü.
+* Çekirdeğin geçiş ve taşıma matrisleri rastgele başlatılıp öğrenilir; elle yazılmış bir `ADD/IF/döngü` yürütücüsü yoktur.
+  Açıkça belgelenen yapısal önseller: 6-bit ikili yazmaç gösterimi, LSB→MSB tarama yönü, ad kimliği vektörü, kanıt kapısı
+  kuralı, rakam bölme.
+* Bellek: köprü dahil sabit çekirdek durumu **436.736 bayt** (< 500 KB). 65.536 token boyunca tepe VRAM **353,0 MB** ve sabit.
+* Sabit durum sınırsız hatırlama demek değildir. Son 64 token birebir, daha eskisi sıkıştırılmış olarak tutulur. Model 256
+  token'lık metinlerle eğitildiği için uzun metinde bellek doyuyor (P9-4); V6 bunu 1.024 token'la eğitimle sınayacak.
 
 ---
 
-<a id="sonuclar"></a>
+## 2 · V5.2 sonuçları (test kümesi, 3 tohum, Intel Arc A770)
 
-## 3 · V5 Sonuçları (Ham JSON'lardan, Intel Arc A770 XPU)
+| Soru | Sonuç | Kontrol | Rapor |
+|---|---|---|---|
+| Dil modeli işlemciyi metinden sürebiliyor mu? (program dili, Python ve Türkçe) | Köprü, doğru komutlarla beslenen işlemcinin tavanına eşit. Eğitime benzer `97,8 / 97,4`; 2× uzun `92,8 / 95,1`; 8× uzun `86,6 / 85,7`; sayılı sorular `96,7 / 96,9` | Rastgele işlemci `5,5 / 7,0` · işlemcisiz `24,6 / 20,2` | [V5.2a+](results/v5_2/v52a_plus/SUMMARY.md) |
+| Döngüler: eğitimde en fazla 8 yineleme, testte 63 | 63 yinelemede Py `99,9` / TR `100`; iç içe, dal içi, art arda döngüler ≥ `98,2`; durma `%100` | Program belleği yok `11,2 / 11,1` · işlemci yok `20,7 / 20,7` | [P3b](research/v5_2/p3_program/REPORT_P3b.md) |
+| Doğal Türkçe soru: *"Değişkenler: p=3, q=7 … takas(p, s); r = q … Son durumda s kaçtır?"* (görülmemiş adlar, 2–3× uzun) | **`84,6 ± 3,1`** (eğitime benzer `99,8`) | Yalnız LM `20,5` · aynı gözetimli işlemcisiz `26,2` · rastgele işlemci `22,0` · doğru komutla tavan `98,7` | [P8b](research/v5_2/p8_integrated/REPORT_P8b.md) |
+| Gerçek kod (V4 `code_exec`, görülmemiş programlar) | `54,0 ± 5,2` (V5'te aynı modelin içinde `4,2` idi) | İşlemcisiz `21,0` · yalnız LM `5,9` | [P3c-b](research/v5_2/p3c/REPORT_b.md) |
+| Dil modeli bozuluyor mu? | Hayır. Türkçe BPB `1,6034` (köprü açık) / `1,6035` (P3b); program olmayan sorularda sonuç köprü kapalıyla aynı | — | [V5.2a](research/v5_2/V5.2a_REPORT.md) · [P8a](research/v5_2/p8_integrated/REPORT_P8a.md) |
+| Bellek sabit mi? | 1.024 → 65.536 token tepe VRAM `353,0 MB` sabit; kesin akış motoru tam geçişle aynı çıktı (\|Δlogit\| ≤ 3,7e-5) | V5'in akış motoru durumu parçalar arasında taşımıyordu, düzeltildi | [P9](research/v5_2/p9_stream/REPORT_P9.md) |
+| Matematik | Doğrusal denklemde büyük katsayılar `%3–8` → `%99,0`; polinomda görülmemiş ifade yapıları `%100` | Kontroller ≤ `7,7` / `52` | [P7](research/v5_2/p7_math/REPORT.md) |
+| Ne kadar etiket gerekiyor? | Programların %2'sinin etiketli olması (4.000 program) tam etiketle aynı sonucu veriyor: cevap `94,1`, doğru işlem zinciri `99,8` | Hiç etiket yokken (yalnız cevap) `9,7` = hep aynı cevabı vermek | [P4](research/v5_2/p4_supervision/REPORT.md) |
 
-Her aşamanın `DESIGN.md` (ön kayıtlı hipotez/kapılar) ve `REPORT.md` dosyası vardır. Ham sonuçlar: [`results/v5/`](results/v5/).
+Python / Türkçe sütunları "Py / TR" sırasıyladır. Uzunluk katları eğitimdeki en uzun programa (16 komut) göredir.
 
-### 3.1 · Karne
+![Doğal Türkçe değişken soruları](docs/v5_2/fig/nlvars_ladder_tr.png)
 
-| Aşama | Konu | Durum |
+**Demo** (CPU, gerçek çıktı): *"Değişkenler: p=3, q=7, r=1, s=9. İşlemler: takas(p, s); r = q; q = (q + 2) mod 10; s = r;
+takas(q, r); p = 4; s = (s - 1) mod 10; takas(p, q); r = p. Son durumda s kaçtır?"* → yalnız LM `3` (yanlış), LM + işlemci
+`6` (doğru). İşlemcinin metinden çıkardığı 14 komutun hepsi doğru.
+
+---
+
+## 3 · Neler tutmadı
+
+| Deney | Karar | Ne oldu |
 |---|---|---|
-| V4 kapanışı | V4 sonuçlarının ham JSON'dan doğrulanması, `nl_graph` kısayol düzeltmesi | **PASS** |
-| Bölüm 8 | Gerçek sabit bellekli akış (`L` → 65.536) | **PASS** |
-| V5-A | Sinirsel yürütme (öğrenilmiş işlemci) | **PASS** (küçük ölçek, tek ISA) |
-| V5-B | Bileşimsel operatör yönlendirme (`C4 ≥ %80` kapısı) | **PARTIAL** — kapı geçilmedi |
-| V5-C | Adaptif gizli düşünme ve durma | **PASS** |
-| V5-D | Matematik + Semantic ProtoCE | **PARTIAL** |
-| V5-E | Fizik, korunum yasaları | **PASS** (bağımsız çekirdek) |
-| V5-F | 22M ablasyon → 161M tek LM | **PARTIAL** — LM içi kod yürütme başarısız |
-| 300M+ | Ölçekleme | **NOT RUN** (sözleşme gereği, 160M kapıları geçilmeden) |
-
-### 3.2 · V5-A · Sinirsel Yürütme
-
-Görev: sabit genişlikli $\mathbb{Z}_{64}$ yazmaç programları (`SET, COPY, SWAP, ADD, SUB, ADDI, IF_GT/IF_EQ/ELSE/ENDIF`). Eğitim: 4 yazmaç, 4–16 komut, değerler `0..15`. OOD: uzunluk ×16, yazmaç ×4–8, değer `16..63`, görülmemiş iç içe yapılar. Rejim başına `n = 512`.
-
-| Model | Param | Durum | IID | L64 | L256 | R16 | NUM | STR | CMB |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| `cinar_tensor_cpu_core`, **sadece son cevap gözetimi** (s0) | 2.813 | 320 B | **98,8** | **85,6** | **77,3** | 97,5 | 93,0 | 80,1 | 58,6 |
-| `cinar_tensor_cpu_core`, iz gözetimi, **3 tohum ort.** | 2.813 | 320 B | 98,2 | 79,2 ± 3,3 | 70,3 ± 3,0 | 97,5 | 98,2 | 78,8 ± 13,1 | 67,5 ± 14,3 |
-
-- `0..63 × 0..63` tam tarama (yalnız `0..15` ile eğitilmiş): `ADD`, `SUB`, `ADDI` **4.096 / 4.096**. `R=32`: `128/128`. `L=1.024`: `%53,1` (`n=32`).
-- **Eşit koşullu kıyas** (MUL/MOD içeren tam ISA, `mm=1`, tek tohum): `cinar_tensor_cpu` (25,4K param) `IID %74,2 / CMB %48,8` · `transformer` (299,5K) `IID %16,8 / CMB %0,8` · `gru` (236,7K) `%17,8 / %1,6` · V4 `monoid_slot` `%16,0 / %1,9`. Yukarıdaki `mm=0` çekirdek için eşit-ISA Transformer kontrolü **koşulmadı**.
-
-**Ham metinden yürütme** (aynı ağırlıklar Python ve Türkçe okur; eğitimde komut-hizalama kaybı var, **çıkarımda ayrıştırıcı ve Python yok**; `n=256`):
-
-| Model | Param | Py IID | Py L32 | Py iç içe | TR IID | TR L32 | TR iç içe | Py/TR yeni sayı |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| `cinar_exec_lm` (hizalamalı) | 290.857 | **98,1** | **88,7** | **80,9** | **98,8** | **87,9** | **79,3** | 3,9 / 5,5 |
-| `transformer_raw` | 548.928 | 15,6 | 7,8 | 5,1 | 14,5 | 7,8 | 6,6 | 1,2 / 2,0 |
-| `cinar_exec_lm` hizalamasız (başarısız) | 290.857 | 15,2 | — | — | — | — | — | — |
-
-### 3.3 · V5-C · Adaptif Gizli Düşünme
-
-En kısa yol parite/erişilebilirlik. Eğitim: graf mesafesi `d ≤ 4`. Test: `d = 6–10` ve `d = 12–16` (görülmemiş derinlik). `n = 512`.
-
-| | `k=1` | `k=8` | `k=16` | `k=64` | Öğrenilmiş durma (`ACT`) | Parametresiz durma |
-|---|---:|---:|---:|---:|---|---|
-| Sabit derinlik kontrolü (326K param, `L=4`) | — | — | — | — | `d12–16`: **%0,0** | — |
-| ÇINAR adaptif (95K), `d6–10`, 3 tohum ort. | 2,6 | 59,9 | **95,4** | 94,8 | s1/s2: `%100 @ 7,97 adım` · s0: `%22,7` | `%95,5 @ 11,6 adım` |
-| ÇINAR adaptif (95K), `d12–16`, 3 tohum ort. | 0,0 | 0,0 | **99,6** | 95,6 | s1/s2: `%100 @ 13,54 adım` · s0: `%0,0` | `%96,1 @ 16,7 adım` |
-
-- Kolay problemlerde (`d ≤ 2`) model ortalama **1,51 adımda** durur; zor problemlerde adım sayısı mesafeyle birlikte büyür. Durma kafası eğitimde mesafeden türetilmiş hedeflerle eğitildi; **çıkarımda hiçbir etiket kullanılmaz**.
-- Kısıt yayılımında (`constraint_prop`): `d6–10` `k=1 %43,6` → `ACT %70,7` (sabit-derinlik kontrolü `%54,1`).
-
-### 3.4 · Bölüm 8 · Sabit Bellekli Akış (161,3M, `bf16`, `batch=1`)
-
-| Bağlam `L` | Durum belleği | Prefill | Decode | **Peak VRAM** |
-|---:|---:|---:|---:|---:|
-| 1.024 | 2,96 MB | 854 tok/s | 6,2 tok/s | 340,5 MB |
-| 4.096 | 2,96 MB | 877 tok/s | 6,2 tok/s | 340,5 MB |
-| 16.384 | 2,96 MB | 948 tok/s | 6,4 tok/s | 340,5 MB |
-| **65.536** | **2,96 MB** | **941 tok/s** | **6,2 tok/s** | **340,5 MB** |
-
-Durum dağılımı (`L=256`): sabit çekirdek `400 KB` (hedef ≤ 500 KB) · yığın `1,15 KB` · yürütme `224 B` · SWA KV `2,56 MB`; V4'e oranı `0,999×` (hedef ≤ 1,25×). Not: decode hızı düşük (Python döngülü prototip); eşit boyutlu Transformer'ın akış ölçümü tamamlanamadı (bkz. sınırlar).
-
-### 3.5 · V5-F · 22M Ablasyon ve 161M Entegrasyon
-
-**22M, eşit bütçe (1.000 adım, tek tohum):**
-
-| Varyant | Durum (`L=256`) | Türkçe BPB ↓ | NL IID | NL OOD | `code_exec` IID / OOD |
-|---|---:|---:|---:|---:|---:|
-| Transformer | 3.072 KB | 2,0578 | 39,3 | 18,7 | 35,0 / **17,5** |
-| ÇINAR v4 | 581 KB | 2,0527 | 39,3 | 26,0 | 35,0 / 10,0 |
-| **ÇINAR v5-exec** | 582 KB | **2,0513** | 34,7 | **26,7** | **37,5** / 12,5 |
-| ÇINAR v5-full (+router +ACT) | 582 KB | 2,0544 | 34,7 | 25,3 | 37,5 / 7,5 |
-
-Router ve çevrimiçi ACT bu ölçekte fayda göstermediği için 161M modele **yalnızca `NeuralExecLayer` + `AdaptiveLatentRefiner`** eklendi.
-
-**161,3M (`cinar_160m_v5.pt`, V4-Code'dan 800 adım, ~1 saat, 6,5 GB VRAM):**
-
-| Metrik | V3.2-152M | V4-SFT | V4-Code | **V5-161M** |
-|---|---:|---:|---:|---:|
-| Türkçe `val_BPB` ↓ | 1,6445 | 1,5934 | 1,6033 | **1,6034** (adım-0: 1,6033) |
-| 6-alan NL OOD (`n=25`/alan) | 0,0 | 30,0 | 23,3 | **32,0** |
-| `k_think` eğrisi (NL OOD, `n=15`/alan) | — | 4,7 / 30,7 / 30,7 (`k=0/1/4`) | — | **1,1 / 28,9 / 32,2 / 34,4** (`k=0/1/2/4`) |
-| V3.2 5-nesne 4 hamle | 95,8 | 58,3 | 66,7 | **79,2** (parite %100) |
-| V3.2 3-nesne 16 hamle | 10,0 | 20,0 | 26,7 | **30,0** |
-| V3.2 yazmaç | 40,0 | 20,0 | 20,0 | 25,0 |
-| Kod üretme / algoritma / düzeltme IID | 0 | — | 100 / 100 / 100 | 100 / 100 / 75 |
-| **Kod yürütme IID / OOD** | 0 / 0 | — | 30,0 / 10,0 | **25,0 / 4,2** ↓ |
-
-### 3.6 · Diğer Aşamalar (özet)
-
-- **V5-B (PARTIAL):** Yönlendirici görev etiketi verilmeden çapraz-alan tokenlarının `%100`'ünü aynı uzmana atadı; o uzman kapatılınca 4-operatörlü OOD `-12,5` puan düştü; gerçek top-1 dağıtım yoğun versiyondan `1,21×` hızlı. Ama en iyi 4-operatörlü OOD **`%32,4`** (Transformer `%29,9`); hedef `%80`. 3 farklı tasarım denendi, hepsi kayıtlı.
-- **V5-D (PARTIAL):** ProtoCE görülmemiş değişken adlarında `+7` puan verdi (`%41,6` vs `%34,6`). Polinom denkliği ikili bir görevdir ve tüm modeller `%50–66` bandında (şansa yakın) kaldı; büyük katsayılarda tüm modeller `%3–8`.
-- **V5-E (PASS, bağımsız çekirdek):** 500 adımlık uzun ufukta Kepler açısal momentum sapması `≈ 0` (MLP: `33,5`), enerji sapması MLP'den `~5.800×` küçük; $SO(3)$ katı cisimde $\|L\|$ makine hassasiyetinde korunur, kinetik enerji sapması OOD'de `10,9×` küçük; $S^1$ sarkaç yüksek genlik OOD hatası `2×` küçük.
+| V5.2a (ilk ön kayıt) | FAIL | Python IID `91,9 < 95`, sayılar `68 / 40`. Düzeltmeler (rakam bölme, yeniden öğrenilen karşılaştırma) ayrı ön kayıtla V5.2a+ oldu |
+| Yalnız cevaptan öğrenme (P4 G4-F0) | FAIL | Ayrıştırıcı ara etiketsiz öğrenemiyor. Cevapla doğrulanan sözde etiketler kısa yola çöküyor (doğru cevap, yanlış zincir: `%0` doğru zincir); cevaptan gradyan ayrıştırıcıyı bozuyor |
+| Python'da derin iç içe bloklar (V5.2b, iterasyon 2) | FAIL | Türkçede 13 rejimde `%100`; Python derin iç içe `58,6` (tohuma bağlı kısa yol). Kapı gözetimi kısa yolu kaldırdı ama derinde `72,0`'da kaldı |
+| İşlemci güvenilirliği (P2) | FAIL / PARTIAL | Kusursuz çekirdek, başlatma başına 4/15. Çözüm: bir kez eğit, kapsamlı testle sertifikala, dondur |
+| Bileşim (P5, V5-B) | FAIL | 4 işlemli bileşimde en iyi `%27,8` (kontrol `32,6`); dört denemede de tutmadı, çizgi kapatıldı |
+| Öz-denetim (P6 G6-2) | FAIL | Uyarlamalı düşünme işe yarıyor (+28,5), ama modelin kendi cevabını denetlemesi üç denemede tutmadı |
+| Uzun metinde bellek (P9-4) | FAIL | 256 token eğitimin ötesinde delta belleği doyuyor |
+| Hız | açık | İşlemci döngüsü Python'da: P3b köprüsüyle soru başına `394 → 1.921 ms`; XPU'da adım adım üretim ~4–6 token/sn |
 
 ---
 
-<a id="sinirlar"></a>
+## 4 · Faz karnesi
 
-## 4 · Dürüst Sınırlar
+| Faz | Karar | Rapor |
+|---|---|---|
+| V5.2a köprü (ön kayıtlı) / Faz B ortak eğitim | FAIL / FAIL (Türkçe tekrarla BPB `1,5964`) | [V5.2a_REPORT.md](research/v5_2/V5.2a_REPORT.md) |
+| V5.2a+ program dili köprüsü | P1–P6 PASS, C1 FAIL (tohum 1 çekirdeği) | [SUMMARY](results/v5_2/v52a_plus/SUMMARY.md) |
+| P1 sözdizimi (girinti sayacı) | ön kayıtlı FAIL; iterasyon 2 PASS (derinlik 3–8 ≥ `%96`) | [REPORT](research/v5_2/p1_syntax/REPORT.md) |
+| P2-W genişlik | PASS (6 → 32 bit, 0 hata) | [REPORT](research/v5_2/p2_core/REPORT_width.md) |
+| P3a döngü çekirdeği · P3c-a 8-bit ISA | PASS · PASS | [P3a](research/v5_2/p3_program/REPORT.md) · [P3c-a](research/v5_2/p3c/REPORT_a.md) |
+| P3c-b 161M + gerçek kod | PARTIAL | [REPORT_b](research/v5_2/p3c/REPORT_b.md) |
+| **P3b 161M + döngülü metin** | **PASS** | [REPORT_P3b](research/v5_2/p3_program/REPORT_P3b.md) |
+| **P4 gözetim azaltma** | **PASS**; G4-F0 FAIL | [REPORT](research/v5_2/p4_supervision/REPORT.md) |
+| P5 bileşim · P6 uyarlamalı | FAIL · PARTIAL | [P5](research/v5_2/p5_compose/REPORT.md) · [P6](research/v5_2/p6_adaptive/REPORT.md) |
+| P7a / P7b / P7c matematik-fizik | iterasyon 2 / Ek 1 PASS (ön kayıtlılar PARTIAL / FAIL / FAIL) | [P7](research/v5_2/p7_math/REPORT.md) |
+| P8a kanıt kapısı | PASS | [REPORT_P8a](research/v5_2/p8_integrated/REPORT_P8a.md) |
+| P8b doğal Türkçe | ön kayıtlı FAIL; Ek 1 FAIL; **Ek 2 PARTIAL** (`84,6`) | [REPORT_P8b](research/v5_2/p8_integrated/REPORT_P8b.md) |
+| V5.2b birleşik 161M · iterasyon 2 | FAIL · FAIL | [REPORT](research/v5_2/v52b/REPORT.md) · [REPORT_it2](research/v5_2/v52b/REPORT_it2.md) |
+| P9 bellek / akış | P9-1/2/3 PASS, P9-4 FAIL | [REPORT_P9](research/v5_2/p9_stream/REPORT_P9.md) |
 
-1. **LM içinde kod yürütme başarısız:** 161M modelde `code_exec` OOD `%4,2` (V4-Code `%10`'dan da kötü). Bağımsız V5-A çekirdeğinin başarısı LM'e taşınamadı; büyük olasılıkla LM içindeki katmanın basit köşegen taraması ve hizalama kaybı olmamasından (V5-A'da hizalamasız deneme de `%15`'te kalmıştı).
-2. **Küçük değerlendirme örneklemleri:** 161M sonuçları `n = 15–30` / alan; birkaç puanlık farklar istatistiksel olarak güvenilir değildir. Çoğu pilot tek tohumdur (V5-A çekirdeği ve V5-C hariç, onlar 3 tohum).
-3. **Sentetik görevler:** V5-A/C/D/E kontrollü sentetik problemlerdir; HumanEval, GSM8K, MATH gibi genel başarı iddiası yoktur.
-4. **Kıyas koşulları:** V5-A'nın en iyi çekirdeği daha kolay ISA'da (`mm=0`) koşuldu; Transformer kontrolleri tam ISA'dadır. Ham metin yürütmede görülmemiş sayı dizgeleri (`"16".."63"`) `%4–5`'te kaldı (kelime düzeyi sayı kodlaması).
-5. **V5-E:** Katı cisim deneyinde `plain_sympnet` 3 boyutlu durum nedeniyle MLP'ye düşer; o satır ayrı bir ablasyon değildir. Fizik çekirdekleri LM'e bağlı değildir.
-6. **Akış ölçümü:** Eşit boyutlu Transformer'ın 65K akış ölçümü A770 sürücü hatasıyla düştü ve yeniden koşulmadı; karşılaştırmalı bellek tablosu bu yüzden eksik. ÇINAR decode hızı (~6 tok/s) şu an pratik değildir.
-7. **Düzeltme kaydı:** V5-A raporunun ilk sürümünde kontrol modellerinin uzunluk-OOD sütunları ham JSON ile uyuşmuyordu; 2026-12-25'te düzeltildi.
-
----
-
-<a id="en"></a>
-
-## 5 · English Summary
-
-**ÇINAR** is a from-scratch research family of Turkish language models built on a single Intel Arc A770 (16 GB). Instead of a growing KV cache, it carries a **fixed-size, mathematically structured state** (SO(n) rotations, monoids/slots, soft stacks, recurrent refinement). **V5** asked whether such cores can perform *real computation inside the network*, generalize to longer/unseen problems, and be merged into one low-memory LM.
-
-- **V5-A (PASS, small scale):** a 2,813-parameter learned bit-level processor (320 B state, randomly initialized transition tensors) reaches 98.8% IID / 85.6% at 4× length / 77.3% at 16× length with **final-answer-only supervision**, and 4,096/4,096 on exhaustive 6-bit ADD/SUB/ADDI after training on 4-bit values. Reading raw Python *and* raw Turkish with the same weights (alignment loss in training, no parser at inference): 98% IID, ~88% at 2× length vs. 15% for a larger Transformer. Caveat: best core ran on an easier ISA than the Transformer baselines.
-- **V5-C (PASS, 3 seeds):** an input-anchored recurrent reasoner trained on depth ≤ 4 reaches **99.6%** at depth 12–16 with k=16 (k=1: 0%; fixed-depth 326K control: 0%), with learned halting using ~1.5 steps on easy and ~13.5 on hard inputs (2/3 seeds) and parameter-free fixed-point halting at 96%.
-- **Section 8 (PASS):** the 161M model streams **1K → 65,536 tokens at a flat 340.5 MB peak VRAM** (2.96 MB state, 400 KB fixed core). Decode is slow (~6 tok/s prototype).
-- **V5-F (PARTIAL):** the 161M LM keeps Turkish BPB (1.6034 vs 1.6033), improves 6-domain NL OOD (32.0% vs 23.3%) and breaks V4's `k_think` plateau (28.9 → 34.4%), recovers 5-object tracking (79.2% vs 66.7%) — but **in-LM code execution got worse (OOD 4.2%)**. Evaluation sets are small (n = 15–30 per domain).
-- **V5-B / V5-D (PARTIAL), V5-E (PASS as standalone cores).** All failures and archived intermediate attempts are kept in `results/v5/`.
+Ön kayıtlı ilk denemelerin çoğu FAIL ya da PARTIAL. Başarıların bir kısmı sonraki iterasyonlardan geliyor; her iterasyon kendi
+ön kaydıyla, sonuçlara bakılmadan önce yazıldı.
 
 ---
 
-<a id="tarihce"></a>
+## 5 · Sırada: V6
 
-## 6 · Tarihçe (v1 → v5)
+V5.2'den çıkan ders şu: işlemci çalışıyor, ama dil gövdesi zayıf. 161M model yalnızca ~55 milyon Türkçe token gördü.
+
+* **V6-A (hazır, başlatılmadı):** aynı mimariyle 161M modeli Colab A100'de **8 saat** içinde sıfırdan eğitmek. Hedef
+  ~3 milyar token: FineWeb2-HQ Türkçe, Türkçe Vikipedi, İngilizce eğitim ve matematik metni, %1 sentetik V3.2 durum takibi verisi.
+  Veri Colab'da indirilir. Ana ölçüt (K1): Türkçe BPB `1,6034` → `≤ 1,570`. Ayrıca uzun metinde belleğin doymaması (K3),
+  sabit bellek (K4) ve V3.2 durum takibinin korunması (K6). Ön kayıt: [research/v6/DESIGN.md](research/v6/DESIGN.md).
+* **V6-B (sonra):** işlemci köprüsü donmuş V6 gövdesine takılır (P8b Ek 2 reçetesi, 3 tohum). Bileşen kararları
+  [V6_ARCHITECTURE.md](research/v5_2/V6_ARCHITECTURE.md) içinde: öğrenilmiş program sayacı ve program belleği girer, kanıt
+  kapısı varsayılan açık, ayrıştırıcı birkaç bin etiketli örnekle yalnızca ayrıştırma hedefiyle eğitilir (cevaptan gradyan
+  yok), bileşim modülü girmez.
+* 500M ve üstü ölçekleme V6 sonuçlarından sonra değerlendirilecek.
+
+---
+
+## 6 · Tarihçe
 
 | Sürüm | Ne yapıldı | Öne çıkan sonuç |
 |---|---|---|
-| v1 | Seri Korteks → Hipokamp bellek | `S3 64h %80,1`, MQAR `%96,8` |
-| v2.1–2.7 | Tam matris `SO(5)`, ikili içerik kapısı, çöküşsüz ProtoCE | Gerçek Türkçe + `S3` 1–256 hamle `%100` (3 tohum) |
+| v1 | Seri korteks → hipokamp bellek | `S3 64 hamle %80,1`, MQAR `%96,8` |
+| v2.1–2.7 | Tam matris `SO(5)`, ikili içerik kapısı, ProtoCE | Gerçek Türkçe + `S3` 1–256 hamle `%100` (3 tohum) |
 | v3.0 | Krohn–Rhodes, etiketsiz SSL-ProtoCE | Tersinmez program izlemede DeltaProduct'ın 2,3 katı |
-| v3.1 | 150M, 6 model kıyas | Eşit tokenda Transformer-150M ve DeltaProduct-150M'den daha iyi BPB, 111× küçük durum |
-| v3.2 | Anchored/Polar HP-SO(n+1) | `S5 4.096h %100`, `S6 1.024h %95,6`, 150M 5-nesne 4h `%95,8` |
-| v4 | P1–P6 çok-cebirli çekirdekler, 160,5M LM + kod | BPB 1,5934, NL OOD %30, Kod IID %82,5 · [rapor](research/v4/V4_MASTER_SUMMARY.md) |
-| v5 | Sinirsel yürütme, adaptif düşünme, sabit bellekli akış, 161M entegrasyon | [ana özet](research/v5/V5_MASTER_SUMMARY.md) |
-| **v5.2** | 161M LM içine öğrenilmiş işlemci köprüsü, sembol tablosu, kesin akış motoru, döngü/matematik fazları | Bu sayfa §0 · [PDF TR](docs/v5_2/CINAR_V5.2_Rapor_TR.pdf) · [PDF EN](docs/v5_2/CINAR_V5.2_Report_EN.pdf) |
+| v3.1 | 150M, eşit bütçeli 6 model kıyası | Eşit tokenda Transformer-150M ve DeltaProduct-150M'den iyi BPB, 111× küçük durum |
+| v3.2 | Anchored / Polar HP-SO(n+1) | `S5 4.096 hamle %100`, `S6 1.024 hamle %95,6`, 150M'de 5 nesne 4 hamle `%95,8` |
+| v4 | Çok cebirli çekirdekler, 160,5M LM + kod | BPB `1,5934`, NL OOD `%30`, kod IID `%82,5` · [özet](research/v4/V4_MASTER_SUMMARY.md) |
+| v5 | Öğrenilmiş işlemci (V5-A), uyarlamalı düşünme, 161M entegrasyon | İşlemci tek başına `%98,8`; 161M içinde kod `%4,2` · [özet](research/v5/V5_MASTER_SUMMARY.md) |
+| **v5.2** | İşlemci 161M dil modelinin içinden sürülüyor; döngüler, doğal Türkçe, kesin akış | Bu sayfa · [PDF TR](docs/v5_2/CINAR_V5.2_Rapor_TR.pdf) · [PDF EN](docs/v5_2/CINAR_V5.2_Report_EN.pdf) |
 
-v3.x ve v4 ayrıntılı tabloları (Qwen-3B / Bilge-9B kıyasları, S5/S6/S7 uzun ufuk) için: [v4 README (research/v4 dalı)](https://github.com/ef777/cinar-lm/tree/research/v4) · [Teknik Rapor TR (PDF, v4)](docs/CINAR_Teknik_Rapor_TR.pdf) · [Technical Report EN (PDF, v4)](docs/CINAR_Technical_Report_EN.pdf).
-
-![ÇINAR-150M vs Qwen2.5-3B ve Bilge-9B · Sıfır-CoT 5-Bardak ve Yazmaç (v3.x sonucu)](assets/card_1_bilge_qwen_150m.png)
+v3.x ve v4 ayrıntıları (Qwen-3B / Bilge-9B kıyasları, S5/S6/S7 uzun ufuk): [research/v4 dalı](https://github.com/ef777/cinar-lm/tree/research/v4) ·
+[Teknik rapor TR (v4)](docs/CINAR_Teknik_Rapor_TR.pdf) · [Technical report EN (v4)](docs/CINAR_Technical_Report_EN.pdf).
 
 ---
 
-<a id="calistirma"></a>
-
-## 7 · Kod, Testler ve Ağırlıklar
+## 7 · Çalıştırma
 
 ```powershell
 python -m pip install -r requirements.txt
-python -m unittest discover -s tests -v          # 121/121 test PASS (V5.2 dahil; 2026-12-26)
+python -m unittest discover -s tests              # birim testleri (CPU)
 
-# Bölüm 8: sabit bellekli akış (L = 256 .. 65.536)
-python research/v5/v5f_lm/streaming_bench.py
+# demo: doğal Türkçe soru, LM tek başına ve LM + işlemci
+python research/v5_2/demo/demo_cinar.py --model PN:p8b_bridge_st_s0 --soru "Değişkenler: p=3, q=7, r=1, s=9. İşlemler: ... Son durumda s kaçtır?"
 
-# V5-A: öğrenilmiş işlemci (son-cevap gözetimi) ve ham Python/Türkçe yürütme
-python research/v5/v5a_execution/train_pilot.py --model cinar_tensor_cpu_core --sup_mode final --include_mul_mod 0 --steps 2400 --lr 1.5e-2 --wd 0.0 --seed 0 --device cpu
-python research/v5/v5a_execution/multiformat_exec.py --model cinar_exec_lm --init_cpu <cekirdek.pt> --parse_w 1.0 --steps 1200 --device xpu
+# P8b Ek 2 (doğal Türkçe köprü): eğitim, test, ham JSON'dan kapılar
+python research/v5_2/p8_integrated/train_p8b.py --seed 0 --symtab 2 --tag _st2
+python research/v5_2/p8_integrated/eval_p8b.py --seed 0 --part nlvars --n 512 --tag _st2
+python research/v5_2/p8_integrated/summarize_p8b.py --tag _st2
 
-# V5-C: adaptif düşünme (tohum 0/1/2)
-python research/v5/v5c_adaptive/train_v5c.py --task shortest_path --model cinar_adaptive --steps 1500 --seed 1 --device xpu
-
-# V5-E: fizik
-python research/v5/v5e_physics/physics_pilot.py --system kepler_2body --model cinar_geo_sympnet --device xpu
-
-# V5-F: 22M ablasyon ve 161M entegrasyon (V4-Code ağırlığı gerekir)
-python research/v5/v5f_lm/train_v5f_small.py --variant cinar_v5_exec --device xpu
-python research/v5/v5f_lm/train_v5f_160m.py --warmup_steps 150 --joint_steps 650 --device xpu
+# P3b, P4 özetleri ve iki dilli PDF rapor
+python research/v5_2/p3_program/summarize_p3b.py
+python research/v5_2/p4_supervision/summarize_p4.py
+python docs/v5_2/build_v52_report.py               # reportlab + matplotlib gerekir
 ```
+
+* Ortam: PyTorch XPU (Intel Arc A770, Windows). Bu kartta `nn.TransformerEncoder`, çok indeksli `einsum`, geri yayılımda
+  boolean / fancy indeksleme ve XPU'da `.nonzero()` sürücü hatası verdiği için kod `gather` / `index_select` / float maske kullanır.
+* Tokenizer: EKİN `ekintok` (V = 64.064). Türkçe veri ve 161M ağırlığı yerel dizinlerden okunur; yollar betiklerin başında.
+* V6 eğitimi için Colab defteri ve paket: `research/v6/make_colab.py` üretir; adımlar [research/v6/DESIGN.md](research/v6/DESIGN.md).
 
 **Ağırlıklar**
 
-- **V5 (19 ağırlık + SHA-256 manifesti):** [**v5.0-research**](https://github.com/ef777/cinar-lm/releases/tag/v5.0-research) (`cinar_160m_v5.pt` SHA-256 `006c9d0384b45fcb4e1a44bf00ff61359883496f6499f22983348df55e690938` + 18 `v5a_*.pt` çekirdek ağırlığı · [weights_v5_sha256.txt](results/weights_v5_sha256.txt)).
-- Önceki sürümler (52 ağırlık): [v4.0-lm-code](https://github.com/ef777/cinar-lm/releases/tag/v4.0-lm-code) · [v3.2-geometri](https://github.com/ef777/cinar-lm/releases/tag/v3.2-geometri) · [v3.1-akil](https://github.com/ef777/cinar-lm/releases/tag/v3.1-akil) · [v3.0-extensions](https://github.com/ef777/cinar-lm/releases/tag/v3.0-extensions) · [v2.7-final](https://github.com/ef777/cinar-lm/releases/tag/v2.7-final) · [docs/WEIGHTS.md](docs/WEIGHTS.md)
+* V5 (161M gövde + 18 çekirdek): [v5.0-research](https://github.com/ef777/cinar-lm/releases/tag/v5.0-research) ·
+  `cinar_160m_v5.pt` SHA-256 `006c9d0384b45fcb4e1a44bf00ff61359883496f6499f22983348df55e690938` · [manifest](results/weights_v5_sha256.txt)
+* Önceki sürümler: [v4.0-lm-code](https://github.com/ef777/cinar-lm/releases/tag/v4.0-lm-code) ·
+  [v3.2-geometri](https://github.com/ef777/cinar-lm/releases/tag/v3.2-geometri) · [v3.1-akil](https://github.com/ef777/cinar-lm/releases/tag/v3.1-akil) ·
+  [v3.0-extensions](https://github.com/ef777/cinar-lm/releases/tag/v3.0-extensions) · [v2.7-final](https://github.com/ef777/cinar-lm/releases/tag/v2.7-final) · [docs/WEIGHTS.md](docs/WEIGHTS.md)
+* V5.2 köprü ve çekirdek ağırlıkları henüz yayımlanmadı.
 
-**Kod haritası:** [`research/v5/v5a_execution`](research/v5/v5a_execution/) · [`v5b_routing`](research/v5/v5b_routing/) · [`v5c_adaptive`](research/v5/v5c_adaptive/) · [`v5d_math`](research/v5/v5d_math/) · [`v5e_physics`](research/v5/v5e_physics/) · [`v5f_lm`](research/v5/v5f_lm/) · [V4 modülleri](research/v4/v4_lm/modules.py) · [V3.2 geometri](sinav_s5_s6_geometri.py)
+**Depo haritası**
 
-**Donanım notu:** Tüm LM ve orta ölçekli deneyler Intel Arc A770 (PyTorch XPU) üzerinde koşuldu. Bu kartta `nn.TransformerEncoder`, çok indeksli `einsum`, geri yayılımda boolean/fancy indeksleme ve `.nonzero()` sürücü hatası verdiği için kodda `gather`/`index_select`/maskeli çarpım tercih edilmiştir. V5-A çekirdek pilotları CPU'da koşuldu.
+```text
+research/v5_2/            V5.2 fazları: her biri DESIGN (ön kayıt) + kod + REPORT
+  V5.2_FINAL.md           final karne        V6_ARCHITECTURE.md   V6 bileşen kararları
+  p1_syntax … p9_stream   fazlar             demo/                demo betiği
+research/v6/              V6 ön kaydı, veri hattı, eğitim betiği, Colab üreteci
+research/v5/, research/v4/ önceki sürümler (V5-A çekirdeği, V5-C, V5-F 161M, V4 modülleri)
+results/v5_2/             ham JSON sonuçları, otomatik özetler, kuyruk günlükleri
+docs/v5_2/                iki dilli PDF rapor, şekiller, rapor üreteci
+tests/                    birim testleri
+```
+
+Dallar: `main` (v3.2), `research/v4`, `research/v5`, `research/v5.2` korunur; bu dal (`research/v6`) V5.2'nin kapanışını ve V6
+hazırlığını içerir.
+
+---
+
+<a id="english"></a>
+
+## English summary
+
+ÇINAR is a from-scratch research language model built on a single Intel Arc A770 (16 GB). Instead of a growing KV cache it keeps
+a fixed-size, mathematically structured state (a 64-token local window, Lie-group rotations, a delta memory, monoid slots, a
+stack), so memory stays flat from 1K to 65K tokens. **V5.2** puts a small learned neural processor inside the 161M Turkish model:
+while reading, the model emits its own instructions; the frozen processor (~2,800 parameters, random-initialised and learned,
+no hand-written executor) runs them exactly; the LM's own head writes the answer. No external Python, solver or tool at inference.
+
+Test-set results, 3 seeds:
+
+* **Program language:** the bridge matches the oracle-instruction ceiling: Py/TR IID 97.8/97.4, 2× length 92.8/95.1, 8× length
+  86.6/85.7. Random processor 5.5/7.0.
+* **Loops (P3b):** trained on ≤ 8 iterations, runs 63-iteration loops at 99.9/100; nested and in-branch loops ≥ 98.2.
+  Without program memory the same model gets ~11.
+* **Natural Turkish variable questions (P8b Ext. 2):** unseen names, 2–3× longer: **84.6 ± 3.1** vs LM alone 20.5 and an
+  equally-supervised no-processor model 26.2.
+* **Real code (P3c-b):** V4 `code_exec` OOD 54.0 (was 4.2 in V5).
+* **LM preserved:** Turkish BPB 1.6034 with the bridge on; non-program answers unchanged (evidence gate).
+* **Labels (P4):** 2% labelled programs (4,000) match full supervision; learning from final answers alone fails (constant
+  baseline): answer signals collapse to shortcuts.
+
+What did not work: deep nested Python blocks (seed-dependent), composition, self-checking, long-context memory saturation, and
+speed (the core loop runs in Python). **Next: V6**, the same architecture retrained from scratch on ~3B tokens (Colab A100,
+8 h; pre-registered in `research/v6/DESIGN.md`), then the processor bridge on the stronger body.
+Full reports: [PDF EN](docs/v5_2/CINAR_V5.2_Report_EN.pdf) · [PDF TR](docs/v5_2/CINAR_V5.2_Rapor_TR.pdf).
