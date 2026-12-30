@@ -64,6 +64,22 @@ class TestFastDelta(unittest.TestCase):
         self.assertIs(katmanlar.delta_parcali, FD._REF)
 
 
+class TestEvalGates(unittest.TestCase):
+    def test_gates(self):
+        from research.v6.eval_v6 import gates
+        v32 = {"5_nesne_k4_mc": 95.83, "3_nesne_k16_mc": 30.0, "yazmac_mc": 40.0, "5_nesne_k8_mc": 50.0}
+        res = {"final_eval": {"temiz_kanonik": {"bpb": 1.570}, "v6_val256": {"bpb": 1.40}}, "final_v32": v32}
+        g = gates(res, base_v6val256=1.50, k3={"exact": 1.49, "old": 1.49},
+                  k4={"1024": {"peak_vram_mb": 345.0}, "65536": {"peak_vram_mb": 346.0}})
+        self.assertEqual([g[k]["karar"] for k in ("K1", "K2", "K3", "K4", "K6")], ["PASS"] * 5)   # eşikler dahil
+        g = gates({"final_eval": {"temiz_kanonik": {"bpb": 1.5701}, "v6_val256": {"bpb": 1.4001}},
+                   "final_v32": dict(v32, yazmac_mc=35.0)}, base_v6val256=1.50, k3={"exact": 1.50, "old": 1.49},
+                  k4={"1024": {"peak_vram_mb": 345.0}, "65536": {"peak_vram_mb": 346.5}})
+        self.assertEqual([g[k]["karar"] for k in ("K1", "K2", "K3", "K4", "K6")], ["FAIL"] * 5)
+        g = gates({"final_eval": {}, "final_v32": {"error": "x"}})
+        self.assertTrue(all(g[k]["karar"] is None for k in ("K1", "K2", "K3", "K4", "K6")))
+
+
 class TestDataPipeline(unittest.TestCase):
     def test_local_parquet(self):
         import pyarrow as pa

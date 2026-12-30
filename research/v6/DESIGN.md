@@ -132,3 +132,14 @@ raporda açıkça yazılır. K5 yerelde 3 tohumla koşulur.
   A100'de gerçek değer günlükteki `tok/s`.
 - **Bayrak:** `--fast_delta 1` (varsayılan). Ayrıca mikro-parti yoklaması artık bellek dışı `RuntimeError`'ları da
   yakalayıp daha küçük partiye iner.
+
+## Ek 4 — değerlendirme betiği (2026-12-30, eğitimden ÖNCE; kapılar ve eşikler DEĞİŞMEDİ)
+
+- `research/v6/eval_v6.py`: K1–K4 ve K6'yı §5–6'daki protokolle hesaplar; eşikler betikte sabittir. Girdi: Colab'dan
+  `v6_result.json`, `data/v6_val.u16`, son ağırlık. K3 `p9_long.py`, K4 `p9_xpu.py` kodunu yeniden kullanır.
+- **Protokol doğrulaması (161M ile, yerelde):** `bpb_windows` kanonik = **1,6034** (`val_bpb_olc` ile aynı; K1 kıyası
+  aynı kodla); `temiz_tam256` = **1,5867**. 161M'yi sahte "V6 kaydı" olarak verince betik P9 sayılarını birebir yeniden
+  üretti: K3 kesin 1,5007 / eski 1,4908, son-64 adım adım 1,4558 / 1,5408; K4 1K→65K tepe 345,0 → 345,0 MB. Kapı
+  mantığına birim testi eklendi (eşik dahil PASS, eşik üstü FAIL, eksik veri = ölçülmedi).
+- K2'nin 161M başvurusu `v6_val.u16` gelince aynı betikle ölçülür (T=256, B=16, ilk 2M token; Colab'da V6 bf16, yerelde
+  161M fp32 — K1'de iki hassasiyet aynı sonucu verdi).
