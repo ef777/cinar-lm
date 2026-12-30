@@ -231,6 +231,36 @@ def sha256_file(path: str) -> str:
 
 
 # ----------------------------------------------------------------------------- ana döngü
+def maybe_compile(M, opts, shards, dev, micro, args, amp, events, step, fh):
+    """Yalnız CUDA: torch.compile (çok sayıda küçük işlemi birleştirir; model ~82K işlem/adım). Deneme adımı (ileri+geri,
+    iki kez) başarısız olursa eager. Ağırlıklar ve optimizer aynı nesne (M); değerlendirme ve kayıt eager M ile."""
+    if not args.compile or dev.type != "cuda":
+        return M
+    t_c = time.time()
+    try:
+        Mc = torch.compile(M)
+        xb = shards.batch(54321, 0, 0, micro, args.T).to(dev)
+        for _ in range(2):
+            with torch.autocast("cuda", dtype=torch.bfloat16, enabled=amp):
+                lg = Mc(xb[:, :-1])
+            F.cross_entropy(lg.float().flatten(0, 1), xb[:, 1:].flatten()).backward()
+            for o in opts:
+                o.zero_grad(set_to_none=True)
+        del lg, xb
+        torch.cuda.synchronize()
+        events.append({"step": step, "t": time.strftime("%F %T"), "event": "compile", "s": round(time.time() - t_c)})
+        log(f"torch.compile etkin ({time.time() - t_c:.0f} s)", fh)
+        return Mc
+    except Exception as e:                                 # noqa: BLE001
+        for o in opts:
+            o.zero_grad(set_to_none=True)
+        torch._dynamo.reset()
+        torch.cuda.empty_cache()
+        events.append({"step": step, "t": time.strftime("%F %T"), "event": "compile_fail", "err": repr(e)[:300]})
+        log(f"torch.compile başarısız ({time.time() - t_c:.0f} s), eager devam: {e!r}", fh)
+        return M
+
+
 def pick_micro(M, opts, shards, dev, T, cands, amp, fh) -> int:
     """Belleğe sığan en büyük mikro-parti (%88 tavan)."""
     if dev.type != "cuda":
@@ -340,6 +370,7 @@ def train(args) -> Dict:
             g.setdefault("lr0", g["lr"])
 
     micro = args.micro_bs or pick_micro(M, opts, shards, dev, args.T, [16, 12, 8, 6, 4, 2], amp, fh)
+    fwd = maybe_compile(M, opts, shards, dev, micro, args, amp, events, step, fh)
     seqs_per_step = max(micro, args.batch_tokens // args.T)
     accum = max(1, seqs_per_step // micro)
     tok_per_step = accum * micro * args.T
@@ -368,13 +399,24 @@ def train(args) -> Dict:
             for g in o.param_groups:
                 g["lr"] = g["lr0"] * lf
         tot_loss = 0.0
-        for mi in range(accum):
-            xb = shards.batch(args.seed, step, mi, micro, args.T).to(dev, non_blocking=True)
-            with torch.autocast(dev.type, dtype=torch.bfloat16, enabled=amp):
-                lg = M(xb[:, :-1])
-            loss = F.cross_entropy(lg.float().flatten(0, 1), xb[:, 1:].flatten()) / accum
-            loss.backward()
-            tot_loss += float(loss.detach())
+        try:
+            for mi in range(accum):
+                xb = shards.batch(args.seed, step, mi, micro, args.T).to(dev, non_blocking=True)
+                with torch.autocast(dev.type, dtype=torch.bfloat16, enabled=amp):
+                    lg = fwd(xb[:, :-1])
+                loss = F.cross_entropy(lg.float().flatten(0, 1), xb[:, 1:].flatten()) / accum
+                loss.backward()
+                tot_loss += float(loss.detach())
+        except Exception as e:                             # noqa: BLE001  derlenmiş yol bozulursa eager'a dön
+            if fwd is M:
+                raise
+            for o in opts:
+                o.zero_grad(set_to_none=True)
+            fwd = M
+            torch._dynamo.reset()
+            events.append({"step": step, "t": time.strftime("%F %T"), "event": "compile_runtime_fail", "err": repr(e)[:300]})
+            log(f"!! derlenmiş adım hata verdi, eager ile devam (adım yeniden): {e!r}", fh)
+            continue
         if not math.isfinite(tot_loss):
             for o in opts:
                 o.zero_grad(set_to_none=True)
@@ -490,6 +532,8 @@ def main(argv=None):
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--device", default="cuda")
     ap.add_argument("--no_amp", action="store_true")
+    ap.add_argument("--compile", type=int, default=0,
+                    help="1 = CUDA'da torch.compile (hata verirse eager). Varsayılan kapalı: derleme süresi doğrulanamadı (Ek 2)")
     ap.add_argument("--resume", type=int, default=1)
     ap.add_argument("--unassign", type=int, default=0, help="1 = bitince Colab çalışma zamanını kapat (kredi korunur)")
     args = ap.parse_args(argv)

@@ -103,4 +103,13 @@ raporda açıkça yazılır. K5 yerelde 3 tohumla koşulur.
   ya da hata verince çalışır). Amaç: A100'ün boşta kredi yakmaması.
 - **Bütçe kaydı:** `butce.json` 20 dakikalık ara kayıtlar yerine dakikada bir yazılıyor; kopmada hesaba geçmeyen süre
   ~20 dk'dan ~1 dk'ya iner, böylece toplam A100 kullanımı 8 saat sınırının altında kalır.
+- **Hız ölçümü (A770, sentetik token, veri indirilmedi):** S161, T=1024: mikro-parti 2 ile 0,92 s/adım (optimizer dahil) =
+  ~2.200 token/s; mikro 1 → 2'de ileri+geri süresi 0,67 → 0,75 s (neredeyse sabit). Bir adımda ~82.000 aten çağrısı var:
+  model hesapla değil işlem başlatma yüküyle sınırlı. A100'de büyük mikro-partiyle kaba tahmin ~30–65 bin token/s →
+  8 saatte **~0,9–1,7 milyar token** (hedeflenen 3 milyar verinin bir kısmı; §3 zaten 'eğitim bunun bir kısmını görebilir'
+  diyor). Gerçek hız eğitim günlüğünde (`tok/s`, `MFU`) ilk dakikalarda görülür; kapılar değişmez.
+- **`--compile` (isteğe bağlı, varsayılan KAPALI):** `torch.compile` ileri geçişi tek grafta kırılmasız yakalıyor (dynamo
+  explain: 1 graf, 0 kırılma), ama yerelde (Windows XPU) derleme 30 dk'da bitmedi; Colab'daki derleme süresi
+  doğrulanamadığı için ön kayıtlı koşuda kapalı. Açılırsa deneme adımı ya da eğitim sırasında hata olursa kendiliğinden
+  eager'a döner.
 
