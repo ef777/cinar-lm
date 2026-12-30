@@ -124,9 +124,11 @@ takas(q, r); p = 4; s = (s - 1) mod 10; takas(p, q); r = p. Son durumda s kaçt�
 
 V5.2'den çıkan ders şu: işlemci çalışıyor, ama dil gövdesi zayıf. 161M model yalnızca ~55 milyon Türkçe token gördü.
 
-* **V6-A (hazır, başlatılmadı):** aynı mimariyle 161M modeli Colab A100'de **8 saat** içinde sıfırdan eğitmek. Hedef
-  ~3 milyar token: FineWeb2-HQ Türkçe, Türkçe Vikipedi, İngilizce eğitim ve matematik metni, %1 sentetik V3.2 durum takibi verisi.
-  Veri Colab'da indirilir. Ana ölçüt (K1): Türkçe BPB `1,6034` → `≤ 1,570`. Ayrıca uzun metinde belleğin doymaması (K3),
+* **V6-A (hazır, başlatılmadı):** aynı mimariyle 161M modeli Colab A100'de **8 saat** içinde sıfırdan eğitmek. Hazırlanan
+  veri ~3 milyar token: FineWeb2-HQ Türkçe, Türkçe Vikipedi, İngilizce eğitim ve matematik metni, %1 sentetik V3.2 durum takibi
+  verisi. Veri Colab'da indirilir. Model işlem başlatma yüküyle sınırlı olduğu için 8 saatte bunun bir kısmı görülür (kaba
+  tahmin ~1–2 milyar token, bugünkü ~55 milyonun 20–35 katı); matematiği aynı hızlı delta uygulaması adımı A770'te 1,23×
+  hızlandırdı (ön kayıt Ek 2–3). Ana ölçüt (K1): Türkçe BPB `1,6034` → `≤ 1,570`. Ayrıca uzun metinde belleğin doymaması (K3),
   sabit bellek (K4) ve V3.2 durum takibinin korunması (K6). Ön kayıt: [research/v6/DESIGN.md](research/v6/DESIGN.md).
 * **V6-B (sonra):** işlemci köprüsü donmuş V6 gövdesine takılır (P8b Ek 2 reçetesi, 3 tohum). Bileşen kararları
   [V6_ARCHITECTURE.md](research/v5_2/V6_ARCHITECTURE.md) içinde: öğrenilmiş program sayacı ve program belleği girer, kanıt
@@ -230,6 +232,6 @@ Test-set results, 3 seeds:
   baseline): answer signals collapse to shortcuts.
 
 What did not work: deep nested Python blocks (seed-dependent), composition, self-checking, long-context memory saturation, and
-speed (the core loop runs in Python). **Next: V6**, the same architecture retrained from scratch on ~3B tokens (Colab A100,
-8 h; pre-registered in `research/v6/DESIGN.md`), then the processor bridge on the stronger body.
+speed (the core loop runs in Python). **Next: V6**, the same architecture retrained from scratch on a ~3B-token corpus (Colab A100,
+8 h, of which roughly 1–2B tokens fit in the budget; pre-registered in `research/v6/DESIGN.md`), then the processor bridge on the stronger body.
 Full reports: [PDF EN](docs/v5_2/CINAR_V5.2_Report_EN.pdf) · [PDF TR](docs/v5_2/CINAR_V5.2_Rapor_TR.pdf).
