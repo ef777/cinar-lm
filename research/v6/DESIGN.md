@@ -96,3 +96,11 @@ raporda açıkça yazılır. K5 yerelde 3 tohumla koşulur.
 - Test kümelerine bakarak ayar değişikliği; görev verisinin ön-eğitime karıştırılması (tek istisna §3.1: V3.2 muhakeme
   üreteci, sınav soruları birebir çıkarılarak).
 - Başarısız/yarım koşuların silinmesi (Drive'daki `train_log.txt`, `butce.json`, `v6_result.json` saklanır).
+
+## Ek 2 — uygulama düzeltmeleri (2026-12-30, eğitimden ÖNCE; model, veri, kurallar ve kapılar DEĞİŞMEDİ)
+- **Çalışma zamanını kapatma:** `runtime.unassign()` eğitim betiğinin içinden (`!python` alt süreci) çağrılıyordu; Colab bu
+  çağrıyı yalnız defter çekirdeğinden güvenilir işler. Çağrı defterdeki eğitim hücresinin sonuna taşındı (eğitim bitince
+  ya da hata verince çalışır). Amaç: A100'ün boşta kredi yakmaması.
+- **Bütçe kaydı:** `butce.json` 20 dakikalık ara kayıtlar yerine dakikada bir yazılıyor; kopmada hesaba geçmeyen süre
+  ~20 dk'dan ~1 dk'ya iner, böylece toplam A100 kullanımı 8 saat sınırının altında kalır.
+

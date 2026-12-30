@@ -359,6 +359,7 @@ def train(args) -> Dict:
         log(f"başlangıç değerlendirmesi (kısa): {ev0}", fh)
 
     last_ck, last_ev = time.time(), time.time()
+    last_charge = time.time()
     tps_ema, t_prev = None, time.time()
     M.train()
     while time.time() < train_end and (args.max_steps <= 0 or step < args.max_steps):
@@ -416,6 +417,9 @@ def train(args) -> Dict:
             hist.append({"step": step, "tokens": tokens, "eval": ev})
             log(f"DEĞERLENDİRME adım {step}: {ev}", fh)
             last_ev = time.time()
+        if now - last_charge >= 60.0:                    # bütçe dakikada bir yazılır: kopmada en çok ~1 dk kayıp
+            charge()
+            last_charge = now
         if now - last_ck >= args.ckpt_min * 60:
             saver.save(snapshot(), "ckpt_last.pt")
             charge()

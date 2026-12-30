@@ -120,7 +120,12 @@ assert os.path.exists(f'{KOK}/veri/manifest.json'), 'Önce Bölüm A (veri) tama
     code("""
 # BUTCE: tüm A100 oturumlarının toplamı (saat). Kopup yeniden başlatınca kalan süre otomatik hesaplanır.
 BUTCE = 8.0
-!python research/v6/train_v6.py --data /content/veri --out $KOK/ckpt --val_ref /content/paket/ref/temiz_tr_val.u16 --bayt /content/paket/ref/bayt.npy --tok $EK/a8b.ekt --cfg S161 --T 1024 --hours $BUTCE --budget_total_h $BUTCE --unassign 1 2>&1 | tee -a $KOK/train_stdout.txt
+!python research/v6/train_v6.py --data /content/veri --out $KOK/ckpt --val_ref /content/paket/ref/temiz_tr_val.u16 --bayt /content/paket/ref/bayt.npy --tok $EK/a8b.ekt --cfg S161 --T 1024 --hours $BUTCE --budget_total_h $BUTCE 2>&1 | tee -a $KOK/train_stdout.txt
+# Eğitim bitti ya da durdu: A100'ü hemen bırak (kredi korunur). Kayıtlar ve günlük Drive'da.
+# Not: runtime.unassign() bu hücreden (defter çekirdeğinden) çağrılmalı; alt süreçten güvenilir çalışmaz.
+!tail -n 5 $KOK/ckpt/train_log.txt
+from google.colab import runtime
+runtime.unassign()
 """),
     md("## C · Sonuç (isteğe bağlı; eğitim bittikten sonra herhangi bir çalışma zamanında)"),
     code("""
