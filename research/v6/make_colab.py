@@ -63,6 +63,8 @@ CELLS = [
 # ÇINAR V6 — sıfırdan eğitim (Colab)
 
 **Hazırlık (bir kez):** Google Drive'da `CINAR_V6` klasörü aç, içine `cinar_v6_paket.zip` dosyasını yükle.
+Drive'da en az **~12 GB boş yer** olmalı (veri ~6 GB, iki ara kayıt ~4 GB, son ağırlık ~0,7 GB).
+Kod: GitHub `ef777/cinar-lm`, dal `research/v6` (paketteki kod bu dalın `PAKET_MANIFEST.json` içindeki commit'idir).
 
 | Bölüm | Çalışma zamanı | Süre | Kredi |
 |---|---|---|---|
