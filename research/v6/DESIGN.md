@@ -113,3 +113,18 @@ raporda açıkça yazılır. K5 yerelde 3 tohumla koşulur.
   doğrulanamadığı için ön kayıtlı koşuda kapalı. Açılırsa deneme adımı ya da eğitim sırasında hata olursa kendiliğinden
   eager'a döner.
 
+## Ek 3 — hızlı parçalı delta (2026-12-30, eğitimden ÖNCE; model, veri, kurallar ve kapılar DEĞİŞMEDİ)
+
+- **Ne:** `research/v6/fast_delta.py` — hipokamp/korteks belleğinin `katmanlar.delta_parcali` işleminin **matematiksel
+  olarak aynı** ama daha az işlemli uygulaması. Parçadan bağımsız kısım ((I+L)⁻¹ çözümü, QKᵀ maskesi) tüm parçalar için
+  toplu hesaplanır; sıralı döngüde parça başına yalnız 3 `baddbmm` kalır (u = U − W Sᵀ; o = (q − QK W) Sᵀ + QK U;
+  Sᵀ ← Sᵀ + kᵀ u). Parametre ve kayıt biçimi aynı; `katmanlar.py` ve önceki deneyler değişmedi.
+- **Eşdeğerlik (ölçüldü):** 161M tam model, T=1024, aynı ağırlık/girdi: kayıp birebir aynı (CPU 11,254817; XPU
+  11,233845), logit en büyük farkı 3,9e-6 (CPU) / 8,6e-6 (XPU), gradyan göreli farkı 1,5e-6 / 3,4e-6. Eğitim başında
+  cihazda öz-denetim yapılır (ileri+geri, göreli fark ≤ 1e-4); geçmezse başvuru sürümüyle devam edilir ve günlüğe yazılır
+  (`fast_delta` sonuç JSON'unda).
+- **Kazanç (A770):** bir ileri+geri adımında aten çağrısı 25.154 → 15.656 (−%38), gerçek çekirdek 10.853 → 7.829
+  (−%28); bf16 + optimizer dahil adım 0,90 → 0,78 s (1,16×; fp32'de 1,26×). A100'de işlem başlatma payı daha büyük
+  olduğundan kazanç benzer ya da daha büyük beklenir; gerçek değer günlükteki `tok/s`.
+- **Bayrak:** `--fast_delta 1` (varsayılan). Ayrıca mikro-parti yoklaması artık bellek dışı `RuntimeError`'ları da
+  yakalayıp daha küçük partiye iner.

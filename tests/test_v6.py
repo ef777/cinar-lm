@@ -43,6 +43,27 @@ class TestNgram(unittest.TestCase):
 
 
 @unittest.skipUnless(HAVE, "yerel tokenizer/veri yok")
+class TestFastDelta(unittest.TestCase):
+    def test_equivalence(self):
+        import katmanlar
+        from research.v6 import fast_delta as FD
+        self.assertLess(FD.self_check(torch.device("cpu")), 1e-4)
+        g = torch.Generator().manual_seed(3)
+        for T in (64, 200, 1):                                        # parça katı, artıklı, tek token
+            q, k = (torch.nn.functional.normalize(torch.randn(1, 2, T, 8, generator=g), dim=-1) for _ in range(2))
+            v = torch.randn(1, 2, T, 5, generator=g)
+            be = torch.sigmoid(torch.randn(1, 2, T, 1, generator=g)) * 2
+            ref, fast = FD._REF(q, k, v, be), FD.delta_parcali_hizli(q, k, v, be)
+            self.assertEqual(ref.shape, fast.shape)
+            self.assertLess(float((ref - fast).abs().max()), 1e-5)
+        FD.enable()
+        try:
+            self.assertIs(katmanlar.delta_parcali, FD.delta_parcali_hizli)
+        finally:
+            FD.disable()
+        self.assertIs(katmanlar.delta_parcali, FD._REF)
+
+
 class TestDataPipeline(unittest.TestCase):
     def test_local_parquet(self):
         import pyarrow as pa

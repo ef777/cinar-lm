@@ -282,10 +282,10 @@ def pick_micro(M, opts, shards, dev, T, cands, amp, fh) -> int:
             log(f"mikro-parti {mb}: tepe {peak / 2**30:.1f} GB / {total / 2**30:.1f} GB", fh)
             if peak < 0.88 * total:
                 return mb
-        except torch.cuda.OutOfMemoryError:
+        except (torch.cuda.OutOfMemoryError, RuntimeError) as e:
             for o in opts:
                 o.zero_grad(set_to_none=True)
-            log(f"mikro-parti {mb}: bellek yetmedi", fh)
+            log(f"mikro-parti {mb}: olmadı ({type(e).__name__})", fh)
         torch.cuda.empty_cache()
     raise RuntimeError("hiçbir mikro-parti sığmadı")
 
@@ -345,6 +345,14 @@ def train(args) -> Dict:
     log(f"veri: {len(shards.files)} parça, {shards.total / 1e9:.2f} milyar token; değerlendirme: {list(evals)}", fh)
 
     cfg = dict(BASE, **CFGS[args.cfg], T_max=args.T)
+    fast_delta = None
+    if args.fast_delta:                                     # matematiksel olarak aynı, daha az işlem (Ek 3)
+        try:
+            from research.v6 import fast_delta as FD
+            fast_delta = FD.enable(dev)
+            log(f"hızlı delta etkin (başvuruyla göreli fark {fast_delta:.1e})", fh)
+        except Exception as e:                             # noqa: BLE001
+            log(f"hızlı delta KAPALI (öz-denetim geçmedi, başvuru sürümü): {e!r}", fh)
     M = CinarV5LM(**cfg).to(dev)
     n_par = sum(p.numel() for p in M.parameters())
     opts, groups = build_opts(M, args.lr_muon, args.lr_adam, args.lr_lie, args.wd)
@@ -476,7 +484,7 @@ def train(args) -> Dict:
     model_bf16 = {k: (v.to(torch.bfloat16) if v.is_floating_point() else v) for k, v in M.state_dict().items()}
     name = f"cinar_v6_{args.cfg}_final.pt"
     result = {"cfg": cfg, "cfg_name": args.cfg, "params": n_par, "step": step, "tokens": tokens, "final_eval": final,
-              "events": events, "tok_per_step": tok_per_step, "micro": micro, "accum": accum,
+              "events": events, "tok_per_step": tok_per_step, "micro": micro, "accum": accum, "fast_delta": fast_delta,
               "elapsed_h": round((time.time() - t_start) / 3600, 3), "args": vars(args),
               "data_manifest_sha256": sha256_file(os.path.join(args.data, "manifest.json"))
               if os.path.exists(os.path.join(args.data, "manifest.json")) else None}
@@ -532,6 +540,7 @@ def main(argv=None):
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--device", default="cuda")
     ap.add_argument("--no_amp", action="store_true")
+    ap.add_argument("--fast_delta", type=int, default=1, help="1 = hızlı parçalı delta (aynı matematik; öz-denetimli)")
     ap.add_argument("--compile", type=int, default=0,
                     help="1 = CUDA'da torch.compile (hata verirse eager). Varsayılan kapalı: derleme süresi doğrulanamadı (Ek 2)")
     ap.add_argument("--resume", type=int, default=1)
