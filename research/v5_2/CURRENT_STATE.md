@@ -1,6 +1,6 @@
 # ÇINAR V5.2 — CURRENT_STATE (canlı durum belgesi)
 
-_Son güncelleme: 2026-12-28 23:45 (TSİ). Rakamlar ham JSON'dan; bu belge özet ve yön gösterir, sonuç belgesi değildir._
+_Son güncelleme: 2026-12-30 03:40 (TSİ). Rakamlar ham JSON'dan; bu belge özet ve yön gösterir, sonuç belgesi değildir._
 
 ## Dallar ve commitler (yerel; push YOK)
 - `research/v5` — V5-G kapanışı `8307aa9` (PARTIAL 4/5).
@@ -25,7 +25,7 @@ _Son güncelleme: 2026-12-28 23:45 (TSİ). Rakamlar ham JSON'dan; bu belge özet
 | **P3a programlanabilirlik** (`p3_program/REPORT.md`) | **PASS** (L1–L5, 3 tohum) | 104 parametrelik öğrenilmiş PC: eğitim ≤8 yineleme → it63, iç içe, dal içi döngü %100, durma %100; `final_only` (PC etiketsiz) da %100; GRU %18, tek geçiş %8 (it32). |
 | **P3b** 161M + döngülü metin (`p3_program/REPORT_P3b.md`) | **TAMAM: PASS** (B1–B5, 3 tohum; B6 PASS; ön kayıtlı kol `it2_destek=0`) | Eğitim ≤ 8 yineleme → it16/32/63 Py 100/100/99,9, TR 100; iç içe, uzun iç içe, dal içi (TR 98,2), art arda ≥ 98,2; durma ve bölütleme %100; it32 programsıza +89,5/+91,4, işlemcisize +82,2/+83,9; köprü = oracle tavanı. LM: BPB 1,6035 (+0,0001), NL −1,67 (graph 50→40), V3.2/kod 0. Gecikme NL 394 → 1.921 ms. 16:40 bellek baskısıyla kuyruk durdu, tohum 1 baştan (günlük saklandı). |
 | **P3c** ISA-8 + V4 `code_exec` (`p3c/`) | **P3c-a PASS** (C1–C3, `REPORT_a.md`); **P3c-b PARTIAL** (3 tohum, `REPORT_b.md`): 161M LM ham metinden **OOD %54,0 ± 5,2** (K1 PASS; eşit bütçeli işlemcisiz 21,0 → +33,0; LM tek başına 5,9; sızıntısız en kötü durum ≥ 53,9), **IID %77,4 < 90 (K2 FAIL)**; K4 BPB +0,0001 PASS, K5 durma %100 PASS. | Kayıp ayrıştırmada: F1 (sıralı güncelleme + takas + tek satır if/else) IID 22,5 / OOD 9,9 (oracle 95). Sonraki: F1 çok-komutlu satır ayrıştırma (yeni ön kayıt); örnek başına sızıntısız yeniden değerlendirme (GPU, kısa). |
-| **P4 gözetim azaltma** (`p4_supervision/DESIGN.md`) | Ön kayıt + kod + testler; kuyrukta P3b'den sonra | V5-G ölçeği; etiket oranı f=1/0,5/0,1/0,02/0; `lab`/`self`/`evst`/`final`; kapılar G4-1 cevap ≥0,9×, G4-2 doğru işlem zinciri ≥0,9×. **Ek 1:** f=0 ve f=0,02 3 tohum; G4-F0 (yalnız cevaptan öğrenme ≥ 0,5× tam etiket, M ve Z); etiket eğrisi + gradyan oranları raporlanır. |
+| **P4 gözetim azaltma** (`p4_supervision/REPORT.md`) | **TAMAM: PASS** (G4-1, G4-2; doğrulamayla seçilen `lab f=0,1`); **G4-F0 FAIL** | 29 koşu, 3 tohum: 4.000 etiketli program (f=0,02) tam gözetime eşit (M 94,08, Z 99,81; f*=0,02); yalnız cevap (f=0) = sabit taban 9,67; `evst`/`self` kısa yola çöker (Z = 0; sözde etiket zincir hassasiyeti %0); `final` cevap gradyanı ayrıştırıcıyı bozar (4,2; oran 17,6). Ek 2 XPU düzeltmesi, Ek 3 toplu `evst` (2,3×). |
 | **P6 uyarlamalı planlama** (`p6_adaptive/REPORT.md`) | **PARTIAL** | G6-1 PASS: tam mesafe uyarlamalı %100 (eğitim ≤4 → d18–24), eşit bütçeli sabitten +28,5. G6-2 FAIL üç iterasyonda (en iyi 85,8/87,3 < 90; bozma %0) → öz-denetim çizgisi kapatıldı. |
 | **P5 bileşim** (`p5_compose/REPORT.md`) | **FAIL** (G5-1..4) | Kontrollü eylem C4 %27,8; en iyi kontrol v5b_dense %32,6; kontrolsüz %32,7. Prob: durum temsili C4'te çöküyor (perm %87→%6). C4 çizgisi kapatıldı (V5-B ×3 + P5); öneri: ayrık simpleks faktör durumu (ayrı ön kayıt). |
 | **P7a matematik** (`p7_math/REPORT.md`) | İterasyon 1 (ön kayıtlı) **PARTIAL** (ood_coeff 73,4); **iterasyon 2 PASS** (ood_coeff **99,02** = 8-bit tavanı, 3 tohum std 0; kontroller ≤ 7,7) | V5-D linear_eq değiştirilmeden; ikincil: eğitimde dağıtma görülünce ood_tree **%100** (kontroller %15). Sürekli kontroller ayrıştırmayı %94–97 öğreniyor ama cevap %6–16 → duvar aritmetikteydi. P7b (poly_equiv) CPU'da. |
@@ -38,13 +38,13 @@ _Son güncelleme: 2026-12-28 23:45 (TSİ). Rakamlar ham JSON'dan; bu belge özet
 | **P9 bellek/akış** (`p9_stream/REPORT_P9.md`) | **P9-1/2/3 PASS, P9-4 FAIL** | Kesin akış motoru (V5-F motoru durum taşımıyordu; C=1 BPB 1,7553 → 1,7145). 65K XPU 353 MB sabit; KV dışı 418.604 B; köprülü akış cevapları tam geçişle birebir ama bf16 logit farkı 1,5 (fp32'de 2,7e-3). XPU üretim 6,2 tok/s < CPU 15,6. 16K–65K önek BPB kesin motorda 1,63 (eğitim uzunluğu ötesi). |
 | **P10 final** (`V5.2_FINAL.md`) | TASLAK | Faz karnesi, V6 asgari koşulları (henüz sağlanmadı), 500M planı (eğitim YOK). Demo: `research/v5_2/demo/demo_cinar.py` (LM yalnız vs LM+işlemci + komut izi). |
 
-## Çalışan kuyruklar (2026-12-28 23:45)
-- **GPU** (tek iş; her işten önce `mem_guard.sh` ≥ 20 GB boş commit bekler): it2 BİTTİ → P3b BİTTİ (23:35, PASS) → **P4 KOŞUYOR** (23:35; Ek 1 dahil 29 koşu) → V5.2b doğrulama eğrisi (`run_v52b_val.sh`).
+## Çalışan kuyruklar (2026-12-30 03:40)
+- **GPU**: it2 → P3b (PASS) → P4 (PASS, 03:11) BİTTİ → **V5.2b doğrulama eğrisi koşuyor** (`run_v52b_val.sh`; yalnız izleme, karar yok).
 - XPU bellek: adım başına `torch.xpu.empty_cache()` (sitecustomize) zorunlu; expandable_segments eğitimde çöker, memory_fraction segfault.
 - Kuyruk dersleri: bekleme koşulunu eski "DONE" satırlarına karşı sayımla yaz; bağımlılık dosya yollarını doğrula; kullanıcının oyunları commit belleğini tüketir (bekçi bekler, öldürme).
 
 ## Sıradaki adımlar
 1. ~~it2 raporu~~ TAMAM (`v52b/REPORT_it2.md`).
 2. ~~P3b~~ TAMAM: PASS (`p3_program/REPORT_P3b.md`).
-3. P4 → özet betiği → G4-1/G4-2/G4-F0 + etiket eğrisi → REPORT.
+3. ~~P4~~ TAMAM: PASS, G4-F0 FAIL (`p4_supervision/REPORT.md`).
 4. V5.2'yi kapat (yeni araştırma dalı YOK): `V5.2_FINAL.md` karnesi + iki dilli PDF; **V6 nihai mimari önerisi**. V6 eğitimi kullanıcı onayıyla, kullanıcı başlatır.

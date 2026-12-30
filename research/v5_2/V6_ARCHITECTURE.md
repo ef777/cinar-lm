@@ -1,7 +1,7 @@
 # ÇINAR V6 — Nihai mimari önerisi (V5.2 kanıtından)
 
-_Durum: **TASLAK** (2026-12-28 00:20 TSİ). V5.2 kuyruğunda iterasyon 2 (V5.2b), P3b ve P4 henüz koşmadı; bunlara bağlı satırlar
-"BEKLEMEDE" yazılıdır ve sonuçlar gelince ham JSON'dan doldurulur. Bu belge bir ön kayıt DEĞİLDİR; V6 ön-eğitim ön kaydı
+_Durum: **NİHAİ ÖNERİ** (2026-12-30 TSİ). V5.2 kuyrukları tamamlandı; it2 (FAIL), P3b (PASS) ve P4 (PASS; G4-F0 FAIL) sonuçları
+ham JSON'dan işlendi, BEKLEMEDE satırı kalmadı. Bu belge bir ön kayıt DEĞİLDİR; V6 ön-eğitim ön kaydı
 `research/v6/DESIGN.md`'dir ve onu değiştirmez. V6 eğitimi kullanıcı onayıyla, kullanıcı tarafından başlatılır._
 
 ## 0. İlke
@@ -47,7 +47,7 @@ Ortak eğitim Türkçe tekrarla zararsızdır (Faz B: BPB 1,6034 → 1,5964; tek
 | ISA-8 + gerçek `code_exec` | **PARTIAL** ile girer | P3c-b: OOD 54,0 ± 5,2 (işlemcisiz 21,0), IID 77,4 < 90 | IID kapısı FAIL |
 | Matematik modülleri (P7a/P7b) | Görev modülü olarak **GİRER** | P7a it2 ood_coeff 99,02; P7b Ek 1 ood_tree/coeff 100 | Sentetik; ood_sym ~%58 |
 | Fizik (`hnn_dim`) | **Önsel olarak**, ayrı modül | P7c Ek 1 (boyut analizi elle) | Yasa keşfi değil; Kepler ood_ic zayıf |
-| Gözetim düzeyi | **BEKLEMEDE** | P4 (G4-1/G4-2/G4-F0) | Şu an token-düzeyi etiket gerekli |
+| Gözetim düzeyi | **Küçük etiketli küme + yalnız-parse** (çekirdekten cevap gradyanı YOK; cevapla sözde etiket YOK) | P4 PASS: 4.000 etiketli program (f=0,02) tam gözetime eşit (M 94,08, Z 99,81; 3 tohum); G4-F0 FAIL: yalnız cevap = sabit taban; `evst`/`self` kısa yol (Z = 0), `final` cevap gradyanı ayrıştırıcıyı bozar (oran 17,6) | 14M sentetik köprüde ölçüldü; 161M köprüde ve doğal dilde etiket eğrisi ölçülmedi. Önerilen (denenmedi): çok girdili doğrulama |
 
 ## 3. Bellek bütçesi (sabit çekirdek ≤ 500 KB)
 V5.2b R7: köprü dahil sabit çekirdek **409,5 KB**; işlemci durumu 576 B, program uzunluğundan bağımsız. 65K akış 353 MB sabit (P9).
@@ -63,10 +63,14 @@ V6-B aynı köprüyü kullandığı için bütçe aynı kalır. P3b ölçümü (
 ## 5. V6 sırası (öneri)
 1. V6-A ön-eğitim (Colab A100, 8 sa; `research/v6/DESIGN.md` K1–K4, K6) — kullanıcı başlatır.
 2. Yerelde V6-A ölçümleri (K2 161M karşılığı, K3 kesin akış, K4 bellek).
-3. V6-B: donmuş V6-A gövdesine V5.2 köprüsü, P8b Ek 2 reçetesi, 3 tohum (K5). Girinti/PC/gözetim ayarları it2, P3b ve P4
-   sonuçlarına göre (§2 BEKLEMEDE satırları) bu belgede kesinleşir.
+3. V6-B: donmuş V6-A gövdesine V5.2 köprüsü, P8b Ek 2 reçetesi, 3 tohum (K5). Ayarlar §2'de kesinleşti: sayım kapısı gözetimi
+   yok (it2 FAIL); öğrenilmiş PC + program belleği var (P3b PASS); ayrıştırıcı birkaç bin etiketli programla yalnız-parse (P4);
+   kanıt kapısı varsayılan açık (P8a); çekirdek adımları toplu yürütülür (P3b gecikmesi).
 
 ## 6. Açık riskler
 * Tek tohumlu ön-eğitim (bütçe).
+* Yalnız nihai cevaptan öğrenme yok (P4 G4-F0): doğal dil görevleri için birkaç bin etiketli örnek gerekir.
+* Gecikme: P3b köprüsüyle NL soru başına 394 → 1.921 ms (çekirdek döngüsü Python'da).
+* Python derin iç içe blok tohuma bağlı (V5.2b); önerilen yapısal önsel denenmedi.
 * Sentetik görev dilleri: genel benchmark (HumanEval/GSM8K) iddiası yok.
 * A100 gerçek hızı ölçülmedi; 8 sa bütçe sayacı aşımı engeller ama token sayısını garanti etmez.
