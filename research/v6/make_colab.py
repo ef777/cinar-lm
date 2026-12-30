@@ -76,6 +76,8 @@ Kod: GitHub `ef777/cinar-lm`, dal `research/v6` (paketteki kod bu dalın `PAKET_
 - Bağlantı koparsa: aynı çalışma zamanı türünü seç, 0. hücre + Bölüm B hücrelerini tekrar çalıştır → **kaldığı yerden devam eder**,
   toplam A100 süresi `butce.json` ile 8 saatte sınırlı kalır.
 - Sekmeyi açık tut (Colab boşta kalan oturumları kapatabilir).
+- İsteğe bağlı: Hugging Face hesabın varsa Colab'ın sol menüsündeki **Gizli anahtarlar** bölümüne `HF_TOKEN` ekle (okuma
+  yetkisi yeter, bu deftere erişim ver). Zorunlu değil; anonim indirme sınırına takılma olasılığını azaltır.
 """),
     md("## 0 · Ortak kurulum (her iki bölümde de önce bu)"),
     code("""
@@ -95,6 +97,11 @@ else:
     !cd $EK/rust && $HOME/.cargo/bin/cargo build --release -q
     !cp $EK/rust/target/release/libekintok.so $EK/ && cp $EK/libekintok.so "$SO"
 os.environ['EKINTOK'] = EK
+try:                                   # isteğe bağlı: Colab "Gizli anahtarlar"da HF_TOKEN varsa indirme sınırı rahatlar
+    from google.colab import userdata
+    os.environ['HF_TOKEN'] = userdata.get('HF_TOKEN'); print('HF_TOKEN kullanılıyor')
+except Exception:
+    print('HF_TOKEN yok (sorun değil; anonim indirme)')
 sys.path.insert(0, EK)
 from ekintok import Tokenizer
 t = Tokenizer(f'{EK}/a8b.ekt'); print('tokenizer', len(t), t.parcala('Kitaplarımızı getirdiler.'))
