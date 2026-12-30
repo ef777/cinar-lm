@@ -1,6 +1,6 @@
 # ÇINAR V5.2 — CURRENT_STATE (canlı durum belgesi)
 
-_Son güncelleme: 2026-12-30 03:40 (TSİ). Rakamlar ham JSON'dan; bu belge özet ve yön gösterir, sonuç belgesi değildir._
+_Son güncelleme: 2026-12-30 04:10 (TSİ). Rakamlar ham JSON'dan; bu belge özet ve yön gösterir, sonuç belgesi değildir._
 
 ## Dallar ve commitler (yerel; push YOK)
 - `research/v5` — V5-G kapanışı `8307aa9` (PARTIAL 4/5).
@@ -38,8 +38,8 @@ _Son güncelleme: 2026-12-30 03:40 (TSİ). Rakamlar ham JSON'dan; bu belge özet
 | **P9 bellek/akış** (`p9_stream/REPORT_P9.md`) | **P9-1/2/3 PASS, P9-4 FAIL** | Kesin akış motoru (V5-F motoru durum taşımıyordu; C=1 BPB 1,7553 → 1,7145). 65K XPU 353 MB sabit; KV dışı 418.604 B; köprülü akış cevapları tam geçişle birebir ama bf16 logit farkı 1,5 (fp32'de 2,7e-3). XPU üretim 6,2 tok/s < CPU 15,6. 16K–65K önek BPB kesin motorda 1,63 (eğitim uzunluğu ötesi). |
 | **P10 final** (`V5.2_FINAL.md`) | TASLAK | Faz karnesi, V6 asgari koşulları (henüz sağlanmadı), 500M planı (eğitim YOK). Demo: `research/v5_2/demo/demo_cinar.py` (LM yalnız vs LM+işlemci + komut izi). |
 
-## Çalışan kuyruklar (2026-12-30 03:40)
-- **GPU**: it2 → P3b (PASS) → P4 (PASS, 03:11) BİTTİ → **V5.2b doğrulama eğrisi koşuyor** (`run_v52b_val.sh`; yalnız izleme, karar yok).
+## Çalışan kuyruklar (2026-12-30 04:10)
+- **GPU: boş.** V5.2 kuyruklarının hepsi bitti (son: V5.2b doğrulama eğrisi 03:57; `v52b/REPORT.md` §9). V6 eğitimi başlatılmadı (kullanıcı Colab'da başlatır).
 - XPU bellek: adım başına `torch.xpu.empty_cache()` (sitecustomize) zorunlu; expandable_segments eğitimde çöker, memory_fraction segfault.
 - Kuyruk dersleri: bekleme koşulunu eski "DONE" satırlarına karşı sayımla yaz; bağımlılık dosya yollarını doğrula; kullanıcının oyunları commit belleğini tüketir (bekçi bekler, öldürme).
 
