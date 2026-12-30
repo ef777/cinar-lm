@@ -128,6 +128,12 @@ def load():
     D["p9_exact"] = jl(R / "p9_stream" / "p9_exact_161m.json")
     D["p9_xpu"] = jl(R / "p9_stream" / "p9_xpu.json")
     D["p9_cpu"] = jl(R / "p9_stream" / "p9_cpu_decode_profile.json")
+    # V5.2b, it2, P3b, P4 — özet JSON'ları (onlar da ham JSON'dan otomatik: summarize_*.py)
+    D["v52b"] = jl(R / "v52b" / "SUMMARY.json")
+    D["it2"] = jl(R / "v52b" / "SUMMARY_it2_test2.json")
+    D["p3b"] = jl(R / "p3_program" / "p3b" / "SUMMARY_P3b.json")
+    D["p4"] = jl(R / "p4_supervision" / "SUMMARY_P4.json")
+    D["regL"] = jl(R / "v52a" / "regress_L_s0.json")
     D["built"] = datetime.now().strftime("%Y-%m-%d %H:%M")
     return D
 
@@ -224,6 +230,19 @@ def ni(x):
     """Tam sayı, binlik ayırıcı (TR nokta / EN virgül)."""
     s_ = f"{int(x):,}"
     return s_.replace(",", ".") if _TR[0] else s_
+
+
+def gate_lists(G):
+    """Kapı adlarının ilk sözcüğünü PASS/FAIL'e göre ayırır (ör. 'R1 R2 R7 PASS; R3 R4 R5 R6 FAIL')."""
+    ok = [k.split()[0] for k, v in G.items() if v["status"] == "PASS"]
+    bad = [k.split()[0] for k, v in G.items() if v["status"] == "FAIL"]
+    return " ".join(ok) + " PASS; " + " ".join(bad) + " FAIL"
+
+
+def deep_py(G):
+    v = next(v["values"] for k, v in G.items() if k.startswith("R3"))
+    m = re.search(r"python: deep ([0-9.]+)", v)
+    return float(m.group(1)) if m else float("nan")
 
 
 def content(D, tr):
@@ -431,7 +450,24 @@ def content(D, tr):
            f"with Turkish replay BPB {f1(D['b1']['bpb_B'], 4)} (base {f1(D['a6']['bpb_base'], 4)}, no replay {f1(D['b1']['bpb_N'], 4)}); "
            f"only failing criterion Py IID {f1(D['b1']['py_iid'])} = core ceiling {f1(D['b1']['py_iid_or'])}"), "V5.2a_REPORT.md"),
         ("P3c-b 161M + V4 code_exec", "PARTIAL", T("ham metinden OOD %54,0 (işlemcisiz kontrol 21,0; LM tek başına 5,9); IID 77,4 < 90 (F1 ayrıştırma)", "from raw text OOD 54.0% (no-processor control 21.0; LM alone 5.9); IID 77.4 < 90 (F1 parsing)"), "p3c/REPORT_b.md"),
-        ("P3b, V5.2b, P4", T("KUYRUKTA", "QUEUED"), T("GPU kuyruğunda; sonuçlar sonraki sürümde", "in the GPU queue; results in the next revision"), "CURRENT_STATE.md"),
+        ("V5.2b " + T("birleşik 161M", "unified 161M"), "FAIL (" + gate_lists(D["v52b"]["gates"]) + T("; R6 FAIL, R7 PASS)", "; R6 FAIL, R7 PASS)"),
+         T(f"Türkçe 13 rejimde %100; Python derin iç içe {f1(deep_py(D['v52b']['gates']))} (tohuma bağlı sayım kapısı kısa yolu)",
+           f"Turkish 100% in 13 regimes; Python deep nesting {f1(deep_py(D['v52b']['gates']))} (seed-dependent count-gate shortcut)"), "v52b/REPORT.md"),
+        ("V5.2b it-2 " + T("(kapı gözetimi)", "(gate supervision)"), "FAIL (" + gate_lists(D["it2"]["gates"]) + T("; R6 PASS sınırda, R7 PASS)", "; R6 borderline PASS, R7 PASS)"),
+         T(f"kısa yol elendi ama Python derin {f1(deep_py(D['it2']['gates']))} < 90; kapı gerçek derin kapanışlarda yarı açık",
+           f"shortcut removed but Python deep {f1(deep_py(D['it2']['gates']))} < 90; gate half-open at true deep closures"), "v52b/REPORT_it2.md"),
+        ("P3b 161M + " + T("döngülü metin", "loop text"), D["p3b"]["verdict"] + T(" (B1–B6, 3 tohum)", " (B1–B6, 3 seeds)"),
+         T(f"eğitim ≤ 8 yineleme → 63 yinelemede Py {f1(D['p3b']['means']['bridge']['python_it63'])} / TR {f1(D['p3b']['means']['bridge']['turkish_it63'])}; "
+           f"programsız {f1(D['p3b']['means']['noprog']['python_it32'])}, işlemcisiz {f1(D['p3b']['means']['noproc']['python_it32'])} (it32 Py); BPB {f1(D['regL']['bpb_canon'], 4)}",
+           f"train ≤ 8 iterations → at 63 iterations Py {f1(D['p3b']['means']['bridge']['python_it63'])} / TR {f1(D['p3b']['means']['bridge']['turkish_it63'])}; "
+           f"no-program {f1(D['p3b']['means']['noprog']['python_it32'])}, no-processor {f1(D['p3b']['means']['noproc']['python_it32'])} (it32 Py); BPB {f1(D['regL']['bpb_canon'], 4)}"),
+         "p3_program/REPORT_P3b.md"),
+        ("P4 " + T("gözetim azaltma", "supervision reduction"), D["p4"]["gates"]["P4"]["status"] + "; G4-F0 " + D["p4"]["gates"]["G4-F0"]["status"],
+         T(f"4.000 etiketli program (f=0,02) tam gözetime eşit: cevap {f1(D['p4']['curve']['002']['lab'][0])}, doğru zincir {f1(D['p4']['curve']['002']['lab'][1])}; "
+           f"yalnız cevap {f1(D['p4']['curve']['000']['evst'][0])} = sabit taban; cevap sinyali kısa yol (zincir %0)",
+           f"4,000 labelled programs (f=0.02) match full supervision: answer {f1(D['p4']['curve']['002']['lab'][0])}, correct chain {f1(D['p4']['curve']['002']['lab'][1])}; "
+           f"answer-only {f1(D['p4']['curve']['000']['evst'][0])} = constant baseline; answer signal yields shortcuts (chain 0%)"),
+         "p4_supervision/REPORT.md"),
     ]
     rows += [[a, b, c, d] for a, b, c, d in sc]
     B.append(("tbl", rows, T("Kararlar fazların ön kayıtlı kapılarıdır (research/v5_2/**/DESIGN*.md); sayılar o raporlardan.",
@@ -439,7 +475,10 @@ def content(D, tr):
     # --- sınırlar
     B.append(("h1", T("7. Dürüst sınırlar", "7. Honest limitations")))
     B.append(("b", [
-        T("Ağır gözetim: eğitimde token düzeyinde komut etiketleri (P4 bunu azaltmayı sınayacak).", "Heavy supervision: token-level instruction labels in training (P4 will test reducing it)."),
+        T("Ara etiket gerekli ama az: 4.000 etiketli program tam gözetime eşit (P4); yalnız nihai cevaptan öğrenme yok (G4-F0 FAIL) — cevapla sözde etiket ve cevap gradyanı kısa yola çöküyor.",
+          "Intermediate labels are needed but few: 4,000 labelled programs match full supervision (P4); no learning from final answers alone (G4-F0 FAIL) — answer-verified pseudo-labels and answer gradients collapse to shortcuts."),
+        T("Python'da derin iç içe blok tohuma bağlı (V5.2b, it-2 FAIL); P3b köprüsüyle soru başına gecikme ~4,9× (394 → 1.921 ms; çekirdek döngüsü Python'da).",
+          "Deep nested Python blocks are seed-dependent (V5.2b, it-2 FAIL); with the P3b bridge per-question latency is ~4.9× (394 → 1,921 ms; core loop in Python)."),
         T("Görev dilleri sentetik/parametrik; 161M'nin kendi doğal-dil yeteneği zayıf (NL_OOD ort. ≈ %30).", "Task languages are synthetic/parametric; the 161M model's own NL ability is weak (NL_OOD mean ≈ 30%)."),
         T("Çekirdek eğitimi başlatmaya hassas; ürün protokolü: bir kez eğit, 0..63 kapsamlı + uzun program sertifikasıyla doğrula, dondur.",
           "Core training is sensitive to initialization; production protocol: train once, certify on exhaustive 0..63 + long programs, freeze."),
@@ -455,12 +494,12 @@ def content(D, tr):
         "V6 (500M) eğitimi BAŞLATILMADI ve kullanıcı onayı olmadan başlatılmayacak. Asgari koşullar (ajan belgesi §14): gerçek doğal-dil görevinde "
         "işlemci katkısı (P8b Ek 2 ile kanıtlanmaya en yakın), tekrarlanabilir yürütme (doğrula-ve-dondur protokolü), eski yeteneklerin korunması "
         "(donmuş gövdeyle evet; ortak eğitimde Türkçe tekrarla evet, Faz B), 65K akış (kesin motorla evet). Bileşim modülü V6 dışında kalmalı. Asıl darboğaz "
-        "veri: 161M yalnız ~55M Türkçe token gördü; 500M için ~5–10B temizlenmiş token gerekir. Ayrıntılı plan: research/v5_2/V5.2_FINAL.md.",
+        "veri: 161M yalnız ~55M Türkçe token gördü; 500M için ~5–10B temizlenmiş token gerekir. Ayrıntılı plan: research/v5_2/V5.2_FINAL.md; bileşen kararları: research/v5_2/V6_ARCHITECTURE.md.",
         "V6 (500M) training has NOT been started and will not be without the user's approval. Minimum conditions (agent brief §14): processor "
         "contribution on a real natural-language task (closest to proven with P8b Ext. 2), reproducible execution (verify-and-freeze protocol), "
         "preservation of old abilities (yes with a frozen body; with Turkish replay also under joint training, Phase B), 65K streaming (yes with the exact engine). The "
         "composition module should stay out of V6. The real bottleneck is data: the 161M model saw only ~55M Turkish tokens; 500M needs "
-        "~5–10B cleaned tokens. Detailed plan: research/v5_2/V5.2_FINAL.md.")))
+        "~5–10B cleaned tokens. Detailed plan: research/v5_2/V5.2_FINAL.md; component decisions: research/v5_2/V6_ARCHITECTURE.md.")))
     # --- yeniden üretim
     B.append(("h1", T("9. Yeniden üretim", "9. Reproduction")))
     B.append(("code", [

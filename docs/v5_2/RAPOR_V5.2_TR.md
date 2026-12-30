@@ -1,6 +1,6 @@
 # ÇINAR V5.2 — Dil Modelinin İçinde Öğrenilmiş Bir Sinirsel İşlemci
 
-_Araştırma raporu · dal research/v5.2 · üretildi 2026-12-27 08:39 · Intel Arc A770 16 GB · tüm ana sayılar ham JSON'dan_
+_Araştırma raporu · dal research/v5.2 · üretildi 2026-12-30 03:16 · Intel Arc A770 16 GB · tüm ana sayılar ham JSON'dan_
 
 ## Özet
 
@@ -112,13 +112,17 @@ _XPU Intel(R) Arc(TM) A770 Graphics, torch 2.15.0+xpu, bf16 LM + fp32 köprü, C
 | P9 | 1/2/3 PASS, 4 FAIL | kesin akış motoru | p9_stream/REPORT_P9.md |
 | V5.2a Faz B (ortak eğitim) | FAIL | Türkçe tekrarla BPB 1,5964 (taban 1,6034, tekrarsız 1,6116); tutmayan tek ölçüt Py IID 92,2 = çekirdek tavanı 92,2 | V5.2a_REPORT.md |
 | P3c-b 161M + V4 code_exec | PARTIAL | ham metinden OOD %54,0 (işlemcisiz kontrol 21,0; LM tek başına 5,9); IID 77,4 < 90 (F1 ayrıştırma) | p3c/REPORT_b.md |
-| P3b, V5.2b, P4 | KUYRUKTA | GPU kuyruğunda; sonuçlar sonraki sürümde | CURRENT_STATE.md |
+| V5.2b birleşik 161M | FAIL (R1 R2 PASS; R3 R4 R5 FAIL; R6 FAIL, R7 PASS) | Türkçe 13 rejimde %100; Python derin iç içe 58,6 (tohuma bağlı sayım kapısı kısa yolu) | v52b/REPORT.md |
+| V5.2b it-2 (kapı gözetimi) | FAIL (R1 R2 I2 I3 PASS; R3 R4 R5 I1 FAIL; R6 PASS sınırda, R7 PASS) | kısa yol elendi ama Python derin 72,0 < 90; kapı gerçek derin kapanışlarda yarı açık | v52b/REPORT_it2.md |
+| P3b 161M + döngülü metin | PASS (B1–B6, 3 tohum) | eğitim ≤ 8 yineleme → 63 yinelemede Py 99,9 / TR 100,0; programsız 10,6, işlemcisiz 17,8 (it32 Py); BPB 1,6035 | p3_program/REPORT_P3b.md |
+| P4 gözetim azaltma | PASS; G4-F0 FAIL | 4.000 etiketli program (f=0,02) tam gözetime eşit: cevap 94,1, doğru zincir 99,8; yalnız cevap 9,7 = sabit taban; cevap sinyali kısa yol (zincir %0) | p4_supervision/REPORT.md |
 
 _Kararlar fazların ön kayıtlı kapılarıdır (research/v5_2/**/DESIGN*.md); sayılar o raporlardan._
 
 ## 7. Dürüst sınırlar
 
-* Ağır gözetim: eğitimde token düzeyinde komut etiketleri (P4 bunu azaltmayı sınayacak).
+* Ara etiket gerekli ama az: 4.000 etiketli program tam gözetime eşit (P4); yalnız nihai cevaptan öğrenme yok (G4-F0 FAIL) — cevapla sözde etiket ve cevap gradyanı kısa yola çöküyor.
+* Python'da derin iç içe blok tohuma bağlı (V5.2b, it-2 FAIL); P3b köprüsüyle soru başına gecikme ~4,9× (394 → 1.921 ms; çekirdek döngüsü Python'da).
 * Görev dilleri sentetik/parametrik; 161M'nin kendi doğal-dil yeteneği zayıf (NL_OOD ort. ≈ %30).
 * Çekirdek eğitimi başlatmaya hassas; ürün protokolü: bir kez eğit, 0..63 kapsamlı + uzun program sertifikasıyla doğrula, dondur.
 * Bileşim (C4) ve öz-denetim çözülemedi; ilgili çizgiler kapatıldı.
@@ -127,7 +131,7 @@ _Kararlar fazların ön kayıtlı kapılarıdır (research/v5_2/**/DESIGN*.md); 
 
 ## 8. V6 / 500M — durum
 
-V6 (500M) eğitimi BAŞLATILMADI ve kullanıcı onayı olmadan başlatılmayacak. Asgari koşullar (ajan belgesi §14): gerçek doğal-dil görevinde işlemci katkısı (P8b Ek 2 ile kanıtlanmaya en yakın), tekrarlanabilir yürütme (doğrula-ve-dondur protokolü), eski yeteneklerin korunması (donmuş gövdeyle evet; ortak eğitimde Türkçe tekrarla evet, Faz B), 65K akış (kesin motorla evet). Bileşim modülü V6 dışında kalmalı. Asıl darboğaz veri: 161M yalnız ~55M Türkçe token gördü; 500M için ~5–10B temizlenmiş token gerekir. Ayrıntılı plan: research/v5_2/V5.2_FINAL.md.
+V6 (500M) eğitimi BAŞLATILMADI ve kullanıcı onayı olmadan başlatılmayacak. Asgari koşullar (ajan belgesi §14): gerçek doğal-dil görevinde işlemci katkısı (P8b Ek 2 ile kanıtlanmaya en yakın), tekrarlanabilir yürütme (doğrula-ve-dondur protokolü), eski yeteneklerin korunması (donmuş gövdeyle evet; ortak eğitimde Türkçe tekrarla evet, Faz B), 65K akış (kesin motorla evet). Bileşim modülü V6 dışında kalmalı. Asıl darboğaz veri: 161M yalnız ~55M Türkçe token gördü; 500M için ~5–10B temizlenmiş token gerekir. Ayrıntılı plan: research/v5_2/V5.2_FINAL.md; bileşen kararları: research/v5_2/V6_ARCHITECTURE.md.
 
 ## 9. Yeniden üretim
 

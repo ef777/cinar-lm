@@ -1,6 +1,6 @@
 # ÇINAR V5.2 — A Learned Neural Processor Inside a Language Model
 
-_Research report · branch research/v5.2 · built 2026-12-27 08:39 · Intel Arc A770 16 GB · all headline numbers read from raw JSON_
+_Research report · branch research/v5.2 · built 2026-12-30 03:16 · Intel Arc A770 16 GB · all headline numbers read from raw JSON_
 
 ## Abstract
 
@@ -112,13 +112,17 @@ _XPU Intel(R) Arc(TM) A770 Graphics, torch 2.15.0+xpu, bf16 LM + fp32 bridge, C=
 | P9 | 1/2/3 PASS, 4 FAIL | exact streaming engine | p9_stream/REPORT_P9.md |
 | V5.2a Phase B (joint training) | FAIL | with Turkish replay BPB 1.5964 (base 1.6034, no replay 1.6116); only failing criterion Py IID 92.2 = core ceiling 92.2 | V5.2a_REPORT.md |
 | P3c-b 161M + V4 code_exec | PARTIAL | from raw text OOD 54.0% (no-processor control 21.0; LM alone 5.9); IID 77.4 < 90 (F1 parsing) | p3c/REPORT_b.md |
-| P3b, V5.2b, P4 | QUEUED | in the GPU queue; results in the next revision | CURRENT_STATE.md |
+| V5.2b unified 161M | FAIL (R1 R2 PASS; R3 R4 R5 FAIL; R6 FAIL, R7 PASS) | Turkish 100% in 13 regimes; Python deep nesting 58.6 (seed-dependent count-gate shortcut) | v52b/REPORT.md |
+| V5.2b it-2 (gate supervision) | FAIL (R1 R2 I2 I3 PASS; R3 R4 R5 I1 FAIL; R6 borderline PASS, R7 PASS) | shortcut removed but Python deep 72.0 < 90; gate half-open at true deep closures | v52b/REPORT_it2.md |
+| P3b 161M + loop text | PASS (B1–B6, 3 seeds) | train ≤ 8 iterations → at 63 iterations Py 99.9 / TR 100.0; no-program 10.6, no-processor 17.8 (it32 Py); BPB 1.6035 | p3_program/REPORT_P3b.md |
+| P4 supervision reduction | PASS; G4-F0 FAIL | 4,000 labelled programs (f=0.02) match full supervision: answer 94.1, correct chain 99.8; answer-only 9.7 = constant baseline; answer signal yields shortcuts (chain 0%) | p4_supervision/REPORT.md |
 
 _Verdicts are each phase's pre-registered gates (research/v5_2/**/DESIGN*.md); numbers from those reports._
 
 ## 7. Honest limitations
 
-* Heavy supervision: token-level instruction labels in training (P4 will test reducing it).
+* Intermediate labels are needed but few: 4,000 labelled programs match full supervision (P4); no learning from final answers alone (G4-F0 FAIL) — answer-verified pseudo-labels and answer gradients collapse to shortcuts.
+* Deep nested Python blocks are seed-dependent (V5.2b, it-2 FAIL); with the P3b bridge per-question latency is ~4.9× (394 → 1,921 ms; core loop in Python).
 * Task languages are synthetic/parametric; the 161M model's own NL ability is weak (NL_OOD mean ≈ 30%).
 * Core training is sensitive to initialization; production protocol: train once, certify on exhaustive 0..63 + long programs, freeze.
 * Composition (C4) and self-checking were not solved; those lines are closed.
@@ -127,7 +131,7 @@ _Verdicts are each phase's pre-registered gates (research/v5_2/**/DESIGN*.md); n
 
 ## 8. V6 / 500M — status
 
-V6 (500M) training has NOT been started and will not be without the user's approval. Minimum conditions (agent brief §14): processor contribution on a real natural-language task (closest to proven with P8b Ext. 2), reproducible execution (verify-and-freeze protocol), preservation of old abilities (yes with a frozen body; with Turkish replay also under joint training, Phase B), 65K streaming (yes with the exact engine). The composition module should stay out of V6. The real bottleneck is data: the 161M model saw only ~55M Turkish tokens; 500M needs ~5–10B cleaned tokens. Detailed plan: research/v5_2/V5.2_FINAL.md.
+V6 (500M) training has NOT been started and will not be without the user's approval. Minimum conditions (agent brief §14): processor contribution on a real natural-language task (closest to proven with P8b Ext. 2), reproducible execution (verify-and-freeze protocol), preservation of old abilities (yes with a frozen body; with Turkish replay also under joint training, Phase B), 65K streaming (yes with the exact engine). The composition module should stay out of V6. The real bottleneck is data: the 161M model saw only ~55M Turkish tokens; 500M needs ~5–10B cleaned tokens. Detailed plan: research/v5_2/V5.2_FINAL.md; component decisions: research/v5_2/V6_ARCHITECTURE.md.
 
 ## 9. Reproduction
 
