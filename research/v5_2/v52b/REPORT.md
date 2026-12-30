@@ -172,3 +172,20 @@ yapılarda aynı kısa yolu devralabilir. P3b raporunda bu, ayrıca incelenecek.
 **Ek (2026-12-28):** Kullanıcı talimatıyla iterasyon 2, P3b'den önce koştu (`DESIGN_it2.md` Ek 1). Sonuç `REPORT_it2.md`: **FAIL**,
 H-it2 desteklenmedi (I1 FAIL: Python deep 72,0 ± 0,5, üç tohum aynı çözüm; I2, I3 PASS; R6 PASS sınırda). Kapı gözetimi kısa yolu
 eledi ama derin gerçek kapanışlarda kapı kapalı kaldı. P3b ön kayıtlı haliyle bu raporun ağırlıklarıyla koşuyor. Bu raporun hükmü değişmez.
+
+## 9. Ek: doğrulama eğrisi (2026-12-30; yalnız izleme, hükmü değiştirmez)
+Ara checkpoint'ler (300/600/900) ve son (1.200) doğrulama kümesinde, n=48/rejim, ayrı süreçte ölçüldü (`run_v52b_val.sh`).
+Tablo: `results/v5_2/v52b/SUMMARY_val_curve.md` (otomatik, `summarize_val_curve.py`). Köprü cevap doğruluğu, tohum 0 / 1 / 2:
+
+| adım | Python deep | Python cascade | Türkçe deep | iid (Py, TR) |
+|---|---|---|---|---|
+| 300 | 97,9 / **100,0** / 37,5 | 100,0 / **100,0** / 35,4 | 100,0 / 100,0 / 97,9 | 100 |
+| 600 | 97,9 / 47,9 / 31,2 | 100,0 / 41,7 / 25,0 | 100 | 100 |
+| 900, 1.200 | 97,9 / 47,9 / 31,2 | 100,0 / 41,7 / 25,0 | 100 | 100 |
+
+* Kısa yol eğitimin başında oluşuyor: tohum 2'de 300. adımda zaten var; tohum 1'de 300. adımda Python derin rejimler %100,
+  kısa yol 300–600 arasında yerleşiyor ve sonra hiç değişmiyor. Tohum 0 hiç düşmüyor.
+* Erken durdurma tek başına çözüm değil (tohum 2), ama tohum 1 gösteriyor ki doğru çözüm eğitimde bir süre bulunuyor ve
+  sonra kısa yol tarafından itiliyor. Bu, `REPORT_it2.md` teşhisiyle ("kısa yol daha kolay öğrenilen fonksiyon") tutarlı.
+* İlk denemede tohum 1'in son checkpoint ölçümü ~19 dk sürdü (diğerleri 2–4 dk): aynı anda CPU'da birim testleri koşuyordu;
+  sonuç tamam (rc=0).

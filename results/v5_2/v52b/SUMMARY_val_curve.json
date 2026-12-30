@@ -1,0 +1,130 @@
+{
+ "300": {
+  "0": {
+   "python_iid": 100.0,
+   "turkish_iid": 100.0,
+   "python_num_held": 100.0,
+   "turkish_num_held": 97.92,
+   "python_deep": 97.92,
+   "turkish_deep": 100.0,
+   "python_cascade": 100.0,
+   "turkish_cascade": 100.0
+  },
+  "1": {
+   "python_iid": 100.0,
+   "turkish_iid": 100.0,
+   "python_num_held": 100.0,
+   "turkish_num_held": 100.0,
+   "python_deep": 100.0,
+   "turkish_deep": 100.0,
+   "python_cascade": 100.0,
+   "turkish_cascade": 100.0
+  },
+  "2": {
+   "python_iid": 100.0,
+   "turkish_iid": 100.0,
+   "python_num_held": 97.92,
+   "turkish_num_held": 93.75,
+   "python_deep": 37.5,
+   "turkish_deep": 97.92,
+   "python_cascade": 35.42,
+   "turkish_cascade": 97.92
+  }
+ },
+ "600": {
+  "0": {
+   "python_iid": 100.0,
+   "turkish_iid": 100.0,
+   "python_num_held": 100.0,
+   "turkish_num_held": 100.0,
+   "python_deep": 97.92,
+   "turkish_deep": 100.0,
+   "python_cascade": 100.0,
+   "turkish_cascade": 100.0
+  },
+  "1": {
+   "python_iid": 100.0,
+   "turkish_iid": 100.0,
+   "python_num_held": 100.0,
+   "turkish_num_held": 100.0,
+   "python_deep": 47.92,
+   "turkish_deep": 100.0,
+   "python_cascade": 41.67,
+   "turkish_cascade": 100.0
+  },
+  "2": {
+   "python_iid": 100.0,
+   "turkish_iid": 100.0,
+   "python_num_held": 100.0,
+   "turkish_num_held": 100.0,
+   "python_deep": 31.25,
+   "turkish_deep": 100.0,
+   "python_cascade": 25.0,
+   "turkish_cascade": 100.0
+  }
+ },
+ "900": {
+  "0": {
+   "python_iid": 100.0,
+   "turkish_iid": 100.0,
+   "python_num_held": 100.0,
+   "turkish_num_held": 100.0,
+   "python_deep": 97.92,
+   "turkish_deep": 100.0,
+   "python_cascade": 100.0,
+   "turkish_cascade": 100.0
+  },
+  "1": {
+   "python_iid": 100.0,
+   "turkish_iid": 100.0,
+   "python_num_held": 100.0,
+   "turkish_num_held": 100.0,
+   "python_deep": 47.92,
+   "turkish_deep": 100.0,
+   "python_cascade": 41.67,
+   "turkish_cascade": 100.0
+  },
+  "2": {
+   "python_iid": 100.0,
+   "turkish_iid": 100.0,
+   "python_num_held": 100.0,
+   "turkish_num_held": 100.0,
+   "python_deep": 31.25,
+   "turkish_deep": 100.0,
+   "python_cascade": 25.0,
+   "turkish_cascade": 100.0
+  }
+ },
+ "1200": {
+  "0": {
+   "python_iid": 100.0,
+   "turkish_iid": 100.0,
+   "python_num_held": 100.0,
+   "turkish_num_held": 100.0,
+   "python_deep": 97.92,
+   "turkish_deep": 100.0,
+   "python_cascade": 100.0,
+   "turkish_cascade": 100.0
+  },
+  "1": {
+   "python_iid": 100.0,
+   "turkish_iid": 100.0,
+   "python_num_held": 100.0,
+   "turkish_num_held": 100.0,
+   "python_deep": 47.92,
+   "turkish_deep": 100.0,
+   "python_cascade": 41.67,
+   "turkish_cascade": 100.0
+  },
+  "2": {
+   "python_iid": 100.0,
+   "turkish_iid": 100.0,
+   "python_num_held": 100.0,
+   "turkish_num_held": 100.0,
+   "python_deep": 31.25,
+   "turkish_deep": 100.0,
+   "python_cascade": 25.0,
+   "turkish_cascade": 100.0
+  }
+ }
+}
