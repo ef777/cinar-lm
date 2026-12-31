@@ -159,3 +159,7 @@ raporda açıkça yazılır. K5 yerelde 3 tohumla koşulur.
 - **Kuru koşu:** 161M, V6 kayıt biçiminde (bf16) sahte gövde olarak verildi; `V6B_SMOKE=1` (aşama başına 3 adım) ile 3 tohum ×
   4 aşama + K5 = 13/13 iş hatasız (233 s); eğitim kayıtlarındaki gövde SHA'sı sahte gövdeninki; ikinci çağrı her işi atladı;
   161M ağırlık ve sonuç klasörlerine hiçbir şey yazılmadı.
+- **Hızlı delta V6-B zincirinde KULLANILMAZ (ölçüm, 2027-01-01):** P8b Ek 2 eğitiminde (kısa diziler, donmuş gövde) 30 adım,
+  iki tekrar: başvuru delta 98 / 109 s, hızlı delta 116 / 150 s (kayıplar 3 ondalığa kadar aynı). Hızlı sürüm yalnız uzun
+  dizide (T=1024, V6 eğitimi) kazandırıyor (Ek 3, 1,23×); kısa dizide toplu üçgen çözümün ek yükü baskın. Zincir başvuru
+  sürümüyle koşar (V5.2 ile birebir aynı kod yolu).
