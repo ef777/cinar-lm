@@ -19,7 +19,8 @@ from research.v5_2.p9_stream.exact_stream import (bridge_state_bytes, exact_brid
                                                   exact_stream_forward, init_exact_bridge_cache, init_exact_cache, state_bytes)
 from research.v5_2.train_v52a import answer_rows, gen_correct  # noqa: E402
 
-OD = os.path.join(os.path.dirname(__file__), "..", "..", "..", "results", "v5_2", "p9_stream")
+from research.v5_2.v52_model import RES_ROOT  # noqa: E402  (161M: results/v5_2; başka gövde: CINAR_RES_ROOT)
+OD = os.path.join(RES_ROOT, "p9_stream")
 
 
 def to_bf16_lm_only(M):

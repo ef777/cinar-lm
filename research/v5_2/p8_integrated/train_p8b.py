@@ -121,6 +121,35 @@ def load_init(seed: int, d_lm: int, n_feats: int, symtab: int = 0):
     return a, P, P2, BEb, BEr, BEn
 
 
+def load_warm(seed: int, d_lm: int, n_feats: int, symtab: int, warm_dir: str, warm_tag: str):
+    """V6-0 sıcak başlangıç: önceki gövdede eğitilmiş P8b köprülerinin TAMAMI (ayrıştırıcı + sembol tablosu + okuyucu +
+    arka uç; kontroller kendi ağırlıklarından) katı yüklenir. Mimari, kaydın kendi ayarlarından kurulur."""
+    ck = {k: torch.load(os.path.join(warm_dir, f"p8b_{k}{warm_tag}_s{seed}.pt"), map_location="cpu", weights_only=False)
+          for k in ("bridge", "randproc", "noproc_e2e")}
+    a = dict(ck["bridge"]["args"])
+    assert int(a.get("symtab", 0)) == int(symtab), (a.get("symtab"), symtab)
+
+    def mk_p():
+        torch.manual_seed(1_000 + seed)
+        return make_parser_s(d_lm, n_feats, {**a, "symtab": symtab}) if symtab else \
+            ParserP(d_lm=d_lm, n_feats=n_feats, d=a["d_a"], n=a["n_a"])
+
+    def part(k, pre):
+        return {kk[len(pre):]: v for kk, v in ck[k]["bridge"].items() if kk.startswith(pre)}
+    P, P2 = mk_p(), mk_p()
+    P.load_state_dict(part("bridge", "parser."), strict=True)
+    P2.load_state_dict(part("noproc_e2e", "parser."), strict=True)
+    mk_be = lambda kind: BackEndP(kind, d=a["d_a"], d_lm=d_lm, core_seed=seed, codec=a.get("codec", "decimal"))  # noqa: E731
+    BEb, BEr, BEn = mk_be("bridge"), mk_be("randproc"), mk_be("noproc")
+    BEb.load_state_dict(part("bridge", "backend."), strict=True)
+    BEr.load_state_dict(part("randproc", "backend."), strict=True)
+    BEn.load_state_dict(part("noproc_e2e", "backend."), strict=True)
+    for be in (BEb, BEr):
+        for p in be.core.parameters():
+            p.requires_grad_(False)
+    return a, P, P2, BEb, BEr, BEn
+
+
 @torch.no_grad()
 def eval_nlvars(LM, variants, tok, dev, split: str, regimes, n: int, oracle_for=("bridge",), bs: int = 64):
     """variants: ad -> (Parser, BackEnd) veya None (LM tek başına, enjeksiyon yok). gen% / reg% / seg%."""
@@ -195,6 +224,8 @@ def main():
     ap.add_argument("--device", default="xpu")
     ap.add_argument("--symtab", type=int, default=0, help="Ek 1 (1): öğrenilen sabit bellekli sembol tablosu (ParserS); Ek 2 (2): ad-sırası işaretçisi + ad göstergesi girdisi")
     ap.add_argument("--decl_w", type=float, default=1.0, help="Ek 1: tanım (yazma) etiketi BCE ağırlığı")
+    ap.add_argument("--warm_dir", default="", help="V6-0: önceki gövdenin P8b köprü klasörü (sıcak başlangıç; boş = V5.2a+ başlangıcı)")
+    ap.add_argument("--warm_tag", default="_st2", help="V6-0: sıcak başlangıç kayıtlarının etiketi")
     args = ap.parse_args()
     dev = torch.device(args.device)
     bf16 = dev.type == "xpu"
@@ -206,7 +237,12 @@ def main():
     for p in LM.parameters():
         p.requires_grad_(False)
     d_lm, n_feats = cfg["d"], cfg["n"] + 2
-    ia, P, P2, BEb, BEr, BEn = load_init(args.seed, d_lm, n_feats, args.symtab)
+    if args.warm_dir:
+        ia, P, P2, BEb, BEr, BEn = load_warm(args.seed, d_lm, n_feats, args.symtab, args.warm_dir, args.warm_tag)
+        init_from = os.path.join(args.warm_dir, f"p8b_*{args.warm_tag}_s{args.seed}")
+    else:
+        ia, P, P2, BEb, BEr, BEn = load_init(args.seed, d_lm, n_feats, args.symtab)
+        init_from = f"v52p_A_bridge_s{args.seed}"
     ia = {**ia, "symtab": args.symtab}
     P, P2, BEb, BEr, BEn = (m.to(dev) for m in (P, P2, BEb, BEr, BEn))
     lut = digit_lut().to(dev)
@@ -309,7 +345,7 @@ def main():
               **{"backend." + kk: vv.detach().cpu() for kk, vv in be.state_dict().items()}}
         name = f"p8b_{k}{args.tag}_s{args.seed}"
         torch.save({"bridge": sd, "kind": be.kind, "seed": args.seed, "args": {**ia, **vars(args)},
-                    "init_from": f"v52p_A_bridge_s{args.seed}", "lm_sha256": sha}, os.path.join(OUT_W, name + ".pt"))
+                    "init_from": init_from, "lm_sha256": sha}, os.path.join(OUT_W, name + ".pt"))
         names[k] = name
     json.dump({"phase": "P8b", "seed": args.seed, "args": vars(args), "params_trainable": n_par, "elapsed_s": el,
                "history": hist, "ckpts": names, "lm_sha256": sha},

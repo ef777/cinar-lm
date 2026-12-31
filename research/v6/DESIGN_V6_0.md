@@ -74,3 +74,14 @@ bittikten sonra, köprü ölçümünden ÖNCE bu dosyaya ek olarak yazılır.
 ## Kural
 Çıkarımda harici araç yok. Başarısız sonuç silinmez. Sayılar ham JSON'dan. V5/V5.2 ağırlıklarına dokunulmaz; çıktılar
 `E:\cinar_cikti\v6\v6_0\`, sonuçlar `results/v6/v6_0/`.
+
+## Ek 1 — G5 köprü uyarlamasının ayrıntıları (2027-01-01 ~02:40, eğitim sürerken; köprü ölçümünden önce)
+- Kuyruk: `research/v6/run_v6_0_after.sh` (eğitim bitince kendiliğinden başlar; zamanlanmış görev).
+- Sıcak başlangıç: `train_p8b.py --warm_dir E:\cinar_cikti\v5_2 --warm_tag _st2`: 161M gövdesinde eğitilmiş Ek 2 köprülerinin
+  **tamamı** (ayrıştırıcı + sembol tablosu + okuyucu + arka uç; rastgele işlemci ve işlemcisiz kontroller kendi ağırlıklarından)
+  katı yüklenir (yükleyici denetimi: üç tohumda ayrıştırıcı ağırlıkları kayıtla birebir, eğitilebilir 2.432.507, donmuş çekirdek
+  2.800). Yeni gövde donmuş. Reçete Ek 2 ile aynı (`--symtab 2`, aynı lr, aynı parti), yalnız **300 adım** (sıfırdan 1.000).
+- Değerlendirme: `eval_p8b.py --part nlvars --n 512` (161M ile aynı test kümesi); G5 = köprü OOD 3 tohum ortalaması.
+- Teşhis D0 (kapı değil): aynı eski köprüler yeni gövdede **hiç eğitilmeden** (`_w0`) aynı testle.
+- G4 için kesin akış motoru, uyarlanmış köprü tohum 0 (`PN:p8b_bridge_w300_s0`) ile, köprü kapalı ve açık.
+- Hüküm `research/v6/summarize_v6_0.py` ile yalnız ham JSON'dan; yukarıdaki eşikler değişmedi.
