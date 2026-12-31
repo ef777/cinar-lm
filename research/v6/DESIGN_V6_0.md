@@ -1,0 +1,76 @@
+# V6-0 — 161M'den yerel devam eğitimi (A770 XPU, 10 saat) · ÖN KAYIT
+
+_Yazıldı: 2027-01-01, eğitim başlamadan önce. Ölçütler eğitimden sonra değiştirilmez; değişiklik olursa tarihli ek olarak yazılır._
+
+## Amaç
+Colab V6 (sıfırdan, ~3 milyar token) öncesinde, mevcut 161M `CinarV5LM`'yi (`cinar_160m_v5.pt`) yeni ve daha geniş Türkçe
+veriyle **sıfırdan değil, kaldığı yerden** eğitmek: Türkçeyi daha iyi modelleyen, eski yeteneklerini (NL muhakeme, V3.2 durum
+takibi, k_think eğrisi, sabit bellek) koruyan ve köprüleri (öğrenilmiş işlemci) uyarlanmış çalışan bir prototip. Mimari
+değişmez (aynı 161,3M parametre, aynı ayar; yalnız `T_max` 512 → 1024, RoPE tablosu kalıcı değil).
+
+## Başlangıç ve veri
+- Başlangıç: `E:\cinar_cikti\v5\cinar_160m_v5.pt`, SHA-256 `006c9d0384b45fcb4e1a44bf00ff61359883496f6499f22983348df55e690938`, katı yükleme.
+- Veri `E:\cinar_veri\v6_0\` (`manifest.json`, parça başına SHA-256):
+  - `train_000..003` = 400M token, `data_v6.py` (FineWeb2-HQ Türkçe + Vikipedi + FineWeb-Edu + FineMath + %2 sentetik durum
+    takibi; 438M'de bellek hatasıyla durdu, tamamlanmış ilk 4 parça kullanılır).
+  - `train_code` = 20,3M token, `data_code_v6_0.py`: codeparrot/github-code-clean, yalnız izin verici lisanslı (MIT, Apache-2.0,
+    BSD, ISC, Unlicense, CC0) Python, tam tekrar ayıklandı.
+  - `train_temiz` = 55M token: 161M'nin eski Türkçe verisi (`temiz_tr_egitim.u16`), unutmaya karşı tekrar.
+  - Parçalar uzunluğa orantılı örneklenir: yeni web/ansiklopedi/eğitim/matematik %84,2 · eski Türkçe %11,6 · Python %4,3.
+  - Doğrulama: `v6_val.u16` (5M, eğitimden ayrı) ve `temiz_tr_val.u16` (161M'nin kanonik doğrulaması). İkisi de eğitimde yok.
+- **Tekrar partisi** (her adım bir parti, ağırlık 0,3): 161M'nin kendi eğitim karışımı (`train_v5f_160m.sample_v5_160m_batch`:
+  %25 eski Türkçe + %25 V3.2/NL soru-cevap + %50 kod soru-cevap), 16×256, yalnız cevap kaybı, `k_think` ~ U{1..4}
+  (161M reçetesi). Üreteçler eğitim üreteçleridir; ölçüm kümeleri sabit tohumlu ayrı kümelerdir (161M ile aynı durum).
+
+## Eğitim reçetesi
+- T=1024, mikro-parti 4 × birikim 16 = 65.536 token/adım (+ tekrar partisi 4.096).
+- Muon lr 0,006 · AdamW lr 3,6e-4 · Lie/kapı lr 6e-4 (sıfırdan reçetenin 0,3 katı), ısınma 150 adım, WSD (son %20'de doğrusal
+  düşüş, taban 0,1), kırpma 1,0, wd 0,01, `aux_v5_loss` açık (161M reçetesi).
+- bf16 autocast (XPU), ağırlıklar fp32; son ağırlık fp32 kaydedilir.
+- Hız yamaları (matematiksel olarak aynı, öz-denetimli; `bench_xpu.jsonl`):
+  - hızlı parçalı delta (Ek 3);
+  - **bloklu kayan pencereli dikkat** (`fast_swa.py`): (L,L) skor yerine 64'lük bloklar; tek blokta başvuruyla göreli fark
+    4e-7, ikisi de fp64'ten 1e-6. 161M ileri+geri: mb2 2.532 → mb4+bloklu 4.258 tok/s (**1,68×**); mb6/mb8 daha yavaş
+    (VRAM sınırı). XPU grafikleri bu kartta desteklenmiyor (`UR_DEVICE_INFO_GRAPH_RECORD_AND_REPLAY_SUPPORT_EXP`).
+- Süre: toplam 10 sa bütçe (`--budget_total_h 10`, kopmada kaldığı yerden), 15 dk'da bir kayıt, ara değerlendirme 2 saatte
+  bir (300K token alt küme, yalnız izleme). **Ara kayıt seçimi yok: değerlendirilen model son adımdır.**
+- Bellek: VRAM ~11–12 GB (1 GB+ pay), sistem RAM'i küçük (memmap); bellek bekçisi yok (kullanıcı isteği).
+
+## 161M taban (bu protokolle, A770, fp32 değerlendirme; `results/v6/v6_0/base_161m_eval.jsonl`, `results/v5_2/v52a/regress_base.json`)
+| Ölçüm | 161M |
+|---|---|
+| temiz_kanonik BPB | 1,6034 |
+| temiz_tam256 / temiz_tam1024 | 1,5867 / 1,5756 |
+| v6_val256 / v6_val1024 | 1,6602 / 1,6496 |
+| NL_OOD ort. (6 alan, n=25) | 29,67 |
+| k_curve ort. k0 / k1 / k2 / k4 | 2,67 / 30,67 / 32,0 / 31,33 |
+| V3.2 5 nesne k4 (n=24) / parite | 79,17 / 100 |
+| V3.2 yazmaç (n=20) | 25,0 |
+| P8b nl_vars OOD (köprü, 3 tohum) | 84,57 (88,67 / 83,79 / 81,25) |
+
+## Başarı ölçütleri (son adımdaki model)
+| Kod | Ölçüt | Eşik |
+|---|---|---|
+| **G1** (ana) | Yeni dağılım Türkçesi: v6_val1024 BPB | ≤ 1,600 (−0,05) |
+| **G2** | Eski dağılım korunur: temiz_kanonik ve temiz_tam1024 BPB | ≤ 1,6034 ve ≤ 1,5756 (gerileme yok) |
+| G2+ | (hedef, kapı değil) temiz_kanonik | ≤ 1,585 |
+| **G3** | Yetenek korunur (`regress_v52a.py`, köprü kapalı): NL_OOD ort. | ≥ 26,67 (−3) |
+| | V3.2 5 nesne k4 / parite / yazmaç | ≥ 70,83 / ≥ 91,67 / ≥ 15,0 (en çok 2 örnek kayıp) |
+| | k_think eğrisi: k2 ort. − k0 ort. | ≥ 20 puan |
+| **G4** | Sabit bellek: kesin akış motoru (P9) L=1.024 → 65.536 tepe VRAM | düz (Δ ≤ 5 MB) |
+| **G5** | Köprü uyarlaması (3 tohum, sıcak başlangıç): P8b nl_vars OOD ort. | ≥ 81,57 (−3) |
+
+- **Hüküm:** G1–G4 tümü → gövde PASS; G1 tutup G2/G3'ten biri kalırsa PARTIAL (Türkçe kazandı, yetenek bedeli raporlanır);
+  G1 kalırsa FAIL. G5 ayrı hüküm (köprü uyumu).
+- Kod sınavı (code_iid n=4/alan) ve code_ood yalnız raporlanır (örneklem çok küçük, kapı değil).
+- **Teşhis (kapı değil):** eski köprü ağırlıkları yeni gövdede uyarlamasız (G5 öncesi) — gövde kaymasının köprüye etkisi.
+
+## Köprü uyarlaması (G5) planı — sıfırdan değil
+Her aşama, 161M gövdedeki karşılık gelen köprü ağırlığından başlar (sıfırdan eğitim yok), yeni gövde donmuş:
+A (`train_v52a`) → A+ (`train_v52p`, `core_v2`) → P8b (`train_p8b --symtab 2`, Ek 2 reçetesi), adım sayıları
+sıfırdan reçetenin ~1/4'ü; değerlendirme `eval_p8b --part nlvars --n 512` (161M ile aynı). Ayrıntılı adım sayıları eğitim
+bittikten sonra, köprü ölçümünden ÖNCE bu dosyaya ek olarak yazılır.
+
+## Kural
+Çıkarımda harici araç yok. Başarısız sonuç silinmez. Sayılar ham JSON'dan. V5/V5.2 ağırlıklarına dokunulmaz; çıktılar
+`E:\cinar_cikti\v6\v6_0\`, sonuçlar `results/v6/v6_0/`.

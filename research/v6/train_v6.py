@@ -25,6 +25,7 @@ import hashlib
 import json
 import math
 import os
+import random
 import shutil
 import sys
 import threading
@@ -59,6 +60,30 @@ def log(msg: str, fh=None):
         fh.flush()
 
 
+# ----------------------------------------------------------------------------- parçalı çıkış katmanı + kayıp (V6-0 Ek)
+def _ce_chunk(h, y, w, b):
+    return F.cross_entropy(F.linear(h, w, b).float(), y, reduction="sum")
+
+
+def chunked_lm_loss(M, x, y, n_chunks: int) -> torch.Tensor:
+    """F.cross_entropy(M(x).float(), y) ile AYNI ortalama kayıp; 64K'lık logit tablosu hiçbir an tam tutulmaz.
+    Gövde normal koşar (çıkış katmanı geçici olarak birim işlem), sonra token parçaları başına çıkış + kayıp
+    yeniden hesaplamalı (checkpoint) yapılır: bellek ~mb*T*V*10 bayttan parça başına ~T*V*10/n bayta iner."""
+    import torch.utils.checkpoint as ckpt
+    cik = M.cik
+    M.cik = torch.nn.Identity()
+    try:
+        h = M(x)
+    finally:
+        M.cik = cik
+    h, y = h.flatten(0, 1), y.flatten()
+    tot = None
+    for hc, yc in zip(h.chunk(n_chunks), y.chunk(n_chunks)):
+        part = ckpt.checkpoint(_ce_chunk, hc, yc, cik.weight, cik.bias, use_reentrant=False)
+        tot = part if tot is None else tot + part
+    return tot / y.numel()
+
+
 # ----------------------------------------------------------------------------- veri
 class Shards:
     def __init__(self, data_dir: str):
@@ -84,8 +109,9 @@ class Shards:
 # ----------------------------------------------------------------------------- değerlendirme
 @torch.no_grad()
 def bpb_windows(M, arr: np.ndarray, pb: np.ndarray, dev, T: int, B: int, max_windows: Optional[int] = None,
-                canonical_batches: Optional[int] = None, amp: bool = True) -> Dict:
-    """Ardışık pencereler (val_bpb_olc ile aynı dizin kuralı: pencere j = arr[jT : (j+1)T + 1])."""
+                canonical_batches: Optional[int] = None, amp: bool = True, mb: Optional[int] = None) -> Dict:
+    """Ardışık pencereler (val_bpb_olc ile aynı dizin kuralı: pencere j = arr[jT : (j+1)T + 1]). Pencere kümesi B'ye
+    bağlıdır (kanonik: canonical_batches x B pencere); mb yalnız bir seferde işlenen pencere sayısıdır (toplam aynı)."""
     M.eval()
     nw = (len(arr) - 1) // T
     if canonical_batches is not None:
@@ -93,8 +119,9 @@ def bpb_windows(M, arr: np.ndarray, pb: np.ndarray, dev, T: int, B: int, max_win
     if max_windows is not None:
         nw = min(nw, max_windows)
     nt, nb, ntok = 0.0, 0, 0
-    for s in range(0, nw, B):
-        js = range(s, min(nw, s + B))
+    step_b = mb or B
+    for s in range(0, nw, step_b):
+        js = range(s, min(nw, s + step_b))
         xb = torch.tensor(np.stack([arr[j * T:(j + 1) * T + 1].astype(np.int64) for j in js]), device=dev)
         with torch.autocast(dev.type, dtype=torch.bfloat16, enabled=amp and dev.type == "cuda"):
             lg = M(xb[:, :-1])
@@ -118,8 +145,11 @@ def run_eval(M, evals: Dict, pb, dev, amp=True) -> Dict:
     out = {}
     for name, key, T, B, cb in plan:
         if T <= tmax:
+            # XPU: eğitimden sonra aynı süreçte fp32 değerlendirme; büyük logit tamponu (B x T x V) VRAM'i taşırıp paylaşılan
+            # belleğe yayıyordu (2027-01-01 deneme: 14,4 GB + 4 GB paylaşılan). Küçük dilimler: aynı pencereler, aynı toplam.
+            mb = (2 if T >= 1024 else 8) if dev.type == "xpu" else None
             out[name] = bpb_windows(M, evals[key][:2_000_001] if key == "v6" else evals[key], pb, dev, T=T, B=B,
-                                    canonical_batches=cb, amp=amp)
+                                    canonical_batches=cb, amp=amp, mb=mb)
     if not out and evals:                                   # test: en azından T_max ile ölç
         key = sorted(evals)[0]
         out[f"{key}_val{tmax}"] = bpb_windows(M, evals[key][:2_000_001], pb, dev, T=tmax, B=8, amp=amp)
@@ -327,7 +357,7 @@ def train(args) -> Dict:
         budget["sessions"][-1]["elapsed_h"] = round((time.time() - t_start) / 3600.0, 4)
         write_budget(args.out, budget)
     dev = torch.device(args.device if (args.device != "cuda" or torch.cuda.is_available()) else "cpu")
-    amp = dev.type == "cuda" and not args.no_amp
+    amp = dev.type in ("cuda", "xpu") and not args.no_amp
     if dev.type == "cuda":
         torch.backends.cuda.matmul.allow_tf32 = True
         torch.backends.cudnn.allow_tf32 = True
@@ -353,6 +383,14 @@ def train(args) -> Dict:
             log(f"hızlı delta etkin (başvuruyla göreli fark {fast_delta:.1e})", fh)
         except Exception as e:                             # noqa: BLE001
             log(f"hızlı delta KAPALI (öz-denetim geçmedi, başvuru sürümü): {e!r}", fh)
+    fast_swa = None
+    if args.fast_swa:                                       # bloklu kayan pencereli dikkat: aynı matematik, ~%14 az bellek
+        try:
+            from research.v6 import fast_swa as FS
+            fast_swa = FS.enable()
+            log(f"bloklu dikkat etkin (başvuruyla göreli fark {fast_swa:.1e})", fh)
+        except Exception as e:                             # noqa: BLE001
+            log(f"bloklu dikkat KAPALI (öz-denetim geçmedi, başvuru sürümü): {e!r}", fh)
     M = CinarV5LM(**cfg).to(dev)
     n_par = sum(p.numel() for p in M.parameters())
     opts, groups = build_opts(M, args.lr_muon, args.lr_adam, args.lr_lie, args.wd)
@@ -373,9 +411,29 @@ def train(args) -> Dict:
         first_session = False
         events.append({"step": step, "t": time.strftime("%F %T"), "event": "devam", "tokens": tokens})
         log(f"DEVAM: adım {step}, {tokens / 1e9:.3f} milyar token, lr_scale {lr_scale}", fh)
+    if args.init and first_session:                         # devam eğitimi: 161M (veya V6) ağırlığından başla
+        from research.v5_2.v52_model import load_lm_cfg_and_weights
+        init_sha = sha256_file(args.init)
+        if args.init_sha:
+            assert init_sha == args.init_sha, f"başlangıç ağırlığı SHA-256 uyuşmuyor: {init_sha}"
+        icfg, isd = load_lm_cfg_and_weights(args.init)
+        diff = {k: (icfg.get(k), cfg.get(k)) for k in set(icfg) | set(cfg) if k != "T_max" and icfg.get(k) != cfg.get(k)}
+        assert not diff, f"başlangıç ağırlığının mimari ayarı farklı: {diff}"
+        M.load_state_dict(isd, strict=True)
+        del isd
+        events.append({"step": 0, "t": time.strftime("%F %T"), "event": "init", "path": args.init, "sha256": init_sha})
+        log(f"başlangıç ağırlığı: {args.init} (sha256 {init_sha[:12]}…), katı yükleme", fh)
     for o in opts:
         for g in o.param_groups:
             g.setdefault("lr0", g["lr"])
+
+    replay = None
+    if args.replay_w > 0:                                   # 161M eğitim karışımı: %25 Türkçe + %25 V3.2/NL + %50 kod soru-cevap
+        from research.v5.v5f_lm.train_v5f_160m import sample_v5_160m_batch
+        replay = (sample_v5_160m_batch, load_tok(args.tok, args.ekintok_dir),
+                  np.memmap(args.replay_lm, dtype=np.uint16, mode="r"))
+        log(f"tekrar partisi: ağırlık {args.replay_w}, {args.replay_bs}x{args.replay_T}, k_think ~ U{{1..4}}, "
+            f"Türkçe satırlar {os.path.basename(args.replay_lm)}", fh)
 
     micro = args.micro_bs or pick_micro(M, opts, shards, dev, args.T, [16, 12, 8, 6, 4, 2], amp, fh)
     fwd = maybe_compile(M, opts, shards, dev, micro, args, amp, events, step, fh)
@@ -406,15 +464,34 @@ def train(args) -> Dict:
         for o in opts:
             for g in o.param_groups:
                 g["lr"] = g["lr0"] * lf
-        tot_loss = 0.0
+        tot_loss, rep_loss = 0.0, 0.0
         try:
             for mi in range(accum):
                 xb = shards.batch(args.seed, step, mi, micro, args.T).to(dev, non_blocking=True)
                 with torch.autocast(dev.type, dtype=torch.bfloat16, enabled=amp):
                     lg = fwd(xb[:, :-1])
                 loss = F.cross_entropy(lg.float().flatten(0, 1), xb[:, 1:].flatten()) / accum
-                loss.backward()
                 tot_loss += float(loss.detach())
+                if args.aux_v5:
+                    loss = loss + M.aux_v5_loss() / accum
+                loss.backward()
+                del lg, loss
+            if replay is not None:                          # adım başına deterministik (devam etmede aynı parti)
+                fn, rtok, rarr = replay
+                rr = random.Random(args.seed * 1_000_003 + step)
+                X, Y, n_tr = fn(rtok, rarr, args.replay_bs, args.replay_T, rr)
+                k_tr = rr.choice([1, 2, 3, 4])
+                X, Y = X.to(dev), Y.to(dev)
+                with torch.autocast(dev.type, dtype=torch.bfloat16, enabled=amp):
+                    lg = M(X, k_think=k_tr, adaptive_think=False)
+                ce_lm = F.cross_entropy(lg[:n_tr].float().flatten(0, 1), Y[:n_tr].flatten(), ignore_index=-100)
+                ce_qa = F.cross_entropy(lg[n_tr:].float().flatten(0, 1), Y[n_tr:].flatten(), ignore_index=-100)
+                rl = 0.25 * ce_lm + 0.75 * ce_qa
+                rep_loss = float(rl.detach())
+                if args.aux_v5:
+                    rl = rl + M.aux_v5_loss()
+                (args.replay_w * rl).backward()
+                del lg, rl
         except Exception as e:                             # noqa: BLE001  derlenmiş yol bozulursa eager'a dön
             if fwd is M:
                 raise
@@ -425,7 +502,7 @@ def train(args) -> Dict:
             events.append({"step": step, "t": time.strftime("%F %T"), "event": "compile_runtime_fail", "err": repr(e)[:300]})
             log(f"!! derlenmiş adım hata verdi, eager ile devam (adım yeniden): {e!r}", fh)
             continue
-        if not math.isfinite(tot_loss):
+        if not (math.isfinite(tot_loss) and math.isfinite(rep_loss)):
             for o in opts:
                 o.zero_grad(set_to_none=True)
             events.append({"step": step, "t": time.strftime("%F %T"), "event": "nan", "lr_scale": lr_scale})
@@ -458,12 +535,14 @@ def train(args) -> Dict:
         if step % args.log_every == 0 or step <= 3:
             mfu = 6 * n_par * tps_ema / 312e12 if dev.type == "cuda" else 0.0
             rem = train_end - now
-            log(f"adım {step} | kayıp {tot_loss:.4f} | gnorm {float(gn):.2f} | lr x{lf:.3f} | {tps_ema:,.0f} tok/s "
-                f"(MFU~%{100 * mfu:.0f}) | {tokens / 1e9:.3f} milyar token | kalan {rem / 3600:.2f} sa", fh)
-            hist.append({"step": step, "loss": round(tot_loss, 4), "tokens": tokens, "lr_f": round(lf, 4),
+            vram = (torch.xpu.max_memory_reserved() if dev.type == "xpu" else
+                    torch.cuda.max_memory_reserved() if dev.type == "cuda" else 0) / 2 ** 30
+            log(f"adım {step} | kayıp {tot_loss:.4f} | tekrar {rep_loss:.4f} | gnorm {float(gn):.2f} | lr x{lf:.3f} | {tps_ema:,.0f} tok/s "
+                f"(MFU~%{100 * mfu:.0f}) | {tokens / 1e9:.3f} milyar token | VRAM tepe {vram:.1f} GB | kalan {rem / 3600:.2f} sa", fh)
+            hist.append({"step": step, "loss": round(tot_loss, 4), "rep": round(rep_loss, 4), "tokens": tokens, "lr_f": round(lf, 4),
                          "tps": round(tps_ema), "t": round(now - t_start)})
-        if now - last_ev >= args.eval_min * 60 and dev.type == "cuda":
-            ev = run_eval(M, evals, pb, dev, amp)
+        if now - last_ev >= args.eval_min * 60 and dev.type != "cpu":
+            ev = run_eval(M, {k: v[:args.eval_sub] for k, v in evals.items()} if args.eval_sub else evals, pb, dev, amp)
             hist.append({"step": step, "tokens": tokens, "eval": ev})
             log(f"DEĞERLENDİRME adım {step}: {ev}", fh)
             last_ev = time.time()
@@ -481,11 +560,12 @@ def train(args) -> Dict:
     saver.save(snapshot(), "ckpt_last.pt", background=False)
     final = run_eval(M, evals, pb, dev, amp) if evals else {}
     log(f"SON DEĞERLENDİRME: {final}", fh)
-    model_bf16 = {k: (v.to(torch.bfloat16) if v.is_floating_point() else v) for k, v in M.state_dict().items()}
+    model_bf16 = {k: (v.to(torch.bfloat16) if v.is_floating_point() and not args.final_fp32 else v)
+                  for k, v in M.state_dict().items()}
     name = f"cinar_v6_{args.cfg}_final.pt"
     result = {"cfg": cfg, "cfg_name": args.cfg, "params": n_par, "step": step, "tokens": tokens, "final_eval": final,
               "events": events, "tok_per_step": tok_per_step, "micro": micro, "accum": accum, "fast_delta": fast_delta,
-              "elapsed_h": round((time.time() - t_start) / 3600, 3), "args": vars(args),
+              "fast_swa": fast_swa, "elapsed_h": round((time.time() - t_start) / 3600, 3), "args": vars(args),
               "data_manifest_sha256": sha256_file(os.path.join(args.data, "manifest.json"))
               if os.path.exists(os.path.join(args.data, "manifest.json")) else None}
     saver.save({"model": model_bf16, **result}, name, background=False)
@@ -544,6 +624,17 @@ def main(argv=None):
     ap.add_argument("--compile", type=int, default=0,
                     help="1 = CUDA'da torch.compile (hata verirse eager). Varsayılan kapalı: derleme süresi doğrulanamadı (Ek 2)")
     ap.add_argument("--resume", type=int, default=1)
+    ap.add_argument("--init", default="", help="devam eğitimi: başlangıç ağırlığı (161M v5_cfg veya V6 cfg biçimi)")
+    ap.add_argument("--init_sha", default="", help="başlangıç ağırlığının beklenen SHA-256'sı")
+    ap.add_argument("--fast_swa", type=int, default=0, help="1 = bloklu kayan pencereli dikkat (aynı matematik; öz-denetimli)")
+    ap.add_argument("--aux_v5", type=int, default=0, help="1 = 161M reçetesindeki yardımcı kayıp (aux_v5_loss)")
+    ap.add_argument("--replay_w", type=float, default=0.0,
+                    help=">0: her adımda 161M eğitim karışımından bir parti (Türkçe + V3.2/NL + kod soru-cevap), bu ağırlıkla")
+    ap.add_argument("--replay_bs", type=int, default=16)
+    ap.add_argument("--replay_T", type=int, default=256)
+    ap.add_argument("--replay_lm", default="", help="tekrar partisinin Türkçe satırları (temiz_tr_egitim.u16)")
+    ap.add_argument("--eval_sub", type=int, default=0, help="ara değerlendirmede dizi başına azami token (0 = tamamı)")
+    ap.add_argument("--final_fp32", type=int, default=0, help="1 = son ağırlık fp32 (varsayılan bf16)")
     ap.add_argument("--unassign", type=int, default=0, help="1 = bitince Colab çalışma zamanını kapat (kredi korunur)")
     args = ap.parse_args(argv)
     res = train(args)

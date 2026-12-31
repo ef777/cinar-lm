@@ -1,0 +1,2 @@
+{"patch": 0, "eval": {"temiz_kanonik": {"bpb": 1.6034, "tokens": 49152}, "temiz_tam256": {"bpb": 1.5867, "tokens": 999936}, "temiz_tam1024": {"bpb": 1.5756, "tokens": 999424}, "v6_val256": {"bpb": 1.6602, "tokens": 1999872}, "v6_val1024": {"bpb": 1.6496, "tokens": 1999872}}, "s": 486}
+{"patch": 1, "eval": {"temiz_kanonik": {"bpb": 1.6034, "tokens": 49152}, "temiz_tam256": {"bpb": 1.5867, "tokens": 999936}, "temiz_tam1024": {"bpb": 1.5756, "tokens": 999424}, "v6_val256": {"bpb": 1.6602, "tokens": 1999872}, "v6_val1024": {"bpb": 1.6496, "tokens": 1999872}}, "s": 409}

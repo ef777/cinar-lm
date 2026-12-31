@@ -68,6 +68,7 @@ Kod: GitHub `ef777/cinar-lm`, dal `research/v6` (paketteki kod bu dalın `PAKET_
 
 | Bölüm | Çalışma zamanı | Süre | Kredi |
 |---|---|---|---|
+| **S · Duman testi** (isteğe bağlı, önerilir) | **T4** (ücretsiz GPU) | ~15–25 dk | yok / çok az |
 | **A · Veri** | **CPU** (Çalışma zamanı → Çalışma zamanı türünü değiştir → CPU) | ~1–1,5 sa | çok az |
 | **B · Eğitim** | **A100** | **en fazla 8 sa** (toplam bütçe, kopsa bile aşmaz) | ~176 |
 
@@ -107,6 +108,46 @@ from ekintok import Tokenizer
 t = Tokenizer(f'{EK}/a8b.ekt'); print('tokenizer', len(t), t.parcala('Kitaplarımızı getirdiler.'))
 %cd /content/paket/code
 print(open('/content/paket/PAKET_MANIFEST.json').read())
+"""),
+    md("""## S · Duman testi (T4, ücretsiz; isteğe bağlı ama önerilir)
+Eğitim kodunun NVIDIA kartta ilk kez çalıştığı yer A100 olmasın diye: **gerçek boyut** (161M, T=1024), birkaç adım, ardından
+**kaldığı yerden devam** ve V3.2 sınavı. Veri, paketteki başvuru dosyasından kurulur (Bölüm A gerekmez); kayıtlar Drive'a değil
+`/content/smoke` altına yazılır, **bütçeye (`butce.json`) dokunmaz**. Sayılar anlamsızdır, yalnız kod yolu sınanır.
+Sonda `DUMAN TESTİ: GEÇTİ` görünmeli. T4 bf16'yı desteklemiyorsa test fp32'ye düşer (A100'de bf16 kullanılır)."""),
+    code("""
+import numpy as np, torch, shutil
+!nvidia-smi --query-gpu=name,memory.total --format=csv
+D = '/content/smoke'
+shutil.rmtree(D, ignore_errors=True); os.makedirs(f'{D}/veri')
+v = np.fromfile('/content/paket/ref/temiz_tr_val.u16', dtype=np.uint16)          # 1M token: yalnız kod yolu için
+v[:300_000].tofile(f'{D}/val_ref.u16'); v[300_000:500_000].tofile(f'{D}/veri/v6_val.u16'); v[500_000:].tofile(f'{D}/veri/train_000.u16')
+json.dump({'smoke': True}, open(f'{D}/veri/manifest.json', 'w'))
+ORTAK = (f'--data {D}/veri --out {D}/ckpt --local_ckpt {D}/yerel --val_ref {D}/val_ref.u16 --bayt /content/paket/ref/bayt.npy '
+         f'--cfg S161 --T 1024 --batch_tokens 8192 --hours 1 --reserve_min 1 --ckpt_min 0.2 --log_every 1')
+cap = torch.cuda.get_device_capability()
+HASSAS = '' if cap[0] >= 8 else '--no_amp'
+print('GPU yeteneği', cap, '->', 'bf16' if not HASSAS else 'fp32 (bu kart bf16 desteklemiyor; A100 bf16 kullanır)')
+!python research/v6/train_v6.py $ORTAK $HASSAS --max_steps 4 > $D/kosu1.txt 2>&1
+rc1 = _exit_code
+!tail -n 25 $D/kosu1.txt
+assert rc1 == 0, '1. koşu hata verdi (yukarıdaki çıktıya bak)'
+!python research/v6/train_v6.py $ORTAK $HASSAS --max_steps 6 --tok $EK/a8b.ekt > $D/kosu2.txt 2>&1
+rc2 = _exit_code
+!tail -n 12 $D/kosu2.txt
+assert rc2 == 0, '2. koşu (devam + V3.2 sınavı) hata verdi (yukarıdaki çıktıya bak)'
+log = open(f'{D}/ckpt/train_log.txt', encoding='utf-8').read()
+r = json.load(open(f'{D}/ckpt/v6_result.json', encoding='utf-8'))
+denetim = {'hızlı delta öz-denetimi': 'hızlı delta etkin' in log,
+           'kaldığı yerden devam': 'DEVAM: adım 4' in log,
+           'ara kayıt': 'kayıt: adım' in log,
+           'son adım 6': r['step'] == 6,
+           'son değerlendirme': bool(r['final_eval']),
+           'V3.2 sınavı': isinstance(r.get('final_v32'), dict) and 'error' not in r['final_v32'],
+           'ağırlık dosyası': os.path.exists(f"{D}/ckpt/cinar_v6_{r['cfg_name']}_final.pt")}
+for k, ok in denetim.items():
+    print('TAMAM' if ok else 'YOK  ', k)
+print('mikro', r['micro'], 'x birikim', r['accum'], '| hız (T4, A100 değil):', [h['tps'] for h in r['hist'] if 'tps' in h][-1], 'tok/s')
+print('DUMAN TESTİ:', 'GEÇTİ' if all(denetim.values()) else 'KALDI (yukarıdaki YOK satırlarına bak)')
 """),
     md("## A · Veri (CPU çalışma zamanı)\nÖnce küçük bir duman testi (her kaynaktan 1 satır grubu), sonra tam veri (~3 milyar token → Drive'a ~6 GB)."),
     code("""

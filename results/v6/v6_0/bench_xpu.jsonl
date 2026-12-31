@@ -1,0 +1,17 @@
+{"spec": "mb=1", "mb": 1, "ch": 64, "fd": 1, "amp": 1, "T": 1024, "error": "rc=3221225477: ", "wall_s": 33}
+{"spec": "mb=2", "mb": 2, "ch": 64, "fd": 1, "amp": 1, "T": 1024, "error": "rc=3221225477: ", "wall_s": 23}
+{"spec": "mb=3", "mb": 3, "ch": 64, "fd": 1, "amp": 1, "T": 1024, "error": "rc=3221225477: ", "wall_s": 21}
+{"spec": "mb=4", "mb": 4, "ch": 64, "fd": 1, "amp": 1, "T": 1024, "error": "rc=3221225477: ", "wall_s": 22}
+{"spec": "mb=1", "mb": 1, "ch": 64, "fd": 1, "amp": 1, "T": 1024, "s_per_micro": 0.8313, "tok_s": 1232, "peak_alloc_gb": 3.36, "peak_reserved_gb": 3.42, "times": [0.811, 0.831, 0.831, 0.873, 0.893], "wall_s": 28}
+{"spec": "mb=2", "mb": 2, "ch": 64, "fd": 1, "amp": 1, "T": 1024, "s_per_micro": 0.8761, "tok_s": 2338, "peak_alloc_gb": 5.75, "peak_reserved_gb": 5.95, "times": [0.859, 0.868, 0.876, 0.878, 0.976], "wall_s": 26}
+{"spec": "mb=3", "mb": 3, "ch": 64, "fd": 1, "amp": 1, "T": 1024, "s_per_micro": 1.1215, "tok_s": 2739, "peak_alloc_gb": 8.14, "peak_reserved_gb": 8.35, "times": [1.043, 1.101, 1.122, 1.133, 1.373], "wall_s": 27}
+{"spec": "mb=4", "mb": 4, "ch": 64, "fd": 1, "amp": 1, "T": 1024, "s_per_micro": 1.12, "tok_s": 3657, "peak_alloc_gb": 10.57, "peak_reserved_gb": 10.76, "times": [1.092, 1.112, 1.12, 1.125, 1.152], "wall_s": 27}
+{"spec": "mb=4,ce=8", "mb": 4, "ch": 64, "fd": 1, "amp": 1, "T": 1024, "ce": 8, "s_per_micro": 1.4203, "tok_s": 2884, "peak_alloc_gb": 7.63, "peak_reserved_gb": 8.38, "times": [1.247, 1.404, 1.42, 1.436, 1.491], "wall_s": 31}
+{"spec": "mb=6,ce=12", "mb": 6, "ch": 64, "fd": 1, "amp": 1, "T": 1024, "ce": 12, "error": "rc=3221225477: ", "wall_s": 29}
+{"spec": "mb=8,ce=16", "mb": 8, "ch": 64, "fd": 1, "amp": 1, "T": 1024, "ce": 16, "s_per_micro": 4.5052, "tok_s": 1818, "peak_alloc_gb": 13.77, "peak_reserved_gb": 14.55, "times": [4.243, 4.341, 4.505, 4.605, 5.169], "wall_s": 92}
+{"spec": "mb=4,ch=128", "mb": 4, "ch": 128, "fd": 1, "amp": 1, "T": 1024, "ce": 0, "s_per_micro": 1.0961, "tok_s": 3737, "peak_alloc_gb": 10.63, "peak_reserved_gb": 10.81, "times": [1.024, 1.061, 1.096, 1.098, 1.124], "wall_s": 26}
+{"spec": "mb=2", "mb": 2, "ch": 64, "fd": 1, "amp": 1, "T": 1024, "ce": 0, "sw": 0, "s_per_micro": 0.8089, "tok_s": 2532, "peak_alloc_gb": 5.75, "peak_reserved_gb": 5.95, "times": [0.728, 0.768, 0.809, 0.864, 1.04], "wall_s": 22}
+{"spec": "mb=4", "mb": 4, "ch": 64, "fd": 1, "amp": 1, "T": 1024, "ce": 0, "sw": 0, "s_per_micro": 1.0105, "tok_s": 4053, "peak_alloc_gb": 10.57, "peak_reserved_gb": 10.75, "times": [0.961, 1.0, 1.01, 1.045, 1.074], "wall_s": 22}
+{"spec": "mb=4,sw=1", "mb": 4, "ch": 64, "fd": 1, "amp": 1, "T": 1024, "ce": 0, "sw": 1, "s_per_micro": 0.9621, "tok_s": 4258, "peak_alloc_gb": 9.13, "peak_reserved_gb": 9.29, "times": [0.904, 0.93, 0.962, 0.974, 1.002], "wall_s": 21}
+{"spec": "mb=6,sw=1", "mb": 6, "ch": 64, "fd": 1, "amp": 1, "T": 1024, "ce": 0, "sw": 1, "s_per_micro": 1.5941, "tok_s": 3854, "peak_alloc_gb": 13.11, "peak_reserved_gb": 13.31, "times": [1.576, 1.584, 1.594, 1.612, 2.051], "wall_s": 28}
+{"spec": "mb=8,sw=1", "mb": 8, "ch": 64, "fd": 1, "amp": 1, "T": 1024, "ce": 0, "sw": 1, "s_per_micro": 3.0205, "tok_s": 2712, "peak_alloc_gb": 17.13, "peak_reserved_gb": 17.33, "times": [2.959, 2.978, 3.02, 3.025, 3.088], "wall_s": 31}
