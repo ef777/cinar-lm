@@ -143,3 +143,19 @@ raporda açıkça yazılır. K5 yerelde 3 tohumla koşulur.
   mantığına birim testi eklendi (eşik dahil PASS, eşik üstü FAIL, eksik veri = ölçülmedi).
 - K2'nin 161M başvurusu `v6_val.u16` gelince aynı betikle ölçülür (T=256, B=16, ilk 2M token; Colab'da V6 bf16, yerelde
   161M fp32 — K1'de iki hassasiyet aynı sonucu verdi).
+
+## Ek 5 — V6-B (K5) zinciri hazırlığı (2026-12-31, V6 eğitiminden ÖNCE; K5 ölçütü DEĞİŞMEDİ)
+
+- **Zincir:** P8b Ek 2, V5.2a+ köprüsünden; o da V5.2a Faz A köprüsünden başlar. Üçü de gövde özniteliklerini okuduğu için
+  V6 gövdesinde üçü de yeniden koşulur, 161M'deki komutlarla birebir: V5.2a A (`--steps 2500 --n_a 2`) → V5.2a+
+  (sertifikalı `core_v2_sel_s{s}`, yeniden eğitilmez) → P8b Ek 2 (`--symtab 2 --tag _st2`) → nl_vars testi (`--n 512`).
+  Kuyruk: `research/v6/run_v6b.sh <V6 ağırlığı> <v6_result.json>` (kaldığı yerden devam, bellek bekçisi, bir yeniden deneme).
+- **Gövde seçimi:** `research/v5_2/v52_model.py` gövde yolu/SHA, ağırlık klasörü ve sonuç kökünü ortam değişkeninden alır
+  (`CINAR_LM_CKPT`, `CINAR_LM_SHA256`, `CINAR_OUT_W`, `CINAR_RES_ROOT`). Değişkenler yoksa V5.2 yolları birebir aynıdır
+  (doğrulandı; V5.2 testleri 97/97). Başka gövde verilip ağırlık/sonuç klasörü 161M'ninkiyle aynı bırakılırsa içe aktarma hata
+  verir. Yükleyici V6 kayıt biçimini (`cfg` + bf16 `model`) okur.
+- **K5 hesabı:** `eval_v6.py --k5_dir`: V6-B'nin 3 tohumluk nl_vars test OOD ortalaması, 161M'nin ham Ek 2 dosyalarından
+  hesaplanan ortalamayla (**84,57**; kontroller randproc 22,0 / işlemcisiz 26,24 / yalnız LM 20,51) karşılaştırılır.
+- **Kuru koşu:** 161M, V6 kayıt biçiminde (bf16) sahte gövde olarak verildi; `V6B_SMOKE=1` (aşama başına 3 adım) ile 3 tohum ×
+  4 aşama + K5 = 13/13 iş hatasız (233 s); eğitim kayıtlarındaki gövde SHA'sı sahte gövdeninki; ikinci çağrı her işi atladı;
+  161M ağırlık ve sonuç klasörlerine hiçbir şey yazılmadı.

@@ -37,9 +37,21 @@ from research.v5.v5g_bridge.bridge import (  # noqa: E402
 
 from research.v5.v5a_execution.oracle import OP2ID as OP2ID_CORE  # noqa: E402
 
-LM_CKPT = r"E:\cinar_cikti\v5\cinar_160m_v5.pt"
-LM_SHA256 = "006c9d0384b45fcb4e1a44bf00ff61359883496f6499f22983348df55e690938"
-OUT_W = r"E:\cinar_cikti\v5_2"
+LM_CKPT_161M = r"E:\cinar_cikti\v5\cinar_160m_v5.pt"
+LM_SHA256_161M = "006c9d0384b45fcb4e1a44bf00ff61359883496f6499f22983348df55e690938"
+OUT_W_161M = r"E:\cinar_cikti\v5_2"
+RES_ROOT_161M = os.path.join(REPO_DIR, "results", "v5_2")
+# V6-B (K5, research/v6/DESIGN.md): aynı köprü kodu başka bir donmuş gövdeyle. Ortam değişkenleri YOKSA V5.2 varsayılanı birebir
+# aynıdır. CINAR_LM_CKPT verilirse SHA ile birlikte AYRI ağırlık ve sonuç klasörü zorunludur (161M çıktılarının üzerine yazılmaz).
+LM_CKPT = os.environ.get("CINAR_LM_CKPT", LM_CKPT_161M)
+LM_SHA256 = os.environ.get("CINAR_LM_SHA256", LM_SHA256_161M)
+OUT_W = os.environ.get("CINAR_OUT_W", OUT_W_161M)
+RES_ROOT = os.environ.get("CINAR_RES_ROOT", RES_ROOT_161M)
+if os.path.abspath(LM_CKPT) != os.path.abspath(LM_CKPT_161M):
+    if "CINAR_LM_SHA256" not in os.environ:
+        raise RuntimeError("CINAR_LM_CKPT verildi ama CINAR_LM_SHA256 yok")
+    if os.path.abspath(OUT_W) == os.path.abspath(OUT_W_161M) or os.path.abspath(RES_ROOT) == os.path.abspath(RES_ROOT_161M):
+        raise RuntimeError("başka gövdeyle CINAR_OUT_W ve CINAR_RES_ROOT ayrı klasör olmalı (161M çıktıları korunur)")
 N_CORE_TENSORS = 9   # V5-A çekirdeğinden yüklenmesi gereken tensör sayısı (load_core dönüşü)
 PACKET_T = 6.0       # paket softmax sıcaklığı (V5-G v4c eğitim sonu fe_t=6)
 
@@ -523,7 +535,10 @@ class CinarV52LM(CinarV5LM):
 
 def load_lm_cfg_and_weights(path: str = LM_CKPT) -> Tuple[Dict, Dict[str, torch.Tensor]]:
     ck = torch.load(path, map_location="cpu", weights_only=False)
-    return dict(ck["v5_cfg"]), ck["model"]
+    if "v5_cfg" in ck:                                           # 161M (V5-F) kaydı
+        return dict(ck["v5_cfg"]), ck["model"]
+    # V6 kaydı (research/v6/train_v6.py: {"model": bf16 durum sözlüğü, "cfg": ...}); ağırlıklar fp32'ye açılır
+    return dict(ck["cfg"]), {k: (v.float() if v.is_floating_point() else v) for k, v in ck["model"].items()}
 
 
 def build_v52(kind: str = "bridge", core_seed: int = 0, device="cpu", lm_path: str = LM_CKPT,

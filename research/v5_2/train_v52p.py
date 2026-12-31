@@ -21,12 +21,12 @@ import torch.nn.functional as F
 sys.path[:0] = [os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")), r"E:\code\turkce_llm\tok"]
 from research.v5.v5g_bridge.bridge import DigitTokenizer  # noqa: E402
 from research.v5_2 import v52_data as D  # noqa: E402
-from research.v5_2.v52_model import LM_CKPT, LM_SHA256, OUT_W, lm_features  # noqa: E402
+from research.v5_2.v52_model import LM_CKPT, LM_SHA256, OUT_W, RES_ROOT, lm_features  # noqa: E402
 from research.v5_2.v52p_model import BackEndP, ParserP, parse_loss52p  # noqa: E402
 from research.v5_2.train_v52a import (VERI_DIR, answer_logits, answer_rows, eval_variants, gate_loss,  # noqa: E402
                                       load_lm, lr_at, sha256_file)
 
-RES_DIR = os.path.join(os.path.dirname(__file__), "..", "..", "results", "v5_2", "v52a_plus")
+RES_DIR = os.path.join(RES_ROOT, "v52a_plus")
 
 
 def build_variants(d_lm, n_feats, d_a, n_a, seed, core_sd, init_sd=None, codec="decimal"):

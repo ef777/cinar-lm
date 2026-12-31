@@ -41,11 +41,26 @@ K4_MAX_MB = 1.0
 BASE_161M = {"temiz_kanonik": 1.6034, "temiz_tam256": 1.5867,
              "p9_4096_16384": {"exact": 1.5007, "old": 1.4908}}
 K3_PROTO = dict(L=16384, n_seq=2, C=256, n_dec=64, bucket=(4096, 16384))
+P8B_161M_DIR = os.path.join(REPO, "results", "v5_2", "p8_integrated")   # K5 başvurusu: 161M P8b Ek 2 ham sonuçları
+
+
+# ----------------------------------------------------------------------------- K5 (V6-B; run_v6b.sh sonrası)
+def k5_values(d: str, seeds=(0, 1, 2)) -> Optional[Dict]:
+    """p8b_test_nlvars_st2_s{s}.json (eval_p8b.py --part nlvars --n 512 --tag _st2) -> tohum başına nl_vars test OOD."""
+    rows = {}
+    for s in seeds:
+        f = os.path.join(d, f"p8b_test_nlvars_st2_s{s}.json")
+        if not os.path.exists(f):
+            return None
+        r = json.load(open(f, encoding="utf-8"))["results"]
+        rows[s] = {k: r[k]["ood"] for k in ("bridge", "randproc", "noproc_e2e", "lm_only") if k in r}
+    mean = {k: round(sum(v[k] for v in rows.values()) / len(rows), 2) for k in rows[seeds[0]]}
+    return {"per_seed": rows, "mean": mean, "dir": d}
 
 
 # ----------------------------------------------------------------------------- kapı kararları (saf işlev, test edilir)
 def gates(result: Dict, base_v6val256: Optional[float] = None, k3: Optional[Dict] = None,
-          k4: Optional[Dict] = None) -> Dict:
+          k4: Optional[Dict] = None, k5: Optional[Dict] = None, k5_base: Optional[Dict] = None) -> Dict:
     fe = result.get("final_eval", {}) or {}
     out: Dict[str, Dict] = {}
     k1 = (fe.get("temiz_kanonik") or {}).get("bpb")
@@ -69,6 +84,12 @@ def gates(result: Dict, base_v6val256: Optional[float] = None, k3: Optional[Dict
         out["K4"] = {"olcut": f"1K->65K tepe VRAM farkı <= {K4_MAX_MB} MB", "fark_mb": d,
                      "tepe_1k_mb": k4["1024"]["peak_vram_mb"], "tepe_65k_mb": k4["65536"]["peak_vram_mb"],
                      "karar": "PASS" if d <= K4_MAX_MB else "FAIL"}
+    if k5 is None or k5_base is None:
+        out["K5"] = {"olcut": "V6-B nl_vars test OOD (3 tohum ort.) >= 161M P8b Ek 2 ort.", "karar": None}
+    else:
+        out["K5"] = {"olcut": "V6-B nl_vars test OOD (3 tohum ort.) >= 161M P8b Ek 2 ort.", "deger": k5["mean"].get("bridge"),
+                     "161M": k5_base["mean"].get("bridge"), "kontroller (V6)": k5["mean"],
+                     "karar": "PASS" if k5["mean"]["bridge"] >= k5_base["mean"]["bridge"] else "FAIL"}
     v32 = result.get("final_v32")
     if not isinstance(v32, dict) or "error" in v32 or not all(k in v32 for k in K6_MIN):
         out["K6"] = {"olcut": K6_MIN, "deger": v32, "karar": None}
@@ -97,12 +118,17 @@ def load_v6(ckpt: str, dev, T_max: int = 2048):
 
 
 def base_161m_v6val256(v6_val: str, dev) -> Dict:
-    from research.v5_2.train_v52a import load_lm
-    from research.v6.train_v6 import bpb_windows
+    # 161M açık yoldan ve SHA denetimiyle (CINAR_LM_CKPT ortam değişkeni V6'yı gösterse bile 161M yüklenir)
+    from research.v5.v5f_lm.cinar_v5_lm import CinarV5LM
+    from research.v5_2.v52_model import LM_CKPT_161M, LM_SHA256_161M, load_lm_cfg_and_weights
+    from research.v6.train_v6 import bpb_windows, sha256_file
+    assert sha256_file(LM_CKPT_161M) == LM_SHA256_161M, "161M ağırlığı değişmiş"
     arr = np.fromfile(v6_val, dtype=np.uint16)
     pb = np.load(BAYT_NPZ)["bayt"].astype(np.int64)
-    _, M = load_lm(dev)
-    M.eval()
+    cfg, sd = load_lm_cfg_and_weights(LM_CKPT_161M)
+    M = CinarV5LM(**dict(cfg, T_max=2048))
+    M.load_state_dict(sd, strict=True)
+    M = M.to(dev).eval()
     r = bpb_windows(M, arr[:2_000_001], pb, dev, T=256, B=16)
     kan = bpb_windows(M, np.fromfile(VAL_TEMIZ, dtype=np.uint16), pb, dev, T=256, B=8, canonical_batches=24)
     del M
@@ -154,7 +180,7 @@ def write_md(rec: Dict, path: str, json_name: str = "V6_EVAL.json") -> None:
              "| Kapı | Ölçüt | Değer | 161M | Karar |", "|---|---|---|---|---|"]
     def fmt(v):
         return "—" if v is None else (json.dumps(v, ensure_ascii=False) if isinstance(v, dict) else str(v))
-    for k in ("K1", "K2", "K3", "K4", "K6"):
+    for k in ("K1", "K2", "K3", "K4", "K5", "K6"):
         d = g[k]
         val = d.get("deger", d.get("kesin", d.get("fark_mb")))
         base = d.get("161M", d.get("161M (P9)"))
@@ -176,6 +202,7 @@ def main(argv=None):
     ap.add_argument("--device", default="xpu")
     ap.add_argument("--out", default=OUT_DIR)
     ap.add_argument("--tag", default="")
+    ap.add_argument("--k5_dir", default="", help="V6-B sonuçları (run_v6b.sh: results/v6/v6b/p8_integrated)")
     a = ap.parse_args(argv)
     from research.v6.train_v6 import sha256_file
     result = json.load(open(a.result, encoding="utf-8"))
@@ -209,7 +236,12 @@ def main(argv=None):
             k4 = rec["K4_raw"] = k4_vram(M)
             print(f"K4 {k4} ({time.time() - t0:.0f} s)", flush=True)
             del M
-    rec["gates"] = gates(result, base, k3, k4)
+    k5 = k5b = None
+    if a.k5_dir:
+        k5, k5b = rec["K5_raw"], rec["K5_base_161M"] = k5_values(a.k5_dir), k5_values(P8B_161M_DIR)
+        if k5 is None:
+            raise SystemExit(f"K5: {a.k5_dir} içinde 3 tohumun nl_vars test dosyası yok")
+    rec["gates"] = gates(result, base, k3, k4, k5, k5b)
     os.makedirs(a.out, exist_ok=True)
     jp = os.path.join(a.out, f"V6_EVAL{a.tag}.json")
     json.dump(rec, open(jp, "w", encoding="utf-8"), indent=1, ensure_ascii=False)

@@ -36,7 +36,7 @@ _Son güncelleme: 2026-12-30 04:10 (TSİ). Rakamlar ham JSON'dan; bu belge özet
 | **P8b Ek 1 sembol tablosu** (`REPORT_P8b.md` EK 1) | **FAIL** (G8b-1/2/5; G8b-3/4 PASS; 3 tohum) | ood **57,4 ± 0,2** (LM 20,5; eşit gözetimli işlemcisiz 26,2; oracle 97,5), iid 99,8, ood_len 83,3, ood_name 91,1; **resmî nl_vars 28 → 58**; program unutma +0,42; nl_graph 50 → 43 (kanıt kapısı kapalı). Teşhis: takas src1 ve COPY kaçışı (tokenizer ad bölünmesi). |
 | **P8b Ek 2 ad-sırası işaretçisi** (`REPORT_P8b.md` EK 2, son hipotez) | **PARTIAL** (G8b-1..4 PASS, G8b-5 FAIL; 3 tohum) | ood **84,6 ± 3,1** (88,7 / 83,8 / 81,3; LM 20,5; eşit gözetimli işlemcisiz 26,2; randproc 22,0; oracle 98,7), iid 99,8, ood_len 99,2, ood_name 93,2; **resmî nl_vars 28 → 86**; program unutma +0,39; G8b-5: nl_graph 50 → 46 (kanıt kapısı kapalı; k=1 ikincil ölçüm CPU'da). P8b çizgisi kapandı. |
 | **P9 bellek/akış** (`p9_stream/REPORT_P9.md`) | **P9-1/2/3 PASS, P9-4 FAIL** | Kesin akış motoru (V5-F motoru durum taşımıyordu; C=1 BPB 1,7553 → 1,7145). 65K XPU 353 MB sabit; KV dışı 418.604 B; köprülü akış cevapları tam geçişle birebir ama bf16 logit farkı 1,5 (fp32'de 2,7e-3). XPU üretim 6,2 tok/s < CPU 15,6. 16K–65K önek BPB kesin motorda 1,63 (eğitim uzunluğu ötesi). |
-| **P10 final** (`V5.2_FINAL.md`) | TASLAK | Faz karnesi, V6 asgari koşulları (henüz sağlanmadı), 500M planı (eğitim YOK). Demo: `research/v5_2/demo/demo_cinar.py` (LM yalnız vs LM+işlemci + komut izi). |
+| **P10 final** (`V5.2_FINAL.md`) | KAPANDI (2026-12-30) | Faz karnesi, V6 asgari koşulları (henüz sağlanmadı), 500M planı (eğitim YOK). Demo: `research/v5_2/demo/demo_cinar.py` (LM yalnız vs LM+işlemci + komut izi). |
 
 ## Çalışan kuyruklar (2026-12-30 04:10)
 - **GPU: boş.** V5.2 kuyruklarının hepsi bitti (son: V5.2b doğrulama eğrisi 03:57; `v52b/REPORT.md` §9). V6 eğitimi başlatılmadı (kullanıcı Colab'da başlatır).
@@ -47,4 +47,8 @@ _Son güncelleme: 2026-12-30 04:10 (TSİ). Rakamlar ham JSON'dan; bu belge özet
 1. ~~it2 raporu~~ TAMAM (`v52b/REPORT_it2.md`).
 2. ~~P3b~~ TAMAM: PASS (`p3_program/REPORT_P3b.md`).
 3. ~~P4~~ TAMAM: PASS, G4-F0 FAIL (`p4_supervision/REPORT.md`).
-4. V5.2'yi kapat (yeni araştırma dalı YOK): `V5.2_FINAL.md` karnesi + iki dilli PDF; **V6 nihai mimari önerisi**. V6 eğitimi kullanıcı onayıyla, kullanıcı başlatır.
+4. ~~V5.2'yi kapat~~ TAMAM: `V5.2_FINAL.md` karnesi + iki dilli PDF + `V6_ARCHITECTURE.md` (nihai öneri). Dal `research/v6` push edildi.
+5. **V6 hazır, başlatılmadı (kullanıcı başlatır):** Colab paketi `E:\cinar_cikti\v6\colab_paket\` (commit `f085dd5`; ön kayıt
+   `research/v6/DESIGN.md` Ek 1–5). Dönüşte sırasıyla: (a) `research/v6/eval_v6.py --result --v6_val --ckpt` → K1–K4, K6 (~5 dk);
+   (b) `bash research/v6/run_v6b.sh <ağırlık> <v6_result.json>` → V6-B zinciri 3 tohum (~13–15 sa, A770) + K5. İkisi de 161M ile
+   kuru koşuda doğrulandı (P9 sayıları birebir; zincir 13/13 iş, 161M çıktılarına dokunmadan).

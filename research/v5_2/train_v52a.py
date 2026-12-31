@@ -34,9 +34,10 @@ from research.v5_2 import v52_data as D  # noqa: E402
 from research.v5_2.v52_model import (  # noqa: E402
     LM_CKPT, LM_SHA256, OUT_W, BackEnd, CinarV52LM, Parser, build_v52, lm_features, load_lm_cfg_and_weights,
 )
+from research.v5_2.v52_model import RES_ROOT as _V52_RES_ROOT  # noqa: E402
 
 VERI_DIR = r"E:\cinar_veri"
-RES_DIR = os.path.join(REPO_DIR, "results", "v5_2", "v52a")
+RES_DIR = os.path.join(_V52_RES_ROOT, "v52a")
 
 
 def sha256_file(p: str) -> str:

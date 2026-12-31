@@ -29,11 +29,12 @@ from research.v5_2 import v52_data as D  # noqa: E402
 from research.v5_2.p8_integrated import nlvars_data as N  # noqa: E402
 from research.v5_2.train_v52a import (VERI_DIR, answer_logits, answer_rows, ce_safe, gate_loss, gen_correct,  # noqa: E402
                                       load_lm, lr_at, sha256_file)
-from research.v5_2.v52_model import LM_CKPT, LM_SHA256, MODULUS, NOP, NUM_OPS, OUT_W, lm_features, oracle_packets52  # noqa: E402
+from research.v5_2.v52_model import (LM_CKPT, LM_SHA256, MODULUS, NOP, NUM_OPS, OUT_W, RES_ROOT, lm_features,  # noqa: E402
+                                     oracle_packets52)
 from research.v5_2.v52p_model import BackEndP, ParserP  # noqa: E402
 from research.v5_2.p8_integrated.symtab import make_parser_s  # noqa: E402  (Ek 1)
 
-RES_DIR = os.path.join(os.path.dirname(__file__), "..", "..", "..", "results", "v5_2", "p8_integrated")
+RES_DIR = os.path.join(RES_ROOT, "p8_integrated")
 SPACE_DIGITS = (1009, 422, 431, 444, 485, 499, 583, 616, 674, 825)   # ekintok ' 0'..' 9' (tek token)
 
 
