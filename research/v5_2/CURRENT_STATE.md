@@ -2,6 +2,14 @@
 
 _Son güncelleme: 2026-12-30 04:10 (TSİ). Rakamlar ham JSON'dan; bu belge özet ve yön gösterir, sonuç belgesi değildir._
 
+## ŞU AN (2027-01-01): V6-0 — 161M'den yerel devam eğitimi (A770)
+- Ön kayıt `research/v6/DESIGN_V6_0.md` (G1–G5 + Ek 1). Eğitim Windows zamanlanmış görevi **`CINAR_V6_0`** (`research/v6/run_v6_0.bat`;
+  kopmada kaldığı yerden devam, toplam bütçe 10 sa; durdurmak için `E:\cinar_cikti\v6\v6_0\DURDUR`). Başladı 02:20, bitiş ~12:15.
+- Günlük `E:\cinar_cikti\v6\v6_0\train_log.txt`; son ağırlık `cinar_v6_S161_final.pt` (fp32) + `v6_result.json`.
+- Sonrası kuyruğu görev **`CINAR_V6_0_SONRASI`** (`research/v6/run_v6_0_after.sh`): G3 gerileme → D0 eski köprü (teşhis) →
+  G5 sıcak başlangıçlı P8b (3 tohum, 300 adım) → G4 kesin akış → `results/v6/v6_0/V6_0_SUMMARY.md`. Günlük `results/v6/v6_0/logs/`.
+- Veri `E:\cinar_veri\v6_0\manifest.json` (475M token). Colab V6 (sıfırdan) ayrıca: kredi gelince kullanıcı başlatır.
+
 ## Dallar ve commitler (yerel; push YOK)
 - `research/v5` — V5-G kapanışı `8307aa9` (PARTIAL 4/5).
 - `research/v5.2` — V5.2a ön kaydı `0df5d86`; ara durum `d6e5fde`; P3c `79078f6`; P2-W + kuyruk onarımı `49f3258`; V5.2b it2 ön kaydı `b6be92d`; ekler `0296da8`; V5.2b raporu `c48d626`.
