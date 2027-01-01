@@ -167,6 +167,29 @@ class TestDurumSource(unittest.TestCase):
 
 
 @unittest.skipUnless(HAVE, "yerel veri yok")
+class TestShardWeights(unittest.TestCase):
+    def test_shard_w(self):
+        tmp = tempfile.mkdtemp()
+        try:
+            for name, n in (("train_000", 3000), ("train_001", 1000), ("train_code", 500), ("train_temiz", 500)):
+                np.zeros(n, np.uint16).tofile(os.path.join(tmp, name + ".u16"))
+            a = train_v6.Shards(tmp)                                   # varsayılan: orantılı (davranış değişmedi)
+            np.testing.assert_allclose(a.p, [3000 / 5000, 1000 / 5000, 500 / 5000, 500 / 5000])
+            b = train_v6.Shards(tmp, "train_code=0.02,train_temiz.u16=0.05")
+            p = dict(zip(b.files, b.p))
+            self.assertAlmostEqual(p["train_code.u16"], 0.02)
+            self.assertAlmostEqual(p["train_temiz.u16"], 0.05)
+            self.assertAlmostEqual(p["train_000.u16"], 0.93 * 0.75)
+            self.assertAlmostEqual(p["train_001.u16"], 0.93 * 0.25)
+            self.assertAlmostEqual(float(b.p.sum()), 1.0)
+            with self.assertRaises(AssertionError):
+                train_v6.Shards(tmp, "train_yok=0.1")
+            with self.assertRaises(AssertionError):
+                train_v6.Shards(tmp, "train_code=0.6,train_temiz=0.5")
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+
 class TestTrainResume(unittest.TestCase):
     def _data(self, d):
         val = np.fromfile(VAL, dtype=np.uint16)

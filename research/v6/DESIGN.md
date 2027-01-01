@@ -163,3 +163,32 @@ raporda açıkça yazılır. K5 yerelde 3 tohumla koşulur.
   iki tekrar: başvuru delta 98 / 109 s, hızlı delta 116 / 150 s (kayıplar 3 ondalığa kadar aynı). Hızlı sürüm yalnız uzun
   dizide (T=1024, V6 eğitimi) kazandırıyor (Ek 3, 1,23×); kısa dizide toplu üçgen çözümün ek yükü baskın. Zincir başvuru
   sürümüyle koşar (V5.2 ile birebir aynı kod yolu).
+
+## Ek 6 — B2: V6-0'dan devam seçeneği (2027-01-01 ~21:30, TASLAK; eğitimden ÖNCE; B'nin K1–K6'sı DEĞİŞMEDİ)
+
+**Durum:** kullanıcı Colab'da B (sıfırdan) yerine B2'yi seçerse geçerlidir. Seçim ve başlatma kullanıcınındır; bu ek bir
+başlatma kararı değildir. B2 koşulursa rapor, hangi bölümün (B/B2) koşulduğunu ve bu ekin o anki halini yazar.
+
+- **Neden:** V6-0 (`research/v6/REPORT_V6_0.md`) 134M token'la K1'in hedefini (1,570) çoktan geçti (temiz_kanonik 1,1775)
+  ve doymadı. Aynı 8 saatte sıfırdan başlamak yerine V6-0'dan devam etmek, aynı bütçeyle daha iyi bir gövde verebilir.
+  Bu bir **ölçüm sorusudur**, iddia değil: sıfırdan V6 ile kıyas yapılmayacak (ikisini birden koşacak kredi yok).
+- **Reçete (V6-0 ile aynı, yalnız veri ve parti farklı):** `--init` V6-0 son ağırlığı (SHA-256 `4eb8c184…bd4fd4a`), katı
+  yükleme; `--aux_v5 1`, `--replay_w 0.3` (161M görev karışımı), `--replay_lm` eski Türkçe veri; öğrenme hızları sıfırdan
+  reçetenin 0,3 katı (`--lr_muon 0.006 --lr_adam 3.6e-4 --lr_lie 6e-4`), `--warmup 150 --decay_frac 0.2`, `--final_fp32 1`.
+  Parti Colab varsayılanı (262.144 token/adım; V6-0'da 65.536). Veri: Bölüm A'nın ~3 milyar token'ı + `--shard_w
+  train_code=0.02,train_temiz=0.05` (GitHub Python %2, eski Türkçe %5; V6-0'da %4,3 / %11,6 — 3 milyar içinde aynı payı
+  tutmak bu küçük parçaları 3–10 kez tekrarlatırdı). Bölüm A verisi V6-0'ın kullandığı fw2hq dosyalarını da içerir
+  (~%11 tekrar); doğrulama kümesi (fw2hq'nun son dosyası) iki koşuda da eğitimde hiç kullanılmaz.
+- **Kapılar (devam için; eşikler V6-0 sonuçlarına göre, eğitimden önce):**
+
+| Kapı | Ölçüt | Gerekçe |
+|---|---|---|
+| **B2-1 (ana)** | `v6_val1024` ≤ **1,100** (V6-0: 1,1350) | Aynı doğrulama kümesinde devamın kazancı |
+| B2-2 | `temiz_kanonik` ≤ **1,1775** (V6-0) | Eski ölçütte gerileme olmaması |
+| B2-3 | V3.2 sınavı (`final_v32`): 5 nesne k4 mc ≥ 70,83, parite ≥ 91,67, yazmaç mc ≥ 15,0 | V6-0'ın G3 eşikleri; daha fazla gerileme olmaması |
+| B2-4 | Yerelde: 1K → 65K kesin akış tepe VRAM farkı ≤ 5 MB | Sabit bellek (G4 ile aynı) |
+| B2-5 (sonra, yerelde) | Köprü: `_ws0_s4`'ten sıcak başlangıç, 1.000 adım, 3 veri sırası; nl_vars test OOD ort. ≥ **95,0** | Ek 5 tarifinin yeni gövdede tekrarı |
+
+  İkincil (kapı değil): NL_OOD, k_think, sentetik kod OOD (V6-0: 70,83), gecikme. K1–K6 ayrıca hesaplanıp raporlanır.
+- **Kod:** `train_v6.py --shard_w` (varsayılan boş = eski davranış, birim testi `TestShardWeights`), defterde S2 (T4 devam
+  duman testi) ve B2 hücreleri; B, S ve A hücreleri değişmedi. C hücresi `ckpt_devam/` varsa onu okur.

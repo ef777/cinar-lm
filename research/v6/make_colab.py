@@ -70,7 +70,12 @@ Kod: GitHub `ef777/cinar-lm`, dal `research/v6` (paketteki kod bu dalın `PAKET_
 |---|---|---|---|
 | **S · Duman testi** (isteğe bağlı, önerilir) | **T4** (ücretsiz GPU) | ~15–25 dk | yok / çok az |
 | **A · Veri** | **CPU** (Çalışma zamanı → Çalışma zamanı türünü değiştir → CPU) | ~1–1,5 sa | çok az |
-| **B · Eğitim** | **A100** | **en fazla 8 sa** (toplam bütçe, kopsa bile aşmaz) | ~176 |
+| **B · Eğitim** (sıfırdan) | **A100** | **en fazla 8 sa** (toplam bütçe, kopsa bile aşmaz) | ~176 |
+| **B2 · V6-0'dan devam** (B yerine, seçenek) | **A100** | **en fazla 8 sa** | ~176 |
+| **S2 · Devam duman testi** (yalnız B2 seçilirse) | **T4** | ~15–25 dk | yok / çok az |
+
+**B ve B2'den yalnız birini çalıştır.** B2 için Drive'da `CINAR_V6/v6_0/` klasörüne üç dosya yükle: `cinar_v6_S161_final.pt`
+(V6-0 ağırlığı, ~645 MB), `temiz_tr_egitim.u16` (161M'nin eski Türkçe verisi, 110 MB), `train_code.u16` (GitHub Python, ~41 MB).
 
 - Önce **0. hücreyi**, sonra yalnız o bölümün hücrelerini sırayla çalıştır.
 - Bölüm B bitince çalışma zamanı **kendiliğinden kapanır** (kredi boşa yanmaz). Sonuçlar Drive'da `CINAR_V6/ckpt/` altında.
@@ -108,6 +113,7 @@ from ekintok import Tokenizer
 t = Tokenizer(f'{EK}/a8b.ekt'); print('tokenizer', len(t), t.parcala('Kitaplarımızı getirdiler.'))
 %cd /content/paket/code
 print(open('/content/paket/PAKET_MANIFEST.json').read())
+V60_SHA = '4eb8c184e2ea03e7cc2b8bb7c5f01f08d103a93faa79eb77aa0c6c992bd4fd4a'   # B2/S2: V6-0 ağırlığının SHA-256'sı
 """),
     md("""## S · Duman testi (T4, ücretsiz; isteğe bağlı ama önerilir)
 Eğitim kodunun NVIDIA kartta ilk kez çalıştığı yer A100 olmasın diye: **gerçek boyut** (161M, T=1024), birkaç adım, ardından
@@ -175,14 +181,77 @@ BUTCE = 8.0
 from google.colab import runtime
 runtime.unassign()
 """),
+    md("""## S2 · Devam duman testi (T4; yalnız B2'yi seçtiysen, B2'den önce)
+V6-0 ağırlığından katı yükleme, tekrar partisi, sabit parça payları ve V3.2 sınavı NVIDIA kartta ilk kez burada çalışır.
+Gerçek boyut, birkaç adım; kayıtlar `/content/smoke2` altına yazılır, bütçeye dokunmaz. Sonda `DEVAM DUMAN TESTİ: GEÇTİ` görünmeli."""),
+    code("""
+import numpy as np, torch, shutil
+V0 = f'{KOK}/v6_0'
+for f_ in ('cinar_v6_S161_final.pt', 'temiz_tr_egitim.u16', 'train_code.u16'):
+    assert os.path.exists(f'{V0}/{f_}'), f'Drive/CINAR_V6/v6_0/{f_} yok'
+D = '/content/smoke2'
+shutil.rmtree(D, ignore_errors=True); os.makedirs(f'{D}/veri')
+v = np.fromfile('/content/paket/ref/temiz_tr_val.u16', dtype=np.uint16)
+v[:300_000].tofile(f'{D}/val_ref.u16'); v[300_000:500_000].tofile(f'{D}/veri/v6_val.u16'); v[500_000:].tofile(f'{D}/veri/train_000.u16')
+np.fromfile(f'{V0}/train_code.u16', dtype=np.uint16, count=300_000).tofile(f'{D}/veri/train_code.u16')
+np.fromfile(f'{V0}/temiz_tr_egitim.u16', dtype=np.uint16, count=300_000).tofile(f'{D}/veri/train_temiz.u16')
+json.dump({'smoke': True}, open(f'{D}/veri/manifest.json', 'w'))
+cap = torch.cuda.get_device_capability()
+HASSAS = '' if cap[0] >= 8 else '--no_amp'
+ORTAK2 = (f'--data {D}/veri --out {D}/ckpt --local_ckpt {D}/yerel --val_ref {D}/val_ref.u16 --bayt /content/paket/ref/bayt.npy '
+          f'--cfg S161 --T 1024 --batch_tokens 8192 --hours 1 --reserve_min 1 --ckpt_min 0.2 --log_every 1 '
+          f'--init {V0}/cinar_v6_S161_final.pt --init_sha {V60_SHA} --aux_v5 1 --replay_w 0.3 --replay_lm {V0}/temiz_tr_egitim.u16 '
+          f'--shard_w train_code=0.02,train_temiz=0.05 --tok {EK}/a8b.ekt --final_fp32 1')
+!python research/v6/train_v6.py $ORTAK2 $HASSAS --max_steps 3 > $D/kosu.txt 2>&1
+rc = _exit_code
+!tail -n 20 $D/kosu.txt
+assert rc == 0, 'devam duman testi hata verdi (yukarıdaki çıktıya bak)'
+log = open(f'{D}/ckpt/train_log.txt', encoding='utf-8').read()
+r = json.load(open(f'{D}/ckpt/v6_result.json', encoding='utf-8'))
+denetim = {'V6-0 ağırlığı katı yüklendi': 'başlangıç ağırlığı:' in log and 'katı yükleme' in log,
+           'tekrar partisi': 'tekrar partisi:' in log,
+           'parça payları': abs(r['shard_p']['train_code.u16'] - 0.02) < 1e-6 and abs(r['shard_p']['train_temiz.u16'] - 0.05) < 1e-6,
+           'son adım 3': r['step'] == 3,
+           'son değerlendirme': bool(r['final_eval']),
+           'V3.2 sınavı': isinstance(r.get('final_v32'), dict) and 'error' not in r['final_v32'],
+           'ağırlık dosyası': os.path.exists(f"{D}/ckpt/cinar_v6_{r['cfg_name']}_final.pt")}
+for k, ok in denetim.items():
+    print('TAMAM' if ok else 'YOK  ', k)
+print('başlangıçta v6_val BPB (3 adım sonra, küçük küme):', r['final_eval'].get('v6_val1024', r['final_eval']))
+print('DEVAM DUMAN TESTİ:', 'GEÇTİ' if all(denetim.values()) else 'KALDI (yukarıdaki YOK satırlarına bak)')
+"""),
+    md("""## B2 · V6-0'dan devam (A100; B yerine, seçenek) — en fazla 8 saat, bitince otomatik kapanır
+V6-0 reçetesi (ön kayıt `research/v6/DESIGN.md` Ek 6): V6-0 ağırlığından katı başlangıç, öğrenme hızları sıfırdan reçetenin 0,3 katı,
+161M görev karışımından tekrar partisi (ağırlık 0,3), sabit paylar: GitHub Python %2, eski Türkçe %5; kalan %93 Bölüm A verisi.
+Kayıtlar `CINAR_V6/ckpt_devam/` altında (B'nin `ckpt/` klasörüne dokunmaz)."""),
+    code("""
+!nvidia-smi --query-gpu=name,memory.total --format=csv
+assert os.path.exists(f'{KOK}/veri/manifest.json'), 'Önce Bölüm A (veri) tamamlanmalı'
+V0 = f'{KOK}/v6_0'
+for f_ in ('cinar_v6_S161_final.pt', 'temiz_tr_egitim.u16', 'train_code.u16'):
+    assert os.path.exists(f'{V0}/{f_}'), f'Drive/CINAR_V6/v6_0/{f_} yok'
+!mkdir -p /content/veri && cp $KOK/veri/*.u16 $KOK/veri/manifest.json /content/veri/
+!cp "$V0/train_code.u16" /content/veri/train_code.u16 && cp "$V0/temiz_tr_egitim.u16" /content/veri/train_temiz.u16 && cp "$V0/cinar_v6_S161_final.pt" /content/v6_0_init.pt
+!du -sh /content/veri && ls /content/veri
+"""),
+    code("""
+# BUTCE: tüm A100 oturumlarının toplamı (saat). Kopup yeniden başlatınca kalan süre otomatik hesaplanır.
+BUTCE = 8.0
+!python research/v6/train_v6.py --data /content/veri --out $KOK/ckpt_devam --val_ref /content/paket/ref/temiz_tr_val.u16 --bayt /content/paket/ref/bayt.npy --tok $EK/a8b.ekt --cfg S161 --T 1024 --init /content/v6_0_init.pt --init_sha $V60_SHA --aux_v5 1 --replay_w 0.3 --replay_lm /content/veri/train_temiz.u16 --shard_w train_code=0.02,train_temiz=0.05 --lr_muon 0.006 --lr_adam 3.6e-4 --lr_lie 6e-4 --warmup 150 --decay_frac 0.2 --final_fp32 1 --hours $BUTCE --budget_total_h $BUTCE 2>&1 | tee -a $KOK/train_devam_stdout.txt
+!tail -n 5 $KOK/ckpt_devam/train_log.txt
+from google.colab import runtime
+runtime.unassign()
+"""),
     md("## C · Sonuç (isteğe bağlı; eğitim bittikten sonra herhangi bir çalışma zamanında)"),
     code("""
-r = json.load(open(f'{KOK}/ckpt/v6_result.json'))
+SONUC = f'{KOK}/ckpt_devam' if os.path.exists(f'{KOK}/ckpt_devam/v6_result.json') else f'{KOK}/ckpt'   # B2 ya da B
+print('sonuç klasörü:', SONUC)
+r = json.load(open(f'{SONUC}/v6_result.json'))
 print('adım', r['step'], '| token', f"{r['tokens']:,}", '| süre', r['elapsed_h'], 'sa')
 print(json.dumps(r['final_eval'], indent=1))
 print('V3.2 durum takibi sınavı (K6):', json.dumps(r.get('final_v32'), ensure_ascii=False))
-print('ağırlık:', f"{KOK}/ckpt/cinar_v6_{r['cfg_name']}_final.pt", r['weights_sha256'])
-print(open(f'{KOK}/ckpt/butce.json').read())
+print('ağırlık:', f"{SONUC}/cinar_v6_{r['cfg_name']}_final.pt", r['weights_sha256'])
+print(open(f'{SONUC}/butce.json').read())
 """),
 ]
 

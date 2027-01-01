@@ -85,15 +85,37 @@ def chunked_lm_loss(M, x, y, n_chunks: int) -> torch.Tensor:
 
 
 # ----------------------------------------------------------------------------- veri
+def parse_shard_w(spec: str) -> Dict[str, float]:
+    """'train_code=0.02,train_temiz=0.05' -> {'train_code.u16': 0.02, 'train_temiz.u16': 0.05}."""
+    out = {}
+    for part in filter(None, (x.strip() for x in spec.split(","))):
+        k, v = part.split("=")
+        k = k.strip()
+        out[k if k.endswith(".u16") else k + ".u16"] = float(v)
+    return out
+
+
 class Shards:
-    def __init__(self, data_dir: str):
+    def __init__(self, data_dir: str, shard_w: str = ""):
         files = sorted(glob.glob(os.path.join(data_dir, "train_*.u16")))
         assert files, f"eğitim parçası yok: {data_dir}"
         self.arrs = [np.memmap(f, dtype=np.uint16, mode="r") for f in files]
         self.lens = np.array([len(a) for a in self.arrs], dtype=np.int64)
-        self.p = self.lens / self.lens.sum()
-        self.total = int(self.lens.sum())
         self.files = [os.path.basename(f) for f in files]
+        self.p = self.lens / self.lens.sum()                # varsayılan: token sayısıyla orantılı
+        fixed = parse_shard_w(shard_w)
+        if fixed:                                           # sabit paylı parçalar; kalan pay diğerlerine orantılı
+            miss = sorted(set(fixed) - set(self.files))
+            assert not miss, f"--shard_w parçası yok: {miss}"
+            rest = 1.0 - sum(fixed.values())
+            free = np.array([f not in fixed for f in self.files])
+            assert 0.0 < rest <= 1.0 and free.any(), "--shard_w payları toplamı < 1 olmalı ve sabitlenmemiş parça kalmalı"
+            p = np.where(free, self.lens / self.lens[free].sum() * rest, 0.0)
+            for i, f in enumerate(self.files):
+                if f in fixed:
+                    p[i] = fixed[f]
+            self.p = p / p.sum()
+        self.total = int(self.lens.sum())
 
     def batch(self, seed: int, step: int, micro: int, B: int, T: int) -> torch.Tensor:
         """Adım ve mikro-parti indeksine göre deterministik rastgele pencereler (devam etmede aynı sıra)."""
@@ -364,7 +386,7 @@ def train(args) -> Dict:
         log(f"GPU: {torch.cuda.get_device_name(dev)}", fh)
     torch.manual_seed(args.seed)
 
-    shards = Shards(args.data)
+    shards = Shards(args.data, args.shard_w)
     pb = np.load(args.bayt).astype(np.int64)
     evals = {}
     if args.val_ref and os.path.exists(args.val_ref):
@@ -373,6 +395,8 @@ def train(args) -> Dict:
     if os.path.exists(v6p):
         evals["v6"] = np.fromfile(v6p, dtype=np.uint16)
     log(f"veri: {len(shards.files)} parça, {shards.total / 1e9:.2f} milyar token; değerlendirme: {list(evals)}", fh)
+    if args.shard_w:
+        log("parça payları (--shard_w): " + ", ".join(f"{f} {p:.4f}" for f, p in zip(shards.files, shards.p)), fh)
 
     cfg = dict(BASE, **CFGS[args.cfg], T_max=args.T)
     fast_delta = None
@@ -566,6 +590,7 @@ def train(args) -> Dict:
     result = {"cfg": cfg, "cfg_name": args.cfg, "params": n_par, "step": step, "tokens": tokens, "final_eval": final,
               "events": events, "tok_per_step": tok_per_step, "micro": micro, "accum": accum, "fast_delta": fast_delta,
               "fast_swa": fast_swa, "elapsed_h": round((time.time() - t_start) / 3600, 3), "args": vars(args),
+              "shard_p": {f: round(float(p), 6) for f, p in zip(shards.files, shards.p)},
               "data_manifest_sha256": sha256_file(os.path.join(args.data, "manifest.json"))
               if os.path.exists(os.path.join(args.data, "manifest.json")) else None}
     saver.save({"model": model_bf16, **result}, name, background=False)
@@ -633,6 +658,8 @@ def main(argv=None):
     ap.add_argument("--replay_bs", type=int, default=16)
     ap.add_argument("--replay_T", type=int, default=256)
     ap.add_argument("--replay_lm", default="", help="tekrar partisinin Türkçe satırları (temiz_tr_egitim.u16)")
+    ap.add_argument("--shard_w", default="", help="sabit örnekleme payları, ör. 'train_code=0.02,train_temiz=0.05' "
+                                                  "(kalan pay diğer parçalara token sayısıyla orantılı; boş = hepsi orantılı)")
     ap.add_argument("--eval_sub", type=int, default=0, help="ara değerlendirmede dizi başına azami token (0 = tamamı)")
     ap.add_argument("--final_fp32", type=int, default=0, help="1 = son ağırlık fp32 (varsayılan bf16)")
     ap.add_argument("--unassign", type=int, default=0, help="1 = bitince Colab çalışma zamanını kapat (kredi korunur)")
