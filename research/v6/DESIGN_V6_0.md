@@ -112,7 +112,7 @@ Kural (önceden): 3 tohum ortalaması köprü OOD **≥ 90,62** ise "fark uyarla
 noproc_e2e) ayrıca raporlanır. G5 hükmü (Ek 1, 300 adım) değişmez. Eşit adımlı eski-gövde kontrolü (D1-1000) bu ekte yoktur;
 "yeni gövde köprüyü iyileştirdi" iddiası için ayrıca gerekir.
 
-## Ek 5 — Sıcak başlangıç mirası ve doğrulamayla köprü seçimi (2027-01-01 ~18:40, koşu öncesi; Ek 4 sonucu görüldükten sonra)
+## Ek 5 — Sıcak başlangıç mirası ve doğrulamayla köprü seçimi (2027-01-01 ~18:07, koşu öncesi; Ek 4 sonucu görüldükten sonra)
 Ek 4 sonucu: yeni gövde + 1.000 adım 98,44 / 82,03 / 85,74 (ort. 88,74). Bölüm analizi: kayıp yalnız birleşik kaymada (yeni ad +
 uzun program), ayrıştırıcının olay seçiminde (seg_ood 96 / 39 / 43). "İyi durum" her koşulda tohum 0'da çıkıyor (eski gövde D1 dahil);
 uyarlamada tohum s hem veri sırasını hem sıcak başlangıç kaydını (`_st2_s{s}`) belirlediği için ikisi karışık.
