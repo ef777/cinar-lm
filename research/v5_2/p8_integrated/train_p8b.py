@@ -33,6 +33,7 @@ from research.v5_2.v52_model import (LM_CKPT, LM_SHA256, MODULUS, NOP, NUM_OPS, 
                                      oracle_packets52)
 from research.v5_2.v52p_model import BackEndP, ParserP  # noqa: E402
 from research.v5_2.p8_integrated.symtab import make_parser_s  # noqa: E402  (Ek 1)
+from research.v6 import nlvars_free as FR  # noqa: E402  (V6-0 Ek 7: serbest Türkçe biçimler)
 
 RES_DIR = os.path.join(RES_ROOT, "p8_integrated")
 SPACE_DIGITS = (1009, 422, 431, 444, 485, 499, 583, 616, 674, 825)   # ekintok ' 0'..' 9' (tek token)
@@ -65,6 +66,10 @@ def decl_labels(items, bc, n_nl: int) -> torch.Tensor:
     lab = torch.where(bc["valid"] > 0, 0.0, -100.0)
     for i in range(n_nl):
         r = items[i][0]
+        if hasattr(r, "decl_pos"):      # V6-0 Ek 7 serbest biçim: tanım adı konumları üreteçten
+            for p in r.decl_pos:
+                lab[i, p] = 1.0
+            continue
         n_decl = r.text.split(". İşlemler")[0].count("=")
         for k in range(n_decl):
             lab[i, r.ev_pos[k] - 2] = 1.0
@@ -91,14 +96,14 @@ def nl_neg_seqs(rng: random.Random, tok, B: int, max_len: int = 192):
     return out
 
 
-def load_init(seed: int, d_lm: int, n_feats: int, symtab: int = 0):
+def load_init(seed: int, d_lm: int, n_feats: int, symtab: int = 0, name_rule: int = 0):
     ckb = torch.load(os.path.join(OUT_W, f"v52p_A_bridge_s{seed}.pt"), map_location="cpu", weights_only=False)
     ckr = torch.load(os.path.join(OUT_W, f"v52p_A_randproc_s{seed}.pt"), map_location="cpu", weights_only=False)
     a = ckb["args"]
     if symtab:   # Ek 1: ParserP ağırlıkları aynen + yeni sembol tablosu (aynı tohumla aynı başlangıç, P ve P2 özdeş)
         def mk_p():
             torch.manual_seed(1_000 + seed)
-            return make_parser_s(d_lm, n_feats, {**a, "symtab": symtab})
+            return make_parser_s(d_lm, n_feats, {**a, "symtab": symtab, "name_rule": name_rule})
     else:
         mk_p = lambda: ParserP(d_lm=d_lm, n_feats=n_feats, d=a["d_a"], n=a["n_a"])  # noqa: E731
     P, P2 = mk_p(), mk_p()
@@ -121,7 +126,7 @@ def load_init(seed: int, d_lm: int, n_feats: int, symtab: int = 0):
     return a, P, P2, BEb, BEr, BEn
 
 
-def load_warm(seed: int, d_lm: int, n_feats: int, symtab: int, warm_dir: str, warm_tag: str):
+def load_warm(seed: int, d_lm: int, n_feats: int, symtab: int, warm_dir: str, warm_tag: str, name_rule: int = 0):
     """V6-0 sıcak başlangıç: önceki gövdede eğitilmiş P8b köprülerinin TAMAMI (ayrıştırıcı + sembol tablosu + okuyucu +
     arka uç; kontroller kendi ağırlıklarından) katı yüklenir. Mimari, kaydın kendi ayarlarından kurulur."""
     ck = {k: torch.load(os.path.join(warm_dir, f"p8b_{k}{warm_tag}_s{seed}.pt"), map_location="cpu", weights_only=False)
@@ -131,7 +136,7 @@ def load_warm(seed: int, d_lm: int, n_feats: int, symtab: int, warm_dir: str, wa
 
     def mk_p():
         torch.manual_seed(1_000 + seed)
-        return make_parser_s(d_lm, n_feats, {**a, "symtab": symtab}) if symtab else \
+        return make_parser_s(d_lm, n_feats, {**a, "symtab": symtab, "name_rule": name_rule}) if symtab else \
             ParserP(d_lm=d_lm, n_feats=n_feats, d=a["d_a"], n=a["n_a"])
 
     def part(k, pre):
@@ -151,15 +156,16 @@ def load_warm(seed: int, d_lm: int, n_feats: int, symtab: int, warm_dir: str, wa
 
 
 @torch.no_grad()
-def eval_nlvars(LM, variants, tok, dev, split: str, regimes, n: int, oracle_for=("bridge",), bs: int = 64):
-    """variants: ad -> (Parser, BackEnd) veya None (LM tek başına, enjeksiyon yok). gen% / reg% / seg%."""
+def eval_nlvars(LM, variants, tok, dev, split: str, regimes, n: int, oracle_for=("bridge",), bs: int = 64, data=None):
+    """variants: ad -> (Parser, BackEnd) veya None (LM tek başına, enjeksiyon yok). gen% / reg% / seg%.
+    data: soru üreteci modülü (eval_items(tok, split, regime, n)); None = nlvars_data (V6-0 Ek 7: nlvars_free)."""
     for v in variants.values():
         if v is not None:
             v[0].eval(); v[1].eval()
     keys = list(variants) + [k + "@oracle" for k in oracle_for if k in variants]
     res = {k: {} for k in keys}
     for reg in regimes:
-        items, skipped = N.eval_items(tok, split, reg, n)
+        items, skipped = (data or N).eval_items(tok, split, reg, n)
         cnt = {k: [0, 0, 0] for k in keys}
         for off in range(0, n, bs):
             bc = D.pack52(items[off:off + bs])
@@ -226,6 +232,9 @@ def main():
     ap.add_argument("--decl_w", type=float, default=1.0, help="Ek 1: tanım (yazma) etiketi BCE ağırlığı")
     ap.add_argument("--warm_dir", default="", help="V6-0: önceki gövdenin P8b köprü klasörü (sıcak başlangıç; boş = V5.2a+ başlangıcı)")
     ap.add_argument("--warm_tag", default="_st2", help="V6-0: sıcak başlangıç kayıtlarının etiketi")
+    ap.add_argument("--free_frac", type=float, default=0.0,
+                    help="V6-0 Ek 7: adım başına nl_vars sorularının bu kesri serbest Türkçe biçim (nlvars_free F1–F5); 0 = kapalı")
+    ap.add_argument("--name_rule", type=int, default=0, help="sembol tablosu ad önseli (0: 1–2 harf; 1: 1 harf, sözcük başı, kesmesiz)")
     ap.add_argument("--warm_seed", type=int, default=-1,
                     help="V6-0 Ek 5: sıcak başlangıç kaydının tohumu (-1 = --seed ile aynı; veri sırası her zaman --seed)")
     args = ap.parse_args()
@@ -241,10 +250,10 @@ def main():
     d_lm, n_feats = cfg["d"], cfg["n"] + 2
     if args.warm_dir:
         ws = args.seed if args.warm_seed < 0 else args.warm_seed
-        ia, P, P2, BEb, BEr, BEn = load_warm(ws, d_lm, n_feats, args.symtab, args.warm_dir, args.warm_tag)
+        ia, P, P2, BEb, BEr, BEn = load_warm(ws, d_lm, n_feats, args.symtab, args.warm_dir, args.warm_tag, args.name_rule)
         init_from = os.path.join(args.warm_dir, f"p8b_*{args.warm_tag}_s{ws}")
     else:
-        ia, P, P2, BEb, BEr, BEn = load_init(args.seed, d_lm, n_feats, args.symtab)
+        ia, P, P2, BEb, BEr, BEn = load_init(args.seed, d_lm, n_feats, args.symtab, args.name_rule)
         init_from = f"v52p_A_bridge_s{args.seed}"
     ia = {**ia, "symtab": args.symtab}
     P, P2, BEb, BEr, BEn = (m.to(dev) for m in (P, P2, BEb, BEr, BEn))
@@ -274,7 +283,10 @@ def main():
         for k, o in opts.items():
             for g, b0 in zip(o.param_groups, base_lr[k]):
                 g["lr"] = lr_at(st, args.steps, b0)
-        items = N.train_items(tk.tok, args.seed, st, args.bv)
+        n_free = int(round(args.bv * args.free_frac))
+        items = N.train_items(tk.tok, args.seed, st, args.bv - n_free)
+        if n_free:
+            items += FR.train_items(tk.tok, args.seed, st, n_free, name_rule=args.name_rule)
         fmt, samps, _ = D.train_programs(args.seed, 20_000 + st, args.bp, args.lit_frac)
         items += [D.render52(s, fmt, tk) for s in samps]
         bc = D.pack52(items)
@@ -332,6 +344,10 @@ def main():
             ev = {}
             if st % args.log_every == 0:
                 ev = eval_nlvars(LM, variants, tk.tok, dev, "val", ("iid", "ood"), args.n_val_log, oracle_for=())
+                if args.free_frac > 0:
+                    evf = eval_nlvars(LM, variants, tk.tok, dev, "val", ("free_val_ood",), args.n_val_log, oracle_for=(), data=FR)
+                    for k, v in evf.items():
+                        ev.setdefault(k, {}).update(v)
                 for m in (P, P2, BEb, BEr, BEn):
                     m.train()
             sn = round(time.time() - t0, 1)

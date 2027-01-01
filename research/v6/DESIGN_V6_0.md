@@ -126,3 +126,38 @@ uyarlamada tohum s hem veri sırasını hem sıcak başlangıç kaydını (`_st2
   örneklerinden bağımsız) en yüksek olan seçilir (eşitlikte doğrulama IID, sonra küçük tohum). Seçilen köprünün **test** sonucu
   raporlanır; test sayıları seçimde kullanılmaz. Açıklama: `_w1000` s0–s2'nin test sonuçları bu kural yazılmadan önce görüldü;
   kural yalnız eğitim sırasında kaydedilmiş doğrulama sayılarına dayanır. Resmî G5 hükmü (Ek 1, `_w300`) değişmez.
+
+## Ek 7 — Serbest Türkçe biçimler: ayrıştırıcıyı yeni ifade ailelerine genellemek (2027-01-01 ~22:10, koşu ve taban ölçümünden ÖNCE)
+**Neden:** V6-0 deneme prototipinde (`research/v6/demo_v6_0.py`, `results/v6/v6_0/demo_ws0_s4.md`) köprü, eğitimdeki tek soru
+biçiminde 64/64 doğru; kalıp dışı serbest Türkçe soruda ("x 5 olsun, y 2 olsun. x ile y'nin yerini değiştir…") **hiç komut
+bulmadı**. İki neden: (a) ayrıştırıcı yalnız bir biçim gördü; (b) sembol tablosunun SABİT ad önseli (rule 0: alfabetik içeriği 1–2
+harf olan her token ad) Türkçe hâl eklerini ('e, 'yı, 'ya), kısa sözcükleri (ve, et) ve sözcük içi tek harfli parçaları (küçül+t)
+da ad sayıyor (ekintok ile ölçüldü).
+- **Veri** (`research/v6/nlvars_free.py`; testler `tests/test_v6_ek7.py`): aynı anlam (4 değişken; atama / kopya / takas / ±1–2),
+  taşma YOK (±d değeri 0..9'da tutacak biçimde seçilir; "x'e 2 ekle" mod 10 demeden doğru olsun diye), 8 ifade ailesi:
+  **eğitim F1–F5**, **doğrulama V1** (eğitimde görülmez; köprü seçimi yalnız buradan), **test T1–T2** (eğitimde ve seçimde
+  görülmez). Aileler aynı kökleri paylaşabilir (artır / arttıralım, değiştir / değiştirelim); hiçbir alan (tanım, atama, kopya,
+  takas, artırma, azaltma, soru) tam aynı kalıbı paylaşmaz (birim testi). Kalıpları ben yazdım; bu "rastgele Türkçe" değil,
+  görülmemiş iki ifade ailesine genellemedir. Olay çapaları (yalnız eğitim etiketi): Türkçe fiil sonda olduğundan olay çoğu ailede
+  FİİL token'ına çapalanır, sabit Horner mandalında fiile kadar tutulur; azaltma = SET r6,d @ fiil + SUB @ sonraki token.
+  Derleme kesinliği: 7 rejimde 21.000 soruda olay programı = cevap (0 hata).
+- **Ad önseli rule 1** (`symtab.py`, `--name_rule 1`): ad = alfabetik içeriği TAM 1 harf, kesmeyle başlamayan ve **sözcük başı**
+  (ilk karakteri harf değil ya da önceki token harf olmayan karakterle biter; dizi başı dahil) token. Bağlama bağlıdır; akış
+  durumu 1 bit taşır (`last_end`). Ad indeksleri/vektörleri rule 0 ile aynı. Orijinal `nl_vars` biçiminde ad kümesi rule 0 ile
+  AYNI (test, 2.048 soru). Bu da elle belirlenmiş bir GİRDİ KODLAMA önselidir (yürütücü değil), açıkça belgelenir.
+- **Deney:** V6-0 gövdesi (donmuş), sıcak başlangıç `p8b_*_ws0_s4` (önerilen köprü; üç değişke kendi ağırlığından), veri tohumları
+  **6, 7, 8**, 1.000 adım, `--symtab 2 --free_frac 0.5 --name_rule 1` (adım başına 32 nl_vars sorusunun 16'sı F1–F5 serbest
+  biçim, 16'sı orijinal biçim; +16 V5.2a+ programı, negatifler aynı), diğer her şey Ek 5 ile aynı; etiket `_ek7`. Eğitimde adı ad
+  önseline göre tanınmayan serbest sorular atlanır (ör. ' ve o' tek token; ~%2); test süzülmez. Eşit veri, eşit adımlı kontroller
+  (randproc, noproc_e2e) aynı koşuda eğitilir.
+- **Test** (`research/v6/eval_ek7.py`, n=512 / rejim, `nlvars_free` SEED test / `nlvars_data` SEED_TEST): `ood` (orijinal resmî),
+  `free_seen_ood` (F1–F5, adlar p–s, 8–12 işlem), `free_new_iid` (T1–T2, a–d, 2–5), `free_new_ood` (T1–T2, p–s, 8–12; ANA),
+  `free_val_ood` (bilgi). Taban: Ek 7 öncesi `_ws0_s4` köprüsü ve yalnız dil modeli aynı sorularda (`--base_only`).
+- **Kapılar (3 tohum ortalaması, köprü):**
+  G7-1 `free_new_ood` ≥ 80,0 · G7-2 `free_new_ood` − max(randproc, noproc_e2e) ≥ 30 · G7-3 `free_new_iid` ≥ 90,0 ·
+  G7-4 `ood` ≥ 95,0 (gerileme yok; Ek 5 98,89) · G7-5 `free_seen_ood` ≥ 95,0.
+  **Hüküm:** PASS = hepsi; PARTIAL = G7-4 ve G7-5 tutar ve `free_new_ood` ≥ 50; FAIL = diğer.
+- **Seçim (önceden):** üç `_ek7` köprüsünden son adım doğrulama `free_val_ood` (V1, n=128) en yüksek olan (eşitlikte doğrulama
+  `ood`, sonra küçük tohum) Ek 7 önerilen köprüsü olur; testi raporlanır, seçimde test kullanılmaz. Seçilen köprüyle P9 sabit bellek
+  + akış = tam geçiş tekrarlanır (kapı değil) ve deneme prototipi yeniden koşulur (kapı değil).
+- **Teşhis (kapı değil, zaman kalırsa):** `--name_rule 0` ile aynı reçete, tohum 6 (`_ek7r0`): ad önselinin payı.

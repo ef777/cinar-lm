@@ -35,7 +35,7 @@ from research.v5_2.p8_integrated import nlvars_data as NV  # noqa: E402
 from research.v5_2.p8_integrated.diag_false_activation import load_model  # noqa: E402
 
 SEED_DEMO = 8_400_000          # eğitim 8,1M · doğrulama 8,2M · test 8,3M
-# Koşudan ÖNCE sabitlendi (2027-01-01 ~22:10); seçme yok. (soru, doğru cevap, not)
+# Koşudan ÖNCE sabitlendi (2027-01-01 ~21:50, ilk koşudan önce); seçme yok. (soru, doğru cevap, not)
 EL_YAZISI = [
     ("Değişkenler: p=3, q=7, r=1, s=9. İşlemler: takas(p, s); r = q; q = (q + 2) mod 10; s = r; takas(q, r); p = 4; "
      "s = (s - 1) mod 10; takas(p, q); r = p. Son durumda s kaçtır?", "6", "V5.2 demo örneği (kalıp içi, görülmemiş adlar, 9 işlem)"),
