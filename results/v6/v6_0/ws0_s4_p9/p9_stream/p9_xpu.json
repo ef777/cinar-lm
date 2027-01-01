@@ -1,0 +1,199 @@
+{
+  "torch": "2.15.0+xpu",
+  "device": "Intel(R) Arc(TM) A770 Graphics",
+  "driver": "1.17.39894+6",
+  "dtype": "LM ağırlıkları bf16 + autocast; köprü (parser+backend) fp32",
+  "chunk": 256,
+  "model": "PN:p8b_bridge_ws0_s4",
+  "weights_mb": 328.8,
+  "old_bridge_off": {
+    "1024": {
+      "peak_vram_mb": 349.6,
+      "prefill_tok_s": 990.8,
+      "decode_tok_s": 6.91,
+      "state_bytes": null
+    },
+    "4096": {
+      "peak_vram_mb": 349.6,
+      "prefill_tok_s": 1121.7,
+      "decode_tok_s": 9.64,
+      "state_bytes": null
+    },
+    "16384": {
+      "peak_vram_mb": 349.6,
+      "prefill_tok_s": 1443.6,
+      "decode_tok_s": 9.53,
+      "state_bytes": null
+    },
+    "65536": {
+      "peak_vram_mb": 349.6,
+      "prefill_tok_s": 1437.4,
+      "decode_tok_s": 9.59,
+      "state_bytes": null
+    }
+  },
+  "exact_bridge_off": {
+    "1024": {
+      "peak_vram_mb": 353.7,
+      "prefill_tok_s": 1441.2,
+      "decode_tok_s": 8.65,
+      "state_bytes": {
+        "swa_kv": 1277952,
+        "s3_mem": 414080,
+        "monoid_slot": 1088,
+        "stack": 2304,
+        "v5_exec": 104,
+        "total": 1695528
+      }
+    },
+    "4096": {
+      "peak_vram_mb": 353.7,
+      "prefill_tok_s": 1448.4,
+      "decode_tok_s": 8.63,
+      "state_bytes": {
+        "swa_kv": 1277952,
+        "s3_mem": 414080,
+        "monoid_slot": 1088,
+        "stack": 2304,
+        "v5_exec": 104,
+        "total": 1695528
+      }
+    },
+    "16384": {
+      "peak_vram_mb": 353.7,
+      "prefill_tok_s": 1428.7,
+      "decode_tok_s": 8.5,
+      "state_bytes": {
+        "swa_kv": 1277952,
+        "s3_mem": 414080,
+        "monoid_slot": 1088,
+        "stack": 2304,
+        "v5_exec": 104,
+        "total": 1695528
+      }
+    },
+    "65536": {
+      "peak_vram_mb": 353.7,
+      "prefill_tok_s": 1429.0,
+      "decode_tok_s": 8.66,
+      "state_bytes": {
+        "swa_kv": 1277952,
+        "s3_mem": 414080,
+        "monoid_slot": 1088,
+        "stack": 2304,
+        "v5_exec": 104,
+        "total": 1695528
+      }
+    }
+  },
+  "old_bridge_on": {
+    "1024": {
+      "peak_vram_mb": 354.9,
+      "prefill_tok_s": 550.7,
+      "decode_tok_s": 6.89,
+      "state_bytes": null
+    },
+    "4096": {
+      "peak_vram_mb": 354.9,
+      "prefill_tok_s": 581.3,
+      "decode_tok_s": 6.85,
+      "state_bytes": null
+    },
+    "16384": {
+      "peak_vram_mb": 354.9,
+      "prefill_tok_s": 580.3,
+      "decode_tok_s": 6.86,
+      "state_bytes": null
+    },
+    "65536": {
+      "peak_vram_mb": 354.9,
+      "prefill_tok_s": 577.7,
+      "decode_tok_s": 6.89,
+      "state_bytes": null
+    }
+  },
+  "exact_bridge_on": {
+    "1024": {
+      "peak_vram_mb": 354.5,
+      "prefill_tok_s": 582.1,
+      "decode_tok_s": 6.71,
+      "state_bytes": {
+        "lm_swa_kv": 1277952,
+        "lm_s3_mem": 414080,
+        "lm_monoid_slot": 1088,
+        "lm_stack": 2304,
+        "lm_v5_exec": 104,
+        "lm_total": 1695528,
+        "parser_kv": 131072,
+        "horner": 512,
+        "core_and_evidence": 516,
+        "total": 1848416
+      }
+    },
+    "4096": {
+      "peak_vram_mb": 354.5,
+      "prefill_tok_s": 574.4,
+      "decode_tok_s": 6.68,
+      "state_bytes": {
+        "lm_swa_kv": 1277952,
+        "lm_s3_mem": 414080,
+        "lm_monoid_slot": 1088,
+        "lm_stack": 2304,
+        "lm_v5_exec": 104,
+        "lm_total": 1695528,
+        "parser_kv": 131072,
+        "horner": 512,
+        "core_and_evidence": 516,
+        "total": 1848416
+      }
+    },
+    "16384": {
+      "peak_vram_mb": 354.5,
+      "prefill_tok_s": 571.1,
+      "decode_tok_s": 6.79,
+      "state_bytes": {
+        "lm_swa_kv": 1277952,
+        "lm_s3_mem": 414080,
+        "lm_monoid_slot": 1088,
+        "lm_stack": 2304,
+        "lm_v5_exec": 104,
+        "lm_total": 1695528,
+        "parser_kv": 131072,
+        "horner": 512,
+        "core_and_evidence": 516,
+        "total": 1848416
+      }
+    },
+    "65536": {
+      "peak_vram_mb": 354.5,
+      "prefill_tok_s": 572.3,
+      "decode_tok_s": 6.73,
+      "state_bytes": {
+        "lm_swa_kv": 1277952,
+        "lm_s3_mem": 414080,
+        "lm_monoid_slot": 1088,
+        "lm_stack": 2304,
+        "lm_v5_exec": 104,
+        "lm_total": 1695528,
+        "parser_kv": 131072,
+        "horner": 512,
+        "core_and_evidence": 516,
+        "total": 1848416
+      }
+    }
+  },
+  "bridge_equiv_len64": {
+    "python": {
+      "n": 64,
+      "stream_acc": 100.0,
+      "full_acc": 100.0,
+      "max_abs_dlogit_answer_rows": 0.75
+    },
+    "turkish": {
+      "n": 64,
+      "stream_acc": 100.0,
+      "full_acc": 100.0,
+      "max_abs_dlogit_answer_rows": 0.75
+    }
+  }
+}

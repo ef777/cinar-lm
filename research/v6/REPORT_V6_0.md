@@ -196,6 +196,10 @@ Her tohum kendi eski köprüsünden başlıyordu; tohum 0'ın eski köprüsü za
 - `_w1000` test sonuçları seçim kuralı yazılmadan önce görülmüştü (ön kayıtta yazılı). Kuralın kendisi doğrulama OOD'una
   bakıyor; `_w1000` adayları doğrulamada da geride (99,22 / 84,38 / 87,5).
 
+**Sabit bellek önerilen köprüyle de korunuyor** (`results/v6/v6_0/ws0_s4_p9/p9_stream/p9_xpu.json`, 21:45 sonrası, kapı değil):
+kesin akış, köprü açık, tepe VRAM 1.024 / 4.096 / 16.384 / 65.536 token'da **354,5 MB sabit** (köprü kapalı 353,7 MB); akış ile tam
+geçiş aynı cevabı veriyor (uzunluk 64, Python ve Türkçe %100 / %100).
+
 **Tarif (V6 için):** gövde değişince köprüyü, doğrulamada en iyi köprüden sıcak başlatıp 1.000 adım uyarlamak; birkaç veri
 sırası koşup doğrulama OOD'una göre seçmek. Tek A770'te tohum başına ~45–55 dk.
 
