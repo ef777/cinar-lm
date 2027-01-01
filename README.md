@@ -14,7 +14,7 @@
 
 **Belgeler:** [V5.2 raporu (PDF, TR)](docs/v5_2/CINAR_V5.2_Rapor_TR.pdf) · [V5.2 report (PDF, EN)](docs/v5_2/CINAR_V5.2_Report_EN.pdf) ·
 [V5.2 final karnesi](research/v5_2/V5.2_FINAL.md) · [V6 mimari önerisi](research/v5_2/V6_ARCHITECTURE.md) ·
-[V6 ön kaydı](research/v6/DESIGN.md) · [**V6-0 raporu**](research/v6/REPORT_V6_0.md) · [Güncel durum](research/v5_2/CURRENT_STATE.md) · [English summary](#english)
+[V6 ön kaydı](research/v6/DESIGN.md) · [**V6-0 raporu**](research/v6/REPORT_V6_0.md) ([PDF TR](docs/v6_0/CINAR_V6-0_Rapor_TR.pdf) · [PDF EN](docs/v6_0/CINAR_V6-0_Report_EN.pdf)) · [Güncel durum](research/v5_2/CURRENT_STATE.md) · [English summary](#english)
 
 > **Bu bir araştırma prototipidir, sohbet modeli değildir.** İşlemci görevleri kontrollü üreteçlerden gelir (program dili,
 > şablonlu Türkçe sorular, parametrik matematik). HumanEval / GSM8K gibi genel benchmark iddiası yoktur. Her deneyin başarı

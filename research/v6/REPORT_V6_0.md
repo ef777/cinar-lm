@@ -1,7 +1,8 @@
 # V6-0 RAPORU — 161M'den yerel devam eğitimi (A770 XPU) ve köprü uyarlaması
 
 _2027-01-01. Ön kayıt: `research/v6/DESIGN_V6_0.md` (Ek 1–5). Bütün sayılar ham JSON'dan (`results/v6/v6_0/`);
-otomatik özet `results/v6/v6_0/V6_0_SUMMARY.{md,json}` (`research/v6/summarize_v6_0.py`)._
+otomatik özet `results/v6/v6_0/V6_0_SUMMARY.{md,json}` (`research/v6/summarize_v6_0.py`); iki dilli PDF özeti
+`docs/v6_0/CINAR_V6-0_Rapor_TR.pdf`, `docs/v6_0/CINAR_V6-0_Report_EN.pdf` (`docs/v6_0/build_v6_0_report.py`)._
 
 ## 1. Hüküm
 
