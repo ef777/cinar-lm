@@ -63,6 +63,32 @@ class TestFree(unittest.TestCase):
         self.assertEqual([FR.suf(n, "gen") for n in "abou"], ["a'nın", "b'nin", "o'nun", "u'nun"])
         self.assertEqual([FR.suf(n, "abl") for n in "apx"], ["a'dan", "p'den", "x'ten"])
 
+    def test_pool_excludes_heldout_and_is_exact(self):
+        """Ek 8 havuzu: V1/T1/T2 kalıpları ve tutulan kökler yok; F1–F5 dahil; derleme kesin; metinler çeşitli."""
+        from research.v6 import nlvars_pool as PL
+        pats = [d for d, _ in PL.DECL] + [p for v in PL.POOL.values() for p in v]
+        for f in FR.VAL_FAM + FR.TEST_FAM:
+            for k in ("decl", "set", "copy", "swap", "add", "sub", "q"):
+                self.assertNotIn(FR.FAMILIES[f][k], pats, (f, k))
+        for p in pats:
+            for root in PL.HELD_ROOTS:
+                self.assertNotIn(root, p, p)
+        for f in FR.TRAIN_FAM:
+            for k in ("set", "copy", "swap", "add", "sub", "q"):
+                self.assertIn(FR.FAMILIES[f][k], PL.POOL[k], (f, k))
+        for sep in PL.OP_SEP + PL.DECL_PRE:
+            for f in FR.VAL_FAM + FR.TEST_FAM:
+                self.assertNotEqual(sep, FR.FAMILIES[f]["op_sep"])
+                self.assertNotEqual(sep, FR.FAMILIES[f]["decl_pre"])
+        texts = set()
+        for st in range(1, 41):
+            for r, _a in PL.train_items(self.tok, 0, st, 16, name_rule=1):
+                R = N.execute_events(r.events)
+                self.assertEqual(N.signed6(R[r.query_reg]), r.target, r.text)
+                self.assertTrue(FR.names_ok(r, 1))
+                texts.add(r.text)
+        self.assertEqual(len(texts), 640)
+
 
 if __name__ == "__main__":
     unittest.main()

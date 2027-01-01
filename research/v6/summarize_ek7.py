@@ -4,6 +4,7 @@ r"""V6-0 Ek 7 özeti: ham JSON'lardan kapılar G7-1..G7-5, hüküm, doğrulamayl
 """
 from __future__ import annotations
 
+import argparse
 import json
 import os
 
@@ -25,10 +26,14 @@ def mean(xs):
 
 
 def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--tag", default="_ek7", help="_ek7 (Ek 7) veya _ek8 (Ek 8: bileşimsel havuz); kapılar aynı eşikler")
+    a = ap.parse_args()
+    tag, G = a.tag, "G" + a.tag[3:] + "-"
     base = load("ek7_test_base_ws0_s4.json")
-    runs = {s: load(f"ek7_test_ek7_s{s}.json") for s in SEEDS}
-    trains = {s: load(f"p8b_train_ek7_s{s}.json") for s in SEEDS}
-    r0 = load("ek7_test_ek7r0_s6.json")
+    runs = {s: load(f"ek7_test{tag}_s{s}.json") for s in SEEDS}
+    trains = {s: load(f"p8b_train{tag}_s{s}.json") for s in SEEDS}
+    r0 = load("ek7_test_ek7r0_s6.json") if tag == "_ek7" else None
     tab = {}
     for s, j in runs.items():
         if j:
@@ -41,14 +46,14 @@ def main():
     if len(done) == 3:
         b = m["bridge"]
         ctrl = max(m["randproc"]["free_new_ood"], m["noproc_e2e"]["free_new_ood"])
-        gates = {"G7-1 free_new_ood>=80": b["free_new_ood"] >= 80.0,
-                 "G7-2 free_new_ood-max(ctrl)>=30": round(b["free_new_ood"] - ctrl, 2) >= 30.0,
-                 "G7-3 free_new_iid>=90": b["free_new_iid"] >= 90.0,
-                 "G7-4 ood>=95": b["ood"] >= 95.0,
-                 "G7-5 free_seen_ood>=95": b["free_seen_ood"] >= 95.0}
+        gates = {G + "1 free_new_ood>=80": b["free_new_ood"] >= 80.0,
+                 G + "2 free_new_ood-max(ctrl)>=30": round(b["free_new_ood"] - ctrl, 2) >= 30.0,
+                 G + "3 free_new_iid>=90": b["free_new_iid"] >= 90.0,
+                 G + "4 ood>=95": b["ood"] >= 95.0,
+                 G + "5 free_seen_ood>=95": b["free_seen_ood"] >= 95.0}
         if all(gates.values()):
             verdict = "PASS"
-        elif gates["G7-4 ood>=95"] and gates["G7-5 free_seen_ood>=95"] and b["free_new_ood"] >= 50.0:
+        elif gates[G + "4 ood>=95"] and gates[G + "5 free_seen_ood>=95"] and b["free_new_ood"] >= 50.0:
             verdict = "PARTIAL"
         else:
             verdict = "FAIL"
@@ -64,12 +69,13 @@ def main():
     sel = cand[0][2] if len(cand) == 3 else None
     out = {"seeds_done": done, "per_seed": tab, "mean": m, "gates": gates, "verdict": verdict,
            "val_selection": [{"seed": c[2], "val_free_val_ood": c[3], "val_ood": c[4], "elapsed_s": c[5]} for c in cand],
-           "selected": f"p8b_bridge_ek7_s{sel}" if sel is not None else None,
+           "selected": f"p8b_bridge{tag}_s{sel}" if sel is not None else None,
            "selected_test": tab.get(sel, {}).get("bridge") if sel is not None else None,
            "base_ws0_s4": {k: base["results"][k] for k in ("base_bridge", "base_bridge@oracle", "lm_only")} if base else None,
            "diag_rule0_s6": {k: r0["results"][k] for k in ("bridge", "bridge@oracle", "randproc", "noproc_e2e")} if r0 else None}
-    json.dump(out, open(os.path.join(RR, "EK7_SUMMARY.json"), "w", encoding="utf-8"), indent=2, ensure_ascii=False)
-    L = ["# V6-0 Ek 7 — serbest Türkçe biçimler (otomatik özet, ham JSON'dan)", "",
+    name = "EK" + tag[3:]
+    json.dump(out, open(os.path.join(RR, name + "_SUMMARY.json"), "w", encoding="utf-8"), indent=2, ensure_ascii=False)
+    L = [f"# V6-0 {name.replace('EK', 'Ek ')} — serbest Türkçe biçimler (`{tag}`; otomatik özet, ham JSON'dan)", "",
          f"Hüküm: **{verdict}**  ·  tamamlanan tohumlar: {done}", ""]
     hdr = "| | " + " | ".join(REG) + " |"
     sep = "|---" * (len(REG) + 1) + "|"
@@ -79,7 +85,7 @@ def main():
             L.append(f"| {k} | " + " | ".join(str(base["results"][k].get(r)) for r in REG) + " |")
         L.append("")
     if done:
-        L += ["## Ek 7 (`_ek7`, 3 tohum ortalaması)", "", hdr, sep]
+        L += [f"## `{tag}` (3 tohum ortalaması)", "", hdr, sep]
         for k, v in m.items():
             L.append(f"| {k} | " + " | ".join(str(v[r]) for r in REG) + " |")
         L += ["", "Tohum başına köprü:", "", hdr, sep]
@@ -92,14 +98,14 @@ def main():
         L += ["## Doğrulamayla seçim (son adım `free_val_ood`, V1 ailesi, n=128)", ""]
         L += [f"- s{c[2]}: val free_val_ood {c[3]}, val ood {c[4]} ({c[5]:.0f} s)" for c in cand]
         if sel is not None:
-            L += ["", f"Seçilen: **`p8b_bridge_ek7_s{sel}`**; testi: {tab.get(sel, {}).get('bridge')}"]
+            L += ["", f"Seçilen: **`p8b_bridge{tag}_s{sel}`**; testi: {tab.get(sel, {}).get('bridge')}"]
         L.append("")
     if r0:
         L += ["## Teşhis: ad önseli rule 0, tohum 6 (`_ek7r0`; kapı değil)", "", hdr, sep]
         for k in ("bridge", "bridge@oracle", "randproc", "noproc_e2e"):
             L.append(f"| {k} | " + " | ".join(str(r0["results"][k].get(r)) for r in REG) + " |")
         L.append("")
-    open(os.path.join(RR, "EK7_SUMMARY.md"), "w", encoding="utf-8").write("\n".join(L) + "\n")
+    open(os.path.join(RR, name + "_SUMMARY.md"), "w", encoding="utf-8").write("\n".join(L) + "\n")
     print("\n".join(L))
 
 

@@ -161,3 +161,21 @@ da ad sayıyor (ekintok ile ölçüldü).
   `ood`, sonra küçük tohum) Ek 7 önerilen köprüsü olur; testi raporlanır, seçimde test kullanılmaz. Seçilen köprüyle P9 sabit bellek
   + akış = tam geçiş tekrarlanır (kapı değil) ve deneme prototipi yeniden koşulur (kapı değil).
 - **Teşhis (kapı değil, zaman kalırsa):** `--name_rule 0` ile aynı reçete, tohum 6 (`_ek7r0`): ad önselinin payı.
+
+## Ek 8 — Bileşimsel ifade havuzu (2027-01-01 ~23:26, koşudan ÖNCE; Ek 7'nin hiçbir TEST sonucu görülmeden)
+**Neden (yalnız doğrulama teşhisi, `results/v6/v6_0/p8_integrated/ek7_diag_val_ek7_s6.json`, `research/v6/diag_ek7.py`):** Ek 7
+tohum 6 doğrulama eğrisi `free_val_ood` 11,7 → 12,5 → 13,3 (250 / 500 / 750. adım; olay seçimi %0), orijinal biçim 98–100. Eğitim
+ailelerinde (F1–F5, p–s, 8–12) tanım tespiti %100, işlem geri çağırma %83–100; görülmemiş V1 ailesinde tanım tespiti **%0** ("a 5
+ile başlasın"), SET geri çağırma %10,6, ADDI ("büyüt") **%0**, COPY hedefi %13; takas ("yer değiştirsin", F3'e benzer) %100.
+Yorum: 5 sabit aileyle ayrıştırıcı yüzey kalıbını ezberliyor. Hipotez: çeşitlilik (bileşimsel havuz) genellemeyi açar.
+- **Veri** (`research/v6/nlvars_pool.py`): her soruda giriş, tanım, her işlem cümlesi, her bağlaç ve soru havuzdan BAĞIMSIZ seçilir
+  (tanım 12, atama 11, kopya 11, takas 10, artırma 10, azaltma 10, soru 11 kalıp; F1–F5 dahil). V1/T1/T2'nin hiçbir kalıbı ve
+  tutulan kökleri (başla-, büyü-, küçül-, aktar-, koy, seç-, eşitle-, kabul) havuzda YOK (birim testi); ortak kökler
+  (artır, azalt, değiştir, ekle, çıkar…) paylaşılır. Çapa kuralı, taşmasızlık, ad önseli (rule 1) Ek 7 ile aynı. Derleme
+  kesinliği 3.200 eğitim sorusunda 0 hata, 3.200'ü de farklı metin.
+- **Deney:** Ek 7 ile AYNI reçete (sıcak başlangıç `_ws0_s4`, tohum 6–8, 1.000 adım, `--free_frac 0.5 --name_rule 1`) + yalnız
+  `--free_pool 1`; etiket `_ek8`. Doğrulama (seçim) ve test Ek 7 ile aynı sorular (`nlvars_free` V1 / T1–T2).
+- **Kapılar ve hüküm:** G8-1..G8-5 = Ek 7'nin G7-1..G7-5'i ile aynı eşikler (`summarize_ek7.py --tag _ek8`). Seçim kuralı aynı.
+- **Kıyas:** Ek 8 − Ek 7 (`free_new_ood`, 3 tohum ortalaması) raporlanır; "çeşitlilik genellemeyi açtı" ifadesi yalnız G8-1
+  tutarsa ve fark ≥ 20 puan ise kullanılır.
+- **Sıra:** GPU'da tek iş: Ek 7 ana koşuları + `_ek7r0` teşhisi bittikten sonra (`run_v6_0_ek8.sh`, `ek7r0_done.txt` bekler).

@@ -34,6 +34,7 @@ from research.v5_2.v52_model import (LM_CKPT, LM_SHA256, MODULUS, NOP, NUM_OPS, 
 from research.v5_2.v52p_model import BackEndP, ParserP  # noqa: E402
 from research.v5_2.p8_integrated.symtab import make_parser_s  # noqa: E402  (Ek 1)
 from research.v6 import nlvars_free as FR  # noqa: E402  (V6-0 Ek 7: serbest Türkçe biçimler)
+from research.v6 import nlvars_pool as PL  # noqa: E402  (V6-0 Ek 8: bileşimsel ifade havuzu)
 
 RES_DIR = os.path.join(RES_ROOT, "p8_integrated")
 SPACE_DIGITS = (1009, 422, 431, 444, 485, 499, 583, 616, 674, 825)   # ekintok ' 0'..' 9' (tek token)
@@ -234,6 +235,8 @@ def main():
     ap.add_argument("--warm_tag", default="_st2", help="V6-0: sıcak başlangıç kayıtlarının etiketi")
     ap.add_argument("--free_frac", type=float, default=0.0,
                     help="V6-0 Ek 7: adım başına nl_vars sorularının bu kesri serbest Türkçe biçim (nlvars_free F1–F5); 0 = kapalı")
+    ap.add_argument("--free_pool", type=int, default=0,
+                    help="V6-0 Ek 8 (1): serbest eğitim soruları 5 sabit aile yerine bileşimsel havuzdan (nlvars_pool); doğrulama aynı")
     ap.add_argument("--name_rule", type=int, default=0, help="sembol tablosu ad önseli (0: 1–2 harf; 1: 1 harf, sözcük başı, kesmesiz)")
     ap.add_argument("--warm_seed", type=int, default=-1,
                     help="V6-0 Ek 5: sıcak başlangıç kaydının tohumu (-1 = --seed ile aynı; veri sırası her zaman --seed)")
@@ -286,7 +289,7 @@ def main():
         n_free = int(round(args.bv * args.free_frac))
         items = N.train_items(tk.tok, args.seed, st, args.bv - n_free)
         if n_free:
-            items += FR.train_items(tk.tok, args.seed, st, n_free, name_rule=args.name_rule)
+            items += (PL if args.free_pool else FR).train_items(tk.tok, args.seed, st, n_free, name_rule=args.name_rule)
         fmt, samps, _ = D.train_programs(args.seed, 20_000 + st, args.bp, args.lit_frac)
         items += [D.render52(s, fmt, tk) for s in samps]
         bc = D.pack52(items)

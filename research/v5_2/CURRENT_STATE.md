@@ -26,6 +26,12 @@ _Son güncelleme: 2026-12-30 04:10 (TSİ). Rakamlar ham JSON'dan; bu belge özet
   hücreleri (B/S/A değişmedi). S2 yerelde A770'te gerçek V6-0 ağırlığıyla 7/7; paketten `tests.test_v6` 11/11 OK. B2 için Drive'a
   `CINAR_V6/v6_0/` altına 3 dosya (OKU_BENI.txt adım 0). B mi B2 mi: KULLANICI karar verir. Önceki paket `eski_2027-01-01_8301c5d\`.
 - V6-0 iki dilli PDF: `docs/v6_0/CINAR_V6-0_{Rapor_TR,Report_EN}.pdf` (`build_v6_0_report.py`, commit 0dfcfc5).
+- **Deneme prototipi** `research/v6/demo_v6_0.py` (V6-0 gövdesi + `_ws0_s4`): yeni tohumla 64 orijinal-biçim OOD soruda 64/64; kalıp
+  dışı serbest Türkçe soruda komut bulunamadı (`results/v6/v6_0/demo_ws0_s4.md`).
+- **Ek 7 (SÜRÜYOR, 22:12'de başladı; görev `CINAR_V6_0_EK7`, `run_v6_0_ek7.sh`):** serbest Türkçe ifade aileleri (`nlvars_free.py`:
+  eğitim F1–F5 / doğrulama V1 / test T1–T2) + ad önseli rule 1; sıcak başlangıç `_ws0_s4`, tohum 6–8, 1.000 adım (~80 dk/tohum),
+  sonra teşhis `_ek7r0`. Ön kayıt `DESIGN_V6_0.md` Ek 7 (commit e4e7f36, koşudan önce). Taban (`ek7_test_base_ws0_s4.json`): eski
+  köprü orijinal OOD 99,02 ama serbest biçimlerde %0–4 (yalnız dil modeli %11–27'den KÖTÜ). Özet `results/v6/v6_0/EK7_SUMMARY.md`.
 
 ## Dallar ve commitler (yerel; push YOK)
 - `research/v5` — V5-G kapanışı `8307aa9` (PARTIAL 4/5).
