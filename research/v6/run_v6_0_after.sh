@@ -39,6 +39,7 @@ for s in 0 1 2; do
   for k in bridge randproc noproc_e2e; do
     [ -f $WB/p8b_${k}_w0_s$s.pt ] || cp E:/cinar_cikti/v5_2/p8b_${k}_st2_s$s.pt $WB/p8b_${k}_w0_s$s.pt
   done
+  [ -f $WB/v52p_A_bridge_s$s.pt ] || cp E:/cinar_cikti/v5_2/v52p_A_bridge_s$s.pt $WB/   # eval_p8b 'v52p_zeroshot' (13:03 onarımı)
   run $RR/p8_integrated/p8b_test_nlvars_w0_s$s.json D0_s$s $PY research/v5_2/p8_integrated/eval_p8b.py --seed $s \
       --part nlvars --n 512 --tag _w0
 done

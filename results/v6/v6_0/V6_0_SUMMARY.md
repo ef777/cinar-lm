@@ -1,0 +1,40 @@
+# V6-0 özeti (ham JSON'dan otomatik; ön kayıt research/v6/DESIGN_V6_0.md)
+
+**Gövde hükmü: PASS** · **Köprü hükmü (G5): PASS**
+
+Eğitim: 2047 adım, 134.2M token, 9.603 sa; ağırlık sha256 `4eb8c184e2ea03e7cc2b8bb7c5f01f08d103a93faa79eb77aa0c6c992bd4fd4a`
+
+| Kapı | Ölçüm | 161M | V6-0 | Eşik | Sonuç |
+|---|---|---|---|---|---|
+| G1 | v6_val1024 BPB | 1.6496 | 1.135 | ≤ 1,600 | PASS |
+| G2 | temiz_kanonik / temiz_tam1024 | 1.6034 / 1.5756 | 1.1775 / 1.1431 | ≤ taban | PASS |
+| G3 | nl_ood_avg | 29.67 | 28.33 | >= 26,67 | |
+| G3 | 5_nesne_k4_mc | 79.17 | 70.83 | >= 70,83 | |
+| G3 | 5_nesne_k4_parite | 100.0 | 100.0 | >= 91,67 | |
+| G3 | yazmac_mc | 25.0 | 15.0 | >= 15,0 | |
+| G3 | k2_eksi_k0 | 29.33 | 25.33 | >= 20 | |
+| G3 | (tümü) | | | | PASS |
+| G4 | akış tepe VRAM 1.024→65.536 (köprü kapalı) | | 0.0 MB fark | ≤ 5 MB | PASS |
+| G5 | P8b nl_vars OOD (köprü, 3 tohum ort.) | 84,57 | 88.35 | ≥ 81,57 | PASS |
+
+**Referans: V5.2 P8b Ek 2 (eski gövde, ek eğitimsiz)** — nl_vars OOD, tohum başına ve ortalama:
+
+| değişke | s0 | s1 | s2 | ort. |
+|---|---|---|---|---|
+| bridge | 88.67 | 83.79 | 81.25 | 84.57 |
+| bridge@oracle | 99.22 | 98.44 | 98.44 | 98.7 |
+| lm_only | 20.51 | 20.51 | 20.51 | 20.51 |
+| noproc_e2e | 25.39 | 26.56 | 26.76 | 26.24 |
+| randproc | 22.46 | 22.07 | 21.48 | 22.0 |
+| v52p_zeroshot | 7.62 | 7.03 | 18.55 | 11.07 |
+
+**G5: yeni gövde + sıcak başlangıç, 300 adım** — nl_vars OOD, tohum başına ve ortalama:
+
+| değişke | s0 | s1 | s2 | ort. |
+|---|---|---|---|---|
+| bridge | 95.51 | 85.35 | 84.18 | 88.35 |
+| bridge@oracle | 96.88 | 95.9 | 96.29 | 96.36 |
+| lm_only | 21.09 | 21.09 | 21.09 | 21.09 |
+| noproc_e2e | 27.73 | 26.76 | 25.2 | 26.56 |
+| randproc | 22.07 | 21.48 | 23.05 | 22.2 |
+| v52p_zeroshot | 20.9 | 19.53 | 21.09 | 20.51 |

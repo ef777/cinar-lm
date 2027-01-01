@@ -1,0 +1,375 @@
+{
+  "on_kayit": "research/v6/DESIGN_V6_0.md",
+  "egitim": {
+    "step": 2047,
+    "tokens": 134152192,
+    "elapsed_h": 9.603,
+    "micro": 4,
+    "accum": 16,
+    "tok_per_step": 65536,
+    "weights_sha256": "4eb8c184e2ea03e7cc2b8bb7c5f01f08d103a93faa79eb77aa0c6c992bd4fd4a",
+    "fast_delta": 4.853364998780307e-07,
+    "fast_swa": 1.652577452659898e-07,
+    "final_v32_egitim_sureci": {
+      "3_nesne_k4_mc": 26.67,
+      "3_nesne_k8_mc": 13.33,
+      "3_nesne_k16_mc": 20.0,
+      "5_nesne_k4_mc": 70.83,
+      "5_nesne_k4_parite": 100.0,
+      "5_nesne_k8_mc": 12.5,
+      "5_nesne_k8_parite": 100.0,
+      "yazmac_mc": 15.0,
+      "yazmac_serbest": 10.0
+    }
+  },
+  "bpb_yeni": {
+    "temiz_kanonik": {
+      "bpb": 1.1775,
+      "tokens": 49152
+    },
+    "temiz_tam256": {
+      "bpb": 1.1622,
+      "tokens": 999936
+    },
+    "temiz_tam1024": {
+      "bpb": 1.1431,
+      "tokens": 999424
+    },
+    "v6_val256": {
+      "bpb": 1.1539,
+      "tokens": 1999872
+    },
+    "v6_val1024": {
+      "bpb": 1.135,
+      "tokens": 1999872
+    }
+  },
+  "bpb_taban": {
+    "temiz_kanonik": {
+      "bpb": 1.6034,
+      "tokens": 49152
+    },
+    "temiz_tam256": {
+      "bpb": 1.5867,
+      "tokens": 999936
+    },
+    "temiz_tam1024": {
+      "bpb": 1.5756,
+      "tokens": 999424
+    },
+    "v6_val256": {
+      "bpb": 1.6602,
+      "tokens": 1999872
+    },
+    "v6_val1024": {
+      "bpb": 1.6496,
+      "tokens": 1999872
+    }
+  },
+  "gerileme": {
+    "taban_161m": {
+      "bpb_canon": 1.6034,
+      "nl_ood": {
+        "nl_perm": 0.0,
+        "nl_vars": 28.0,
+        "nl_arith": 8.0,
+        "nl_bool": 68.0,
+        "nl_geom": 24.0,
+        "nl_graph": 50.0,
+        "avg": 29.67,
+        "latency_ms_per_q": 393.71
+      },
+      "k_curve": {
+        "k0": {
+          "nl_perm": 0.0,
+          "nl_vars": 4.0,
+          "nl_arith": 0.0,
+          "nl_bool": 12.0,
+          "nl_geom": 0.0,
+          "nl_graph": 0.0,
+          "avg": 2.67,
+          "latency_ms_per_q": 1253.99
+        },
+        "k1": {
+          "nl_perm": 0.0,
+          "nl_vars": 28.0,
+          "nl_arith": 12.0,
+          "nl_bool": 72.0,
+          "nl_geom": 32.0,
+          "nl_graph": 40.0,
+          "avg": 30.67,
+          "latency_ms_per_q": 378.81
+        },
+        "k2": {
+          "nl_perm": 0.0,
+          "nl_vars": 28.0,
+          "nl_arith": 12.0,
+          "nl_bool": 72.0,
+          "nl_geom": 32.0,
+          "nl_graph": 48.0,
+          "avg": 32.0,
+          "latency_ms_per_q": 381.66
+        },
+        "k4": {
+          "nl_perm": 0.0,
+          "nl_vars": 32.0,
+          "nl_arith": 8.0,
+          "nl_bool": 72.0,
+          "nl_geom": 20.0,
+          "nl_graph": 56.0,
+          "avg": 31.33,
+          "latency_ms_per_q": 388.36
+        }
+      },
+      "v32": {
+        "3_nesne_k4_mc": 23.33,
+        "3_nesne_k8_mc": 16.67,
+        "3_nesne_k16_mc": 30.0,
+        "5_nesne_k4_mc": 79.17,
+        "5_nesne_k4_parite": 100.0,
+        "5_nesne_k8_mc": 25.0,
+        "5_nesne_k8_parite": 100.0,
+        "yazmac_mc": 25.0,
+        "yazmac_serbest": 20.0
+      },
+      "code_iid": {
+        "code_exec": 25.0,
+        "code_gen": 100.0,
+        "code_algo": 100.0,
+        "code_fix": 75.0,
+        "avg": 75.0
+      },
+      "code_ood": {
+        "code_exec": 4.17,
+        "code_gen": 25.0,
+        "code_algo": 16.67,
+        "code_fix": 29.17,
+        "avg": 18.75
+      }
+    },
+    "v6_0": {
+      "bpb_canon": 1.1775,
+      "nl_ood": {
+        "nl_perm": 0.0,
+        "nl_vars": 20.0,
+        "nl_arith": 12.0,
+        "nl_bool": 64.0,
+        "nl_geom": 20.0,
+        "nl_graph": 54.0,
+        "avg": 28.33,
+        "latency_ms_per_q": 731.48
+      },
+      "k_curve": {
+        "k0": {
+          "nl_perm": 0.0,
+          "nl_vars": 0.0,
+          "nl_arith": 16.0,
+          "nl_bool": 0.0,
+          "nl_geom": 8.0,
+          "nl_graph": 0.0,
+          "avg": 4.0,
+          "latency_ms_per_q": 1898.2
+        },
+        "k1": {
+          "nl_perm": 0.0,
+          "nl_vars": 28.0,
+          "nl_arith": 24.0,
+          "nl_bool": 68.0,
+          "nl_geom": 12.0,
+          "nl_graph": 40.0,
+          "avg": 28.67,
+          "latency_ms_per_q": 667.15
+        },
+        "k2": {
+          "nl_perm": 0.0,
+          "nl_vars": 28.0,
+          "nl_arith": 24.0,
+          "nl_bool": 72.0,
+          "nl_geom": 12.0,
+          "nl_graph": 40.0,
+          "avg": 29.33,
+          "latency_ms_per_q": 674.43
+        },
+        "k4": {
+          "nl_perm": 0.0,
+          "nl_vars": 28.0,
+          "nl_arith": 20.0,
+          "nl_bool": 68.0,
+          "nl_geom": 8.0,
+          "nl_graph": 40.0,
+          "avg": 27.33,
+          "latency_ms_per_q": 718.27
+        }
+      },
+      "v32": {
+        "3_nesne_k4_mc": 30.0,
+        "3_nesne_k8_mc": 13.33,
+        "3_nesne_k16_mc": 20.0,
+        "5_nesne_k4_mc": 70.83,
+        "5_nesne_k4_parite": 100.0,
+        "5_nesne_k8_mc": 12.5,
+        "5_nesne_k8_parite": 100.0,
+        "yazmac_mc": 15.0,
+        "yazmac_serbest": 10.0
+      },
+      "code_iid": {
+        "code_exec": 41.67,
+        "code_gen": 100.0,
+        "code_algo": 100.0,
+        "code_fix": 100.0,
+        "avg": 85.42
+      },
+      "code_ood": {
+        "code_exec": 4.17,
+        "code_gen": 79.17,
+        "code_algo": 100.0,
+        "code_fix": 100.0,
+        "avg": 70.83
+      }
+    }
+  },
+  "kopru": {
+    "_w300": {
+      "tohum": {
+        "0": {
+          "bridge": 95.51,
+          "randproc": 22.07,
+          "noproc_e2e": 27.73,
+          "v52p_zeroshot": 20.9,
+          "lm_only": 21.09,
+          "bridge@oracle": 96.88
+        },
+        "1": {
+          "bridge": 85.35,
+          "randproc": 21.48,
+          "noproc_e2e": 26.76,
+          "v52p_zeroshot": 19.53,
+          "lm_only": 21.09,
+          "bridge@oracle": 95.9
+        },
+        "2": {
+          "bridge": 84.18,
+          "randproc": 23.05,
+          "noproc_e2e": 25.2,
+          "v52p_zeroshot": 21.09,
+          "lm_only": 21.09,
+          "bridge@oracle": 96.29
+        }
+      },
+      "ort": {
+        "bridge": 88.35,
+        "bridge@oracle": 96.36,
+        "lm_only": 21.09,
+        "noproc_e2e": 26.56,
+        "randproc": 22.2,
+        "v52p_zeroshot": 20.51
+      }
+    },
+    "_st2": {
+      "tohum": {
+        "0": {
+          "bridge": 88.67,
+          "randproc": 22.46,
+          "noproc_e2e": 25.39,
+          "v52p_zeroshot": 7.62,
+          "lm_only": 20.51,
+          "bridge@oracle": 99.22
+        },
+        "1": {
+          "bridge": 83.79,
+          "randproc": 22.07,
+          "noproc_e2e": 26.56,
+          "v52p_zeroshot": 7.03,
+          "lm_only": 20.51,
+          "bridge@oracle": 98.44
+        },
+        "2": {
+          "bridge": 81.25,
+          "randproc": 21.48,
+          "noproc_e2e": 26.76,
+          "v52p_zeroshot": 18.55,
+          "lm_only": 20.51,
+          "bridge@oracle": 98.44
+        }
+      },
+      "ort": {
+        "bridge": 84.57,
+        "bridge@oracle": 98.7,
+        "lm_only": 20.51,
+        "noproc_e2e": 26.24,
+        "randproc": 22.0,
+        "v52p_zeroshot": 11.07
+      }
+    }
+  },
+  "kapilar": {
+    "G1": {
+      "v6_val1024": 1.135,
+      "taban": 1.6496,
+      "esik": 1.6,
+      "PASS": true
+    },
+    "G2": {
+      "temiz_kanonik": 1.1775,
+      "temiz_tam1024": 1.1431,
+      "taban": [
+        1.6034,
+        1.5756
+      ],
+      "PASS": true,
+      "G2+ (hedef, kapı değil) temiz_kanonik <= 1,585": true
+    },
+    "G3": {
+      "nl_ood_avg": [
+        29.67,
+        28.33,
+        ">= 26,67"
+      ],
+      "5_nesne_k4_mc": [
+        79.17,
+        70.83,
+        ">= 70,83"
+      ],
+      "5_nesne_k4_parite": [
+        100.0,
+        100.0,
+        ">= 91,67"
+      ],
+      "yazmac_mc": [
+        25.0,
+        15.0,
+        ">= 15,0"
+      ],
+      "k2_eksi_k0": [
+        29.33,
+        25.33,
+        ">= 20"
+      ],
+      "PASS": true
+    },
+    "G4": {
+      "exact_off_peak_mb": {
+        "1024": 353.7,
+        "4096": 353.7,
+        "16384": 353.7,
+        "65536": 353.7
+      },
+      "exact_on_peak_mb": {
+        "1024": 354.5,
+        "4096": 354.5,
+        "16384": 354.5,
+        "65536": 354.5
+      },
+      "delta_1024_65536_mb": 0.0,
+      "PASS": true
+    },
+    "G5": {
+      "bridge_ood_ort": 88.35,
+      "taban_161m": 84.57,
+      "esik": 81.57,
+      "PASS": true
+    }
+  },
+  "hukum_govde": "PASS",
+  "hukum_kopru": "PASS"
+}

@@ -1,0 +1,37 @@
+[2027-01-01 02:29:52] sonrası kuyruğu: eğitim bekleniyor
+[2027-01-01 12:12:14] gövde E:\cinar_cikti\v6\v6_0\cinar_v6_S161_final.pt sha 4eb8c184e2ea03e7cc2b8bb7c5f01f08d103a93faa79eb77aa0c6c992bd4fd4a
+[2027-01-01 12:12:14] START regress_base
+[2027-01-01 13:02:08] END regress_base rc=0
+[2027-01-01 13:02:09] START D0_s0
+[2027-01-01 13:02:38] END D0_s0 rc=1
+[2027-01-01 13:02:38] START D0_s0_retry
+[2027-01-01 13:02:44] END D0_s0_retry rc=1
+[2027-01-01 13:02:48] START D0_s1
+[2027-01-01 13:02:53] END D0_s1 rc=1
+[2027-01-01 13:02:54] START D0_s1_retry
+[2027-01-01 13:03:00] END D0_s1_retry rc=1
+[2027-01-01 13:03:00] START D0_s2
+[2027-01-01 13:03:07] END D0_s2 rc=1
+[2027-01-01 13:03:07] START D0_s2_retry
+[2027-01-01 13:03:13] END D0_s2_retry rc=1
+[2027-01-01 13:03:14] START W300_train_s0
+[2027-01-01 13:03:27] NOT (elle): D0 rc=1 — eval_p8b 'v52p_zeroshot' için v52p_A_bridge_s*.pt kopru\ dizininde yoktu; eski V5.2a+ köprüleri E:\cinar_cikti\v5_2'den kopyalandı (salt kopya). D0 kuyruk sonunda yeniden koşulacak (idempotent).
+[2027-01-01 13:21:39] END W300_train_s0 rc=0
+[2027-01-01 13:21:39] START W300_eval_s0
+[2027-01-01 13:23:04] END W300_eval_s0 rc=0
+[2027-01-01 13:23:04] START W300_train_s1
+[2027-01-01 13:46:56] END W300_train_s1 rc=0
+[2027-01-01 13:46:56] START W300_eval_s1
+[2027-01-01 13:48:03] END W300_eval_s1 rc=0
+[2027-01-01 13:48:03] START W300_train_s2
+[2027-01-01 14:05:44] END W300_train_s2 rc=0
+[2027-01-01 14:05:44] START W300_eval_s2
+[2027-01-01 14:06:37] END W300_eval_s2 rc=0
+[2027-01-01 14:06:37] START P9
+[2027-01-01 14:21:50] END P9 rc=0
+[2027-01-01 14:21:50] START summary
+[2027-01-01 14:21:50] END summary rc=0
+[2027-01-01 14:23:55] ek kuyruk başladı
+[2027-01-01 14:23:55] sonrası kuyruğu: eğitim bekleniyor
+[2027-01-01 14:23:57] gövde E:\cinar_cikti\v6\v6_0\cinar_v6_S161_final.pt sha 4eb8c184e2ea03e7cc2b8bb7c5f01f08d103a93faa79eb77aa0c6c992bd4fd4a
+[2027-01-01 14:23:57] START D0_s0

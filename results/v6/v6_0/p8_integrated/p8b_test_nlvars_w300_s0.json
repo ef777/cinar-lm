@@ -1,0 +1,79 @@
+{
+  "seed": 0,
+  "part": "nlvars",
+  "regime": "iid",
+  "n": 512,
+  "elapsed_s": 62.5,
+  "results": {
+    "bridge": {
+      "iid": 99.41,
+      "reg_iid": 100.0,
+      "seg_iid": 99.8,
+      "ood": 95.51,
+      "reg_ood": 98.63,
+      "seg_ood": 92.97,
+      "ood_len": 96.48,
+      "reg_ood_len": 99.8,
+      "seg_ood_len": 98.44,
+      "ood_name": 99.22,
+      "reg_ood_name": 100.0,
+      "seg_ood_name": 99.02
+    },
+    "randproc": {
+      "iid": 32.62,
+      "reg_iid": 5.66,
+      "seg_iid": 99.8,
+      "ood": 22.07,
+      "reg_ood": 7.62,
+      "seg_ood": 92.97,
+      "ood_len": 26.76,
+      "reg_ood_len": 9.77,
+      "seg_ood_len": 98.44,
+      "ood_name": 27.54,
+      "reg_ood_name": 4.1,
+      "seg_ood_name": 99.02
+    },
+    "noproc_e2e": {
+      "iid": 32.42,
+      "ood": 27.73,
+      "ood_len": 27.93,
+      "ood_name": 31.05
+    },
+    "v52p_zeroshot": {
+      "iid": 25.78,
+      "reg_iid": 2.73,
+      "seg_iid": 0.0,
+      "ood": 20.9,
+      "reg_ood": 5.86,
+      "seg_ood": 0.0,
+      "ood_len": 24.22,
+      "reg_ood_len": 8.01,
+      "seg_ood_len": 0.0,
+      "ood_name": 26.17,
+      "reg_ood_name": 4.3,
+      "seg_ood_name": 0.0
+    },
+    "lm_only": {
+      "iid": 25.98,
+      "ood": 21.09,
+      "ood_len": 24.22,
+      "ood_name": 26.17
+    },
+    "bridge@oracle": {
+      "iid": 99.41,
+      "reg_iid": 100.0,
+      "ood": 96.88,
+      "reg_ood": 100.0,
+      "ood_len": 96.68,
+      "reg_ood_len": 100.0,
+      "ood_name": 99.22,
+      "reg_ood_name": 100.0
+    },
+    "_skipped": {
+      "iid": 0,
+      "ood": 0,
+      "ood_len": 0,
+      "ood_name": 0
+    }
+  }
+}
