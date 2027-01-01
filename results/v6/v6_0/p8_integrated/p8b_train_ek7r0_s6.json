@@ -1,0 +1,237 @@
+{
+  "phase": "P8b",
+  "seed": 6,
+  "args": {
+    "seed": 6,
+    "steps": 1000,
+    "bv": 32,
+    "bp": 16,
+    "lr_new": 0.001,
+    "lr_base": 0.0002,
+    "ev_w": 10.0,
+    "digit_w": 1.0,
+    "lit_frac": 0.25,
+    "neg_w": 1.0,
+    "n_tr_neg": 8,
+    "n_nl_neg": 8,
+    "n_val_log": 128,
+    "log_every": 250,
+    "tag": "_ek7r0",
+    "device": "xpu",
+    "symtab": 2,
+    "decl_w": 1.0,
+    "warm_dir": "E:\\cinar_cikti\\v6\\v6_0\\kopru",
+    "warm_tag": "_ws0",
+    "free_frac": 0.5,
+    "free_pool": 0,
+    "name_rule": 0,
+    "warm_seed": 4
+  },
+  "params_trainable": {
+    "parser": 1865146,
+    "be_bridge": 567361,
+    "be_randproc": 567361,
+    "noproc_e2e": 2432507
+  },
+  "elapsed_s": 3374.0,
+  "history": [
+    {
+      "step": 250,
+      "sn": 869.3,
+      "losses": {
+        "parse_P": 0.00535180140286684,
+        "ans_bridge": 0.07980472594499588,
+        "gate_bridge": 0.028202813118696213,
+        "ans_randproc": 1.0517597198486328,
+        "gate_randproc": 0.030443154275417328,
+        "parse_P2": 0.0040876539424061775,
+        "ans_noproc_e2e": 0.9609178304672241,
+        "gate_noproc_e2e": 2.2907475795364007e-05
+      },
+      "val": {
+        "bridge": {
+          "iid": 99.22,
+          "reg_iid": 99.22,
+          "seg_iid": 99.22,
+          "ood": 100.0,
+          "reg_ood": 100.0,
+          "seg_ood": 100.0,
+          "free_val_ood": 16.41,
+          "reg_free_val_ood": 14.84,
+          "seg_free_val_ood": 0.0
+        },
+        "randproc": {
+          "iid": 28.91,
+          "reg_iid": 1.56,
+          "seg_iid": 99.22,
+          "ood": 20.31,
+          "reg_ood": 6.25,
+          "seg_ood": 100.0,
+          "free_val_ood": 19.53,
+          "reg_free_val_ood": 7.03,
+          "seg_free_val_ood": 0.0
+        },
+        "noproc_e2e": {
+          "iid": 27.34,
+          "ood": 20.31,
+          "free_val_ood": 18.75
+        },
+        "_skipped": {
+          "iid": 0,
+          "ood": 0,
+          "free_val_ood": 0
+        }
+      }
+    },
+    {
+      "step": 500,
+      "sn": 1706.5,
+      "losses": {
+        "parse_P": 0.00034121875069104135,
+        "ans_bridge": 0.025708770379424095,
+        "gate_bridge": 0.026420006528496742,
+        "ans_randproc": 1.0658942461013794,
+        "gate_randproc": 0.028123952448368073,
+        "parse_P2": 0.001520155114121735,
+        "ans_noproc_e2e": 1.0292741060256958,
+        "gate_noproc_e2e": 3.964197094319388e-05
+      },
+      "val": {
+        "bridge": {
+          "iid": 99.22,
+          "reg_iid": 99.22,
+          "seg_iid": 99.22,
+          "ood": 100.0,
+          "reg_ood": 100.0,
+          "seg_ood": 98.44,
+          "free_val_ood": 17.19,
+          "reg_free_val_ood": 15.62,
+          "seg_free_val_ood": 0.0
+        },
+        "randproc": {
+          "iid": 30.47,
+          "reg_iid": 0.78,
+          "seg_iid": 99.22,
+          "ood": 15.62,
+          "reg_ood": 6.25,
+          "seg_ood": 98.44,
+          "free_val_ood": 16.41,
+          "reg_free_val_ood": 6.25,
+          "seg_free_val_ood": 0.0
+        },
+        "noproc_e2e": {
+          "iid": 29.69,
+          "ood": 18.75,
+          "free_val_ood": 21.09
+        },
+        "_skipped": {
+          "iid": 0,
+          "ood": 0,
+          "free_val_ood": 0
+        }
+      }
+    },
+    {
+      "step": 750,
+      "sn": 2551.8,
+      "losses": {
+        "parse_P": 0.00029542832635343075,
+        "ans_bridge": 0.012654612772166729,
+        "gate_bridge": 0.026660297065973282,
+        "ans_randproc": 1.0083132982254028,
+        "gate_randproc": 0.02857207879424095,
+        "parse_P2": 0.0010640923865139484,
+        "ans_noproc_e2e": 0.8972471952438354,
+        "gate_noproc_e2e": 1.852618697739672e-05
+      },
+      "val": {
+        "bridge": {
+          "iid": 99.22,
+          "reg_iid": 99.22,
+          "seg_iid": 99.22,
+          "ood": 100.0,
+          "reg_ood": 100.0,
+          "seg_ood": 97.66,
+          "free_val_ood": 10.94,
+          "reg_free_val_ood": 10.94,
+          "seg_free_val_ood": 0.0
+        },
+        "randproc": {
+          "iid": 28.12,
+          "reg_iid": 2.34,
+          "seg_iid": 99.22,
+          "ood": 17.97,
+          "reg_ood": 5.47,
+          "seg_ood": 97.66,
+          "free_val_ood": 20.31,
+          "reg_free_val_ood": 5.47,
+          "seg_free_val_ood": 0.0
+        },
+        "noproc_e2e": {
+          "iid": 25.0,
+          "ood": 26.56,
+          "free_val_ood": 18.75
+        },
+        "_skipped": {
+          "iid": 0,
+          "ood": 0,
+          "free_val_ood": 0
+        }
+      }
+    },
+    {
+      "step": 1000,
+      "sn": 3374.0,
+      "losses": {
+        "parse_P": 0.0003408119664527476,
+        "ans_bridge": 0.013190876692533493,
+        "gate_bridge": 0.02295643277466297,
+        "ans_randproc": 0.9521771669387817,
+        "gate_randproc": 0.0250014029443264,
+        "parse_P2": 0.0013790624216198921,
+        "ans_noproc_e2e": 0.8199640512466431,
+        "gate_noproc_e2e": 5.806592889712192e-05
+      },
+      "val": {
+        "bridge": {
+          "iid": 99.22,
+          "reg_iid": 99.22,
+          "seg_iid": 99.22,
+          "ood": 100.0,
+          "reg_ood": 100.0,
+          "seg_ood": 97.66,
+          "free_val_ood": 15.62,
+          "reg_free_val_ood": 14.06,
+          "seg_free_val_ood": 0.0
+        },
+        "randproc": {
+          "iid": 28.12,
+          "reg_iid": 1.56,
+          "seg_iid": 99.22,
+          "ood": 18.75,
+          "reg_ood": 6.25,
+          "seg_ood": 97.66,
+          "free_val_ood": 19.53,
+          "reg_free_val_ood": 7.03,
+          "seg_free_val_ood": 0.0
+        },
+        "noproc_e2e": {
+          "iid": 29.69,
+          "ood": 21.09,
+          "free_val_ood": 20.31
+        },
+        "_skipped": {
+          "iid": 0,
+          "ood": 0,
+          "free_val_ood": 0
+        }
+      }
+    }
+  ],
+  "ckpts": {
+    "bridge": "p8b_bridge_ek7r0_s6",
+    "randproc": "p8b_randproc_ek7r0_s6",
+    "noproc_e2e": "p8b_noproc_e2e_ek7r0_s6"
+  },
+  "lm_sha256": "4eb8c184e2ea03e7cc2b8bb7c5f01f08d103a93faa79eb77aa0c6c992bd4fd4a"
+}

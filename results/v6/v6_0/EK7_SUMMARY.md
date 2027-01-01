@@ -44,3 +44,12 @@ Tohum başına köprü:
 
 Seçilen: **`p8b_bridge_ek7_s6`**; testi: {'ood': 98.05, 'free_seen_ood': 96.09, 'free_val_ood': 10.74, 'free_new_iid': 21.68, 'free_new_ood': 10.35}
 
+## Teşhis: ad önseli rule 0, tohum 6 (`_ek7r0`; kapı değil)
+
+| | ood | free_seen_ood | free_val_ood | free_new_iid | free_new_ood |
+|---|---|---|---|---|---|
+| bridge | 97.66 | 94.53 | 14.65 | 16.02 | 15.04 |
+| bridge@oracle | 98.44 | 100.0 | 100.0 | 100.0 | 100.0 |
+| randproc | 21.09 | 17.58 | 23.44 | 27.93 | 10.74 |
+| noproc_e2e | 27.73 | 21.68 | 24.8 | 31.64 | 22.27 |
+

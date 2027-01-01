@@ -237,6 +237,8 @@ ailelerinde tanım tespiti %100, işlem bulma %83–100. V1'de tanım kalıbı (
 kopya ("alsın") %18–63 bulunup hedefi %5–13 doğru; eğitimdeki bir kalıba benzeyen takas ("yer değiştirsin") %100. Yorum:
 ayrıştırıcı 5 ailenin yüzey kalıplarını ezberledi.
 
+**Ad kuralı teşhisi (kapı değil; `_ek7r0`, tohum 6, eski ad kuralı 0):** görülmemiş aile kısa 16,02, uzun 15,04; görülen aileler 94,53, resmî biçim 97,66 (aynı tohumda yeni kuralla: 21,68 / 10,35 / 96,09 / 98,05). İki kural arasındaki fark birkaç puan ve yönü tutarsız; başarısızlığın nedeni ad önseli değil.
+
 **Doğrusal yoklama (yalnız doğrulama; `research/v6/probe_ek8.py`, `p8_integrated/ek8_probe_val{,_wordend}.json`):** donmuş
 gövde özniteliklerinden olay türünü okuyan doğrusal sınıflayıcı, olay fiilin ilk tokenındayken V1'in "büyüt" olaylarının
 **171/171'ini azaltma** sanıyor (nedensel gövde " büyü" tokenında sözcüğün devamını görmemiş). Olay sözcüğün son tokenına

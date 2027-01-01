@@ -90,3 +90,13 @@
 [2027-01-02 01:00:16] END EK7_eval_s8 rc=0
 [2027-01-02 01:00:17] Ek 7 ana koşular bitti
 [2027-01-02 01:00:17] START EK7r0_train_s6
+[2027-01-02 01:56:39] END EK7r0_train_s6 rc=0
+[2027-01-02 01:56:39] START EK7r0_eval_s6
+[2027-01-02 01:57:39] END EK7r0_eval_s6 rc=0
+[2027-01-02 01:57:39] Ek 7 teşhis bitti
+[2027-01-02 01:58:01] Ek 8 başladı; gövde sha 4eb8c184e2ea03e7cc2b8bb7c5f01f08d103a93faa79eb77aa0c6c992bd4fd4a
+[2027-01-02 01:58:01] START EK8_train_s6
+[2027-01-02 02:54:23] END EK8_train_s6 rc=0
+[2027-01-02 02:54:23] START EK8_eval_s6
+[2027-01-02 02:55:35] END EK8_eval_s6 rc=0
+[2027-01-02 02:55:50] START EK8_train_s7
