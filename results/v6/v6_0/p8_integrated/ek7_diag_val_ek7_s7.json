@@ -1,0 +1,30 @@
+{
+  "tag": "_ek7",
+  "seed": 7,
+  "split": "val",
+  "n": 128,
+  "results": {
+    "free_val_ood": {
+      "V1": {
+        "all_events_exact": 0.0,
+        "decl_exact": 0.0,
+        "dst_COPY": 4.8,
+        "dst_SET": 98.2,
+        "dst_SUB": 48.0,
+        "dst_SWAP": 64.3,
+        "imm_SET": 100.0,
+        "precision": 98.8,
+        "q_reg": 68.8,
+        "recall_ADDI": 0.0,
+        "recall_COPY": 17.5,
+        "recall_SET": 10.9,
+        "recall_SUB": 45.0,
+        "recall_SWAP": 100.0,
+        "src1_COPY": 80.6,
+        "src1_SUB": 48.0,
+        "src1_SWAP": 65.6,
+        "_n": 128
+      }
+    }
+  }
+}

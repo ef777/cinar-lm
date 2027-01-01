@@ -110,14 +110,30 @@ def build_pool(rng: random.Random, vnames, init, ops, q):
     return t.s, evs, decl_chars, reg[q], t.names
 
 
-def render_pool(tok, rng: random.Random, vnames, init, ops, q, ans):
-    """nlvars_free.render_free'nin son adımıyla aynı (Ek 7 koşarken o modül değiştirilmesin diye burada yinelenir)."""
+def word_end_char(text: str, c: int) -> int:
+    """Ek 9: çapa karakterinin içinde bulunduğu sözcüğün son karakteri (rakam dizisi ya da harf/kesme dizisi)."""
+    if text[c].isdigit():
+        while c + 1 < len(text) and text[c + 1].isdigit():
+            c += 1
+        return c
+    while c + 1 < len(text) and (text[c + 1].isalpha() or text[c + 1] == "'"):
+        c += 1
+    return c
+
+
+def render_pool(tok, rng: random.Random, vnames, init, ops, q, ans, wordend: bool = False):
+    """nlvars_free.render_free'nin son adımıyla aynı (Ek 7 koşarken o modül değiştirilmesin diye burada yinelenir).
+    wordend=True (Ek 9): olay, çapa sözcüğünün SON tokenına konur (nedensel ayrıştırıcı fiilin tamamını görmüş olur);
+    azaltmanın SUB olayı yine bir sonraki tokenda. Varsayılan (False) Ek 8 ile bayt bayt aynı (parmak izi testi)."""
     from research.v5.v5g_bridge.bridge import Rendered
     text, evs, decl_chars, qreg, name_chars = build_pool(rng, vnames, init, ops, q)
     ids, owner = N.char_to_tok(tok, text)
     pos = []
     for where, _e in evs:
-        pos.append(pos[where[1]] + 1 if isinstance(where, tuple) else 1 + owner[where])
+        if isinstance(where, tuple):
+            pos.append(pos[where[1]] + 1)
+        else:
+            pos.append(1 + owner[word_end_char(text, where) if wordend else where])
     if len(set(pos)) != len(pos) or pos != sorted(pos) or pos[-1] > len(ids):
         raise ValueError("olay token çakışması")
     r = Rendered(text=text, ids=[FR.SORU_TOK] + ids + [FR.CEVAP_TOK], ev_pos=pos, events=[e for _, e in evs],
@@ -127,15 +143,16 @@ def render_pool(tok, rng: random.Random, vnames, init, ops, q, ans):
     return r, [int(i) for i in tok.kodla(str(ans))] + [FR.SON_TOK]
 
 
-def train_items(tok, seed: int, st: int, B: int, name_rule=None):
-    """Eğitim (Ek 8): havuzdan karışık biçim, eğitim adları, 2–5 işlem. nlvars_free.train_items ile aynı imza."""
+def train_items(tok, seed: int, st: int, B: int, name_rule=None, wordend: bool = False):
+    """Eğitim (Ek 8): havuzdan karışık biçim, eğitim adları, 2–5 işlem. nlvars_free.train_items ile aynı imza.
+    wordend=True: Ek 9 (sözcük sonu çapası)."""
     rng = random.Random(FR.SEED["train"] + 7_777_777 + 100_003 * seed + st)
     out: List = []
     while len(out) < B:
         vnames, n = rng.sample(N.POOL, 4), rng.randint(2, 5)
         init, ops, q, ans = FR.gen_vars_nowrap(rng, n, vnames)
         try:
-            r = render_pool(tok, rng, vnames, init, ops, q, ans)
+            r = render_pool(tok, rng, vnames, init, ops, q, ans, wordend=wordend)
         except ValueError:
             continue
         if name_rule is None or FR.names_ok(r[0], name_rule):

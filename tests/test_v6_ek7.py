@@ -89,6 +89,34 @@ class TestFree(unittest.TestCase):
                 texts.add(r.text)
         self.assertEqual(len(texts), 640)
 
+    def test_pool_wordend(self):
+        """Ek 9: sözcük sonu çapası; olaylar aynı, konumlar >= ilk-token konumu, çapadan sonraki token sözcüğü sürdürmez."""
+        import random
+        from research.v6 import nlvars_pool as PL
+        moved = 0
+        for k in range(200):
+            rng = random.Random(k)
+            vn = rng.sample(N.POOL, 4)
+            init, ops, q, ans = FR.gen_vars_nowrap(rng, rng.randint(2, 5), vn)
+            try:
+                r0, _ = PL.render_pool(self.tok, random.Random(k), vn, init, ops, q, ans, wordend=False)
+                r1, _ = PL.render_pool(self.tok, random.Random(k), vn, init, ops, q, ans, wordend=True)
+            except ValueError:
+                continue
+            self.assertEqual(r0.text, r1.text)
+            self.assertEqual([e.op for e in r0.events], [e.op for e in r1.events])
+            R = N.execute_events(r1.events)
+            self.assertEqual(N.signed6(R[r1.query_reg]), r1.target)
+            for p0, p1, e in zip(r0.ev_pos, r1.ev_pos, r1.events):
+                self.assertGreaterEqual(p1, p0)
+                moved += int(p1 > p0)
+            for j, (p, e) in enumerate(zip(r1.ev_pos, r1.events)):
+                if j and r1.ev_pos[j - 1] + 1 == p:
+                    continue                     # SUB: SET'ten sonraki token (sözcük içi olabilir)
+                nxt = self.tok.coz([r1.ids[p + 1]])
+                self.assertFalse(bool(nxt) and (nxt[0].isalpha() or nxt[0] == "'"), (r1.text, p, nxt))
+        self.assertGreater(moved, 0)
+
 
 if __name__ == "__main__":
     unittest.main()

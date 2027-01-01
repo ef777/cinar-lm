@@ -236,7 +236,8 @@ def main():
     ap.add_argument("--free_frac", type=float, default=0.0,
                     help="V6-0 Ek 7: adım başına nl_vars sorularının bu kesri serbest Türkçe biçim (nlvars_free F1–F5); 0 = kapalı")
     ap.add_argument("--free_pool", type=int, default=0,
-                    help="V6-0 Ek 8 (1): serbest eğitim soruları 5 sabit aile yerine bileşimsel havuzdan (nlvars_pool); doğrulama aynı")
+                    help="V6-0 Ek 8 (1): serbest eğitim soruları 5 sabit aile yerine bileşimsel havuzdan (nlvars_pool); doğrulama aynı. "
+                         "Ek 9 (2): havuz + olay çapası sözcüğün son tokenında (wordend)")
     ap.add_argument("--name_rule", type=int, default=0, help="sembol tablosu ad önseli (0: 1–2 harf; 1: 1 harf, sözcük başı, kesmesiz)")
     ap.add_argument("--warm_seed", type=int, default=-1,
                     help="V6-0 Ek 5: sıcak başlangıç kaydının tohumu (-1 = --seed ile aynı; veri sırası her zaman --seed)")
@@ -289,7 +290,10 @@ def main():
         n_free = int(round(args.bv * args.free_frac))
         items = N.train_items(tk.tok, args.seed, st, args.bv - n_free)
         if n_free:
-            items += (PL if args.free_pool else FR).train_items(tk.tok, args.seed, st, n_free, name_rule=args.name_rule)
+            if args.free_pool:
+                items += PL.train_items(tk.tok, args.seed, st, n_free, name_rule=args.name_rule, wordend=args.free_pool == 2)
+            else:
+                items += FR.train_items(tk.tok, args.seed, st, n_free, name_rule=args.name_rule)
         fmt, samps, _ = D.train_programs(args.seed, 20_000 + st, args.bp, args.lit_frac)
         items += [D.render52(s, fmt, tk) for s in samps]
         bc = D.pack52(items)

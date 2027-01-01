@@ -27,6 +27,25 @@ from research.v5_2.v52_model import NOP, lm_features  # noqa: E402
 from research.v6 import nlvars_free as FR  # noqa: E402
 
 
+def wordend_pos(tok, r):
+    """Altın olay konumları, sözcük sonu çapasıyla (Ek 9): her çapa sözcüğünün son tokenına; SUB, kendinden önceki SET'in
+    (geçici yazmaç) yeni konumunun bir sonrasına."""
+    out = []
+    for j, (p, e) in enumerate(zip(r.ev_pos, r.events)):
+        if j and OP_NAMES[e.op] == "SUB" and p == r.ev_pos[j - 1] + 1:
+            out.append(out[-1] + 1)
+            continue
+        q = p
+        while q + 1 < len(r.ids) - 1:
+            s = tok.coz([r.ids[q + 1]])
+            if s and (s[0].isalpha() or s[0] == "'"):
+                q += 1
+            else:
+                break
+        out.append(q)
+    return out
+
+
 @torch.no_grad()
 def main():
     ap = argparse.ArgumentParser()
@@ -35,6 +54,8 @@ def main():
     ap.add_argument("--regimes", default="free_seen_ood,free_val_ood")
     ap.add_argument("--n", type=int, default=128)
     ap.add_argument("--device", default="cpu")
+    ap.add_argument("--wordend", type=int, default=0,
+                    help="Ek 9 (1): altın olay konumlarını sözcüğün son tokenına taşı (eğitimdeki çapa kuralıyla aynı ölçüm)")
     a = ap.parse_args()
     dev = torch.device(a.device)
     tk = DigitTokenizer()
@@ -63,7 +84,7 @@ def main():
                 q = lg["q"].float().argmax(-1).cpu()
                 dec = torch.sigmoid(lg["decl"].float()).cpu() > 0.5
                 for i, (r, _ans) in enumerate(chunk):
-                    gold = dict(zip(r.ev_pos, r.events))
+                    gold = dict(zip(wordend_pos(tk.tok, r) if a.wordend else r.ev_pos, r.events))
                     pred = {t for t in range(len(r.ids)) if int(op[i, t]) != NOP}
                     for t, e in gold.items():
                         name = OP_NAMES[e.op]
@@ -96,7 +117,7 @@ def main():
         out[reg] = res
         for fname, r in res.items():
             print(reg, fname, json.dumps(r, ensure_ascii=False), flush=True)
-    path = os.path.join(RES_DIR, f"ek7_diag_val{a.tag}_s{a.seed}.json")
+    path = os.path.join(RES_DIR, f"ek7_diag_val{a.tag}_s{a.seed}" + ("_wordend" if a.wordend else "") + ".json")
     json.dump({"tag": a.tag, "seed": a.seed, "split": "val", "n": a.n, "results": out},
               open(path, "w", encoding="utf-8"), indent=2, ensure_ascii=False)
     print(">>>", path)

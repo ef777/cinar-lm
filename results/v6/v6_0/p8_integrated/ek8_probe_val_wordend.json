@@ -1,0 +1,408 @@
+{
+  "at": "wordend",
+  "n_train": 768,
+  "n_val": 256,
+  "layers": [
+    0,
+    4,
+    8,
+    12,
+    13
+  ],
+  "classes": [
+    "NOP",
+    "decl",
+    "set",
+    "copy",
+    "swap",
+    "add",
+    "sub"
+  ],
+  "val_class_counts": {
+    "NOP": 512,
+    "decl": 0,
+    "set": 1847,
+    "copy": 710,
+    "swap": 673,
+    "add": 171,
+    "sub": 214
+  },
+  "results": {
+    "A_ek7_aileler": {
+      "L0": {
+        "train_acc": 97.5,
+        "val_acc": 52.1,
+        "val_per_class": {
+          "NOP": 85.9,
+          "set": 44.6,
+          "copy": 0.0,
+          "swap": 100.0,
+          "add": 0.0,
+          "sub": 100.0
+        },
+        "val_confusion": {
+          "NOP": {
+            "NOP": 440,
+            "set": 59,
+            "swap": 8,
+            "sub": 5
+          },
+          "set": {
+            "set": 823,
+            "add": 1024
+          },
+          "copy": {
+            "set": 710
+          },
+          "swap": {
+            "swap": 673
+          },
+          "add": {
+            "sub": 171
+          },
+          "sub": {
+            "sub": 214
+          }
+        }
+      },
+      "L4": {
+        "train_acc": 100.0,
+        "val_acc": 33.8,
+        "val_per_class": {
+          "NOP": 95.7,
+          "set": 1.0,
+          "copy": 0.0,
+          "swap": 100.0,
+          "add": 0.0,
+          "sub": 100.0
+        },
+        "val_confusion": {
+          "NOP": {
+            "NOP": 490,
+            "set": 22
+          },
+          "set": {
+            "NOP": 805,
+            "set": 18,
+            "add": 819,
+            "sub": 205
+          },
+          "copy": {
+            "set": 710
+          },
+          "swap": {
+            "swap": 673
+          },
+          "add": {
+            "sub": 171
+          },
+          "sub": {
+            "sub": 214
+          }
+        }
+      },
+      "L8": {
+        "train_acc": 100.0,
+        "val_acc": 37.8,
+        "val_per_class": {
+          "NOP": 92.8,
+          "set": 10.5,
+          "copy": 0.3,
+          "swap": 100.0,
+          "add": 0.0,
+          "sub": 100.0
+        },
+        "val_confusion": {
+          "NOP": {
+            "NOP": 475,
+            "set": 37
+          },
+          "set": {
+            "NOP": 629,
+            "set": 194,
+            "sub": 1024
+          },
+          "copy": {
+            "set": 708,
+            "copy": 2
+          },
+          "swap": {
+            "swap": 673
+          },
+          "add": {
+            "sub": 171
+          },
+          "sub": {
+            "sub": 214
+          }
+        }
+      },
+      "L12": {
+        "train_acc": 100.0,
+        "val_acc": 65.6,
+        "val_per_class": {
+          "NOP": 95.3,
+          "set": 72.1,
+          "copy": 0.0,
+          "swap": 100.0,
+          "add": 0.0,
+          "sub": 100.0
+        },
+        "val_confusion": {
+          "NOP": {
+            "NOP": 488,
+            "set": 23,
+            "swap": 1
+          },
+          "set": {
+            "NOP": 27,
+            "set": 1332,
+            "add": 463,
+            "sub": 25
+          },
+          "copy": {
+            "set": 710
+          },
+          "swap": {
+            "swap": 673
+          },
+          "add": {
+            "sub": 171
+          },
+          "sub": {
+            "sub": 214
+          }
+        }
+      },
+      "L13": {
+        "train_acc": 100.0,
+        "val_acc": 65.4,
+        "val_per_class": {
+          "NOP": 94.7,
+          "set": 71.8,
+          "copy": 0.0,
+          "swap": 100.0,
+          "add": 0.0,
+          "sub": 100.0
+        },
+        "val_confusion": {
+          "NOP": {
+            "NOP": 485,
+            "set": 26,
+            "swap": 1
+          },
+          "set": {
+            "NOP": 9,
+            "set": 1326,
+            "add": 509,
+            "sub": 3
+          },
+          "copy": {
+            "set": 710
+          },
+          "swap": {
+            "swap": 673
+          },
+          "add": {
+            "sub": 171
+          },
+          "sub": {
+            "sub": 214
+          }
+        }
+      }
+    },
+    "B_ek8_havuz": {
+      "L0": {
+        "train_acc": 93.9,
+        "val_acc": 50.4,
+        "val_per_class": {
+          "NOP": 80.9,
+          "set": 44.6,
+          "copy": 0.0,
+          "swap": 100.0,
+          "add": 100.0,
+          "sub": 0.0
+        },
+        "val_confusion": {
+          "NOP": {
+            "NOP": 414,
+            "set": 55,
+            "swap": 34,
+            "sub": 9
+          },
+          "set": {
+            "set": 823,
+            "add": 1024
+          },
+          "copy": {
+            "set": 710
+          },
+          "swap": {
+            "swap": 673
+          },
+          "add": {
+            "add": 171
+          },
+          "sub": {
+            "add": 214
+          }
+        }
+      },
+      "L4": {
+        "train_acc": 99.6,
+        "val_acc": 57.0,
+        "val_per_class": {
+          "NOP": 92.0,
+          "set": 44.6,
+          "copy": 0.0,
+          "swap": 100.0,
+          "add": 100.0,
+          "sub": 100.0
+        },
+        "val_confusion": {
+          "NOP": {
+            "NOP": 471,
+            "set": 39,
+            "swap": 2
+          },
+          "set": {
+            "set": 823,
+            "sub": 1024
+          },
+          "copy": {
+            "set": 710
+          },
+          "swap": {
+            "swap": 673
+          },
+          "add": {
+            "add": 171
+          },
+          "sub": {
+            "sub": 214
+          }
+        }
+      },
+      "L8": {
+        "train_acc": 99.9,
+        "val_acc": 68.9,
+        "val_per_class": {
+          "NOP": 85.4,
+          "set": 44.6,
+          "copy": 98.0,
+          "swap": 100.0,
+          "add": 0.0,
+          "sub": 100.0
+        },
+        "val_confusion": {
+          "NOP": {
+            "NOP": 437,
+            "set": 67,
+            "swap": 8
+          },
+          "set": {
+            "set": 823,
+            "sub": 1024
+          },
+          "copy": {
+            "NOP": 14,
+            "copy": 696
+          },
+          "swap": {
+            "swap": 673
+          },
+          "add": {
+            "sub": 171
+          },
+          "sub": {
+            "sub": 214
+          }
+        }
+      },
+      "L12": {
+        "train_acc": 100.0,
+        "val_acc": 73.6,
+        "val_per_class": {
+          "NOP": 84.2,
+          "set": 65.8,
+          "copy": 71.0,
+          "swap": 100.0,
+          "add": 0.0,
+          "sub": 100.0
+        },
+        "val_confusion": {
+          "NOP": {
+            "NOP": 431,
+            "set": 65,
+            "swap": 16
+          },
+          "set": {
+            "NOP": 29,
+            "set": 1216,
+            "swap": 40,
+            "add": 94,
+            "sub": 468
+          },
+          "copy": {
+            "NOP": 46,
+            "set": 152,
+            "copy": 504,
+            "swap": 8
+          },
+          "swap": {
+            "swap": 673
+          },
+          "add": {
+            "sub": 171
+          },
+          "sub": {
+            "sub": 214
+          }
+        }
+      },
+      "L13": {
+        "train_acc": 100.0,
+        "val_acc": 76.6,
+        "val_per_class": {
+          "NOP": 83.6,
+          "set": 70.8,
+          "copy": 76.2,
+          "swap": 100.0,
+          "add": 0.0,
+          "sub": 100.0
+        },
+        "val_confusion": {
+          "NOP": {
+            "NOP": 428,
+            "set": 65,
+            "swap": 19
+          },
+          "set": {
+            "NOP": 110,
+            "set": 1307,
+            "swap": 13,
+            "add": 68,
+            "sub": 349
+          },
+          "copy": {
+            "NOP": 4,
+            "set": 159,
+            "copy": 541,
+            "swap": 2,
+            "add": 4
+          },
+          "swap": {
+            "swap": 673
+          },
+          "add": {
+            "sub": 171
+          },
+          "sub": {
+            "sub": 214
+          }
+        }
+      }
+    }
+  }
+}

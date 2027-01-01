@@ -179,3 +179,21 @@ Yorum: 5 sabit aileyle ayrıştırıcı yüzey kalıbını ezberliyor. Hipotez: 
 - **Kıyas:** Ek 8 − Ek 7 (`free_new_ood`, 3 tohum ortalaması) raporlanır; "çeşitlilik genellemeyi açtı" ifadesi yalnız G8-1
   tutarsa ve fark ≥ 20 puan ise kullanılır.
 - **Sıra:** GPU'da tek iş: Ek 7 ana koşuları + `_ek7r0` teşhisi bittikten sonra (`run_v6_0_ek8.sh`, `ek7r0_done.txt` bekler).
+
+## Ek 9 — Sözcük sonu çapası + bileşimsel havuz (2027-01-02 ~00:35, koşudan ÖNCE; Ek 7 tohum 8, Ek 8 ve Ek 9'un hiçbir TEST sonucu görülmeden)
+**Neden (yalnız doğrulama teşhisi, kapı değil; `research/v6/probe_ek8.py`, `results/v6/v6_0/p8_integrated/ek8_probe_val*.json`):**
+donmuş V6-0 gövdesinin katman özniteliklerine, olay konumlarında doğrusal sınıflayıcı (eğitim: A = Ek 7 aileleri, B = Ek 8 havuzu;
+değerlendirme: V1 doğrulama ailesi). Olay, fiilin İLK tokenındayken (Ek 7/8 çapası) V1'in "büyüt" olaylarının **171/171'i "azaltma"**
+sınıfına düşüyor (L4–L13; A ve B aynı), "alsın" (kopya) %0–7. Neden: nedensel gövde " büyü" tokenında sözcüğün devamını ("t")
+görmemiş. Olay sözcüğün SON tokenına taşınınca (B): kopya L8'de **%98**, artırma ve azaltma L4'te **%100 / %100** (A'da ikisi de %0
+kalıyor → hem çeşitlilik hem sözcük sonu gerekli görünüyor). Hipotez: sözcük sonu çapası + havuz, görülmemiş fiillere genellemeyi açar.
+- **Veri:** `nlvars_pool.train_items(..., wordend=True)`: her olay (tanım, atama, kopya, takas, artırma, azaltmanın SET'i) çapa
+  sözcüğünün son tokenına; azaltmanın SUB'u yine bir sonraki token. Varsayılan (`wordend=False`) Ek 8 verisiyle bayt bayt aynı
+  (parmak izi testi). 3.200 soruda derleme 0 hata; olayların %7,2'si sözcük içinde taşındı (ör. kopyala|nsın, değiş|sin, eksil|t,
+  çoğal|t). Orijinal biçim yarısı (nlvars_data) ve doğrulama / test soruları DEĞİŞMEZ (Ek 7/8 ile aynı metinler; cevap doğruluğu
+  ölçülür; `bridge@oracle` tavanı eski çapa konumlarıyla hesaplanır, yine geçerli bir tavan).
+- **Deney:** Ek 8 ile AYNI reçete, yalnız `--free_pool 2`; etiket `_ek9`, tohum 6–8, 1.000 adım, sıcak başlangıç `_ws0_s4`.
+- **Kapılar ve hüküm:** G9-1..G9-5 = G7-1..G7-5 ile aynı eşikler (`summarize_ek7.py --tag _ek9`); seçim kuralı aynı (doğrulama).
+- **Kıyas:** Ek 9 − Ek 8 ve Ek 9 − Ek 7 (`free_new_ood`, 3 tohum ort.). "Sözcük sonu çapası genellemeyi açtı" ifadesi yalnız G9-1
+  tutarsa ve Ek 9 − Ek 8 ≥ 20 puan ise kullanılır.
+- **Sıra:** GPU'da tek iş; Ek 8 bittikten sonra (`run_v6_0_ek9.sh`, `ek8_done.txt` bekler).
