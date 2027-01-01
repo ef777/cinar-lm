@@ -301,6 +301,42 @@
         "v52p_zeroshot": 20.51
       }
     },
+    "_w1000": {
+      "tohum": {
+        "0": {
+          "bridge": 98.44,
+          "randproc": 22.27,
+          "noproc_e2e": 24.8,
+          "v52p_zeroshot": 20.9,
+          "lm_only": 21.09,
+          "bridge@oracle": 98.83
+        },
+        "1": {
+          "bridge": 82.03,
+          "randproc": 23.05,
+          "noproc_e2e": 27.73,
+          "v52p_zeroshot": 19.53,
+          "lm_only": 21.09,
+          "bridge@oracle": 96.48
+        },
+        "2": {
+          "bridge": 85.74,
+          "randproc": 23.24,
+          "noproc_e2e": 27.54,
+          "v52p_zeroshot": 21.09,
+          "lm_only": 21.09,
+          "bridge@oracle": 98.44
+        }
+      },
+      "ort": {
+        "bridge": 88.74,
+        "bridge@oracle": 97.92,
+        "lm_only": 21.09,
+        "noproc_e2e": 26.69,
+        "randproc": 22.85,
+        "v52p_zeroshot": 20.51
+      }
+    },
     "_d1": {
       "tohum": {
         "0": {
@@ -383,6 +419,12 @@
     "ort": -2.28,
     "kural": "ort >= 2 ve 3 tohumda > 0",
     "yeni_govde_katkisi": false
+  },
+  "Ek4": {
+    "w1000_bridge_ort": 88.74,
+    "w1000_oracle_ort": 97.92,
+    "esik_D1_300": 90.62,
+    "fark_uyarlama_suresindendi": false
   },
   "kapilar": {
     "G1": {

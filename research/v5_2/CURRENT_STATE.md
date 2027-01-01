@@ -11,6 +11,10 @@ _Son güncelleme: 2026-12-30 04:10 (TSİ). Rakamlar ham JSON'dan; bu belge özet
 - Günlük `E:\cinar_cikti\v6\v6_0\train_log.txt`; son ağırlık `cinar_v6_S161_final.pt` (fp32) + `v6_result.json`.
 - Sonrası kuyruğu görev **`CINAR_V6_0_SONRASI`** (`research/v6/run_v6_0_after.sh`): G3 gerileme → D0 eski köprü (teşhis) →
   G5 sıcak başlangıçlı P8b (3 tohum, 300 adım) → G4 kesin akış → `results/v6/v6_0/V6_0_SUMMARY.md`. Günlük `results/v6/v6_0/logs/`.
+- **Sonuç (17:51): gövde PASS, G5 PASS** — rapor **`research/v6/REPORT_V6_0.md`**. G3 iki kalem tam eşikte (5n k4 70,83, yazmaç 15,0);
+  kod OOD 18,75 → 70,83 (sentetik); G4 65K'da 0,0 MB fark. Köprü: D0 uyarlamasız 21,42; G5 (+300 adım) 88,35; D1 eski gövde +300 90,62
+  (yeni gövde katkısı gösterilemedi); Ek 4 yeni gövde +1.000 adım 88,74 (< 90,62 → "yeni gövde bedeli"; fark tohum saçılımı içinde,
+  darboğaz ayrıştırıcının birleşik ad+uzunluk kaymasında olay seçimi, tohum 0 çözüyor 1–2 çözmüyor). Resmî köprü `_w300`.
 - Veri `E:\cinar_veri\v6_0\manifest.json` (475M token). Colab V6 (sıfırdan) ayrıca: kredi gelince kullanıcı başlatır.
 
 ## Dallar ve commitler (yerel; push YOK)

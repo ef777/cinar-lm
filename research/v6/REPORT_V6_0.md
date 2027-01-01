@@ -1,0 +1,195 @@
+# V6-0 RAPORU — 161M'den yerel devam eğitimi (A770 XPU) ve köprü uyarlaması
+
+_2027-01-01. Ön kayıt: `research/v6/DESIGN_V6_0.md` (Ek 1–4). Bütün sayılar ham JSON'dan (`results/v6/v6_0/`);
+otomatik özet `results/v6/v6_0/V6_0_SUMMARY.{md,json}` (`research/v6/summarize_v6_0.py`)._
+
+## 1. Hüküm
+
+| Kapı | Ölçüm | 161M | V6-0 | Eşik | Sonuç |
+|---|---|---|---|---|---|
+| **G1** (ana) | v6_val1024 BPB | 1,6496 | **1,1350** | ≤ 1,600 | **PASS** |
+| **G2** | temiz_kanonik / temiz_tam1024 BPB | 1,6034 / 1,5756 | **1,1775 / 1,1431** | ≤ taban | **PASS** (G2+ hedefi ≤ 1,585 de tuttu) |
+| **G3** | NL_OOD ort. | 29,67 | 28,33 | ≥ 26,67 | PASS |
+| | V3.2 5 nesne k4 mc | 79,17 | 70,83 | ≥ 70,83 | PASS (**tam eşikte**) |
+| | V3.2 5 nesne k4 parite | 100 | 100 | ≥ 91,67 | PASS |
+| | V3.2 yazmaç mc | 25,0 | 15,0 | ≥ 15,0 | PASS (**tam eşikte**) |
+| | k_think: k2 − k0 | 29,33 | 25,33 | ≥ 20 | PASS |
+| **G4** | P9 kesin akış, tepe VRAM 1.024 → 65.536 token | — | **0,0 MB fark** | ≤ 5 MB | **PASS** |
+| **G5** | P8b nl_vars OOD, köprü, 3 tohum ort. (300 adım uyarlama) | 84,57 | **88,35** | ≥ 81,57 | **PASS** |
+
+**Gövde: PASS. Köprü (G5): PASS.** Ek teşhisler (kapı değil):
+
+| Teşhis | Sonuç | Yorum |
+|---|---|---|
+| D0: eski köprü, yeni gövde, uyarlamasız | 21,42 (dil modeli tabanı 21,09) | Köprü gövdeye bağlı; uyarlamasız kullanılamaz |
+| D1 (Ek 3): eski gövde + aynı 300 adım | 90,62 | G5 − D1 = −2,28 → **yeni gövdenin köprüye katkısı gösterilemedi** |
+| Ek 4: yeni gövde + 1.000 adım | 88,74 (< 90,62) | Ön kayıt kuralıyla **fark "yeni gövde bedeli"**; ama bkz. §5.4: fark tohum saçılımının içinde |
+
+Kısa yorum: devam eğitimi Türkçe dil modellemesini çok büyük ölçüde iyileştirdi (BPB −%31, iki ayrı doğrulama kümesinde)
+ve sabit belleği korudu. Durum takibi yetenekleri eşiklerin üstünde kaldı ama iki kalem tam eşikte; V3.2'nin kapı dışı
+kalemleri de geriledi (§4.2). Köprü yeni gövdeye 300 adımda uyarlanabiliyor, fakat yeni gövde köprü doğruluğunu artırmıyor.
+
+## 2. Ne yapıldı
+
+- **Başlangıç:** `cinar_160m_v5.pt` (161,3M, SHA-256 `006c9d03…0938`), katı yükleme; mimari aynı (yalnız `T_max` 512 → 1024).
+- **Veri (`E:\cinar_veri\v6_0\`, parça başına SHA-256 `manifest.json`):** 400M token yeni karışım (FineWeb2-HQ Türkçe + Vikipedi
+  + FineWeb-Edu + FineMath + %2 sentetik durum takibi), 20,3M izin verici lisanslı GitHub Python (codeparrot/github-code-clean),
+  55M token 161M'nin eski Türkçe verisi (unutmaya karşı). Örnekleme: yeni %84,2 · eski Türkçe %11,6 · Python %4,3.
+  Her adıma ek olarak 161M'nin kendi görev karışımından bir **tekrar partisi** (ağırlık 0,3).
+- **Reçete:** T=1024, 65.536 token/adım, Muon + AdamW (sıfırdan reçetenin 0,3 katı lr), 150 adım ısınma, WSD (son %20 düşüş),
+  bf16 autocast, fp32 ağırlık. **Ara kayıt seçimi yok** — değerlendirilen model son adım.
+- **Hız (matematiksel olarak aynı, `bench_xpu.jsonl`):** bloklu kayan pencereli dikkat (`fast_swa.py`, başvuruyla göreli fark
+  4e-7) + mikro-parti 4 → ileri+geri **1,68×** (2.532 → 4.258 tok/s). Gerçek döngü ortalaması ~3.880 tok/s (kullanıcının
+  paralel CPU işleri yüzünden hedefin altında; model başlatma-sınırlı).
+- **Süre:** 02:20 → 12:12, **2.047 adım, 134,2M token, 9,60 sa**, kesinti yok. Son ağırlık
+  `E:\cinar_cikti\v6\v6_0\cinar_v6_S161_final.pt`, SHA-256 `4eb8c184…bd4fd4a`.
+
+## 3. Eğitim eğrisi (ara ölçümler 300K token alt kümede, yalnız izleme; son satır tam kümeler)
+
+| Adım | Token | temiz_kanonik | temiz_tam1024 | v6_val1024 |
+|---|---|---|---|---|
+| 0 (161M) | 0 | 1,6034 | 1,5756 | 1,6496 |
+| 406 | 26,6M | 1,313 | 1,2873 | 1,2981 |
+| 861 | 56,4M | 1,2577 | 1,2275 | 1,2368 |
+| 1.326 | 86,9M | 1,2265 | 1,1966 | 1,2078 |
+| 1.789 | 117,2M | 1,1995 | 1,1684 | 1,1787 |
+| **2.047 (son, tam küme)** | 134,2M | **1,1775** | **1,1431** | **1,1350** |
+
+Eğitim kaybı (20 adım ortalaması) 6,68 → 4,40; tekrar partisi kaybı 1,80 → 1,30. Eğri son %20'lik düşüş fazında bile
+iniyordu: **model doymadı**; daha fazla veri ve süre daha da iyileştirirdi.
+
+İlk ara ölçümdeki beklenmedik büyük düşüş yorumlanmadan önce sızıntı denetimi yapıldı (§7): açıklamaz.
+
+## 4. Gövde ayrıntıları (köprü kapalı, `results/v6/v6_0/v52a/regress_base.json` ↔ `results/v5_2/v52a/regress_base.json`)
+
+### 4.1 Doğal dil muhakeme (NL_OOD, n=25/alan) ve k_think eğrisi
+
+| | perm | vars | arith | bool | geom | graph | ort. |
+|---|---|---|---|---|---|---|---|
+| 161M | 0 | 28 | 8 | 68 | 24 | 50 | 29,67 |
+| V6-0 | 0 | 20 | 12 | 64 | 20 | 54 | 28,33 |
+
+k_think ortalamaları: 161M k0/k1/k2/k4 = 2,67 / 30,67 / 32,0 / 31,33 → V6-0 4,0 / 28,67 / 29,33 / 27,33. Uyarlamalı
+düşünme hâlâ çalışıyor (k0 → k2 +25 puan), düzey ~2–3 puan düşük. n=25 ile bir örnek 4 puan; farklar gürültü mertebesinde.
+
+### 4.2 V3.2 durum takibi (kapı kalemleri §1'de)
+
+| Kalem | 161M | V6-0 |
+|---|---|---|
+| 3 nesne k4 / k8 / k16 mc | 23,33 / 16,67 / 30,0 | 30,0 / 13,33 / 20,0 |
+| 5 nesne k4 mc / parite | 79,17 / 100 | 70,83 / 100 |
+| 5 nesne k8 mc / parite | 25,0 / 100 | 12,5 / 100 |
+| yazmaç mc / serbest | 25,0 / 20,0 | 15,0 / 10,0 |
+
+Dürüst okuma: parite tam korundu; çoktan seçmeli kalemlerin çoğu geriledi (örneklem küçük: n=20–30, bir örnek 3–5 puan).
+Tekrar partisi bu yetenekleri **korudu ama tam korumadı**. V6'da durum takibi verisinin payı artırılmalı (§8).
+
+### 4.3 Kod (kapı değil; n=4/alan IID, n=24/alan OOD; sentetik görevler)
+
+| | exec | gen | algo | fix | ort. |
+|---|---|---|---|---|---|
+| IID 161M → V6-0 | 25 → 41,67 | 100 → 100 | 100 → 100 | 75 → 100 | 75 → **85,42** |
+| OOD 161M → V6-0 | 4,17 → 4,17 | 25 → 79,17 | 16,67 → 100 | 29,17 → 100 | 18,75 → **70,83** |
+
+Büyük kazanç büyük olasılıkla 20M GitHub Python token'ından. Uyarı: görevler sentetik ve yaygın algoritmalar GitHub'da bol;
+bu HumanEval benzeri bir sonuç **değildir**. Kod yürütme (exec) değişmedi: işlemci olmadan kodu "akılda çalıştırmak" hâlâ yok.
+
+### 4.4 Bellek ve hız
+- Parametre, sabit çekirdek (400.896 bayt) ve durum bütçesi birebir aynı (aynı mimari).
+- P9 kesin akış motoru (köprü açık, `p8b_bridge_w300_s0`): tepe VRAM 1.024 / 4.096 / 16.384 / 65.536 token'da **354,5 MB sabit**;
+  köprü kapalı 353,7 MB sabit. Önceden doldurma ~570 tok/s (köprü açık), ~1.400 tok/s (kapalı).
+- Soru başına gecikme 394 → 731 ms; bütün değerlendirme süreleri ~1,7× uzadı. Mimari aynı olduğu için bunu ölçüm sırasındaki
+  CPU yüküne (kullanıcının paralel işleri) bağlıyorum; temiz makinede yeniden ölçülmedi.
+
+## 5. Köprü (öğrenilmiş işlemci) uyarlaması
+
+Görev: P8b nl_vars — doğal Türkçe değişken takibi ("x 5 olsun, y x'e 3 ekle…"), resmî OOD = yeni değişken adları (p–s)
+**ve** daha uzun programlar (8–12 adım), n=512. Kontroller: rastgele işlemci (randproc), işlemcisiz uçtan uca (noproc_e2e),
+yalnız dil modeli (lm_only). Tavan (bridge@oracle) = ayrıştırıcı yerine doğru komutlar verilince.
+
+### 5.1 Tüm değişkeler (OOD, köprü / tavan)
+
+| Değişke | s0 | s1 | s2 | Ort. köprü | Ort. tavan |
+|---|---|---|---|---|---|
+| V5.2 (eski gövde, ek eğitimsiz) | 88,67 | 83,79 | 81,25 | 84,57 | 98,70 |
+| D0: yeni gövde, uyarlamasız | 21,09 | 21,48 | 21,68 | 21,42 | 22,59 |
+| **G5: yeni gövde + 300 adım** | 95,51 | 85,35 | 84,18 | **88,35** | 96,36 |
+| D1: eski gövde + 300 adım | 95,31 | 92,77 | 83,79 | 90,62 | 98,83 |
+| Ek 4: yeni gövde + 1.000 adım | 98,44 | 82,03 | 85,74 | 88,74 | 97,92 |
+
+Kontroller her yeni-gövde koşusunda taban düzeyinde: randproc 22,2–22,9, noproc_e2e 26,6–26,7, lm_only 21,09.
+Yani kazanç gerçekten işlemciden geliyor; gövde tek başına bu görevi çözmüyor.
+
+### 5.2 D0 — köprü gövdeye bağlı
+Eski köprü yeni gövdede hiç eğitilmeden tamamen çöküyor (21,4; tavan bile 22,6). Okuyucu, gövdenin iç temsillerini okuyor
+ve 134M token'lık devam eğitimi bu temsilleri değiştirdi. **Gövde her değiştiğinde köprü uyarlaması şart**; sıcak
+başlangıçla 300 adım (~18 dk/tohum) yetiyor — sıfırdan zincire (~13–15 sa) gerek yok.
+
+### 5.3 D1 — yeni gövde köprüyü iyileştirmedi
+Aynı 300 adım eski gövdeye verilince 90,62 (G5'ten +2,28). G5'teki artış (84,57 → 88,35) yeni gövdeden değil, köprünün
+fazladan eğitiminden. Ön kayıt kuralı (G5 − D1 ≥ 2 ve 3 tohumda aynı yön) tutmadı: **"yeni gövde köprüyü iyileştirdi"
+denemez.**
+
+### 5.4 Ek 4 — 1.000 adım ve farkın kaynağı
+Ön kayıtlı kural: ortalama ≥ 90,62 → "fark uyarlama süresindendi". Sonuç **88,74 → kural tutmadı; fark "yeni gövde
+bedeli" olarak raporlanır** ve `_w1000` köprüsü önerilen köprü **olmaz**. Resmî V6-0 köprüsü G5'in `_w300` köprüsü olarak
+kalır (test sonucuna bakarak köprü seçilmedi).
+
+Sonradan yapılan bölüm analizi (teşhis, kapı değil) farkın nerede olduğunu gösteriyor:
+
+| OOD bölümü (köprü, yeni gövde + 1.000) | s0 | s1 | s2 |
+|---|---|---|---|
+| IID | 99,8 | 99,8 | 99,8 |
+| yalnız uzun programlar (ood_len) | 99,22 | 98,63 | 99,41 |
+| yalnız yeni adlar (ood_name) | 99,61 | 94,14 | 94,53 |
+| **ikisi birden (resmî OOD)** | **98,44** | **82,03** | **85,74** |
+| ikisi birden, olay satırı seçimi tam doğru (seg_ood) | 96,09 | 38,67 | 42,58 |
+| ikisi birden, tavan | 98,83 | 96,48 | 98,44 |
+
+- Tek kaymada (yalnız uzunluk ya da yalnız ad) köprü 3 tohumda da %94–99.
+- Kayıp, **iki kaymanın birleştiği** yerde ve **ayrıştırıcının olay seçiminde** (seg_ood): tohum 0 birleşik kaymayı genellemeyi
+  öğreniyor (96), tohum 1 ve 2 öğrenmiyor (39–43). Aynı iki kümelilik eski gövdede de var (V5.2 seg_ood 51 / 43 / 30).
+- Tavan 96–99: okuyucu ve arka uç yeni gövdede de sağlam; sorun ayrıştırıcının genellemesi.
+
+Bu yüzden 88,74 ile 90,62 arasındaki fark (−1,9) tohum saçılımının (82–98) çok içinde. Dürüst sonuç: **yeni gövde köprüyü
+ne belirgin şekilde iyileştirdi ne de belirgin şekilde bozdu; asıl darboğaz, ayrıştırıcının birleşik kaymaya genellemesinin
+tohuma bağlı olması.** Eşit adımlı eski-gövde kontrolü (D1-1000) koşulmadı; "yeni gövde bedeli" ifadesi bu sınırla okunmalı.
+
+## 6. Nitel örnekler (`results/v6/v6_0/samples.md`; başlangıçlar eğitimden önce sabitlendi, seçme yok; köprü yok)
+
+- V6-0 belirgin şekilde daha akıcı ve konuda kalıyor: "Osmanlı Devleti'nin kuruluş tarihi kesin olarak bilinmemektedir",
+  depremlere karşı madde madde önlem listesi, `def faktoriyel(n):` için `if/elif/isinstance` yapılı Python.
+- Ama hâlâ küçük bir dil modeli: bilgiler sık yanlış ("Türkiye'nin en uzun nehri … Nijer / Seyhan"; doğrusu Kızılırmak),
+  açgözlü üretim tekrara düşüyor, üretilen Python çalışmıyor.
+- 161M'nin açgözlü çıktıları çoğunlukla bozuk döngü ("bitkilerin ve bitkilerin…", "l(n): l(n):").
+
+V6-0 bir sohbet asistanı değil, metni sürdüren bir dil modelidir.
+
+## 7. Sızıntı denetimi (Ek 2, `results/v6/v6_0/leak_check.json`)
+Doğrulama 13-gramlarının eğitimde görülme oranı: temiz_val %1,82 (%1,68'i 161M'nin de gördüğü eski veriden; yeni parçalardan
+≤ %0,16), v6_val %0,79 (yeni parçalardan ≤ %0,21). Neredeyse-kopya belgeler token'ların %0,81 / %0,37'si. Tamamen ezberlense
+bile BPB etkisi < 0,02 → gözlenen ~0,5'lik düşüşü açıklamaz.
+
+## 8. Aksilikler (hiçbiri silinmedi)
+- 13:02 D0 rc=1: `eval_p8b.py` `v52p_A_bridge_s*.pt` dosyalarını da bekliyordu; `E:\cinar_cikti\v5_2`'den kopyalandı, D0 14:24'te
+  yeniden koşuldu (günlük `queue.txt`). Çalışan betik değiştirilmedi.
+- Değerlendirme süreleri ~1,7× uzadı (CPU yükü); sonuçları etkilemez, gecikme ölçümünü etkiler (§4.4).
+- Veri hazırlığı 438M token'da bellek hatasıyla durdu; tamamlanmış ilk 4 parça (400M) kullanıldı (ön kayıtta yazılı).
+
+## 9. V6 için dersler
+1. **Devam eğitimi çok verimli:** 134M token (~9,6 sa, tek A770) BPB'yi %31 düşürdü ve model doymadı. Colab V6'da
+   sıfırdan başlamak yerine V6-0'dan devam etmek de bir seçenek; karar kullanıcının.
+2. **Durum takibi verisi artırılmalı:** %2 sentetik + tekrar partisi V3.2 çoktan seçmeli kalemlerini tam korumadı.
+3. **Köprü her gövde değişiminde sıcak uyarlanmalı** (300 adım yetiyor); sıfırdan köprü zinciri gereksiz.
+4. **Köprünün asıl darboğazı ayrıştırıcının birleşik kaymaya genellemesi** ve bu tohuma bağlı. Daha iyi gövde bunu çözmüyor;
+   çözüm ayrıştırıcı tarafında aranmalı (ör. eğitimde ad ve uzunluk kaymalarını birlikte görmek, ya da birden çok tohumdan
+   doğrulama kümesiyle seçim — test kümesiyle değil).
+5. Kod yeteneği GitHub verisiyle hızla yükseldi; yürütme (exec) yükselmedi — hesap için işlemci köprüsü gerekli kalıyor.
+
+## 10. Dosyalar
+- Ön kayıt: `research/v6/DESIGN_V6_0.md`; eğitim `research/v6/train_v6.py`, hız `fast_swa.py`, `fast_delta.py`, `bench_xpu.py`.
+- Kuyruklar: `run_v6_0.bat`, `run_v6_0_after.sh`, `run_v6_0_ek.sh`, `run_v6_0_d1.sh`, `run_v6_0_w1000.sh`.
+- Sonuçlar: `results/v6/v6_0/` (`logs/train_log.txt`, `v52a/regress_base.json`, `p8_integrated/`, `d1_eski_govde/`,
+  `p9_stream/p9_xpu.json`, `leak_check.json`, `samples.{json,md}`, `V6_0_SUMMARY.{md,json}`).
+- Ağırlıklar (depoda değil): gövde `E:\cinar_cikti\v6\v6_0\cinar_v6_S161_final.pt`; köprüler `E:\cinar_cikti\v6\v6_0\kopru\`
+  (`_w300` resmî, `_w1000`, `_w0`), eski gövde kontrolü `E:\cinar_cikti\v6\v6_0\kopru_eski\`.
