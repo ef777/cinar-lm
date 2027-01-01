@@ -21,6 +21,11 @@ _Son güncelleme: 2026-12-30 04:10 (TSİ). Rakamlar ham JSON'dan; bu belge özet
 - Veri `E:\cinar_veri\v6_0\manifest.json` (475M token). Colab V6 (sıfırdan) ayrıca: kredi gelince kullanıcı başlatır.
 - Colab paketi 2027-01-01 18:10'da yeniden üretildi (kod 8301c5d, zip SHA-256 `1950c30c…8eaa`, T4 duman testi bölümü S;
   paketten açılan kodla `tests.test_v6` 9/9 OK); eski paket `E:\cinar_cikti\v6\colab_paket\eski_2026-12-30\`.
+- **Colab paketi 2027-01-01 21:40 yeniden üretildi** (kod 140d836, zip SHA-256 `b51b33d5…adb52`): **B2 seçeneği = V6-0'dan devam**
+  (ön kayıt taslağı `research/v6/DESIGN.md` Ek 6, kapılar B2-1..B2-5, `eval_v6.py gates_b2`), `train_v6 --shard_w`, defterde S2/B2
+  hücreleri (B/S/A değişmedi). S2 yerelde A770'te gerçek V6-0 ağırlığıyla 7/7; paketten `tests.test_v6` 11/11 OK. B2 için Drive'a
+  `CINAR_V6/v6_0/` altına 3 dosya (OKU_BENI.txt adım 0). B mi B2 mi: KULLANICI karar verir. Önceki paket `eski_2027-01-01_8301c5d\`.
+- V6-0 iki dilli PDF: `docs/v6_0/CINAR_V6-0_{Rapor_TR,Report_EN}.pdf` (`build_v6_0_report.py`, commit 0dfcfc5).
 
 ## Dallar ve commitler (yerel; push YOK)
 - `research/v5` — V5-G kapanışı `8307aa9` (PARTIAL 4/5).
