@@ -85,3 +85,11 @@ bittikten sonra, köprü ölçümünden ÖNCE bu dosyaya ek olarak yazılır.
 - Teşhis D0 (kapı değil): aynı eski köprüler yeni gövdede **hiç eğitilmeden** (`_w0`) aynı testle.
 - G4 için kesin akış motoru, uyarlanmış köprü tohum 0 (`PN:p8b_bridge_w300_s0`) ile, köprü kapalı ve açık.
 - Hüküm `research/v6/summarize_v6_0.py` ile yalnız ham JSON'dan; yukarıdaki eşikler değişmedi.
+
+## Ek 2 — Sızıntı denetimi (2027-01-01 ~05:15, eğitim sürerken; kapı değil, yorum güvenliği)
+İlk ara ölçüm (adım 406, 26M token, alt küme) beklenmedik büyüklükte düşüş gösterdi (temiz_kanonik 1,6034 → 1,313; v6_val1024
+1,6496 → 1,298). Yorumlamadan önce `research/v6/leak_check_v6_0.py` ile bağımsız 13-gram denetimi (`results/v6/v6_0/leak_check.json`):
+temiz_val (1M) 13-gramlarının %1,82'si eğitimde geçiyor — %1,68'i 161M'nin de gördüğü eski veriden (`train_temiz`), yeni parçalardan
+≤ %0,16; v6_val (2M) %0,79 (yeni parçalar ≤ %0,21). Neredeyse-kopya belge (13-gramlarının ≥ %50'si eğitimde): temiz 29/2.327
+(tokenların %0,8'i), v6_val 10/4.119 (%0,37). Bu belgeler tamamen ezberlense bile BPB etkisi < 0,02 → gözlenen düşüş sızıntıyla
+açıklanamaz. (data_v6.py zaten iki doğrulama kümesine karşı belge düzeyinde 13-gram süzgeci ve tam-metin tekrar ayıklaması uyguluyor.)

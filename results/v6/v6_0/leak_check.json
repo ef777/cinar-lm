@@ -1,0 +1,49 @@
+{
+ "ngram": 13,
+ "per_shard_pct_val_13grams_seen": {
+  "train_000.u16": {
+   "temiz_val_1M": 0.161,
+   "v6_val_2M": 0.037
+  },
+  "train_001.u16": {
+   "temiz_val_1M": 0.056,
+   "v6_val_2M": 0.184
+  },
+  "train_002.u16": {
+   "temiz_val_1M": 0.072,
+   "v6_val_2M": 0.183
+  },
+  "train_003.u16": {
+   "temiz_val_1M": 0.055,
+   "v6_val_2M": 0.208
+  },
+  "train_code.u16": {
+   "temiz_val_1M": 0.002,
+   "v6_val_2M": 0.0
+  },
+  "train_temiz.u16": {
+   "temiz_val_1M": 1.68,
+   "v6_val_2M": 0.426
+  }
+ },
+ "total_pct": {
+  "temiz_val_1M": 1.816,
+  "v6_val_2M": 0.792
+ },
+ "val_13grams": {
+  "temiz_val_1M": 964849,
+  "v6_val_2M": 1922387
+ },
+ "doc_level": {
+  "temiz_val_1M": {
+   "docs": 2327,
+   "near_copy_docs_ge50pct": 29,
+   "near_copy_token_pct": 0.809
+  },
+  "v6_val_2M": {
+   "docs": 4119,
+   "near_copy_docs_ge50pct": 10,
+   "near_copy_token_pct": 0.371
+  }
+ }
+}
