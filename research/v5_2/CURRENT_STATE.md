@@ -16,6 +16,8 @@ _Son güncelleme: 2026-12-30 04:10 (TSİ). Rakamlar ham JSON'dan; bu belge özet
   (yeni gövde katkısı gösterilemedi); Ek 4 yeni gövde +1.000 adım 88,74 (< 90,62 → "yeni gövde bedeli"; fark tohum saçılımı içinde,
   darboğaz ayrıştırıcının birleşik ad+uzunluk kaymasında olay seçimi, tohum 0 çözüyor 1–2 çözmüyor). Resmî köprü `_w300`.
 - Veri `E:\cinar_veri\v6_0\manifest.json` (475M token). Colab V6 (sıfırdan) ayrıca: kredi gelince kullanıcı başlatır.
+- Colab paketi 2027-01-01 18:10'da yeniden üretildi (kod 8301c5d, zip SHA-256 `1950c30c…8eaa`, T4 duman testi bölümü S;
+  paketten açılan kodla `tests.test_v6` 9/9 OK); eski paket `E:\cinar_cikti\v6\colab_paket\eski_2026-12-30\`.
 
 ## Dallar ve commitler (yerel; push YOK)
 - `research/v5` — V5-G kapanışı `8307aa9` (PARTIAL 4/5).
