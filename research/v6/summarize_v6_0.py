@@ -69,10 +69,11 @@ def main():
     tabs = {}
     srcs = {"_w0": (pd, "_w0"), "_w300": (pd, "_w300"), "_w1000": (pd, "_w1000"),   # Ek 4: yeni gövde, 1.000 adım
             "_d1": (os.path.join(RR, "d1_eski_govde", "p8_integrated"), "_w300"),   # Ek 3: eski gövde + aynı 300 adım
-            "_st2": (os.path.join(REPO, "results", "v5_2", "p8_integrated"), "_st2")}  # V5.2 P8b Ek 2 (eski gövde, ek eğitimsiz)
+            "_st2": (os.path.join(REPO, "results", "v5_2", "p8_integrated"), "_st2"),  # V5.2 P8b Ek 2 (eski gövde, ek eğitimsiz)
+            "_ws0": (pd, "_ws0")}                                                    # Ek 5: sıcak başlangıç hep s0, veri tohumu 3-5
     for tag, (dd, ft) in srcs.items():
         per = {}
-        for s in (0, 1, 2):
+        for s in ((3, 4, 5) if tag == "_ws0" else (0, 1, 2)):
             r = jl(os.path.join(dd, f"p8b_test_nlvars{ft}_s{s}.json"))
             if r is not None:
                 per[s] = {k: v.get("ood") for k, v in r["results"].items() if isinstance(v, dict) and "ood" in v and not k.startswith("_")}
@@ -92,6 +93,23 @@ def main():
         m = tabs["_w1000"]["ort"]["bridge"]
         out["Ek4"] = {"w1000_bridge_ort": m, "w1000_oracle_ort": tabs["_w1000"]["ort"].get("bridge@oracle"), "esik_D1_300": 90.62,
                       "fark_uyarlama_suresindendi": m >= 90.62}
+    if "_ws0" in tabs and len(tabs["_ws0"]["tohum"]) == 3:                 # Ek 5 (önceden yazılmış kurallar)
+        vals = tabs["_ws0"]["tohum"]
+        n95 = sum(vals[s]["bridge"] >= 95.0 for s in vals)
+        cand = []
+        for tg, seeds in (("_w1000", (0, 1, 2)), ("_ws0", (3, 4, 5))):
+            for s_ in seeds:
+                tr = jl(os.path.join(pd, f"p8b_train{tg}_s{s_}.json"))
+                te = jl(os.path.join(pd, f"p8b_test_nlvars{tg}_s{s_}.json"))
+                if tr is None or te is None:
+                    continue
+                v = tr["history"][-1]["val"]["bridge"]
+                cand.append({"kopru": f"p8b_bridge{tg}_s{s_}", "val_ood": v["ood"], "val_iid": v["iid"], "tohum": s_,
+                             "test_ood": te["results"]["bridge"]["ood"], "test_tavan": te["results"]["bridge@oracle"]["ood"]})
+        best = sorted(cand, key=lambda c: (-c["val_ood"], -c["val_iid"], c["tohum"]))[0] if len(cand) == 6 else None
+        out["Ek5"] = {"ws0_tohum_3_5": {s_: vals[s_]["bridge"] for s_ in vals}, "ws0_ort": tabs["_ws0"]["ort"]["bridge"],
+                      "n_ge_95": n95, "hukum_H": "sıcak başlangıçtan miras" if n95 >= 2 else "eğitim gidişatı şansı",
+                      "adaylar": cand, "secilen": best}
     out["kapilar"] = g
     body = [k for k in ("G1", "G2", "G3", "G4") if k in g]
     if len(body) == 4:
@@ -133,6 +151,15 @@ def main():
         e4 = out["Ek4"]
         L += ["", f"**Ek 4:** yeni gövde 1.000 adım köprü ort. {e4['w1000_bridge_ort']} (tavan {e4['w1000_oracle_ort']}) → "
               f"{'fark uyarlama süresindendi (≥ 90,62)' if e4['fark_uyarlama_suresindendi'] else 'fark yeni gövde bedeli (< 90,62)'}."]
+    if "Ek5" in out:
+        e5 = out["Ek5"]
+        L += ["", f"**Ek 5 (H):** sıcak başlangıç hep s0, veri tohumu 3–5: {list(e5['ws0_tohum_3_5'].values())} (ort. {e5['ws0_ort']}); "
+              f"≥ 95 olan {e5['n_ge_95']}/3 → **{e5['hukum_H']}**."]
+        if e5["secilen"]:
+            b = e5["secilen"]
+            L += ["", f"**Ek 5 seçim (doğrulama OOD'una göre):** {b['kopru']} (doğrulama OOD {b['val_ood']}) → test OOD **{b['test_ood']}** "
+                  f"(tavan {b['test_tavan']}).", "", "| köprü | doğrulama OOD | doğrulama IID | test OOD | tavan |", "|---|---|---|---|---|"]
+            L += [f"| {c['kopru']} | {c['val_ood']} | {c['val_iid']} | {c['test_ood']} | {c['test_tavan']} |" for c in e5["adaylar"]]
     if "D1" in out:
         d1 = out["D1"]
         L += ["", f"**D1 (Ek 3, teşhis):** G5 − D1 köprü farkı tohum başına {d1['G5_eksi_D1_tohum']}, ort. {d1['ort']} → "
@@ -140,7 +167,8 @@ def main():
     for tag, nm in (("_st2", "Referans: V5.2 P8b Ek 2 (eski gövde, ek eğitimsiz)"),
                     ("_w0", "D0 (teşhis): eski köprü yeni gövdede, uyarlamasız"), ("_w300", "G5: yeni gövde + sıcak başlangıç, 300 adım"),
                     ("_d1", "D1 (Ek 3, teşhis): eski gövde + aynı sıcak başlangıç, 300 adım"),
-                    ("_w1000", "Ek 4: yeni gövde + sıcak başlangıç, 1.000 adım")):
+                    ("_w1000", "Ek 4: yeni gövde + sıcak başlangıç, 1.000 adım"),
+                    ("_ws0", "Ek 5: yeni gövde, sıcak başlangıç hep s0, veri tohumu 3–5, 1.000 adım")):
         if tag in tabs:
             L += ["", f"**{nm}** — nl_vars OOD, tohum başına ve ortalama:", "", "| değişke | " +
                   " | ".join(f"s{s}" for s in tabs[tag]["tohum"]) + " | ort. |", "|---|" + "---|" * (len(tabs[tag]["tohum"]) + 1)]
