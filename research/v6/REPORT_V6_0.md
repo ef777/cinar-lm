@@ -26,6 +26,7 @@ otomatik özet `results/v6/v6_0/V6_0_SUMMARY.{md,json}` (`research/v6/summarize_
 | D1 (Ek 3): eski gövde + aynı 300 adım | 90,62 | G5 − D1 = −2,28 → **yeni gövdenin köprüye katkısı gösterilemedi** |
 | Ek 4: yeni gövde + 1.000 adım | 88,74 (< 90,62) | Ön kayıt kuralıyla **fark "yeni gövde bedeli"**; ama bkz. §5.4: fark tohum saçılımının içinde |
 | **Ek 5: yeni gövde + 1.000 adım, hep tohum 0 köprüsünden sıcak başlangıç** | **98,89** (3/3 tohum ≥ 95) | Kural H tuttu: **iyi OOD durumu sıcak başlangıçtan miras**. Doğrulamayla seçilen köprü `_ws0_s4`: test **99,02** (§5.5) |
+| Ek 7: serbest Türkçe, 5 sabit ifade ailesi | görülen aileler 97,20, görülmemiş aileler **18,29 / 9,11** | **FAIL**: ayrıştırıcı yüzey kalıbını ezberledi; tavan 100 (§5.6). İzleme: Ek 8, Ek 9 |
 
 Kısa yorum: devam eğitimi Türkçe dil modellemesini çok büyük ölçüde iyileştirdi (BPB −%31, iki ayrı doğrulama kümesinde)
 ve sabit belleği korudu. Durum takibi yetenekleri eşiklerin üstünde kaldı ama iki kalem tam eşikte; V3.2'nin kapı dışı
@@ -210,6 +211,39 @@ sabitlenmiş 3 el yazısı sorudan kalıp içi ikisi doğru; **kalıp dışı se
 yerini değiştir…") ayrıştırıcı **hiç komut bulmadı** ve cevap yanlış: köprü yalnız eğitimdeki soru biçimini okuyabiliyor. V6 için
 açık sorun: ayrıştırıcıyı çeşitli doğal dil biçimleriyle eğitmek.
 
+### 5.6 Ek 7 — serbest Türkçe ifade aileleri (FAIL; ön kayıt `DESIGN_V6_0.md` Ek 7, özet `results/v6/v6_0/EK7_SUMMARY.md`)
+Deneme prototipinin açığı üzerine: köprüye resmî biçimin yanında **5 sabit serbest Türkçe ifade ailesi** (F1–F5; ör. "Önce a 5
+olsun… a'yı 3 artır… Son olarak a kaç olur?") ve yeni ad önseli (tek harf, sözcük başı) öğretildi. Sıcak başlangıç `_ws0_s4`,
+1.000 adım, eğitim partisinin yarısı serbest biçim, tohum 6–8. Test: görülmemiş iki aile (T1, T2), görülmemiş adlar ve uzunluklar.
+Seçim için ayrı bir doğrulama ailesi (V1) kullanıldı; test aileleri hiçbir kararda kullanılmadı.
+
+| Köprü (test, 3 tohum ort.) | Resmî biçim (OOD) | Görülen aileler (OOD) | Görülmemiş aile, kısa | Görülmemiş aile, uzun |
+|---|---|---|---|---|
+| Ek 7 öncesi köprü `_ws0_s4` | 99,02 | 4,30 | 1,56 | 0,00 |
+| **Ek 7 köprüsü** | 97,85 | **97,20** | **18,29** | **9,11** |
+| Ek 7, doğru komut verilince (tavan) | 98,44 | 100 | 100 | 100 |
+| Rastgele işlemci / işlemcisiz (aynı eğitim) | 22,14 / 27,02 | 16,60 / 21,94 | 26,76 / 31,51 | 10,87 / 22,85 |
+| Yalnız dil modeli | 21,09 | 11,52 | 27,15 | 13,09 |
+
+Tohum başına görülmemiş-uzun: 10,35 / 8,20 / 8,79. **Kapılar:** G7-1 (≥ 80) TUTMADI, G7-2 (kontrolden ≥ 30 fazla) TUTMADI
+(−13,7), G7-3 (≥ 90) TUTMADI, G7-4 (resmî ≥ 95) TUTTU, G7-5 (görülen ≥ 95) TUTTU. **Hüküm: FAIL** (PARTIAL için görülmemiş-uzun
+≥ 50 gerekiyordu). Köprü gördüğü 5 aileyi %97 okuyor, görülmemiş ailelerde ise kontrollerin altında kalıyor (yanlış komutları
+kendinden emin işletiyor). Tavanın her yerde 100 olması darboğazın yalnız ayrıştırıcı olduğunu gösteriyor; işlemci ve sembol
+tablosu yeni biçimde de çalışıyor. Doğrulamayla seçilen Ek 7 köprüsü `_ek7_s6` (resmî biçimde 98,05, `_ws0_s4`'ün ~1 puan altında;
+resmî biçim için öneri `_ws0_s4` olarak kalıyor).
+
+**Teşhis (yalnız doğrulama ailesi V1; `research/v6/diag_ek7.py`, `p8_integrated/ek7_diag_val_ek7_s{6,7}.json`):** eğitim
+ailelerinde tanım tespiti %100, işlem bulma %83–100. V1'de tanım kalıbı ("a 5 ile başlasın") **%0**, artırma fiili "büyüt" **%0**,
+kopya ("alsın") %18–63 bulunup hedefi %5–13 doğru; eğitimdeki bir kalıba benzeyen takas ("yer değiştirsin") %100. Yorum:
+ayrıştırıcı 5 ailenin yüzey kalıplarını ezberledi.
+
+**Doğrusal yoklama (yalnız doğrulama; `research/v6/probe_ek8.py`, `p8_integrated/ek8_probe_val{,_wordend}.json`):** donmuş
+gövde özniteliklerinden olay türünü okuyan doğrusal sınıflayıcı, olay fiilin ilk tokenındayken V1'in "büyüt" olaylarının
+**171/171'ini azaltma** sanıyor (nedensel gövde " büyü" tokenında sözcüğün devamını görmemiş). Olay sözcüğün son tokenına
+taşınıp geniş bir ifade havuzuyla eğitilince kopya %98'e, artırma ve azaltma (4. katmanda) %100'e çıkıyor; 5 aileyle eğitilince
+ikisi de %0 kalıyor. Bu iki bulgu, sonuçlar görülmeden ön kayda alınan iki izleme deneyine dönüştü: **Ek 8** (bileşimsel ifade
+havuzu, aynı çapa) ve **Ek 9** (havuz + sözcük sonu çapası). İkisi de Ek 7 ile aynı test sorularında ölçülüyor.
+
 ## 6. Nitel örnekler (`results/v6/v6_0/samples.md`; başlangıçlar eğitimden önce sabitlendi, seçme yok; köprü yok)
 
 - V6-0 belirgin şekilde daha akıcı ve konuda kalıyor: "Osmanlı Devleti'nin kuruluş tarihi kesin olarak bilinmemektedir",
@@ -245,6 +279,8 @@ bile BPB etkisi < 0,02 → gözlenen ~0,5'lik düşüşü açıklamaz.
 - Ön kayıt: `research/v6/DESIGN_V6_0.md`; eğitim `research/v6/train_v6.py`, hız `fast_swa.py`, `fast_delta.py`, `bench_xpu.py`.
 - Kuyruklar: `run_v6_0.bat`, `run_v6_0_after.sh`, `run_v6_0_ek.sh`, `run_v6_0_d1.sh`, `run_v6_0_w1000.sh`, `run_v6_0_ws0.sh`.
 - Deneme prototipi: `research/v6/demo_v6_0.py` (örnekler `results/v6/v6_0/demo_ws0_s4.md`).
+- Serbest Türkçe (Ek 7–9): veri `research/v6/nlvars_free.py`, `nlvars_pool.py`; değerlendirme `eval_ek7.py`, teşhis `diag_ek7.py`,
+  `probe_ek8.py`, özet `summarize_ek7.py --tag`; kuyruklar `run_v6_0_ek7.sh`, `run_v6_0_ek8.sh`, `run_v6_0_ek9.sh`.
 - Sonuçlar: `results/v6/v6_0/` (`logs/train_log.txt`, `v52a/regress_base.json`, `p8_integrated/`, `d1_eski_govde/`,
   `p9_stream/p9_xpu.json`, `leak_check.json`, `samples.{json,md}`, `V6_0_SUMMARY.{md,json}`).
 - Ağırlıklar (depoda değil): gövde `E:\cinar_cikti\v6\v6_0\cinar_v6_S161_final.pt`; köprüler `E:\cinar_cikti\v6\v6_0\kopru\`

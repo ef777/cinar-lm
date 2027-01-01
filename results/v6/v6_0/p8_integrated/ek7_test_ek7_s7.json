@@ -1,0 +1,79 @@
+{
+  "phase": "V6-0 Ek 7",
+  "tag": "_ek7",
+  "seed": 7,
+  "base_only": false,
+  "base": "_ws0_s4",
+  "split": "test",
+  "n": 512,
+  "elapsed_s": 54.9,
+  "results": {
+    "bridge": {
+      "ood": 98.24,
+      "reg_ood": 99.61,
+      "seg_ood": 99.02,
+      "free_seen_ood": 98.05,
+      "reg_free_seen_ood": 98.05,
+      "seg_free_seen_ood": 85.16,
+      "free_val_ood": 14.45,
+      "reg_free_val_ood": 13.87,
+      "seg_free_val_ood": 0.0,
+      "free_new_iid": 16.21,
+      "reg_free_new_iid": 16.02,
+      "seg_free_new_iid": 0.0,
+      "free_new_ood": 8.2,
+      "reg_free_new_ood": 8.59,
+      "seg_free_new_ood": 0.0
+    },
+    "randproc": {
+      "ood": 21.48,
+      "reg_ood": 8.2,
+      "seg_ood": 99.02,
+      "free_seen_ood": 16.6,
+      "reg_free_seen_ood": 8.2,
+      "seg_free_seen_ood": 85.16,
+      "free_val_ood": 23.83,
+      "reg_free_val_ood": 7.42,
+      "seg_free_val_ood": 0.0,
+      "free_new_iid": 26.37,
+      "reg_free_new_iid": 4.69,
+      "seg_free_new_iid": 0.0,
+      "free_new_ood": 10.35,
+      "reg_free_new_ood": 4.88,
+      "seg_free_new_ood": 0.0
+    },
+    "noproc_e2e": {
+      "ood": 27.15,
+      "free_seen_ood": 23.63,
+      "free_val_ood": 25.0,
+      "free_new_iid": 31.05,
+      "free_new_ood": 23.24
+    },
+    "lm_only": {
+      "ood": 21.09,
+      "free_seen_ood": 11.52,
+      "free_val_ood": 24.41,
+      "free_new_iid": 27.15,
+      "free_new_ood": 13.09
+    },
+    "bridge@oracle": {
+      "ood": 98.63,
+      "reg_ood": 100.0,
+      "free_seen_ood": 100.0,
+      "reg_free_seen_ood": 100.0,
+      "free_val_ood": 100.0,
+      "reg_free_val_ood": 100.0,
+      "free_new_iid": 100.0,
+      "reg_free_new_iid": 100.0,
+      "free_new_ood": 100.0,
+      "reg_free_new_ood": 100.0
+    },
+    "_skipped": {
+      "ood": 0,
+      "free_seen_ood": 0,
+      "free_val_ood": 0,
+      "free_new_iid": 0,
+      "free_new_ood": 0
+    }
+  }
+}
