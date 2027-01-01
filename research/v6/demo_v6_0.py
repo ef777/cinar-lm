@@ -33,6 +33,7 @@ from research.v5.v5g_bridge.bridge import DigitTokenizer  # noqa: E402
 from research.v5_2.demo.demo_cinar import greedy, trace  # noqa: E402
 from research.v5_2.p8_integrated import nlvars_data as NV  # noqa: E402
 from research.v5_2.p8_integrated.diag_false_activation import load_model  # noqa: E402
+from research.v6 import nlvars_free as FR  # noqa: E402
 
 SEED_DEMO = 8_400_000          # eğitim 8,1M · doğrulama 8,2M · test 8,3M
 # Koşudan ÖNCE sabitlendi (2027-01-01 ~21:50, ilk koşudan önce); seçme yok. (soru, doğru cevap, not)
@@ -43,6 +44,15 @@ EL_YAZISI = [
      "Son durumda c kaçtır?", "9", "kalıp içi, eğitim adları, 4 işlem"),
     ("x 5 olsun, y 2 olsun. x ile y'nin yerini değiştir, sonra x'e 3 ekle. x kaç olur?", "5",
      "KALIP DIŞI serbest Türkçe (ayrıştırıcı bu biçimi eğitimde görmedi; sınırı göstermek için)"),
+]
+# Ek 7 için EK el yazısı serbest sorular: Ek 7 sonuçları görülmeden ÖNCE sabitlendi (2027-01-01 ~22:25); seçme yok. Her soru
+# birden çok ailenin ifadelerini karıştırır (tek bir aileyle birebir aynı soru yok); 3. soruda azaltma sabiti 3 (eğitimde 1–2).
+EL_YAZISI_SERBEST = [
+    ("Önce m 4 olsun, n 6 olsun. m'yi n'ye eşitleyelim. Peki m şu an kaç?", "6", "karışık: F1 tanımı + T2 kopyası"),
+    ("Başta a 3 ve b 8 olsun. a ile b'nin yerlerini değiştirelim, sonra a'dan 1 çıkar. a kaçtır?", "7",
+     "karışık tanım + T2 takası + F3 azaltması"),
+    ("k 2 olsun, t 7 olsun, z 1 olsun. z'ye k'nın değerini ver, sonra t'yi 3 azalt, sonra k ile t'nin yerini değiştir. "
+     "Son olarak k kaç olur?", "4", "F1'e yakın, azaltma sabiti 3 (eğitimde 1–2)"),
 ]
 
 
@@ -71,6 +81,7 @@ def main():
     ap.add_argument("--soru", default="")
     ap.add_argument("--ornek", type=int, default=0, help="üreteçten N soru (resmî OOD biçimi: adlar p–s, 8–12 işlem)")
     ap.add_argument("--md", default="", help="--ornek sonuçlarının yazılacağı Markdown dosyası")
+    ap.add_argument("--rejim", default="ood", help="ood (orijinal biçim) veya nlvars_free rejimi (ör. free_new_ood: T1–T2 aileleri)")
     a = ap.parse_args()
     dev = torch.device(a.device)
     tk = DigitTokenizer()
@@ -82,21 +93,28 @@ def main():
         t0 = time.time()
         L = [f"# ÇINAR V6-0 deneme prototipi — örnek sorular", "",
              f"_Gövde `cinar_v6_S161_final.pt` (SHA-256 `{os.environ['CINAR_LM_SHA256'][:12]}…`), köprü `{a.model[3:]}`, "
-             f"kanıt kapısı k={a.min_events}, açgözlü üretim, aygıt {a.device}. Üretilen sorular `nlvars_data` üretecinden "
-             f"SEED_DEMO={SEED_DEMO} ile (eğitim/doğrulama/test tohumlarından ayrı), resmî OOD biçimi: görülmemiş adlar p–s, "
-             f"8–12 işlem. El yazısı 3 soru koşudan önce sabitlendi; seçme yok. Üreten: `research/v6/demo_v6_0.py`._", ""]
+             f"kanıt kapısı k={a.min_events}, açgözlü üretim, aygıt {a.device}. Üretilen sorular "
+             f"SEED_DEMO={SEED_DEMO} ile (eğitim/doğrulama/test tohumlarından ayrı), rejim `{a.rejim}` (ood = resmî orijinal biçim; free_* = "
+             f"nlvars_free aileleri; ood/_ood: görülmemiş adlar p–s, 8–12 işlem; _iid: a–d, 2–5). El yazısı sorular koşudan "
+             f"önce sabitlendi; seçme yok. Üreten: `research/v6/demo_v6_0.py`._", ""]
         rng = random.Random(SEED_DEMO)
         items = []
         while len(items) < a.ornek:
-            vnames, init, ops, q, ans = NV.sample(rng, "ood")
-            text = NV.build_text(vnames, init, ops, q)[0]
-            items.append((text, str(ans), f"üretilmiş, {len(ops)} işlem"))
+            if a.rejim == "ood":
+                vnames, init, ops, q, ans = NV.sample(rng, "ood")
+                text = NV.build_text(vnames, init, ops, q)[0]
+                items.append((text, str(ans), f"üretilmiş, {len(ops)} işlem"))
+            else:
+                fname, vnames, init, ops, q, ans = FR.sample_free(rng, a.rejim)
+                text = FR.build_free(FR.FAMILIES[fname], vnames, init, ops, q)[0]
+                items.append((text, str(ans), f"üretilmiş, aile {fname}, {len(ops)} işlem"))
+        hand = EL_YAZISI if a.rejim == "ood" else EL_YAZISI + EL_YAZISI_SERBEST
         res = []
-        for i, (q, ans, note) in enumerate(EL_YAZISI + items):
+        for i, (q, ans, note) in enumerate(hand + items):
             off, on, rows, qreg, val, g = ask(M, tk, q, dev)
             res.append((q, ans, note, off, on, rows, qreg, val, g))
-            print(f"[{i + 1}/{len(EL_YAZISI) + len(items)}] doğru={ans} | LM={off!r} | LM+işlemci={on!r} | {note}", flush=True)
-        gen = res[len(EL_YAZISI):]
+            print(f"[{i + 1}/{len(hand) + len(items)}] doğru={ans} | LM={off!r} | LM+işlemci={on!r} | {note}", flush=True)
+        gen = res[len(hand):]
         n_off = sum(r[3] == r[1] for r in gen)
         n_on = sum(r[4] == r[1] for r in gen)
         L += ["## Özet (üretilmiş sorular)", "",
@@ -108,7 +126,7 @@ def main():
               f"cevap satırlarının tamamı öğretmen zorlamalı puanlanır. Yalnız dil modelinin buradaki oranı bu yüzden ve küçük "
               f"örneklem yüzünden testtekinden farklı olabilir.", "",
               "## El yazısı sorular (koşudan önce sabitlendi)", ""]
-        for q, ans, note, off, on, rows, qreg, val, g in res[:len(EL_YAZISI)]:
+        for q, ans, note, off, on, rows, qreg, val, g in res[:len(hand)]:
             L += [f"**Soru** ({note}): {q}", "",
                   f"- Doğru cevap: **{ans}**",
                   f"- Yalnız dil modeli: `{off}` {'✓' if off == ans else '✗'}",
