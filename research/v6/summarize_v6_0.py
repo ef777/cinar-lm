@@ -67,7 +67,7 @@ def main():
                    "delta_1024_65536_mb": d, "PASS": abs(d) <= 5.0}
     pd = os.path.join(RR, "p8_integrated")
     tabs = {}
-    srcs = {"_w0": (pd, "_w0"), "_w300": (pd, "_w300"),
+    srcs = {"_w0": (pd, "_w0"), "_w300": (pd, "_w300"), "_w1000": (pd, "_w1000"),   # Ek 4: yeni gövde, 1.000 adım
             "_d1": (os.path.join(RR, "d1_eski_govde", "p8_integrated"), "_w300"),   # Ek 3: eski gövde + aynı 300 adım
             "_st2": (os.path.join(REPO, "results", "v5_2", "p8_integrated"), "_st2")}  # V5.2 P8b Ek 2 (eski gövde, ek eğitimsiz)
     for tag, (dd, ft) in srcs.items():
@@ -88,6 +88,10 @@ def main():
         md = round(sum(dif) / 3, 2)
         out["D1"] = {"G5_eksi_D1_tohum": dif, "ort": md, "kural": "ort >= 2 ve 3 tohumda > 0",
                      "yeni_govde_katkisi": md >= 2 and all(x > 0 for x in dif)}
+    if "_w1000" in tabs and len(tabs["_w1000"]["tohum"]) == 3:
+        m = tabs["_w1000"]["ort"]["bridge"]
+        out["Ek4"] = {"w1000_bridge_ort": m, "w1000_oracle_ort": tabs["_w1000"]["ort"].get("bridge@oracle"), "esik_D1_300": 90.62,
+                      "fark_uyarlama_suresindendi": m >= 90.62}
     out["kapilar"] = g
     body = [k for k in ("G1", "G2", "G3", "G4") if k in g]
     if len(body) == 4:
@@ -125,13 +129,18 @@ def main():
     if "G5" in g:
         L.append(f"| G5 | P8b nl_vars OOD (köprü, 3 tohum ort.) | 84,57 | {g['G5']['bridge_ood_ort']} | ≥ 81,57 | "
                  f"{'PASS' if g['G5']['PASS'] else 'FAIL'} |")
+    if "Ek4" in out:
+        e4 = out["Ek4"]
+        L += ["", f"**Ek 4:** yeni gövde 1.000 adım köprü ort. {e4['w1000_bridge_ort']} (tavan {e4['w1000_oracle_ort']}) → "
+              f"{'fark uyarlama süresindendi (≥ 90,62)' if e4['fark_uyarlama_suresindendi'] else 'fark yeni gövde bedeli (< 90,62)'}."]
     if "D1" in out:
         d1 = out["D1"]
         L += ["", f"**D1 (Ek 3, teşhis):** G5 − D1 köprü farkı tohum başına {d1['G5_eksi_D1_tohum']}, ort. {d1['ort']} → "
               f"yeni gövde katkısı {'VAR' if d1['yeni_govde_katkisi'] else 'gösterilemedi'} (kural: {d1['kural']})."]
     for tag, nm in (("_st2", "Referans: V5.2 P8b Ek 2 (eski gövde, ek eğitimsiz)"),
                     ("_w0", "D0 (teşhis): eski köprü yeni gövdede, uyarlamasız"), ("_w300", "G5: yeni gövde + sıcak başlangıç, 300 adım"),
-                    ("_d1", "D1 (Ek 3, teşhis): eski gövde + aynı sıcak başlangıç, 300 adım")):
+                    ("_d1", "D1 (Ek 3, teşhis): eski gövde + aynı sıcak başlangıç, 300 adım"),
+                    ("_w1000", "Ek 4: yeni gövde + sıcak başlangıç, 1.000 adım")):
         if tag in tabs:
             L += ["", f"**{nm}** — nl_vars OOD, tohum başına ve ortalama:", "", "| değişke | " +
                   " | ".join(f"s{s}" for s in tabs[tag]["tohum"]) + " | ort. |", "|---|" + "---|" * (len(tabs[tag]["tohum"]) + 1)]
