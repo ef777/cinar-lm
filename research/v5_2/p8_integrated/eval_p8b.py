@@ -30,6 +30,7 @@ def main():
     ap.add_argument("--n", type=int, default=512)
     ap.add_argument("--tag", default="")
     ap.add_argument("--device", default="xpu")
+    ap.add_argument("--zeroshot", type=int, default=1, help="0 = v52p sıfır-atış değişkesini atla (V6-0 Ek 5: tohum 3–5 için kaydı yok)")
     a = ap.parse_args()
     dev = torch.device(a.device)
     tk = DigitTokenizer()
@@ -40,7 +41,8 @@ def main():
     s = a.seed
     if a.part == "nlvars":
         variants = {k: load_variant_p(f"p8b_{k}{a.tag}_s{s}", d_lm, n_feats, dev) for k in ("bridge", "randproc", "noproc_e2e")}
-        variants["v52p_zeroshot"] = load_variant_p(f"v52p_A_bridge_s{s}", d_lm, n_feats, dev)
+        if a.zeroshot:
+            variants["v52p_zeroshot"] = load_variant_p(f"v52p_A_bridge_s{s}", d_lm, n_feats, dev)
         variants["lm_only"] = None
         res = eval_nlvars(LM, variants, tk.tok, dev, "test", REGIMES, a.n, oracle_for=("bridge",))
         out = os.path.join(RES_DIR, f"p8b_test_nlvars{a.tag}_s{s}.json")

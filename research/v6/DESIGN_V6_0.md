@@ -111,3 +111,18 @@ Kural (önceden): 3 tohum ortalaması köprü OOD **≥ 90,62** ise "fark uyarla
 önerilen köprüsü olur; < 90,62 ise fark "yeni gövde bedeli" olarak raporlanır. Tavan (bridge@oracle) ve kontroller (randproc,
 noproc_e2e) ayrıca raporlanır. G5 hükmü (Ek 1, 300 adım) değişmez. Eşit adımlı eski-gövde kontrolü (D1-1000) bu ekte yoktur;
 "yeni gövde köprüyü iyileştirdi" iddiası için ayrıca gerekir.
+
+## Ek 5 — Sıcak başlangıç mirası ve doğrulamayla köprü seçimi (2027-01-01 ~18:40, koşu öncesi; Ek 4 sonucu görüldükten sonra)
+Ek 4 sonucu: yeni gövde + 1.000 adım 98,44 / 82,03 / 85,74 (ort. 88,74). Bölüm analizi: kayıp yalnız birleşik kaymada (yeni ad +
+uzun program), ayrıştırıcının olay seçiminde (seg_ood 96 / 39 / 43). "İyi durum" her koşulda tohum 0'da çıkıyor (eski gövde D1 dahil);
+uyarlamada tohum s hem veri sırasını hem sıcak başlangıç kaydını (`_st2_s{s}`) belirlediği için ikisi karışık.
+- **Deney:** yeni gövde, `train_p8b.py --warm_seed 0` (sıcak başlangıç HEP `p8b_*_st2_s0`), veri tohumları **3, 4, 5**, 1.000 adım,
+  diğer her şey Ek 4 ile aynı; etiket `_ws0`; test `eval_p8b.py --part nlvars --n 512 --tag _ws0 --zeroshot 0` (tohum 3–5'in
+  V5.2a+ sıfır-atış kaydı yok; bu değişke kapı değil). Yeni seçenekler varsayılanda eski davranışı değiştirmez.
+- **Kural H (önceden):** tohum 3–5'ten **en az 2'si** test köprü OOD **≥ 95,0** ise "iyi OOD durumu sıcak başlangıçtan (tohum 0
+  ayrıştırıcısı) miras" denir; en çok 1'i ise "eğitim gidişatı şansı". Ortalama, tavan ve kontroller ayrıca raporlanır.
+- **Seçim protokolü (önceden; V6-0 önerilen köprüsü):** yeni gövde 1.000 adımlık 6 köprü {`_w1000` s0–s2, `_ws0` s3–s5} içinden
+  **son adım doğrulama OOD'u** (`p8b_train_*.json` → `history[-1].val.bridge.ood`; `nlvars_data` SEED_VAL, n=128, test
+  örneklerinden bağımsız) en yüksek olan seçilir (eşitlikte doğrulama IID, sonra küçük tohum). Seçilen köprünün **test** sonucu
+  raporlanır; test sayıları seçimde kullanılmaz. Açıklama: `_w1000` s0–s2'nin test sonuçları bu kural yazılmadan önce görüldü;
+  kural yalnız eğitim sırasında kaydedilmiş doğrulama sayılarına dayanır. Resmî G5 hükmü (Ek 1, `_w300`) değişmez.

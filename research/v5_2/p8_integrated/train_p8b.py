@@ -226,6 +226,8 @@ def main():
     ap.add_argument("--decl_w", type=float, default=1.0, help="Ek 1: tanım (yazma) etiketi BCE ağırlığı")
     ap.add_argument("--warm_dir", default="", help="V6-0: önceki gövdenin P8b köprü klasörü (sıcak başlangıç; boş = V5.2a+ başlangıcı)")
     ap.add_argument("--warm_tag", default="_st2", help="V6-0: sıcak başlangıç kayıtlarının etiketi")
+    ap.add_argument("--warm_seed", type=int, default=-1,
+                    help="V6-0 Ek 5: sıcak başlangıç kaydının tohumu (-1 = --seed ile aynı; veri sırası her zaman --seed)")
     args = ap.parse_args()
     dev = torch.device(args.device)
     bf16 = dev.type == "xpu"
@@ -238,8 +240,9 @@ def main():
         p.requires_grad_(False)
     d_lm, n_feats = cfg["d"], cfg["n"] + 2
     if args.warm_dir:
-        ia, P, P2, BEb, BEr, BEn = load_warm(args.seed, d_lm, n_feats, args.symtab, args.warm_dir, args.warm_tag)
-        init_from = os.path.join(args.warm_dir, f"p8b_*{args.warm_tag}_s{args.seed}")
+        ws = args.seed if args.warm_seed < 0 else args.warm_seed
+        ia, P, P2, BEb, BEr, BEn = load_warm(ws, d_lm, n_feats, args.symtab, args.warm_dir, args.warm_tag)
+        init_from = os.path.join(args.warm_dir, f"p8b_*{args.warm_tag}_s{ws}")
     else:
         ia, P, P2, BEb, BEr, BEn = load_init(args.seed, d_lm, n_feats, args.symtab)
         init_from = f"v52p_A_bridge_s{args.seed}"
