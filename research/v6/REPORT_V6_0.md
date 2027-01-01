@@ -59,6 +59,8 @@ Eğitim kaybı (20 adım ortalaması) 6,68 → 4,40; tekrar partisi kaybı 1,80 
 iniyordu: **model doymadı**; daha fazla veri ve süre daha da iyileştirirdi.
 
 İlk ara ölçümdeki beklenmedik büyük düşüş yorumlanmadan önce sızıntı denetimi yapıldı (§7): açıklamaz.
+Bağlam: 161M'nin Türkçe eğitim verisi yalnız ~55M token'lık tek bir derlemdi (`temiz_tr_egitim.u16`, `V5.2_FINAL.md`); V6-0
+bunun yanına çoğu yeni ve çok daha çeşitli 134M token ekledi. Düşüşün büyüklüğü, tabanın veri açısından ne kadar aç olduğunu gösteriyor.
 
 ## 4. Gövde ayrıntıları (köprü kapalı, `results/v6/v6_0/v52a/regress_base.json` ↔ `results/v5_2/v52a/regress_base.json`)
 

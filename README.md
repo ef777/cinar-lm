@@ -14,7 +14,7 @@
 
 **Belgeler:** [V5.2 raporu (PDF, TR)](docs/v5_2/CINAR_V5.2_Rapor_TR.pdf) · [V5.2 report (PDF, EN)](docs/v5_2/CINAR_V5.2_Report_EN.pdf) ·
 [V5.2 final karnesi](research/v5_2/V5.2_FINAL.md) · [V6 mimari önerisi](research/v5_2/V6_ARCHITECTURE.md) ·
-[V6 ön kaydı](research/v6/DESIGN.md) · [Güncel durum](research/v5_2/CURRENT_STATE.md) · [English summary](#english)
+[V6 ön kaydı](research/v6/DESIGN.md) · [**V6-0 raporu**](research/v6/REPORT_V6_0.md) · [Güncel durum](research/v5_2/CURRENT_STATE.md) · [English summary](#english)
 
 > **Bu bir araştırma prototipidir, sohbet modeli değildir.** İşlemci görevleri kontrollü üreteçlerden gelir (program dili,
 > şablonlu Türkçe sorular, parametrik matematik). HumanEval / GSM8K gibi genel benchmark iddiası yoktur. Her deneyin başarı
@@ -120,9 +120,28 @@ takas(q, r); p = 4; s = (s - 1) mod 10; takas(p, q); r = p. Son durumda s kaçt�
 
 ---
 
-## 5 · Sırada: V6
+## 5 · V6-0 (tamamlandı) ve sırada: V6
 
 V5.2'den çıkan ders şu: işlemci çalışıyor, ama dil gövdesi zayıf. 161M model yalnızca ~55 milyon Türkçe token gördü.
+
+**V6-0 (2027-01-01, A770'te yerel, ön kayıt [DESIGN_V6_0.md](research/v6/DESIGN_V6_0.md), rapor
+[REPORT_V6_0.md](research/v6/REPORT_V6_0.md)):** aynı 161M model sıfırdan değil, kaldığı yerden 9,6 saat, 134 milyon token
+daha eğitildi (FineWeb2-HQ Türkçe, Vikipedi, eğitim ve matematik metni, izin verici lisanslı GitHub Python, eski verinin tekrarı).
+Hız için aynı matematiği koruyan bloklu dikkat kullanıldı (A770'te 1,68×).
+
+| | 161M | V6-0 |
+|---|---|---|
+| Türkçe BPB, yeni doğrulama kümesi (düşük iyi) | 1,6496 | **1,1350** |
+| Türkçe BPB, eski kanonik doğrulama | 1,6034 | **1,1775** |
+| Sentetik kod görevleri, görülmemiş (OOD) | 18,75 | **70,83** |
+| NL muhakeme OOD / V3.2 5 nesne k4 / yazmaç | 29,67 / 79,17 / 25,0 | 28,33 / 70,83 / 15,0 |
+| 65.536 token'da ek bellek | 0 MB | **0 MB** |
+| Köprü, doğal Türkçe değişken soruları OOD (3 tohum) | 84,57 | **88,35** (300 adım sıcak uyarlama) |
+
+Sızıntı denetimi düşüşü açıklamıyor (< 0,02 BPB). Durum takibi kalemleri ön kayıtlı eşiklerin tam üstünde kaldı, yani biraz
+geriledi. Köprü yeni gövdede uyarlamasız çalışmıyor (21,4); 300 adımlık sıcak uyarlama yetiyor. Eşit ek eğitimli eski-gövde
+kontrolü 90,62 verdi: **yeni gövde köprüyü iyileştirmedi**. Köprünün asıl darboğazı, yeni adların ve uzun programların bir arada
+geldiği sorularda ayrıştırıcının genellemesi ve bu tohuma bağlı (iyi tohum 98,4, diğerleri 82–86). Model hâlâ doymadı.
 
 * **V6-A (hazır, başlatılmadı):** aynı mimariyle 161M modeli Colab A100'de **8 saat** içinde sıfırdan eğitmek. Hazırlanan
   veri ~3 milyar token: FineWeb2-HQ Türkçe, Türkçe Vikipedi, İngilizce eğitim ve matematik metni, %1 sentetik V3.2 durum takibi
@@ -203,8 +222,8 @@ docs/v5_2/                iki dilli PDF rapor, şekiller, rapor üreteci
 tests/                    birim testleri
 ```
 
-Dallar: `main` (v3.2), `research/v4`, `research/v5`, `research/v5.2` korunur; bu dal (`research/v6`) V5.2'nin kapanışını ve V6
-hazırlığını içerir.
+Dallar: `main` (v3.2), `research/v4`, `research/v5`, `research/v5.2` korunur; bu dal (`research/v6`) V5.2'nin kapanışını, V6
+hazırlığını ve V6-0 devam eğitimini içerir.
 
 ---
 
@@ -232,6 +251,16 @@ Test-set results, 3 seeds:
   baseline): answer signals collapse to shortcuts.
 
 What did not work: deep nested Python blocks (seed-dependent), composition, self-checking, long-context memory saturation, and
-speed (the core loop runs in Python). **Next: V6**, the same architecture retrained from scratch on a ~3B-token corpus (Colab A100,
+speed (the core loop runs in Python).
+
+**V6-0 (done, local A770, [report in Turkish](research/v6/REPORT_V6_0.md)):** the same 161M model was trained for 9.6 more hours
+(134M tokens: FineWeb2-HQ Turkish, Wikipedia, educational and math text, permissively licensed GitHub Python, replay of the old
+data). Turkish BPB 1.6496 → **1.1350** (new validation set) and 1.6034 → **1.1775** (old canonical set); synthetic code OOD
+18.75 → 70.83; memory still flat to 65K tokens. State-tracking scores held just above their pre-registered thresholds (a small
+regression). The processor bridge needs a short warm re-adaptation on the new body (21.4 without it, 88.35 after 300 steps), and
+an equal-extra-training control on the old body (90.62) shows the new body does not improve the bridge; its bottleneck is the
+parser generalising to new names and longer programs at once, which is seed-dependent.
+
+**Next: V6**, the same architecture retrained from scratch on a ~3B-token corpus (Colab A100,
 8 h, of which roughly 1–2B tokens fit in the budget; pre-registered in `research/v6/DESIGN.md`), then the processor bridge on the stronger body.
 Full reports: [PDF EN](docs/v5_2/CINAR_V5.2_Report_EN.pdf) · [PDF TR](docs/v5_2/CINAR_V5.2_Rapor_TR.pdf).
