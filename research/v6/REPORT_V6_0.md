@@ -203,6 +203,13 @@ geçiş aynı cevabı veriyor (uzunluk 64, Python ve Türkçe %100 / %100).
 **Tarif (V6 için):** gövde değişince köprüyü, doğrulamada en iyi köprüden sıcak başlatıp 1.000 adım uyarlamak; birkaç veri
 sırası koşup doğrulama OOD'una göre seçmek. Tek A770'te tohum başına ~45–55 dk.
 
+**Deneme prototipi** (`research/v6/demo_v6_0.py`, sonuçlar `results/v6/v6_0/demo_ws0_s4.md`; kapı değil): V6-0 gövdesi + `_ws0_s4`,
+etkileşimli ya da örnek kipinde. Yeni bir tohumla (SEED_DEMO, eğitim/doğrulama/test tohumlarından ayrı) üretilen 64 resmî-OOD biçimli
+soruda serbest açgözlü üretimle **64/64** doğru (yalnız dil modeli 22/64; küçük örneklem ve farklı puanlama, test değil). Koşudan önce
+sabitlenmiş 3 el yazısı sorudan kalıp içi ikisi doğru; **kalıp dışı serbest Türkçe soruda** ("x 5 olsun, y 2 olsun. x ile y'nin
+yerini değiştir…") ayrıştırıcı **hiç komut bulmadı** ve cevap yanlış: köprü yalnız eğitimdeki soru biçimini okuyabiliyor. V6 için
+açık sorun: ayrıştırıcıyı çeşitli doğal dil biçimleriyle eğitmek.
+
 ## 6. Nitel örnekler (`results/v6/v6_0/samples.md`; başlangıçlar eğitimden önce sabitlendi, seçme yok; köprü yok)
 
 - V6-0 belirgin şekilde daha akıcı ve konuda kalıyor: "Osmanlı Devleti'nin kuruluş tarihi kesin olarak bilinmemektedir",
@@ -237,6 +244,7 @@ bile BPB etkisi < 0,02 → gözlenen ~0,5'lik düşüşü açıklamaz.
 ## 10. Dosyalar
 - Ön kayıt: `research/v6/DESIGN_V6_0.md`; eğitim `research/v6/train_v6.py`, hız `fast_swa.py`, `fast_delta.py`, `bench_xpu.py`.
 - Kuyruklar: `run_v6_0.bat`, `run_v6_0_after.sh`, `run_v6_0_ek.sh`, `run_v6_0_d1.sh`, `run_v6_0_w1000.sh`, `run_v6_0_ws0.sh`.
+- Deneme prototipi: `research/v6/demo_v6_0.py` (örnekler `results/v6/v6_0/demo_ws0_s4.md`).
 - Sonuçlar: `results/v6/v6_0/` (`logs/train_log.txt`, `v52a/regress_base.json`, `p8_integrated/`, `d1_eski_govde/`,
   `p9_stream/p9_xpu.json`, `leak_check.json`, `samples.{json,md}`, `V6_0_SUMMARY.{md,json}`).
 - Ağırlıklar (depoda değil): gövde `E:\cinar_cikti\v6\v6_0\cinar_v6_S161_final.pt`; köprüler `E:\cinar_cikti\v6\v6_0\kopru\`
