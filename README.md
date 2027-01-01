@@ -137,11 +137,15 @@ Hız için aynı matematiği koruyan bloklu dikkat kullanıldı (A770'te 1,68×)
 | NL muhakeme OOD / V3.2 5 nesne k4 / yazmaç | 29,67 / 79,17 / 25,0 | 28,33 / 70,83 / 15,0 |
 | 65.536 token'da ek bellek | 0 MB | **0 MB** |
 | Köprü, doğal Türkçe değişken soruları OOD (3 tohum) | 84,57 | **88,35** (300 adım sıcak uyarlama) |
+| Aynı, en iyi köprüden sıcak başlatıp 1.000 adım (Ek 5, 3 veri sırası) | — | **98,89** (doğrulamayla seçilen köprü: 99,02) |
 
 Sızıntı denetimi düşüşü açıklamıyor (< 0,02 BPB). Durum takibi kalemleri ön kayıtlı eşiklerin tam üstünde kaldı, yani biraz
 geriledi. Köprü yeni gövdede uyarlamasız çalışmıyor (21,4); 300 adımlık sıcak uyarlama yetiyor. Eşit ek eğitimli eski-gövde
 kontrolü 90,62 verdi: **yeni gövde köprüyü iyileştirmedi**. Köprünün asıl darboğazı, yeni adların ve uzun programların bir arada
-geldiği sorularda ayrıştırıcının genellemesi ve bu tohuma bağlı (iyi tohum 98,4, diğerleri 82–86). Model hâlâ doymadı.
+geldiği sorularda ayrıştırıcının genellemesi ve bu tohuma bağlı (iyi tohum 98,4, diğerleri 82–86). Ek 5 bunu çözdü: uyarlama
+her seferinde doğrulamada en iyi köprüden başlatılınca 3 veri sırasının üçü de %98,4–99,2 verdi (tavanla aynı). Yani iyi
+genelleme başlangıç köprüsünden miras geçiyor; üçü aynı başlangıçtan olduğu için bu "her başlatmada çalışır" demek değil.
+Model hâlâ doymadı.
 
 * **V6-A (hazır, başlatılmadı):** aynı mimariyle 161M modeli Colab A100'de **8 saat** içinde sıfırdan eğitmek. Hazırlanan
   veri ~3 milyar token: FineWeb2-HQ Türkçe, Türkçe Vikipedi, İngilizce eğitim ve matematik metni, %1 sentetik V3.2 durum takibi
@@ -259,7 +263,10 @@ data). Turkish BPB 1.6496 → **1.1350** (new validation set) and 1.6034 → **1
 18.75 → 70.83; memory still flat to 65K tokens. State-tracking scores held just above their pre-registered thresholds (a small
 regression). The processor bridge needs a short warm re-adaptation on the new body (21.4 without it, 88.35 after 300 steps), and
 an equal-extra-training control on the old body (90.62) shows the new body does not improve the bridge; its bottleneck is the
-parser generalising to new names and longer programs at once, which is seed-dependent.
+parser generalising to new names and longer programs at once, which is seed-dependent. Warm-starting every adaptation from
+the best validation bridge fixes it: three data orders all reach 98.4–99.2 OOD (equal to the oracle ceiling); the
+validation-selected bridge scores 99.02 on test. All three share one initial bridge, so this shows inheritance, not
+robustness to any initialisation.
 
 **Next: V6**, the same architecture retrained from scratch on a ~3B-token corpus (Colab A100,
 8 h, of which roughly 1–2B tokens fit in the budget; pre-registered in `research/v6/DESIGN.md`), then the processor bridge on the stronger body.

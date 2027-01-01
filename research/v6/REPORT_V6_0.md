@@ -1,6 +1,6 @@
 # V6-0 RAPORU — 161M'den yerel devam eğitimi (A770 XPU) ve köprü uyarlaması
 
-_2027-01-01. Ön kayıt: `research/v6/DESIGN_V6_0.md` (Ek 1–4). Bütün sayılar ham JSON'dan (`results/v6/v6_0/`);
+_2027-01-01. Ön kayıt: `research/v6/DESIGN_V6_0.md` (Ek 1–5). Bütün sayılar ham JSON'dan (`results/v6/v6_0/`);
 otomatik özet `results/v6/v6_0/V6_0_SUMMARY.{md,json}` (`research/v6/summarize_v6_0.py`)._
 
 ## 1. Hüküm
@@ -24,10 +24,14 @@ otomatik özet `results/v6/v6_0/V6_0_SUMMARY.{md,json}` (`research/v6/summarize_
 | D0: eski köprü, yeni gövde, uyarlamasız | 21,42 (dil modeli tabanı 21,09) | Köprü gövdeye bağlı; uyarlamasız kullanılamaz |
 | D1 (Ek 3): eski gövde + aynı 300 adım | 90,62 | G5 − D1 = −2,28 → **yeni gövdenin köprüye katkısı gösterilemedi** |
 | Ek 4: yeni gövde + 1.000 adım | 88,74 (< 90,62) | Ön kayıt kuralıyla **fark "yeni gövde bedeli"**; ama bkz. §5.4: fark tohum saçılımının içinde |
+| **Ek 5: yeni gövde + 1.000 adım, hep tohum 0 köprüsünden sıcak başlangıç** | **98,89** (3/3 tohum ≥ 95) | Kural H tuttu: **iyi OOD durumu sıcak başlangıçtan miras**. Doğrulamayla seçilen köprü `_ws0_s4`: test **99,02** (§5.5) |
 
 Kısa yorum: devam eğitimi Türkçe dil modellemesini çok büyük ölçüde iyileştirdi (BPB −%31, iki ayrı doğrulama kümesinde)
 ve sabit belleği korudu. Durum takibi yetenekleri eşiklerin üstünde kaldı ama iki kalem tam eşikte; V3.2'nin kapı dışı
 kalemleri de geriledi (§4.2). Köprü yeni gövdeye 300 adımda uyarlanabiliyor, fakat yeni gövde köprü doğruluğunu artırmıyor.
+Ek 5 köprü tarafındaki asıl darboğazı çözdü: uyarlama her seferinde en iyi köprüden (tohum 0) başlatılınca 3 veri sırasının
+üçünde de OOD %98,4–99,2 (tavanla aynı). **Önerilen V6-0 köprüsü `_ws0_s4`** (doğrulamayla seçildi, test 99,02);
+resmî G5 hükmü (`_w300`, 88,35) değişmedi.
 
 ## 2. Ne yapıldı
 
@@ -118,6 +122,7 @@ yalnız dil modeli (lm_only). Tavan (bridge@oracle) = ayrıştırıcı yerine do
 | **G5: yeni gövde + 300 adım** | 95,51 | 85,35 | 84,18 | **88,35** | 96,36 |
 | D1: eski gövde + 300 adım | 95,31 | 92,77 | 83,79 | 90,62 | 98,83 |
 | Ek 4: yeni gövde + 1.000 adım | 98,44 | 82,03 | 85,74 | 88,74 | 97,92 |
+| Ek 5: yeni gövde + 1.000 adım, sıcak başlangıç hep s0 (veri tohumu 3 / 4 / 5) | 99,22 | 99,02 | 98,44 | **98,89** | 98,96 |
 
 Kontroller her yeni-gövde koşusunda taban düzeyinde: randproc 22,2–22,9, noproc_e2e 26,6–26,7, lm_only 21,09.
 Yani kazanç gerçekten işlemciden geliyor; gövde tek başına bu görevi çözmüyor.
@@ -157,6 +162,42 @@ Bu yüzden 88,74 ile 90,62 arasındaki fark (−1,9) tohum saçılımının (82�
 ne belirgin şekilde iyileştirdi ne de belirgin şekilde bozdu; asıl darboğaz, ayrıştırıcının birleşik kaymaya genellemesinin
 tohuma bağlı olması.** Eşit adımlı eski-gövde kontrolü (D1-1000) koşulmadı; "yeni gövde bedeli" ifadesi bu sınırla okunmalı.
 
+### 5.5 Ek 5 — sıcak başlangıç mirası ve doğrulamayla köprü seçimi
+Soru: Ek 4'te tohum 0'ın birleşik kaymayı genellemesi eğitim sırasındaki şanstan mı, yoksa başladığı köprüden mi geliyor?
+Her tohum kendi eski köprüsünden başlıyordu; tohum 0'ın eski köprüsü zaten en iyisiydi. Ek 5'te üç yeni veri sırası
+(tohum 3, 4, 5) hep **eski gövdenin tohum 0 köprüsünden** (`p8b_*_st2_s0`) başlatıldı; adım sayısı ve her şey Ek 4 ile aynı.
+Ön kayıt (18:07, koşu öncesi): 3 tohumdan en az 2'si test OOD ≥ 95 ise "miras".
+
+| Ek 5 (test, n=512) | s3 | s4 | s5 |
+|---|---|---|---|
+| IID | 99,8 | 99,8 | 99,8 |
+| yalnız uzun programlar (ood_len) | 99,61 | 99,41 | 99,22 |
+| yalnız yeni adlar (ood_name) | 99,41 | 100,0 | 99,8 |
+| **ikisi birden (resmî OOD)** | **99,22** | **99,02** | **98,44** |
+| ikisi birden, olay seçimi tam doğru (seg_ood) | 97,27 | 99,22 | 99,41 |
+| tavan | 99,22 | 99,02 | 98,63 |
+| randproc / noproc_e2e | 22,27 / 26,17 | 22,85 / 26,56 | 20,70 / 25,98 |
+| doğrulama OOD (son adım, n=128) | 99,22 | 100,0 | 99,22 |
+
+- **Kural H: 3/3 tohum ≥ 95 → "iyi OOD durumu sıcak başlangıçtan miras".** Ek 4'te seg_ood 39–43'te kalan iki tohumun yerine
+  gelen üç veri sırasının hepsi 97–99. Köprü, ayrıştırıcının tavanına oturuyor (köprü ≈ tavan).
+- Kontroller taban düzeyinde (randproc 21–23, noproc_e2e 26); kazanç işlemciden.
+- **Seçim (ön kayıtlı protokol):** 6 yeni-gövde 1.000 adım köprüsünden (`_w1000` s0–s2, `_ws0` s3–s5) son adım doğrulama
+  OOD'u en yüksek olan: `_ws0_s4` (100,0). Testi **99,02** (tavan 99,02). **Önerilen V6-0 köprüsü bu.**
+  Resmî G5 hükmü (`_w300`, 88,35) değişmedi; Ek 5 bir kapı değil, bir tarif ve seçim sonucu.
+
+**Sınırlar ve açıklamalar:**
+- Tohum 3–5 **bağımsız başlatma değil**: üçü de aynı başlangıç köprüsünden, yalnız veri sırası farklı. Sonuç "bu başlangıçtan
+  başlayınca veri sırasına dayanıklı" demek; "her başlatmada çalışır" demek değil.
+- Başlangıç olarak tohum 0'ı, Ek 4 **test** sonuçlarını gördükten sonra seçtim. Aynı seçim doğrulamayla da çıkıyor: eski
+  gövde köprülerinin son adım doğrulama OOD'u s0 89,84 / s1 84,38 / s2 79,69. Yani tarif test kümesine başvurmadan da
+  aynı köprüyü seçerdi; yine de seçim anında test sonucu görülmüştü.
+- `_w1000` test sonuçları seçim kuralı yazılmadan önce görülmüştü (ön kayıtta yazılı). Kuralın kendisi doğrulama OOD'una
+  bakıyor; `_w1000` adayları doğrulamada da geride (99,22 / 84,38 / 87,5).
+
+**Tarif (V6 için):** gövde değişince köprüyü, doğrulamada en iyi köprüden sıcak başlatıp 1.000 adım uyarlamak; birkaç veri
+sırası koşup doğrulama OOD'una göre seçmek. Tek A770'te tohum başına ~45–55 dk.
+
 ## 6. Nitel örnekler (`results/v6/v6_0/samples.md`; başlangıçlar eğitimden önce sabitlendi, seçme yok; köprü yok)
 
 - V6-0 belirgin şekilde daha akıcı ve konuda kalıyor: "Osmanlı Devleti'nin kuruluş tarihi kesin olarak bilinmemektedir",
@@ -183,15 +224,15 @@ bile BPB etkisi < 0,02 → gözlenen ~0,5'lik düşüşü açıklamaz.
    sıfırdan başlamak yerine V6-0'dan devam etmek de bir seçenek; karar kullanıcının.
 2. **Durum takibi verisi artırılmalı:** %2 sentetik + tekrar partisi V3.2 çoktan seçmeli kalemlerini tam korumadı.
 3. **Köprü her gövde değişiminde sıcak uyarlanmalı** (300 adım yetiyor); sıfırdan köprü zinciri gereksiz.
-4. **Köprünün asıl darboğazı ayrıştırıcının birleşik kaymaya genellemesi** ve bu tohuma bağlı. Daha iyi gövde bunu çözmüyor;
-   çözüm ayrıştırıcı tarafında aranmalı (ör. eğitimde ad ve uzunluk kaymalarını birlikte görmek, ya da birden çok tohumdan
-   doğrulama kümesiyle seçim — test kümesiyle değil).
+4. **Köprünün asıl darboğazı ayrıştırıcının birleşik kaymaya genellemesiydi** ve bu tohuma bağlıydı. Daha iyi gövde bunu
+   çözmedi; **Ek 5 çözdü:** iyi genelleme başlangıç köprüsünden miras geçiyor. Tarif: en iyi doğrulama köprüsünden sıcak
+   başlat, 1.000 adım uyarla, birkaç veri sırasından doğrulamayla seç (3/3 tohum 98,4–99,2).
 5. Kod yeteneği GitHub verisiyle hızla yükseldi; yürütme (exec) yükselmedi — hesap için işlemci köprüsü gerekli kalıyor.
 
 ## 10. Dosyalar
 - Ön kayıt: `research/v6/DESIGN_V6_0.md`; eğitim `research/v6/train_v6.py`, hız `fast_swa.py`, `fast_delta.py`, `bench_xpu.py`.
-- Kuyruklar: `run_v6_0.bat`, `run_v6_0_after.sh`, `run_v6_0_ek.sh`, `run_v6_0_d1.sh`, `run_v6_0_w1000.sh`.
+- Kuyruklar: `run_v6_0.bat`, `run_v6_0_after.sh`, `run_v6_0_ek.sh`, `run_v6_0_d1.sh`, `run_v6_0_w1000.sh`, `run_v6_0_ws0.sh`.
 - Sonuçlar: `results/v6/v6_0/` (`logs/train_log.txt`, `v52a/regress_base.json`, `p8_integrated/`, `d1_eski_govde/`,
   `p9_stream/p9_xpu.json`, `leak_check.json`, `samples.{json,md}`, `V6_0_SUMMARY.{md,json}`).
 - Ağırlıklar (depoda değil): gövde `E:\cinar_cikti\v6\v6_0\cinar_v6_S161_final.pt`; köprüler `E:\cinar_cikti\v6\v6_0\kopru\`
-  (`_w300` resmî, `_w1000`, `_w0`), eski gövde kontrolü `E:\cinar_cikti\v6\v6_0\kopru_eski\`.
+  (`_w300` resmî G5, **`_ws0_s4` önerilen**, `_ws0` s3–s5, `_w1000`, `_w0`), eski gövde kontrolü `E:\cinar_cikti\v6\v6_0\kopru_eski\`.

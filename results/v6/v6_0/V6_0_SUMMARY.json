@@ -408,6 +408,38 @@
         "randproc": 22.0,
         "v52p_zeroshot": 11.07
       }
+    },
+    "_ws0": {
+      "tohum": {
+        "3": {
+          "bridge": 99.22,
+          "randproc": 22.27,
+          "noproc_e2e": 26.17,
+          "lm_only": 21.09,
+          "bridge@oracle": 99.22
+        },
+        "4": {
+          "bridge": 99.02,
+          "randproc": 22.85,
+          "noproc_e2e": 26.56,
+          "lm_only": 21.09,
+          "bridge@oracle": 99.02
+        },
+        "5": {
+          "bridge": 98.44,
+          "randproc": 20.7,
+          "noproc_e2e": 25.98,
+          "lm_only": 21.09,
+          "bridge@oracle": 98.63
+        }
+      },
+      "ort": {
+        "bridge": 98.89,
+        "bridge@oracle": 98.96,
+        "lm_only": 21.09,
+        "noproc_e2e": 26.24,
+        "randproc": 21.94
+      }
     }
   },
   "D1": {
@@ -425,6 +457,74 @@
     "w1000_oracle_ort": 97.92,
     "esik_D1_300": 90.62,
     "fark_uyarlama_suresindendi": false
+  },
+  "Ek5": {
+    "ws0_tohum_3_5": {
+      "3": 99.22,
+      "4": 99.02,
+      "5": 98.44
+    },
+    "ws0_ort": 98.89,
+    "n_ge_95": 3,
+    "hukum_H": "sıcak başlangıçtan miras",
+    "adaylar": [
+      {
+        "kopru": "p8b_bridge_w1000_s0",
+        "val_ood": 99.22,
+        "val_iid": 100.0,
+        "tohum": 0,
+        "test_ood": 98.44,
+        "test_tavan": 98.83
+      },
+      {
+        "kopru": "p8b_bridge_w1000_s1",
+        "val_ood": 84.38,
+        "val_iid": 100.0,
+        "tohum": 1,
+        "test_ood": 82.03,
+        "test_tavan": 96.48
+      },
+      {
+        "kopru": "p8b_bridge_w1000_s2",
+        "val_ood": 87.5,
+        "val_iid": 100.0,
+        "tohum": 2,
+        "test_ood": 85.74,
+        "test_tavan": 98.44
+      },
+      {
+        "kopru": "p8b_bridge_ws0_s3",
+        "val_ood": 99.22,
+        "val_iid": 100.0,
+        "tohum": 3,
+        "test_ood": 99.22,
+        "test_tavan": 99.22
+      },
+      {
+        "kopru": "p8b_bridge_ws0_s4",
+        "val_ood": 100.0,
+        "val_iid": 100.0,
+        "tohum": 4,
+        "test_ood": 99.02,
+        "test_tavan": 99.02
+      },
+      {
+        "kopru": "p8b_bridge_ws0_s5",
+        "val_ood": 99.22,
+        "val_iid": 100.0,
+        "tohum": 5,
+        "test_ood": 98.44,
+        "test_tavan": 98.63
+      }
+    ],
+    "secilen": {
+      "kopru": "p8b_bridge_ws0_s4",
+      "val_ood": 100.0,
+      "val_iid": 100.0,
+      "tohum": 4,
+      "test_ood": 99.02,
+      "test_tavan": 99.02
+    }
   },
   "kapilar": {
     "G1": {

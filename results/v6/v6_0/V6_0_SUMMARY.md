@@ -19,6 +19,19 @@ Eğitim: 2047 adım, 134.2M token, 9.603 sa; ağırlık sha256 `4eb8c184e2ea03e7
 
 **Ek 4:** yeni gövde 1.000 adım köprü ort. 88.74 (tavan 97.92) → fark yeni gövde bedeli (< 90,62).
 
+**Ek 5 (H):** sıcak başlangıç hep s0, veri tohumu 3–5: [99.22, 99.02, 98.44] (ort. 98.89); ≥ 95 olan 3/3 → **sıcak başlangıçtan miras**.
+
+**Ek 5 seçim (doğrulama OOD'una göre):** p8b_bridge_ws0_s4 (doğrulama OOD 100.0) → test OOD **99.02** (tavan 99.02).
+
+| köprü | doğrulama OOD | doğrulama IID | test OOD | tavan |
+|---|---|---|---|---|
+| p8b_bridge_w1000_s0 | 99.22 | 100.0 | 98.44 | 98.83 |
+| p8b_bridge_w1000_s1 | 84.38 | 100.0 | 82.03 | 96.48 |
+| p8b_bridge_w1000_s2 | 87.5 | 100.0 | 85.74 | 98.44 |
+| p8b_bridge_ws0_s3 | 99.22 | 100.0 | 99.22 | 99.22 |
+| p8b_bridge_ws0_s4 | 100.0 | 100.0 | 99.02 | 99.02 |
+| p8b_bridge_ws0_s5 | 99.22 | 100.0 | 98.44 | 98.63 |
+
 **D1 (Ek 3, teşhis):** G5 − D1 köprü farkı tohum başına [0.2, -7.42, 0.39], ort. -2.28 → yeni gövde katkısı gösterilemedi (kural: ort >= 2 ve 3 tohumda > 0).
 
 **Referans: V5.2 P8b Ek 2 (eski gövde, ek eğitimsiz)** — nl_vars OOD, tohum başına ve ortalama:
@@ -75,3 +88,13 @@ Eğitim: 2047 adım, 134.2M token, 9.603 sa; ağırlık sha256 `4eb8c184e2ea03e7
 | noproc_e2e | 24.8 | 27.73 | 27.54 | 26.69 |
 | randproc | 22.27 | 23.05 | 23.24 | 22.85 |
 | v52p_zeroshot | 20.9 | 19.53 | 21.09 | 20.51 |
+
+**Ek 5: yeni gövde, sıcak başlangıç hep s0, veri tohumu 3–5, 1.000 adım** — nl_vars OOD, tohum başına ve ortalama:
+
+| değişke | s3 | s4 | s5 | ort. |
+|---|---|---|---|---|
+| bridge | 99.22 | 99.02 | 98.44 | 98.89 |
+| bridge@oracle | 99.22 | 99.02 | 98.63 | 98.96 |
+| lm_only | 21.09 | 21.09 | 21.09 | 21.09 |
+| noproc_e2e | 26.17 | 26.56 | 25.98 | 26.24 |
+| randproc | 22.27 | 22.85 | 20.7 | 21.94 |

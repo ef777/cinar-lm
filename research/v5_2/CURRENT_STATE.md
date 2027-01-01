@@ -15,6 +15,9 @@ _Son güncelleme: 2026-12-30 04:10 (TSİ). Rakamlar ham JSON'dan; bu belge özet
   kod OOD 18,75 → 70,83 (sentetik); G4 65K'da 0,0 MB fark. Köprü: D0 uyarlamasız 21,42; G5 (+300 adım) 88,35; D1 eski gövde +300 90,62
   (yeni gövde katkısı gösterilemedi); Ek 4 yeni gövde +1.000 adım 88,74 (< 90,62 → "yeni gövde bedeli"; fark tohum saçılımı içinde,
   darboğaz ayrıştırıcının birleşik ad+uzunluk kaymasında olay seçimi, tohum 0 çözüyor 1–2 çözmüyor). Resmî köprü `_w300`.
+- **Ek 5 (20:40, görev `CINAR_V6_0_WS0`, `run_v6_0_ws0.sh`):** yeni gövde, hep eski s0 köprüsünden sıcak başlangıç, veri tohumu 3–5,
+  1.000 adım → test OOD 99,22 / 99,02 / 98,44 (ort. 98,89, tavanla aynı; seg_ood 97–99). Kural H (≥2/3 ≥ 95) tuttu: **miras**.
+  Doğrulamayla seçilen **önerilen köprü `_ws0_s4`** (val OOD 100,0 → test 99,02). Resmî G5 hükmü (`_w300`) değişmedi. Rapor §5.5.
 - Veri `E:\cinar_veri\v6_0\manifest.json` (475M token). Colab V6 (sıfırdan) ayrıca: kredi gelince kullanıcı başlatır.
 - Colab paketi 2027-01-01 18:10'da yeniden üretildi (kod 8301c5d, zip SHA-256 `1950c30c…8eaa`, T4 duman testi bölümü S;
   paketten açılan kodla `tests.test_v6` 9/9 OK); eski paket `E:\cinar_cikti\v6\colab_paket\eski_2026-12-30\`.
