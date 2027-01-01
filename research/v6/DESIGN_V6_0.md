@@ -93,3 +93,11 @@ temiz_val (1M) 13-gramlarının %1,82'si eğitimde geçiyor — %1,68'i 161M'nin
 ≤ %0,16; v6_val (2M) %0,79 (yeni parçalar ≤ %0,21). Neredeyse-kopya belge (13-gramlarının ≥ %50'si eğitimde): temiz 29/2.327
 (tokenların %0,8'i), v6_val 10/4.119 (%0,37). Bu belgeler tamamen ezberlense bile BPB etkisi < 0,02 → gözlenen düşüş sızıntıyla
 açıklanamaz. (data_v6.py zaten iki doğrulama kümesine karşı belge düzeyinde 13-gram süzgeci ve tam-metin tekrar ayıklaması uyguluyor.)
+
+## Ek 3 — D1: eşit ek eğitimli eski-gövde kontrolü (2027-01-01 ~13:30; SONRADAN eklenen teşhis, kapı değil)
+G5 tohum 0 sonucu görüldükten sonra yazıldı (yeni gövdede sıcak P8b 300 adım: nl_vars OOD 95,51; eski `_st2` 88,67). Bu fark iki
+nedenden gelebilir: (a) yeni gövde, (b) köprünün 300 adım fazladan eğitimi. Ayırmak için aynı betik, aynı tohumlar, aynı 300 adım,
+aynı sıcak başlangıç ile **eski 161M gövdede** koşulur (`research/v6/run_v6_0_d1.sh`; ağırlık `E:\cinar_cikti\v6\v6_0\kopru_eski`,
+sonuç `results/v6/v6_0/d1_eski_govde/`). Karşılaştırma D1 (eski gövde + 300) ↔ G5 (yeni gövde + 300), 3 tohum ortalaması.
+Kapı değildir; hüküm G1–G5'te kalır. "Yeni gövde köprüyü iyileştirdi" ifadesi ancak G5 − D1 ≥ 2 puan (3 tohumda aynı yönde) ise
+kullanılır; değilse kazanç "ek köprü eğitimi" olarak raporlanır.
