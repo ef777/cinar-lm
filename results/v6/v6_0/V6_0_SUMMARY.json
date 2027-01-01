@@ -229,6 +229,42 @@
     }
   },
   "kopru": {
+    "_w0": {
+      "tohum": {
+        "0": {
+          "bridge": 21.09,
+          "randproc": 21.09,
+          "noproc_e2e": 21.68,
+          "v52p_zeroshot": 20.9,
+          "lm_only": 21.09,
+          "bridge@oracle": 21.48
+        },
+        "1": {
+          "bridge": 21.48,
+          "randproc": 20.9,
+          "noproc_e2e": 21.09,
+          "v52p_zeroshot": 19.53,
+          "lm_only": 21.09,
+          "bridge@oracle": 23.83
+        },
+        "2": {
+          "bridge": 21.68,
+          "randproc": 20.9,
+          "noproc_e2e": 21.88,
+          "v52p_zeroshot": 21.09,
+          "lm_only": 21.09,
+          "bridge@oracle": 22.46
+        }
+      },
+      "ort": {
+        "bridge": 21.42,
+        "bridge@oracle": 22.59,
+        "lm_only": 21.09,
+        "noproc_e2e": 21.55,
+        "randproc": 20.96,
+        "v52p_zeroshot": 20.51
+      }
+    },
     "_w300": {
       "tohum": {
         "0": {
@@ -263,6 +299,42 @@
         "noproc_e2e": 26.56,
         "randproc": 22.2,
         "v52p_zeroshot": 20.51
+      }
+    },
+    "_d1": {
+      "tohum": {
+        "0": {
+          "bridge": 95.31,
+          "randproc": 22.66,
+          "noproc_e2e": 27.93,
+          "v52p_zeroshot": 7.62,
+          "lm_only": 20.51,
+          "bridge@oracle": 99.22
+        },
+        "1": {
+          "bridge": 92.77,
+          "randproc": 22.85,
+          "noproc_e2e": 27.73,
+          "v52p_zeroshot": 7.03,
+          "lm_only": 20.51,
+          "bridge@oracle": 98.05
+        },
+        "2": {
+          "bridge": 83.79,
+          "randproc": 24.22,
+          "noproc_e2e": 26.37,
+          "v52p_zeroshot": 18.55,
+          "lm_only": 20.51,
+          "bridge@oracle": 99.22
+        }
+      },
+      "ort": {
+        "bridge": 90.62,
+        "bridge@oracle": 98.83,
+        "lm_only": 20.51,
+        "noproc_e2e": 27.34,
+        "randproc": 23.24,
+        "v52p_zeroshot": 11.07
       }
     },
     "_st2": {
@@ -301,6 +373,16 @@
         "v52p_zeroshot": 11.07
       }
     }
+  },
+  "D1": {
+    "G5_eksi_D1_tohum": [
+      0.2,
+      -7.42,
+      0.39
+    ],
+    "ort": -2.28,
+    "kural": "ort >= 2 ve 3 tohumda > 0",
+    "yeni_govde_katkisi": false
   },
   "kapilar": {
     "G1": {

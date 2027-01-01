@@ -35,3 +35,15 @@
 [2027-01-01 14:23:55] sonrası kuyruğu: eğitim bekleniyor
 [2027-01-01 14:23:57] gövde E:\cinar_cikti\v6\v6_0\cinar_v6_S161_final.pt sha 4eb8c184e2ea03e7cc2b8bb7c5f01f08d103a93faa79eb77aa0c6c992bd4fd4a
 [2027-01-01 14:23:57] START D0_s0
+[2027-01-01 14:24:40] END D0_s0 rc=0
+[2027-01-01 14:24:40] START D0_s1
+[2027-01-01 14:25:21] END D0_s1 rc=0
+[2027-01-01 14:25:21] START D0_s2
+[2027-01-01 14:26:03] END D0_s2 rc=0
+[2027-01-01 14:26:03] START summary
+[2027-01-01 14:26:03] END summary rc=0
+[2027-01-01 15:13:08] START samples
+[2027-01-01 15:20:32] END samples rc=0
+[2027-01-01 15:20:32] ek kuyruk bitti
+[2027-01-01 15:22:02] Ek 4 (w1000) başladı; gövde sha 4eb8c184e2ea03e7cc2b8bb7c5f01f08d103a93faa79eb77aa0c6c992bd4fd4a
+[2027-01-01 15:22:02] START W1000_train_s0

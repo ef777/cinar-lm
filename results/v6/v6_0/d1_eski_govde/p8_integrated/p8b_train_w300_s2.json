@@ -1,0 +1,81 @@
+{
+  "phase": "P8b",
+  "seed": 2,
+  "args": {
+    "seed": 2,
+    "steps": 300,
+    "bv": 32,
+    "bp": 16,
+    "lr_new": 0.001,
+    "lr_base": 0.0002,
+    "ev_w": 10.0,
+    "digit_w": 1.0,
+    "lit_frac": 0.25,
+    "neg_w": 1.0,
+    "n_tr_neg": 8,
+    "n_nl_neg": 8,
+    "n_val_log": 128,
+    "log_every": 250,
+    "tag": "_w300",
+    "device": "xpu",
+    "symtab": 2,
+    "decl_w": 1.0,
+    "warm_dir": "E:\\cinar_cikti\\v5_2",
+    "warm_tag": "_st2"
+  },
+  "params_trainable": {
+    "parser": 1865146,
+    "be_bridge": 567361,
+    "be_randproc": 567361,
+    "noproc_e2e": 2432507
+  },
+  "elapsed_s": 809.0,
+  "history": [
+    {
+      "step": 250,
+      "sn": 680.3,
+      "losses": {
+        "parse_P": 0.0004974859184585512,
+        "ans_bridge": 0.0018736203201115131,
+        "gate_bridge": 0.021741384640336037,
+        "ans_randproc": 1.039802074432373,
+        "gate_randproc": 0.02341330237686634,
+        "parse_P2": 0.0007509790593758225,
+        "ans_noproc_e2e": 0.8953835964202881,
+        "gate_noproc_e2e": 2.2137421183288097e-05
+      },
+      "val": {
+        "bridge": {
+          "iid": 100.0,
+          "reg_iid": 100.0,
+          "seg_iid": 100.0,
+          "ood": 83.59,
+          "reg_ood": 84.38,
+          "seg_ood": 48.44
+        },
+        "randproc": {
+          "iid": 31.25,
+          "reg_iid": 3.91,
+          "seg_iid": 100.0,
+          "ood": 24.22,
+          "reg_ood": 4.69,
+          "seg_ood": 48.44
+        },
+        "noproc_e2e": {
+          "iid": 34.38,
+          "ood": 20.31
+        },
+        "_skipped": {
+          "iid": 0,
+          "ood": 0
+        }
+      }
+    }
+  ],
+  "ckpts": {
+    "bridge": "p8b_bridge_w300_s2",
+    "randproc": "p8b_randproc_w300_s2",
+    "noproc_e2e": "p8b_noproc_e2e_w300_s2"
+  },
+  "lm_sha256": "006c9d0384b45fcb4e1a44bf00ff61359883496f6499f22983348df55e690938"
+}

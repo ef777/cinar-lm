@@ -102,7 +102,7 @@ sonuç `results/v6/v6_0/d1_eski_govde/`). Karşılaştırma D1 (eski gövde + 30
 Kapı değildir; hüküm G1–G5'te kalır. "Yeni gövde köprüyü iyileştirdi" ifadesi ancak G5 − D1 ≥ 2 puan (3 tohumda aynı yönde) ise
 kullanılır; değilse kazanç "ek köprü eğitimi" olarak raporlanır.
 
-## Ek 4 — G5-uzun: yeni gövdede 1.000 adımlık köprü uyarlaması (2027-01-01 ~15:25; D1 sonucu görüldükten sonra, kullanıcı onayıyla)
+## Ek 4 — G5-uzun: yeni gövdede 1.000 adımlık köprü uyarlaması (2027-01-01 ~15:21, commit öncesi; D1 sonucu görüldükten sonra, kullanıcı onayıyla)
 D1 (Ek 3) sonucu: eski gövde + 300 adım 90,62; yeni gövde + 300 adım 88,35 (fark −2,28, çoğu tohum 1'den); köprü tavanı
 (bridge@oracle) yeni gövdede 96,36, eskide 98,83. Hipotez: yeni gövdede 300 adımın bir kısmı yeniden alışmaya gidiyor; fark
 uyarlama süresinden. Deney: aynı betik, aynı tohumlar (0,1,2), aynı sıcak başlangıç (`_st2`), **1.000 adım** (orijinal P8b Ek 2 ile

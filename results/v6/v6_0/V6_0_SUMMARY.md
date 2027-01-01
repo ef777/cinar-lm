@@ -17,6 +17,8 @@ Eğitim: 2047 adım, 134.2M token, 9.603 sa; ağırlık sha256 `4eb8c184e2ea03e7
 | G4 | akış tepe VRAM 1.024→65.536 (köprü kapalı) | | 0.0 MB fark | ≤ 5 MB | PASS |
 | G5 | P8b nl_vars OOD (köprü, 3 tohum ort.) | 84,57 | 88.35 | ≥ 81,57 | PASS |
 
+**D1 (Ek 3, teşhis):** G5 − D1 köprü farkı tohum başına [0.2, -7.42, 0.39], ort. -2.28 → yeni gövde katkısı gösterilemedi (kural: ort >= 2 ve 3 tohumda > 0).
+
 **Referans: V5.2 P8b Ek 2 (eski gövde, ek eğitimsiz)** — nl_vars OOD, tohum başına ve ortalama:
 
 | değişke | s0 | s1 | s2 | ort. |
@@ -28,6 +30,17 @@ Eğitim: 2047 adım, 134.2M token, 9.603 sa; ağırlık sha256 `4eb8c184e2ea03e7
 | randproc | 22.46 | 22.07 | 21.48 | 22.0 |
 | v52p_zeroshot | 7.62 | 7.03 | 18.55 | 11.07 |
 
+**D0 (teşhis): eski köprü yeni gövdede, uyarlamasız** — nl_vars OOD, tohum başına ve ortalama:
+
+| değişke | s0 | s1 | s2 | ort. |
+|---|---|---|---|---|
+| bridge | 21.09 | 21.48 | 21.68 | 21.42 |
+| bridge@oracle | 21.48 | 23.83 | 22.46 | 22.59 |
+| lm_only | 21.09 | 21.09 | 21.09 | 21.09 |
+| noproc_e2e | 21.68 | 21.09 | 21.88 | 21.55 |
+| randproc | 21.09 | 20.9 | 20.9 | 20.96 |
+| v52p_zeroshot | 20.9 | 19.53 | 21.09 | 20.51 |
+
 **G5: yeni gövde + sıcak başlangıç, 300 adım** — nl_vars OOD, tohum başına ve ortalama:
 
 | değişke | s0 | s1 | s2 | ort. |
@@ -38,3 +51,14 @@ Eğitim: 2047 adım, 134.2M token, 9.603 sa; ağırlık sha256 `4eb8c184e2ea03e7
 | noproc_e2e | 27.73 | 26.76 | 25.2 | 26.56 |
 | randproc | 22.07 | 21.48 | 23.05 | 22.2 |
 | v52p_zeroshot | 20.9 | 19.53 | 21.09 | 20.51 |
+
+**D1 (Ek 3, teşhis): eski gövde + aynı sıcak başlangıç, 300 adım** — nl_vars OOD, tohum başına ve ortalama:
+
+| değişke | s0 | s1 | s2 | ort. |
+|---|---|---|---|---|
+| bridge | 95.31 | 92.77 | 83.79 | 90.62 |
+| bridge@oracle | 99.22 | 98.05 | 99.22 | 98.83 |
+| lm_only | 20.51 | 20.51 | 20.51 | 20.51 |
+| noproc_e2e | 27.93 | 27.73 | 26.37 | 27.34 |
+| randproc | 22.66 | 22.85 | 24.22 | 23.24 |
+| v52p_zeroshot | 7.62 | 7.03 | 18.55 | 11.07 |
