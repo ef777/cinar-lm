@@ -1,0 +1,157 @@
+[02:20:48] bütçe: toplam 10.0 sa, kullanılan 0.00 sa -> bu oturum 9.90 sa
+[02:20:48] veri: 6 parça, 0.48 milyar token; değerlendirme: ['temiz', 'v6']
+[02:20:51] hızlı delta etkin (başvuruyla göreli fark 4.9e-07)
+[02:20:51] bloklu dikkat etkin (başvuruyla göreli fark 1.7e-07)
+[02:21:00] model S161: 161.3M param {'muon': 96675808, 'adam': 53546715, 'lie': 11072912} | T=1024
+[02:21:07] başlangıç ağırlığı: E:\cinar_cikti\v5\cinar_160m_v5.pt (sha256 006c9d0384b4…), katı yükleme
+[02:21:07] tekrar partisi: ağırlık 0.3, 16x256, k_think ~ U{1..4}, Türkçe satırlar temiz_tr_egitim.u16
+[02:21:07] mikro 4 x birikim 16 x T 1024 = 65,536 token/adım | düşüş penceresi 112 dk | eğitim bitişi 11:39
+[02:21:28] adım 1 | kayıp 6.9075 | tekrar 1.8208 | gnorm 1.06 | lr x0.007 | 3,220 tok/s (MFU~%0) | 0.000 milyar token | VRAM tepe 10.3 GB | kalan 9.31 sa
+[02:21:43] adım 2 | kayıp 6.5185 | tekrar 1.8531 | gnorm 0.99 | lr x0.013 | 3,272 tok/s (MFU~%0) | 0.000 milyar token | VRAM tepe 11.3 GB | kalan 9.30 sa
+[02:21:59] adım 3 | kayıp 6.6651 | tekrar 1.8203 | gnorm 0.94 | lr x0.020 | 3,310 tok/s (MFU~%0) | 0.000 milyar token | VRAM tepe 11.3 GB | kalan 9.30 sa
+[02:27:30] adım 20 | kayıp 6.6371 | tekrar 1.7203 | gnorm 0.78 | lr x0.133 | 3,433 tok/s (MFU~%0) | 0.001 milyar token | VRAM tepe 11.3 GB | kalan 9.20 sa
+[02:33:28] adım 40 | kayıp 6.5919 | tekrar 1.5775 | gnorm 0.82 | lr x0.267 | 3,611 tok/s (MFU~%0) | 0.003 milyar token | VRAM tepe 11.3 GB | kalan 9.11 sa
+[02:36:20] kayıt: adım 49 (Drive'a arka planda kopyalanıyor); kullanılan bütçe 0.26 sa
+[02:39:48] adım 60 | kayıp 6.3565 | tekrar 1.6578 | gnorm 0.75 | lr x0.400 | 3,660 tok/s (MFU~%0) | 0.004 milyar token | VRAM tepe 11.3 GB | kalan 9.00 sa
+[02:45:26] adım 80 | kayıp 6.2289 | tekrar 1.6374 | gnorm 0.81 | lr x0.533 | 3,788 tok/s (MFU~%0) | 0.005 milyar token | VRAM tepe 11.3 GB | kalan 8.91 sa
+[02:51:00] adım 100 | kayıp 5.9077 | tekrar 1.5903 | gnorm 1.16 | lr x0.667 | 3,876 tok/s (MFU~%0) | 0.007 milyar token | VRAM tepe 11.3 GB | kalan 8.81 sa
+[02:51:46] kayıt: adım 102 (Drive'a arka planda kopyalanıyor); kullanılan bütçe 0.52 sa
+[02:57:06] adım 120 | kayıp 5.8368 | tekrar 1.6461 | gnorm 0.68 | lr x0.800 | 3,767 tok/s (MFU~%0) | 0.008 milyar token | VRAM tepe 11.3 GB | kalan 8.71 sa
+[03:03:02] adım 140 | kayıp 5.4975 | tekrar 1.6016 | gnorm 1.00 | lr x0.933 | 3,798 tok/s (MFU~%0) | 0.009 milyar token | VRAM tepe 11.3 GB | kalan 8.61 sa
+[03:07:06] kayıt: adım 154 (Drive'a arka planda kopyalanıyor); kullanılan bütçe 0.77 sa
+[03:08:58] adım 160 | kayıp 5.7510 | tekrar 1.5478 | gnorm 0.74 | lr x1.000 | 3,764 tok/s (MFU~%0) | 0.010 milyar token | VRAM tepe 11.3 GB | kalan 8.51 sa
+[03:14:37] adım 180 | kayıp 5.4798 | tekrar 1.7809 | gnorm 0.81 | lr x1.000 | 3,844 tok/s (MFU~%0) | 0.012 milyar token | VRAM tepe 11.3 GB | kalan 8.42 sa
+[03:22:47] kayıt: adım 198 (Drive'a arka planda kopyalanıyor); kullanılan bütçe 1.03 sa
+[03:23:31] adım 200 | kayıp 5.4199 | tekrar 1.4576 | gnorm 0.77 | lr x1.000 | 3,155 tok/s (MFU~%0) | 0.013 milyar token | VRAM tepe 11.3 GB | kalan 8.27 sa
+[03:29:17] adım 220 | kayıp 5.2961 | tekrar 1.4288 | gnorm 0.79 | lr x1.000 | 3,533 tok/s (MFU~%0) | 0.014 milyar token | VRAM tepe 11.3 GB | kalan 8.18 sa
+[03:35:49] adım 240 | kayıp 5.3369 | tekrar 1.4032 | gnorm 0.73 | lr x1.000 | 3,431 tok/s (MFU~%0) | 0.016 milyar token | VRAM tepe 11.3 GB | kalan 8.07 sa
+[03:38:02] kayıt: adım 246 (Drive'a arka planda kopyalanıyor); kullanılan bütçe 1.29 sa
+[03:42:02] adım 260 | kayıp 5.2388 | tekrar 1.5595 | gnorm 0.82 | lr x1.000 | 3,723 tok/s (MFU~%0) | 0.017 milyar token | VRAM tepe 11.3 GB | kalan 7.96 sa
+[03:47:18] adım 280 | kayıp 5.2894 | tekrar 1.1682 | gnorm 0.70 | lr x1.000 | 3,996 tok/s (MFU~%0) | 0.018 milyar token | VRAM tepe 11.3 GB | kalan 7.87 sa
+[03:52:31] adım 300 | kayıp 5.1514 | tekrar 1.2834 | gnorm 0.73 | lr x1.000 | 4,126 tok/s (MFU~%0) | 0.020 milyar token | VRAM tepe 11.3 GB | kalan 7.79 sa
+[03:53:24] kayıt: adım 303 (Drive'a arka planda kopyalanıyor); kullanılan bütçe 1.54 sa
+[03:58:03] adım 320 | kayıp 5.2819 | tekrar 1.5742 | gnorm 1.02 | lr x1.000 | 4,134 tok/s (MFU~%0) | 0.021 milyar token | VRAM tepe 11.3 GB | kalan 7.70 sa
+[04:03:21] adım 340 | kayıp 5.2085 | tekrar 1.3458 | gnorm 0.67 | lr x1.000 | 4,116 tok/s (MFU~%0) | 0.022 milyar token | VRAM tepe 11.3 GB | kalan 7.61 sa
+[04:08:36] kayıt: adım 359 (Drive'a arka planda kopyalanıyor); kullanılan bütçe 1.80 sa
+[04:09:01] adım 360 | kayıp 4.9352 | tekrar 1.3625 | gnorm 0.66 | lr x1.000 | 3,992 tok/s (MFU~%0) | 0.024 milyar token | VRAM tepe 11.3 GB | kalan 7.51 sa
+[04:14:24] adım 380 | kayıp 4.9990 | tekrar 1.3819 | gnorm 0.66 | lr x1.000 | 4,038 tok/s (MFU~%0) | 0.025 milyar token | VRAM tepe 11.3 GB | kalan 7.42 sa
+[04:19:46] adım 400 | kayıp 5.1126 | tekrar 1.5073 | gnorm 0.75 | lr x1.000 | 4,059 tok/s (MFU~%0) | 0.026 milyar token | VRAM tepe 11.3 GB | kalan 7.33 sa
+[04:23:11] DEĞERLENDİRME adım 406: {'temiz_kanonik': {'bpb': 1.313, 'tokens': 49152}, 'temiz_tam256': {'bpb': 1.3031, 'tokens': 299776}, 'temiz_tam1024': {'bpb': 1.2873, 'tokens': 299008}, 'v6_val256': {'bpb': 1.3128, 'tokens': 299776}, 'v6_val1024': {'bpb': 1.2981, 'tokens': 299008}}
+[04:23:50] kayıt: adım 408 (Drive'a arka planda kopyalanıyor); kullanılan bütçe 2.05 sa
+[04:27:21] adım 420 | kayıp 5.2861 | tekrar 1.2394 | gnorm 0.70 | lr x1.000 | 3,893 tok/s (MFU~%0) | 0.028 milyar token | VRAM tepe 11.3 GB | kalan 7.21 sa
+[04:32:44] adım 440 | kayıp 4.9925 | tekrar 1.5806 | gnorm 0.71 | lr x1.000 | 3,996 tok/s (MFU~%0) | 0.029 milyar token | VRAM tepe 11.3 GB | kalan 7.12 sa
+[04:38:07] adım 460 | kayıp 4.9783 | tekrar 1.4535 | gnorm 0.64 | lr x1.000 | 4,041 tok/s (MFU~%0) | 0.030 milyar token | VRAM tepe 11.3 GB | kalan 7.03 sa
+[04:39:00] kayıt: adım 463 (Drive'a arka planda kopyalanıyor); kullanılan bütçe 2.30 sa
+[04:43:51] adım 480 | kayıp 4.8181 | tekrar 1.4685 | gnorm 0.84 | lr x1.000 | 3,999 tok/s (MFU~%0) | 0.031 milyar token | VRAM tepe 11.3 GB | kalan 6.93 sa
+[04:49:15] adım 500 | kayıp 5.1118 | tekrar 1.2683 | gnorm 0.65 | lr x1.000 | 4,035 tok/s (MFU~%0) | 0.033 milyar token | VRAM tepe 11.3 GB | kalan 6.84 sa
+[04:54:10] kayıt: adım 518 (Drive'a arka planda kopyalanıyor); kullanılan bütçe 2.56 sa
+[04:54:57] adım 520 | kayıp 5.1303 | tekrar 1.3247 | gnorm 0.66 | lr x1.000 | 3,955 tok/s (MFU~%0) | 0.034 milyar token | VRAM tepe 11.3 GB | kalan 6.75 sa
+[05:00:22] adım 540 | kayıp 4.8902 | tekrar 1.3021 | gnorm 0.71 | lr x1.000 | 4,013 tok/s (MFU~%0) | 0.035 milyar token | VRAM tepe 11.3 GB | kalan 6.66 sa
+[05:05:40] adım 560 | kayıp 4.9146 | tekrar 1.2248 | gnorm 0.69 | lr x1.000 | 4,095 tok/s (MFU~%0) | 0.037 milyar token | VRAM tepe 11.3 GB | kalan 6.57 sa
+[05:09:19] kayıt: adım 574 (Drive'a arka planda kopyalanıyor); kullanılan bütçe 2.81 sa
+[05:10:53] adım 580 | kayıp 5.1636 | tekrar 1.3081 | gnorm 0.77 | lr x1.000 | 4,158 tok/s (MFU~%0) | 0.038 milyar token | VRAM tepe 11.3 GB | kalan 6.48 sa
+[05:16:01] adım 600 | kayıp 4.9366 | tekrar 1.4339 | gnorm 0.69 | lr x1.000 | 4,226 tok/s (MFU~%0) | 0.039 milyar token | VRAM tepe 11.3 GB | kalan 6.40 sa
+[05:21:07] adım 620 | kayıp 5.0146 | tekrar 1.3358 | gnorm 0.71 | lr x1.000 | 4,269 tok/s (MFU~%0) | 0.041 milyar token | VRAM tepe 11.3 GB | kalan 6.31 sa
+[05:24:29] kayıt: adım 633 (Drive'a arka planda kopyalanıyor); kullanılan bütçe 3.06 sa
+[05:26:17] adım 640 | kayıp 4.8889 | tekrar 1.3885 | gnorm 0.71 | lr x1.000 | 4,256 tok/s (MFU~%0) | 0.042 milyar token | VRAM tepe 11.3 GB | kalan 6.23 sa
+[05:31:25] adım 660 | kayıp 4.7072 | tekrar 1.1984 | gnorm 0.77 | lr x1.000 | 4,257 tok/s (MFU~%0) | 0.043 milyar token | VRAM tepe 11.3 GB | kalan 6.14 sa
+[05:36:33] adım 680 | kayıp 4.8601 | tekrar 1.3646 | gnorm 0.70 | lr x1.000 | 4,263 tok/s (MFU~%0) | 0.045 milyar token | VRAM tepe 11.3 GB | kalan 6.05 sa
+[05:39:41] kayıt: adım 692 (Drive'a arka planda kopyalanıyor); kullanılan bütçe 3.31 sa
+[05:41:48] adım 700 | kayıp 4.6647 | tekrar 1.2003 | gnorm 0.71 | lr x1.000 | 4,207 tok/s (MFU~%0) | 0.046 milyar token | VRAM tepe 11.3 GB | kalan 5.97 sa
+[05:46:56] adım 720 | kayıp 4.8758 | tekrar 1.6763 | gnorm 0.92 | lr x1.000 | 4,244 tok/s (MFU~%0) | 0.047 milyar token | VRAM tepe 11.3 GB | kalan 5.88 sa
+[05:52:03] adım 740 | kayıp 4.6860 | tekrar 1.1898 | gnorm 0.72 | lr x1.000 | 4,260 tok/s (MFU~%0) | 0.048 milyar token | VRAM tepe 11.3 GB | kalan 5.80 sa
+[05:54:58] kayıt: adım 751 (Drive'a arka planda kopyalanıyor); kullanılan bütçe 3.57 sa
+[05:57:18] adım 760 | kayıp 4.7871 | tekrar 1.3494 | gnorm 0.82 | lr x1.000 | 4,216 tok/s (MFU~%0) | 0.050 milyar token | VRAM tepe 11.3 GB | kalan 5.71 sa
+[06:02:26] adım 780 | kayıp 4.8495 | tekrar 1.2240 | gnorm 0.66 | lr x1.000 | 4,246 tok/s (MFU~%0) | 0.051 milyar token | VRAM tepe 11.3 GB | kalan 5.62 sa
+[06:07:33] adım 800 | kayıp 4.8802 | tekrar 1.4583 | gnorm 0.71 | lr x1.000 | 4,257 tok/s (MFU~%0) | 0.052 milyar token | VRAM tepe 11.3 GB | kalan 5.54 sa
+[06:10:12] kayıt: adım 810 (Drive'a arka planda kopyalanıyor); kullanılan bütçe 3.82 sa
+[06:12:48] adım 820 | kayıp 4.6192 | tekrar 1.2688 | gnorm 0.67 | lr x1.000 | 4,217 tok/s (MFU~%0) | 0.054 milyar token | VRAM tepe 11.3 GB | kalan 5.45 sa
+[06:17:56] adım 840 | kayıp 4.6293 | tekrar 1.3830 | gnorm 0.61 | lr x1.000 | 4,249 tok/s (MFU~%0) | 0.055 milyar token | VRAM tepe 11.3 GB | kalan 5.36 sa
+[06:23:03] adım 860 | kayıp 4.7639 | tekrar 1.2651 | gnorm 0.63 | lr x1.000 | 4,258 tok/s (MFU~%0) | 0.056 milyar token | VRAM tepe 11.3 GB | kalan 5.28 sa
+[06:25:06] DEĞERLENDİRME adım 861: {'temiz_kanonik': {'bpb': 1.2577, 'tokens': 49152}, 'temiz_tam256': {'bpb': 1.245, 'tokens': 299776}, 'temiz_tam1024': {'bpb': 1.2275, 'tokens': 299008}, 'v6_val256': {'bpb': 1.2533, 'tokens': 299776}, 'v6_val1024': {'bpb': 1.2368, 'tokens': 299008}}
+[06:25:27] kayıt: adım 862 (Drive'a arka planda kopyalanıyor); kullanılan bütçe 4.08 sa
+[06:30:06] adım 880 | kayıp 4.8028 | tekrar 1.4778 | gnorm 0.63 | lr x1.000 | 4,155 tok/s (MFU~%0) | 0.058 milyar token | VRAM tepe 11.3 GB | kalan 5.16 sa
+[06:35:13] adım 900 | kayıp 4.7486 | tekrar 1.3696 | gnorm 0.68 | lr x1.000 | 4,228 tok/s (MFU~%0) | 0.059 milyar token | VRAM tepe 11.3 GB | kalan 5.08 sa
+[06:40:20] adım 920 | kayıp 4.8505 | tekrar 1.4848 | gnorm 0.75 | lr x1.000 | 4,255 tok/s (MFU~%0) | 0.060 milyar token | VRAM tepe 11.3 GB | kalan 4.99 sa
+[06:40:41] kayıt: adım 921 (Drive'a arka planda kopyalanıyor); kullanılan bütçe 4.33 sa
+[06:45:39] adım 940 | kayıp 4.8543 | tekrar 1.2273 | gnorm 0.78 | lr x1.000 | 4,214 tok/s (MFU~%0) | 0.062 milyar token | VRAM tepe 11.3 GB | kalan 4.90 sa
+[06:50:46] adım 960 | kayıp 4.7408 | tekrar 1.0515 | gnorm 0.69 | lr x1.000 | 4,246 tok/s (MFU~%0) | 0.063 milyar token | VRAM tepe 11.3 GB | kalan 4.82 sa
+[06:55:53] adım 980 | kayıp 4.7769 | tekrar 1.2857 | gnorm 0.66 | lr x1.000 | 4,259 tok/s (MFU~%0) | 0.064 milyar token | VRAM tepe 11.3 GB | kalan 4.73 sa
+[06:56:00] kayıt: adım 980 (Drive'a arka planda kopyalanıyor); kullanılan bütçe 4.59 sa
+[07:01:09] adım 1000 | kayıp 4.7186 | tekrar 1.4152 | gnorm 0.64 | lr x1.000 | 4,232 tok/s (MFU~%0) | 0.066 milyar token | VRAM tepe 11.3 GB | kalan 4.64 sa
+[07:06:16] adım 1020 | kayıp 4.8208 | tekrar 1.4172 | gnorm 0.71 | lr x1.000 | 4,254 tok/s (MFU~%0) | 0.067 milyar token | VRAM tepe 11.3 GB | kalan 4.56 sa
+[07:11:14] kayıt: adım 1039 (Drive'a arka planda kopyalanıyor); kullanılan bütçe 4.84 sa
+[07:11:31] adım 1040 | kayıp 4.8334 | tekrar 1.1196 | gnorm 0.63 | lr x1.000 | 4,193 tok/s (MFU~%0) | 0.068 milyar token | VRAM tepe 11.3 GB | kalan 4.47 sa
+[07:16:43] adım 1060 | kayıp 4.6163 | tekrar 1.2008 | gnorm 0.65 | lr x1.000 | 4,220 tok/s (MFU~%0) | 0.069 milyar token | VRAM tepe 11.3 GB | kalan 4.38 sa
+[07:21:50] adım 1080 | kayıp 4.7900 | tekrar 1.4340 | gnorm 0.67 | lr x1.000 | 4,249 tok/s (MFU~%0) | 0.071 milyar token | VRAM tepe 11.3 GB | kalan 4.30 sa
+[07:26:32] kayıt: adım 1098 (Drive'a arka planda kopyalanıyor); kullanılan bütçe 5.10 sa
+[07:27:05] adım 1100 | kayıp 4.7464 | tekrar 1.5165 | gnorm 0.71 | lr x1.000 | 4,198 tok/s (MFU~%0) | 0.072 milyar token | VRAM tepe 11.3 GB | kalan 4.21 sa
+[07:32:12] adım 1120 | kayıp 4.8234 | tekrar 1.5035 | gnorm 0.73 | lr x1.000 | 4,244 tok/s (MFU~%0) | 0.073 milyar token | VRAM tepe 11.3 GB | kalan 4.13 sa
+[07:37:18] adım 1140 | kayıp 4.9009 | tekrar 1.4965 | gnorm 0.72 | lr x1.000 | 4,263 tok/s (MFU~%0) | 0.075 milyar token | VRAM tepe 11.3 GB | kalan 4.04 sa
+[07:41:45] kayıt: adım 1157 (Drive'a arka planda kopyalanıyor); kullanılan bütçe 5.35 sa
+[07:42:37] adım 1160 | kayıp 4.7795 | tekrar 1.3279 | gnorm 0.73 | lr x1.000 | 4,160 tok/s (MFU~%0) | 0.076 milyar token | VRAM tepe 11.3 GB | kalan 3.95 sa
+[07:47:44] adım 1180 | kayıp 4.7679 | tekrar 1.2957 | gnorm 0.80 | lr x1.000 | 4,229 tok/s (MFU~%0) | 0.077 milyar token | VRAM tepe 11.3 GB | kalan 3.87 sa
+[07:52:51] adım 1200 | kayıp 4.4990 | tekrar 1.3679 | gnorm 0.71 | lr x1.000 | 4,263 tok/s (MFU~%0) | 0.079 milyar token | VRAM tepe 11.3 GB | kalan 3.78 sa
+[07:57:02] kayıt: adım 1216 (Drive'a arka planda kopyalanıyor); kullanılan bütçe 5.60 sa
+[07:58:05] adım 1220 | kayıp 4.7526 | tekrar 1.3425 | gnorm 0.63 | lr x1.000 | 4,208 tok/s (MFU~%0) | 0.080 milyar token | VRAM tepe 11.3 GB | kalan 3.70 sa
+[08:03:13] adım 1240 | kayıp 4.6753 | tekrar 1.3170 | gnorm 0.79 | lr x1.000 | 4,244 tok/s (MFU~%0) | 0.081 milyar token | VRAM tepe 11.3 GB | kalan 3.61 sa
+[08:08:20] adım 1260 | kayıp 4.8888 | tekrar 1.4721 | gnorm 0.74 | lr x1.000 | 4,261 tok/s (MFU~%0) | 0.083 milyar token | VRAM tepe 11.3 GB | kalan 3.52 sa
+[08:12:15] kayıt: adım 1275 (Drive'a arka planda kopyalanıyor); kullanılan bütçe 5.86 sa
+[08:13:34] adım 1280 | kayıp 4.7527 | tekrar 1.2625 | gnorm 0.65 | lr x1.000 | 4,212 tok/s (MFU~%0) | 0.084 milyar token | VRAM tepe 11.3 GB | kalan 3.44 sa
+[08:18:41] adım 1300 | kayıp 4.8740 | tekrar 1.3714 | gnorm 0.70 | lr x1.000 | 4,247 tok/s (MFU~%0) | 0.085 milyar token | VRAM tepe 11.3 GB | kalan 3.35 sa
+[08:23:48] adım 1320 | kayıp 4.7608 | tekrar 1.2981 | gnorm 1.05 | lr x1.000 | 4,261 tok/s (MFU~%0) | 0.087 milyar token | VRAM tepe 11.3 GB | kalan 3.27 sa
+[08:27:07] DEĞERLENDİRME adım 1326: {'temiz_kanonik': {'bpb': 1.2265, 'tokens': 49152}, 'temiz_tam256': {'bpb': 1.215, 'tokens': 299776}, 'temiz_tam1024': {'bpb': 1.1966, 'tokens': 299008}, 'v6_val256': {'bpb': 1.2252, 'tokens': 299776}, 'v6_val1024': {'bpb': 1.2078, 'tokens': 299008}}
+[08:27:29] kayıt: adım 1327 (Drive'a arka planda kopyalanıyor); kullanılan bütçe 6.11 sa
+[08:30:50] adım 1340 | kayıp 4.5868 | tekrar 1.6240 | gnorm 0.74 | lr x1.000 | 4,134 tok/s (MFU~%0) | 0.088 milyar token | VRAM tepe 11.3 GB | kalan 3.15 sa
+[08:35:57] adım 1360 | kayıp 4.8659 | tekrar 1.3540 | gnorm 0.68 | lr x1.000 | 4,223 tok/s (MFU~%0) | 0.089 milyar token | VRAM tepe 11.3 GB | kalan 3.06 sa
+[08:41:04] adım 1380 | kayıp 4.7592 | tekrar 1.3499 | gnorm 0.62 | lr x1.000 | 4,253 tok/s (MFU~%0) | 0.090 milyar token | VRAM tepe 11.3 GB | kalan 2.98 sa
+[08:42:41] kayıt: adım 1386 (Drive'a arka planda kopyalanıyor); kullanılan bütçe 6.36 sa
+[08:46:23] adım 1400 | kayıp 4.6715 | tekrar 1.2932 | gnorm 0.67 | lr x1.000 | 4,201 tok/s (MFU~%0) | 0.092 milyar token | VRAM tepe 11.3 GB | kalan 2.89 sa
+[08:51:30] adım 1420 | kayıp 4.5600 | tekrar 1.2825 | gnorm 0.67 | lr x1.000 | 4,243 tok/s (MFU~%0) | 0.093 milyar token | VRAM tepe 11.3 GB | kalan 2.81 sa
+[08:56:37] adım 1440 | kayıp 4.7439 | tekrar 1.3604 | gnorm 0.66 | lr x1.000 | 4,258 tok/s (MFU~%0) | 0.094 milyar token | VRAM tepe 11.3 GB | kalan 2.72 sa
+[08:58:00] kayıt: adım 1445 (Drive'a arka planda kopyalanıyor); kullanılan bütçe 6.62 sa
+[09:01:52] adım 1460 | kayıp 4.5558 | tekrar 1.4117 | gnorm 0.67 | lr x1.000 | 4,232 tok/s (MFU~%0) | 0.096 milyar token | VRAM tepe 11.3 GB | kalan 2.63 sa
+[09:07:00] adım 1480 | kayıp 4.8450 | tekrar 1.3344 | gnorm 0.72 | lr x1.000 | 4,253 tok/s (MFU~%0) | 0.097 milyar token | VRAM tepe 11.3 GB | kalan 2.55 sa
+[09:12:07] adım 1500 | kayıp 4.6336 | tekrar 1.2913 | gnorm 0.66 | lr x1.000 | 4,263 tok/s (MFU~%0) | 0.098 milyar token | VRAM tepe 11.3 GB | kalan 2.46 sa
+[09:13:14] kayıt: adım 1504 (Drive'a arka planda kopyalanıyor); kullanılan bütçe 6.87 sa
+[09:17:22] adım 1520 | kayıp 4.8219 | tekrar 1.2848 | gnorm 0.65 | lr x1.000 | 4,231 tok/s (MFU~%0) | 0.100 milyar token | VRAM tepe 11.3 GB | kalan 2.37 sa
+[09:22:29] adım 1540 | kayıp 4.7490 | tekrar 1.3092 | gnorm 0.65 | lr x1.000 | 4,254 tok/s (MFU~%0) | 0.101 milyar token | VRAM tepe 11.3 GB | kalan 2.29 sa
+[09:27:38] adım 1560 | kayıp 4.6713 | tekrar 1.3341 | gnorm 0.63 | lr x1.000 | 4,248 tok/s (MFU~%0) | 0.102 milyar token | VRAM tepe 11.3 GB | kalan 2.20 sa
+[09:28:30] kayıt: adım 1563 (Drive'a arka planda kopyalanıyor); kullanılan bütçe 7.13 sa
+[09:32:54] adım 1580 | kayıp 4.7379 | tekrar 1.1328 | gnorm 0.61 | lr x1.000 | 4,217 tok/s (MFU~%0) | 0.104 milyar token | VRAM tepe 11.3 GB | kalan 2.12 sa
+[09:38:02] adım 1600 | kayıp 4.5847 | tekrar 1.3691 | gnorm 0.69 | lr x1.000 | 4,240 tok/s (MFU~%0) | 0.105 milyar token | VRAM tepe 11.3 GB | kalan 2.03 sa
+[09:43:10] adım 1620 | kayıp 4.6091 | tekrar 1.2807 | gnorm 0.64 | lr x1.000 | 4,251 tok/s (MFU~%0) | 0.106 milyar token | VRAM tepe 11.3 GB | kalan 1.94 sa
+[09:43:46] kayıt: adım 1622 (Drive'a arka planda kopyalanıyor); kullanılan bütçe 7.38 sa
+[09:48:29] adım 1640 | kayıp 4.7206 | tekrar 1.2141 | gnorm 0.64 | lr x0.999 | 4,208 tok/s (MFU~%0) | 0.107 milyar token | VRAM tepe 11.3 GB | kalan 1.86 sa
+[09:53:37] adım 1660 | kayıp 4.8872 | tekrar 1.1256 | gnorm 0.73 | lr x0.957 | 4,240 tok/s (MFU~%0) | 0.109 milyar token | VRAM tepe 11.3 GB | kalan 1.77 sa
+[09:58:45] adım 1680 | kayıp 4.5426 | tekrar 1.1986 | gnorm 0.67 | lr x0.916 | 4,251 tok/s (MFU~%0) | 0.110 milyar token | VRAM tepe 11.3 GB | kalan 1.68 sa
+[09:59:07] kayıt: adım 1681 (Drive'a arka planda kopyalanıyor); kullanılan bütçe 7.64 sa
+[10:04:01] adım 1700 | kayıp 4.4848 | tekrar 1.3300 | gnorm 0.65 | lr x0.874 | 4,229 tok/s (MFU~%0) | 0.111 milyar token | VRAM tepe 11.3 GB | kalan 1.60 sa
+[10:09:09] adım 1720 | kayıp 4.5555 | tekrar 1.3419 | gnorm 0.64 | lr x0.832 | 4,244 tok/s (MFU~%0) | 0.113 milyar token | VRAM tepe 11.3 GB | kalan 1.51 sa
+[10:14:19] adım 1740 | kayıp 4.7691 | tekrar 1.2976 | gnorm 0.66 | lr x0.791 | 4,234 tok/s (MFU~%0) | 0.114 milyar token | VRAM tepe 11.3 GB | kalan 1.42 sa
+[10:14:25] kayıt: adım 1740 (Drive'a arka planda kopyalanıyor); kullanılan bütçe 7.89 sa
+[10:19:38] adım 1760 | kayıp 4.4540 | tekrar 1.1058 | gnorm 0.65 | lr x0.748 | 4,196 tok/s (MFU~%0) | 0.115 milyar token | VRAM tepe 11.3 GB | kalan 1.34 sa
+[10:24:49] adım 1780 | kayıp 4.6009 | tekrar 1.1646 | gnorm 0.61 | lr x0.706 | 4,208 tok/s (MFU~%0) | 0.117 milyar token | VRAM tepe 11.3 GB | kalan 1.25 sa
+[10:28:55] DEĞERLENDİRME adım 1789: {'temiz_kanonik': {'bpb': 1.1995, 'tokens': 49152}, 'temiz_tam256': {'bpb': 1.1874, 'tokens': 299776}, 'temiz_tam1024': {'bpb': 1.1684, 'tokens': 299008}, 'v6_val256': {'bpb': 1.1966, 'tokens': 299776}, 'v6_val1024': {'bpb': 1.1787, 'tokens': 299008}}
+[10:29:32] kayıt: adım 1791 (Drive'a arka planda kopyalanıyor); kullanılan bütçe 8.15 sa
+[10:31:54] adım 1800 | kayıp 4.7039 | tekrar 1.5125 | gnorm 0.72 | lr x0.649 | 4,056 tok/s (MFU~%0) | 0.118 milyar token | VRAM tepe 11.3 GB | kalan 1.13 sa
+[10:37:05] adım 1820 | kayıp 4.7764 | tekrar 1.3922 | gnorm 0.67 | lr x0.607 | 4,161 tok/s (MFU~%0) | 0.119 milyar token | VRAM tepe 11.3 GB | kalan 1.05 sa
+[10:42:14] adım 1840 | kayıp 4.5388 | tekrar 1.4050 | gnorm 0.66 | lr x0.566 | 4,208 tok/s (MFU~%0) | 0.121 milyar token | VRAM tepe 11.3 GB | kalan 0.96 sa
+[10:44:39] kayıt: adım 1849 (Drive'a arka planda kopyalanıyor); kullanılan bütçe 8.40 sa
+[10:47:36] adım 1860 | kayıp 4.5604 | tekrar 1.3299 | gnorm 0.71 | lr x0.523 | 4,147 tok/s (MFU~%0) | 0.122 milyar token | VRAM tepe 11.3 GB | kalan 0.87 sa
+[10:52:46] adım 1880 | kayıp 4.5792 | tekrar 1.4645 | gnorm 0.68 | lr x0.481 | 4,195 tok/s (MFU~%0) | 0.123 milyar token | VRAM tepe 11.3 GB | kalan 0.78 sa
+[10:57:56] adım 1900 | kayıp 4.4527 | tekrar 1.2774 | gnorm 0.64 | lr x0.439 | 4,215 tok/s (MFU~%0) | 0.125 milyar token | VRAM tepe 11.3 GB | kalan 0.70 sa
+[10:59:51] kayıt: adım 1907 (Drive'a arka planda kopyalanıyor); kullanılan bütçe 8.65 sa
+[11:03:16] adım 1920 | kayıp 4.5436 | tekrar 1.3653 | gnorm 0.66 | lr x0.396 | 4,179 tok/s (MFU~%0) | 0.126 milyar token | VRAM tepe 11.3 GB | kalan 0.61 sa
+[11:08:27] adım 1940 | kayıp 4.4323 | tekrar 1.1640 | gnorm 0.62 | lr x0.355 | 4,201 tok/s (MFU~%0) | 0.127 milyar token | VRAM tepe 11.3 GB | kalan 0.52 sa
+[11:13:37] adım 1960 | kayıp 4.3229 | tekrar 1.4299 | gnorm 0.63 | lr x0.313 | 4,214 tok/s (MFU~%0) | 0.128 milyar token | VRAM tepe 11.3 GB | kalan 0.44 sa
+[11:15:00] kayıt: adım 1965 (Drive'a arka planda kopyalanıyor); kullanılan bütçe 8.90 sa
+[11:18:56] adım 1980 | kayıp 4.5455 | tekrar 1.2806 | gnorm 0.61 | lr x0.270 | 4,179 tok/s (MFU~%0) | 0.130 milyar token | VRAM tepe 11.3 GB | kalan 0.35 sa
+[11:24:48] adım 2000 | kayıp 4.3098 | tekrar 1.3415 | gnorm 0.61 | lr x0.223 | 3,877 tok/s (MFU~%0) | 0.131 milyar token | VRAM tepe 11.3 GB | kalan 0.25 sa
+[11:30:27] kayıt: adım 2017 (Drive'a arka planda kopyalanıyor); kullanılan bütçe 9.16 sa
+[11:31:24] adım 2020 | kayıp 4.3844 | tekrar 1.1797 | gnorm 0.59 | lr x0.170 | 3,571 tok/s (MFU~%0) | 0.132 milyar token | VRAM tepe 11.3 GB | kalan 0.14 sa
+[11:37:43] adım 2040 | kayıp 4.2006 | tekrar 1.3183 | gnorm 0.60 | lr x0.119 | 3,483 tok/s (MFU~%0) | 0.134 milyar token | VRAM tepe 11.3 GB | kalan 0.03 sa
+[11:40:00] eğitim döngüsü bitti: adım 2047, 0.134 milyar token
+[11:56:59] SON DEĞERLENDİRME: {'temiz_kanonik': {'bpb': 1.1775, 'tokens': 49152}, 'temiz_tam256': {'bpb': 1.1622, 'tokens': 999936}, 'temiz_tam1024': {'bpb': 1.1431, 'tokens': 999424}, 'v6_val256': {'bpb': 1.1539, 'tokens': 1999872}, 'v6_val1024': {'bpb': 1.135, 'tokens': 1999872}}
+[12:11:55] V3.2 SINAVI (892 s): {'3_nesne_k4_mc': 26.67, '3_nesne_k8_mc': 13.33, '3_nesne_k16_mc': 20.0, '5_nesne_k4_mc': 70.83, '5_nesne_k4_parite': 100.0, '5_nesne_k8_mc': 12.5, '5_nesne_k8_parite': 100.0, 'yazmac_mc': 15.0, 'yazmac_serbest': 10.0}
+[12:11:55] ağırlık: cinar_v6_S161_final.pt sha256=4eb8c184e2ea03e7cc2b8bb7c5f01f08d103a93faa79eb77aa0c6c992bd4fd4a | toplam kullanılan bütçe 9.85 sa

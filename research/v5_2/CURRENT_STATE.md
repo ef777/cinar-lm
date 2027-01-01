@@ -4,7 +4,10 @@ _Son güncelleme: 2026-12-30 04:10 (TSİ). Rakamlar ham JSON'dan; bu belge özet
 
 ## ŞU AN (2027-01-01): V6-0 — 161M'den yerel devam eğitimi (A770)
 - Ön kayıt `research/v6/DESIGN_V6_0.md` (G1–G5 + Ek 1). Eğitim Windows zamanlanmış görevi **`CINAR_V6_0`** (`research/v6/run_v6_0.bat`;
-  kopmada kaldığı yerden devam, toplam bütçe 10 sa; durdurmak için `E:\cinar_cikti\v6\v6_0\DURDUR`). Başladı 02:20, bitiş ~12:15.
+  kopmada kaldığı yerden devam, toplam bütçe 10 sa). **Bitti 12:12** (kesintisiz; 2.047 adım, 134M token, 9,85 sa bütçe).
+  Son ölçüm (tam küme): temiz_kanonik 1,6034 → **1,1775**, temiz_tam1024 1,5756 → **1,1431**, v6_val1024 1,6496 → **1,135**
+  (G1/G2 geçti; sızıntı denetimi ihmal edilebilir, `results/v6/v6_0/leak_check.json`). Eğitim sürecindeki V3.2 paketi eşiklerde:
+  5n k4 70,83 (taban 79,17), yazmaç 15,0 (taban 25,0), parite 100 — resmî G3 sonrası kuyruğundaki regress'ten.
 - Günlük `E:\cinar_cikti\v6\v6_0\train_log.txt`; son ağırlık `cinar_v6_S161_final.pt` (fp32) + `v6_result.json`.
 - Sonrası kuyruğu görev **`CINAR_V6_0_SONRASI`** (`research/v6/run_v6_0_after.sh`): G3 gerileme → D0 eski köprü (teşhis) →
   G5 sıcak başlangıçlı P8b (3 tohum, 300 adım) → G4 kesin akış → `results/v6/v6_0/V6_0_SUMMARY.md`. Günlük `results/v6/v6_0/logs/`.
