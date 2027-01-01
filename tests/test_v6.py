@@ -79,6 +79,20 @@ class TestEvalGates(unittest.TestCase):
         g = gates({"final_eval": {}, "final_v32": {"error": "x"}})
         self.assertTrue(all(g[k]["karar"] is None for k in ("K1", "K2", "K3", "K4", "K6")))
 
+    def test_gates_b2(self):
+        from research.v6.eval_v6 import gates_b2
+        v32 = {"5_nesne_k4_mc": 70.83, "5_nesne_k4_parite": 91.67, "yazmac_mc": 15.0}
+        res = {"final_eval": {"v6_val1024": {"bpb": 1.100}, "temiz_kanonik": {"bpb": 1.1775}}, "final_v32": v32}
+        k4 = {"1024": {"peak_vram_mb": 354.5}, "65536": {"peak_vram_mb": 359.5}}
+        g = gates_b2(res, k4, {"mean": 95.0, "per_seed": {3: 95.0}})
+        self.assertEqual([g[k]["karar"] for k in ("B2-1", "B2-2", "B2-3", "B2-4", "B2-5")], ["PASS"] * 5)   # eşikler dahil
+        res = {"final_eval": {"v6_val1024": {"bpb": 1.1001}, "temiz_kanonik": {"bpb": 1.1776}},
+               "final_v32": dict(v32, yazmac_mc=14.9)}
+        g = gates_b2(res, {"1024": {"peak_vram_mb": 354.5}, "65536": {"peak_vram_mb": 359.6}}, {"mean": 94.99, "per_seed": {}})
+        self.assertEqual([g[k]["karar"] for k in ("B2-1", "B2-2", "B2-3", "B2-4", "B2-5")], ["FAIL"] * 5)
+        g = gates_b2({"final_eval": {}, "final_v32": {"error": "x"}})
+        self.assertTrue(all(d["karar"] is None for d in g.values()))
+
 
 class TestDataPipeline(unittest.TestCase):
     def test_local_parquet(self):

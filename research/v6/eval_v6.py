@@ -42,6 +42,11 @@ BASE_161M = {"temiz_kanonik": 1.6034, "temiz_tam256": 1.5867,
              "p9_4096_16384": {"exact": 1.5007, "old": 1.4908}}
 K3_PROTO = dict(L=16384, n_seq=2, C=256, n_dec=64, bucket=(4096, 16384))
 P8B_161M_DIR = os.path.join(REPO, "results", "v5_2", "p8_integrated")   # K5 başvurusu: 161M P8b Ek 2 ham sonuçları
+# B2 (V6-0'dan devam; DESIGN.md Ek 6) — sabit, eğitimden önce
+B2 = {"v6_val1024_max": 1.100, "temiz_kanonik_max": 1.1775,
+      "v32_min": {"5_nesne_k4_mc": 70.83, "5_nesne_k4_parite": 91.67, "yazmac_mc": 15.0},
+      "vram_max_mb": 5.0, "bridge_min": 95.0}
+V60 = {"v6_val1024": 1.135, "temiz_kanonik": 1.1775}
 
 
 # ----------------------------------------------------------------------------- K5 (V6-B; run_v6b.sh sonrası)
@@ -161,6 +166,48 @@ def k3_long(M) -> Dict:
             "proto": {**K3_PROTO, "bucket": list(K3_PROTO["bucket"])}}
 
 
+def b2_bridge_values(d: str, tag: str, seeds=(0, 1, 2)) -> Optional[Dict]:
+    """B2-5: p8b_test_nlvars{tag}_s{s}.json -> tohum başına köprü nl_vars test OOD."""
+    rows = {}
+    for s in seeds:
+        f = os.path.join(d, f"p8b_test_nlvars{tag}_s{s}.json")
+        if not os.path.exists(f):
+            return None
+        rows[s] = json.load(open(f, encoding="utf-8"))["results"]["bridge"]["ood"]
+    return {"per_seed": rows, "mean": round(sum(rows.values()) / len(rows), 2), "dir": d, "tag": tag}
+
+
+def gates_b2(result: Dict, k4: Optional[Dict] = None, bridge: Optional[Dict] = None) -> Dict:
+    """DESIGN.md Ek 6 kapıları (B2-1..B2-5). Eşik dahil PASS; eksik veri = ölçülmedi (None)."""
+    fe = result.get("final_eval", {}) or {}
+    out: Dict[str, Dict] = {}
+    v = (fe.get("v6_val1024") or {}).get("bpb")
+    out["B2-1"] = {"olcut": f"v6_val1024 <= {B2['v6_val1024_max']}", "deger": v, "V6-0": V60["v6_val1024"],
+                   "karar": None if v is None else ("PASS" if v <= B2["v6_val1024_max"] else "FAIL")}
+    c = (fe.get("temiz_kanonik") or {}).get("bpb")
+    out["B2-2"] = {"olcut": f"temiz_kanonik <= {B2['temiz_kanonik_max']}", "deger": c, "V6-0": V60["temiz_kanonik"],
+                   "karar": None if c is None else ("PASS" if c <= B2["temiz_kanonik_max"] else "FAIL")}
+    v32 = result.get("final_v32")
+    if not isinstance(v32, dict) or "error" in v32 or not all(k in v32 for k in B2["v32_min"]):
+        out["B2-3"] = {"olcut": B2["v32_min"], "deger": v32, "karar": None}
+    else:
+        ok = {k: v32[k] >= t for k, t in B2["v32_min"].items()}
+        out["B2-3"] = {"olcut": B2["v32_min"], "deger": {k: v32[k] for k in B2["v32_min"]}, "alt": ok,
+                       "karar": "PASS" if all(ok.values()) else "FAIL"}
+    if k4 is None:
+        out["B2-4"] = {"olcut": f"1K->65K tepe VRAM farkı <= {B2['vram_max_mb']} MB", "karar": None}
+    else:
+        d = round(k4["65536"]["peak_vram_mb"] - k4["1024"]["peak_vram_mb"], 2)
+        out["B2-4"] = {"olcut": f"1K->65K tepe VRAM farkı <= {B2['vram_max_mb']} MB", "deger": d,
+                       "karar": "PASS" if d <= B2["vram_max_mb"] else "FAIL"}
+    if bridge is None:
+        out["B2-5"] = {"olcut": f"köprü nl_vars test OOD 3 tohum ort. >= {B2['bridge_min']}", "karar": None}
+    else:
+        out["B2-5"] = {"olcut": f"köprü nl_vars test OOD 3 tohum ort. >= {B2['bridge_min']}", "deger": bridge["mean"],
+                       "tohum": bridge["per_seed"], "karar": "PASS" if bridge["mean"] >= B2["bridge_min"] else "FAIL"}
+    return out
+
+
 def k4_vram(M) -> Dict:
     from research.v5_2.p9_stream.p9_xpu import bench
     M = M.to(torch.device("xpu")).to(torch.bfloat16).eval()
@@ -185,6 +232,11 @@ def write_md(rec: Dict, path: str, json_name: str = "V6_EVAL.json") -> None:
         val = d.get("deger", d.get("kesin", d.get("fark_mb")))
         base = d.get("161M", d.get("161M (P9)"))
         lines.append(f"| {k} | {fmt(d.get('olcut'))} | {fmt(val)} | {fmt(base)} | **{d.get('karar') or 'ölçülmedi'}** |")
+    if rec.get("gates_b2"):
+        lines += ["", "**B2 (V6-0'dan devam; DESIGN.md Ek 6):**", "", "| Kapı | Ölçüt | Değer | V6-0 | Karar |", "|---|---|---|---|---|"]
+        for k, d in rec["gates_b2"].items():
+            lines.append(f"| {k} | {fmt(d.get('olcut'))} | {fmt(d.get('deger'))} | {fmt(d.get('V6-0'))} | "
+                         f"**{d.get('karar') or 'ölçülmedi'}** |")
     lines += ["", f"**Hüküm:** dil kalitesi (K1) = {g['hüküm']['dil kalitesi (K1)'] or '—'}; "
                   f"V3.2 korunumu (K6) = {g['hüküm']['V3.2 korunumu (K6)'] or '—'}. {g['hüküm']['not']}", "",
               f"Ham ölçümler `{json_name}` içinde. Eğitim: " + fmt(rec.get("train")) + "."]
@@ -203,6 +255,9 @@ def main(argv=None):
     ap.add_argument("--out", default=OUT_DIR)
     ap.add_argument("--tag", default="")
     ap.add_argument("--k5_dir", default="", help="V6-B sonuçları (run_v6b.sh: results/v6/v6b/p8_integrated)")
+    ap.add_argument("--b2_bridge_dir", default="", help="B2-5: köprü uyarlama sonuçları (p8b_test_nlvars{tag}_s*.json)")
+    ap.add_argument("--b2_bridge_tag", default="_ws0")
+    ap.add_argument("--b2_bridge_seeds", default="3,4,5")
     a = ap.parse_args(argv)
     from research.v6.train_v6 import sha256_file
     result = json.load(open(a.result, encoding="utf-8"))
@@ -242,6 +297,13 @@ def main(argv=None):
         if k5 is None:
             raise SystemExit(f"K5: {a.k5_dir} içinde 3 tohumun nl_vars test dosyası yok")
     rec["gates"] = gates(result, base, k3, k4, k5, k5b)
+    if (result.get("args") or {}).get("init"):                 # devam koşusu (B2): Ek 6 kapıları da
+        br = None
+        if a.b2_bridge_dir:
+            br = b2_bridge_values(a.b2_bridge_dir, a.b2_bridge_tag, tuple(int(x) for x in a.b2_bridge_seeds.split(",")))
+            if br is None:
+                raise SystemExit(f"B2-5: {a.b2_bridge_dir} içinde tohumların nl_vars test dosyası yok")
+        rec["gates_b2"] = gates_b2(result, k4, br)
     os.makedirs(a.out, exist_ok=True)
     jp = os.path.join(a.out, f"V6_EVAL{a.tag}.json")
     json.dump(rec, open(jp, "w", encoding="utf-8"), indent=1, ensure_ascii=False)

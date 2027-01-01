@@ -164,7 +164,7 @@ raporda açıkça yazılır. K5 yerelde 3 tohumla koşulur.
   dizide (T=1024, V6 eğitimi) kazandırıyor (Ek 3, 1,23×); kısa dizide toplu üçgen çözümün ek yükü baskın. Zincir başvuru
   sürümüyle koşar (V5.2 ile birebir aynı kod yolu).
 
-## Ek 6 — B2: V6-0'dan devam seçeneği (2027-01-01 ~21:30, TASLAK; eğitimden ÖNCE; B'nin K1–K6'sı DEĞİŞMEDİ)
+## Ek 6 — B2: V6-0'dan devam seçeneği (2027-01-01 ~20:59, TASLAK; eğitimden ÖNCE; B'nin K1–K6'sı DEĞİŞMEDİ)
 
 **Durum:** kullanıcı Colab'da B (sıfırdan) yerine B2'yi seçerse geçerlidir. Seçim ve başlatma kullanıcınındır; bu ek bir
 başlatma kararı değildir. B2 koşulursa rapor, hangi bölümün (B/B2) koşulduğunu ve bu ekin o anki halini yazar.
@@ -192,3 +192,8 @@ başlatma kararı değildir. B2 koşulursa rapor, hangi bölümün (B/B2) koşul
   İkincil (kapı değil): NL_OOD, k_think, sentetik kod OOD (V6-0: 70,83), gecikme. K1–K6 ayrıca hesaplanıp raporlanır.
 - **Kod:** `train_v6.py --shard_w` (varsayılan boş = eski davranış, birim testi `TestShardWeights`), defterde S2 (T4 devam
   duman testi) ve B2 hücreleri; B, S ve A hücreleri değişmedi. C hücresi `ckpt_devam/` varsa onu okur.
+- **Yerel sınama (2027-01-01 21:00–21:14, eğitim değil):** S2 hücresi paketten (HEAD d10eece) açılan kodla, gerçek V6-0 ağırlığı
+  ve A770 üzerinde taklit edildi (yalnız yollar ve aygıt değişti): 7/7 denetim TAMAM (katı yükleme, tekrar partisi, parça
+  payları 0,02 / 0,05, 3 adım, son değerlendirme, V3.2 sınavı, ağırlık dosyası). 3 adım sonra temiz_kanonik 1,1775 (V6-0 ile
+  aynı: doğru ağırlık yüklendi), V3.2 5 nesne k4 mc 70,83. B2-1..B2-5 kapıları `eval_v6.py` içinde (`gates_b2`, birim testi),
+  devam koşusunun sonuç dosyasında `args.init` doluysa otomatik hesaplanır; B2-5 için `--b2_bridge_dir`.
