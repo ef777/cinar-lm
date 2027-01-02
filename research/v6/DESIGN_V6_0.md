@@ -281,7 +281,7 @@ hedef cümle başındaki yalın özne değildi. Ayrıca bütün eğitim ve test 
   değerini c'ye ata", "m'yi 4 azalt") Ek 10 eğitim çerçevelerinde VAR, Ek 8 havuzunda yok; Ek 10'un bu üç soruyu çözmesi kapsama,
   genelleme değil.
 
-## Ek 10-Ç — Bilinen kök, görülmemiş çekim (2027-01-02 ~09:12, koşudan ÖNCE; ikincil teşhis, kapı değil)
+## Ek 10-Ç — Bilinen kök, görülmemiş çekim (2027-01-02 ~09:07, commit 323178e koşudan ÖNCE; ikincil teşhis, kapı değil)
 
 - **Gerekçe:** Ek 10-S2'ye göre gövde görülmemiş KÖKÜ genellemiyor; pratik soru, bilinen kökün görülmemiş ÇEKİMİNİN ("artırıp",
   "azaltıyoruz", "kopyaladık", "artırılır") tanınıp tanınmadığı. **Ölçüm (`research/v6/eval_infl.py`):** doğrulama aileleri V3a–V3d,
@@ -291,3 +291,9 @@ hedef cümle başındaki yalın özne değildi. Ayrıca bütün eğitim ve test 
   köprüler Ek 8 s8 ve Ek 10 tohumları, doğru-komut tavanı, yalnız dil modeli.
 - **Önceden yazılan yorum:** köprü iid ≥ 85 → "bilinen kökün çekimleri genelleşiyor (pratik kapsama için kök sözlüğü yeterli)";
   < 50 → "çekim bile genelleşmiyor (her çekim eğitimde görülmeli)"; arası → "kısmen".
+- **Ek 10-Ç sonucu** (`p8_integrated/ek10c_infl_val__ek8s8__ek10s6.json`, aile dökümü `ek10c_infl_val_fam__ek8s8__ek10s6.json`,
+  n=64/aile): köprü iid / ood — Ek 10 s6 **85,16 / 58,59**, Ek 8 s8 83,59 / 50,78, yalnız dil modeli 17,97 / 10,16, doğru-komut tavanı
+  100 / 99–100. Kurala göre (iid ≥ 85) Ek 10 s6 için **"bilinen kökün çekimleri genelleşiyor"** — sınırda ve ortalama bir zayıf
+  noktayı saklıyor: aile başına iid (Ek 10 s6 / Ek 8 s8) ulaç -ıp **46,9 / 59,4**, şimdiki zaman 100 / 87,5, geçmiş zaman 67,2 / 98,4,
+  edilgen geniş zaman 93,8 / 89,1. En yaygın Türkçe zincirleme biçimi olan ulaç en zayıf çekim; uzun sorularda (8–12 işlem) hatalar
+  birikiyor (ood 17–70).

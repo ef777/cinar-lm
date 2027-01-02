@@ -1,0 +1,46 @@
+{
+  "split": "val",
+  "n": 128,
+  "regimes": [
+    "inf_val_iid",
+    "inf_val_ood"
+  ],
+  "results": {
+    "_ek8_s8": {
+      "inf_val_iid": 83.59,
+      "reg_inf_val_iid": 83.59,
+      "seg_inf_val_iid": 5.47,
+      "inf_val_ood": 50.78,
+      "reg_inf_val_ood": 52.34,
+      "seg_inf_val_ood": 0.0
+    },
+    "_ek10_s6": {
+      "inf_val_iid": 85.16,
+      "reg_inf_val_iid": 85.16,
+      "seg_inf_val_iid": 0.78,
+      "inf_val_ood": 58.59,
+      "reg_inf_val_ood": 58.59,
+      "seg_inf_val_ood": 0.0
+    },
+    "lm_only": {
+      "inf_val_iid": 17.97,
+      "inf_val_ood": 10.16
+    },
+    "_ek8_s8@oracle": {
+      "inf_val_iid": 100.0,
+      "reg_inf_val_iid": 100.0,
+      "inf_val_ood": 99.22,
+      "reg_inf_val_ood": 100.0
+    },
+    "_ek10_s6@oracle": {
+      "inf_val_iid": 100.0,
+      "reg_inf_val_iid": 100.0,
+      "inf_val_ood": 100.0,
+      "reg_inf_val_ood": 100.0
+    },
+    "_skipped": {
+      "inf_val_iid": 0,
+      "inf_val_ood": 0
+    }
+  }
+}

@@ -46,15 +46,16 @@ FORMS = ["yapıp", "kopyalayıp", "değiştirip", "artırıp", "azaltıp", "yap�
          "düşürüyoruz", "yaptık", "kopyaladık", "değiştirdik", "çoğalttık", "eksilttik", "atanır", "kopyalanır", "değiştirir",
          "artırılır", "azaltılır"]
 REGS = ["inf_val_iid", "inf_val_ood"]
+FAM_REGS = [f"inf_{f}_{d}" for f in ("V3a", "V3b", "V3c", "V3d") for d in ("iid", "ood")]
 SEEDI = 8_670_000
 
 
 class Data:
     @staticmethod
     def eval_items(tok, split, regime, n):
-        assert split == "val" and regime in REGS, (split, regime)
-        rng = random.Random(SEEDI + 1000 * REGS.index(regime))
-        fams = sorted(INF)
+        assert split == "val" and regime in REGS + FAM_REGS, (split, regime)
+        rng = random.Random(SEEDI + 1000 * (REGS + FAM_REGS).index(regime))
+        fams = sorted(INF) if regime in REGS else [regime.split("_")[1]]
         out, skipped = [], 0
         while len(out) < n:
             vnames, nops = (N.IID_NAMES, rng.randint(2, 5)) if regime.endswith("iid") else (N.OOD_NAMES, rng.randint(8, 12))
@@ -85,6 +86,7 @@ def main():
     ap.add_argument("--n", type=int, default=128)
     ap.add_argument("--device", default="cpu")
     ap.add_argument("--check", action="store_true")
+    ap.add_argument("--by_family", action="store_true", help="aile başına ayrı rejim (n/aile)")
     a = ap.parse_args()
     tk = G.DigitTokenizer()
     if a.check:
@@ -102,12 +104,13 @@ def main():
         variants[f"{tag}_s{seed}"] = G.load_variant_p(f"p8b_bridge{tag}_s{seed}", cfg["d"], cfg["n"] + 2, dev)
     variants["lm_only"] = None
     with torch.no_grad():
-        res = eval_nlvars(LM, variants, tk.tok, dev, "val", REGS, a.n, oracle_for=tuple(k for k in variants if k != "lm_only"),
+        regs = FAM_REGS if a.by_family else REGS
+        res = eval_nlvars(LM, variants, tk.tok, dev, "val", regs, a.n, oracle_for=tuple(k for k in variants if k != "lm_only"),
                           bs=32, data=Data)
     for k, v in res.items():
-        print(k, json.dumps({r: v.get(r) for r in REGS}, ensure_ascii=False), flush=True)
-    path = os.path.join(G.RES_DIR, "ek10c_infl_val_" + "_".join(s.replace(":", "s") for s in a.models.split(",")) + ".json")
-    json.dump({"split": "val", "n": a.n, "regimes": REGS, "results": res}, open(path, "w", encoding="utf-8"), indent=2,
+        print(k, json.dumps({r: v.get(r) for r in regs}, ensure_ascii=False), flush=True)
+    path = os.path.join(G.RES_DIR, "ek10c_infl_val_" + ("fam_" if a.by_family else "") + "_".join(s.replace(":", "s") for s in a.models.split(",")) + ".json")
+    json.dump({"split": "val", "n": a.n, "regimes": regs, "results": res}, open(path, "w", encoding="utf-8"), indent=2,
               ensure_ascii=False)
     print(">>>", path)
 
