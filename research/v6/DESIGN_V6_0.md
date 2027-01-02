@@ -297,3 +297,29 @@ hedef cümle başındaki yalın özne değildi. Ayrıca bütün eğitim ve test 
   noktayı saklıyor: aile başına iid (Ek 10 s6 / Ek 8 s8) ulaç -ıp **46,9 / 59,4**, şimdiki zaman 100 / 87,5, geçmiş zaman 67,2 / 98,4,
   edilgen geniş zaman 93,8 / 89,1. En yaygın Türkçe zincirleme biçimi olan ulaç en zayıf çekim; uzun sorularda (8–12 işlem) hatalar
   birikiyor (ood 17–70).
+
+## Ek 11 — Çekim çeşitliliği: bilinen köklerin görülmemiş çekim TÜRLERİNE genelleme (2027-01-02 ~09:16, koşudan ÖNCE)
+
+- **Gerekçe (yalnız doğrulama teşhisleri):** Ek 10-S2 — gövde görülmemiş kökü doğrusal olarak genellemiyor (şans düzeyi), yani kök
+  sözlüğü veriyle kapsanmalı. Ek 10-Ç — bilinen kökün görülmemiş çekimi kısmen tanınıyor (Ek 10 s6 iid 85,2 / ood 58,6; ulaç -ıp
+  46,9). Eğitim fiilleri neredeyse yalnız emir / istek / -sın biçiminde. **Hipotez:** aynı köklerin birçok çekimi eğitimde görülürse
+  ayrıştırıcı kökü çekimden ayırmayı öğrenir ve görülmemiş çekim türlerine genelleşir.
+- **Veri (`research/v6/nlvars_infl.py`, çekim yardımcısı `research/v6/tr_inflect.py`, 20 kök × 12 çekim elle denetlendi):** Ek 10 eğitim
+  üreteci (2–6 değişken, 2–5 işlem, sözcük sonu çapası) + her işlem cümlesi 0,5 olasılıkla ÇEKİMLİ havuzdan (eğitim kökleri × eğitim
+  çekim türleri × işlem çerçeveleri; edilgen türlerde yalın özneli çerçeve). **Çekim türü bölmesi:** eğitim = şimdiki zaman 1. çoğul,
+  gelecek 1. çoğul, gereklilik 1. çoğul, geniş zaman 1. çoğul, edilgen şimdiki zaman 3. tekil, ulaç -(y)IncA; doğrulama = ulaç -(y)Ip,
+  geçmiş 1. çoğul, edilgen geniş zaman (aileler V3a / V3c / V3d, Ek 10-Ç ile aynı kalıplar); **test = ulaç -(y)ArAk, -DIktAn sonra,
+  geçmiş 3. tekil** (aileler T5 / T6 / T7, eğitim kökleri ve eğitim bağlaçları; yalnız son ölçüm). Doğrulama / test çekimli biçimlerinin
+  hiçbiri eğitim metinlerinde ve havuzda geçmiyor (`tests/test_v6_ek11.py`, 5/5).
+- **İddia kapsamı:** bilinen köklerin görülmemiş çekim türleri. Görülmemiş kök ölçülmez (Ek 10-S2'ye göre beklenmez).
+- **Deney:** Ek 10 ile AYNI reçete (sıcak başlangıç `_ws0_s4`, tohum 6–8, 1.000 adım, `--free_frac 0.5 --name_rule 1 --symtab 2`) +
+  `--free_pool 4`; etiket `_ek11` (`research/v6/run_v6_0_ek11.sh`, görev `CINAR_V6_0_EK11`, `ek10_done.txt` bekler). Değerlendirme
+  `research/v6/eval_ek11.py` (n=512/rejim; köprü, doğru-komut tavanı, aynı eğitimli rastgele işlemci ve işlemcisiz kontroller, yalnız dil
+  modeli). **Taban:** Ek 10'un üç köprüsü aynı sorularda (`--base_only --base_tag _ek10`). Aynı reçete + aynı sıcak başlangıç olduğundan
+  Ek 11 − Ek 10 farkı çekim verisinin etkisidir.
+- **Kapılar (3 tohum ortalaması; `research/v6/summarize_ek11.py`):** G11-1 `ci_new_iid` ≥ 90 · G11-2 `ci_new_ood` ≥ 70 · G11-3
+  `ci_new_ood` − max(rastgele işlemci, işlemcisiz) ≥ 30 · G11-4 resmî `ood` ≥ 95 · G11-5 `free_seen_ood` ≥ 95 · G11-6 `ci_new_iid`
+  (Ek 11) − `ci_new_iid` (Ek 10 üç köprü ortalaması) ≥ 5. **Hüküm:** PASS = hepsi; PARTIAL = G11-4, G11-5, G11-6 tutar ve
+  `ci_new_iid` ≥ 80; FAIL = diğer. "Çekim çeşitliliği genellemeyi açtı" ifadesi yalnız PASS'ta; PARTIAL'da "iyileştirdi".
+- **Seçim:** son adım doğrulama `ci_val_ood` (eşitlikte doğrulama `ood`, sonra küçük tohum). Test aileleri hiçbir kararda kullanılmaz.
+- **İkincil (kapı değil):** Ek 10 test aileleri T3–T4 (`fr_new_*`; bu kümenin ikinci ölçümü, yalnız Ek 10 ile kıyas).
