@@ -280,3 +280,14 @@ hedef cümle başındaki yalın özne değildi. Ayrıca bütün eğitim ve test 
   "2 değişkenli el yazısı soru çöküyor" yorumu yanlış atıftı: demo sorularındaki kalıplar ("x ile y'nin yerini değiştir", "b'nin
   değerini c'ye ata", "m'yi 4 azalt") Ek 10 eğitim çerçevelerinde VAR, Ek 8 havuzunda yok; Ek 10'un bu üç soruyu çözmesi kapsama,
   genelleme değil.
+
+## Ek 10-Ç — Bilinen kök, görülmemiş çekim (2027-01-02 ~09:12, koşudan ÖNCE; ikincil teşhis, kapı değil)
+
+- **Gerekçe:** Ek 10-S2'ye göre gövde görülmemiş KÖKÜ genellemiyor; pratik soru, bilinen kökün görülmemiş ÇEKİMİNİN ("artırıp",
+  "azaltıyoruz", "kopyaladık", "artırılır") tanınıp tanınmadığı. **Ölçüm (`research/v6/eval_infl.py`):** doğrulama aileleri V3a–V3d,
+  yalnız eğitim kökleri; bildirim ("{x} {k} olsun"), soru (F1) ve bağlaçlar eğitimdeki gibi; yeni olan yalnız çekim (ulaç -ıp,
+  şimdiki zaman 1. çoğul, geçmiş zaman 1. çoğul, edilgen geniş zaman). 20 çekimli biçimin hiçbiri Ek 8 / Ek 10 eğitim metinlerinde
+  (8.000 örnek + havuz listeleri) geçmiyor (`--check`). n=128, iid (a–d, 2–5 işlem) ve ood (p–s, 8–12 işlem), tohum tabanı 8_670_000;
+  köprüler Ek 8 s8 ve Ek 10 tohumları, doğru-komut tavanı, yalnız dil modeli.
+- **Önceden yazılan yorum:** köprü iid ≥ 85 → "bilinen kökün çekimleri genelleşiyor (pratik kapsama için kök sözlüğü yeterli)";
+  < 50 → "çekim bile genelleşmiyor (her çekim eğitimde görülmeli)"; arası → "kısmen".
