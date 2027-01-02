@@ -326,7 +326,7 @@ hedef cümle başındaki yalın özne değildi. Ayrıca bütün eğitim ve test 
 - **Not (09:20):** `eval_ek11.py` duman testi yanlışlıkla TEST bölmesinde koşuldu (n=16, yalnız taban Ek 10 s6, çıktı scratch dizininde,
   depoya girmedi). Sonuç hiçbir karara girmedi; kapılar, reçete ve seçim kuralı yukarıdaki gibi değişmeden kalır.
 
-## Ek 12 — Geniş fiil sözlüğü (KAPSAMA) + el yazısı soru kümesi H12: deneme prototipi köprüsü (2027-01-02 ~11:00, koşudan ÖNCE; Ek 11'in hiçbir test sonucu görülmeden)
+## Ek 12 — Geniş fiil sözlüğü (KAPSAMA) + el yazısı soru kümesi H12: deneme prototipi köprüsü (2027-01-02 10:56, commit ec4f60d koşudan ÖNCE; Ek 11'in hiçbir test sonucu görülmeden)
 
 - **Gerekçe (yalnız doğrulama teşhisleri; `REPORT_V6_0.md` §5.9–§5.10):** Ek 10'da kalan hatanın ana kaynağı eğitimde görülmemiş fiil
   kökleri: V2'de fiili yeni olan takas / artırma / çıkarma olayları üç tohumda da %0–6 bulunuyor; kökü-dışarıda-bırak sondası gövdenin
