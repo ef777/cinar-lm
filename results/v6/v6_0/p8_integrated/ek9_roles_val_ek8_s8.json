@@ -1,0 +1,30 @@
+{
+  "tag": "_ek8",
+  "seed": 8,
+  "wordend": 0,
+  "split": "val",
+  "regime": "free_val_ood",
+  "n": 96,
+  "counts": {
+    "COPY:dst=src1": 135,
+    "COPY:dst_ok": 16
+  },
+  "examples": [
+    {
+      "kind": "COPY:dst=src1",
+      "gold_dst": 0,
+      "gold_src1": 1,
+      "pred_dst": 1,
+      "pred_src1": 1,
+      "context": " değiştirsin. Daha sonra s'yi 2 büyüt. Daha sonra p q'nün değerini alsın"
+    },
+    {
+      "kind": "COPY:dst=src1",
+      "gold_dst": 0,
+      "gold_src1": 1,
+      "pred_dst": 1,
+      "pred_src1": 1,
+      "context": " başlasın. q'nün yeni değeri 7 olsun. Daha sonra p q'nün değerini alsın"
+    }
+  ]
+}

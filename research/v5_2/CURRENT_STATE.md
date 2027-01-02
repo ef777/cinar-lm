@@ -34,8 +34,9 @@ _Son güncelleme: 2026-12-30 04:10 (TSİ). Rakamlar ham JSON'dan; bu belge özet
   Ön kayıt `DESIGN_V6_0.md` Ek 7 (e4e7f36). Özet `results/v6/v6_0/EK7_SUMMARY.md`. Teşhis `_ek7r0` (ad kuralı 0, tohum 6): 16,02 / 15,04 → neden ad önseli değil.
 - **Ek 8 FAIL (3 tohum):** bileşimsel ifade havuzu (`nlvars_pool.py`), aynı test; görülmemiş aile kısa **72,20** / uzun **31,12**
   (Ek 7'ye göre +53,9 / +22,0), görülen 97,85, resmî 97,85; eşik 80. "büyüt" %0 (V1 teşhisi). Seçilen `_ek8_s8`. Rapor §5.7.
-- **Ek 9 (KOŞUYOR 04:31 → ~07:30; görev `CINAR_V6_0_EK9`):** havuz + sözcük sonu çapası (`--free_pool 2`); doğrusal yoklama
-  (yalnız doğrulama) gerekçesiyle; ön kayıt 33fabf2. Özetler `EK8_SUMMARY.md`, `EK9_SUMMARY.md`.
+- **Ek 9 FAIL (3 tohum):** havuz + sözcük sonu çapası; görülmemiş aile kısa **64,52** / uzun **25,98** (Ek 8'e göre −7,7 / −5,1).
+  Fiil tanıma düzeldi ("büyüt" %53–100) ama rol ataması (hedef yazmaç) yanlış: kopyada hedef %20–30, artırmada %2–13
+  (`diag_roles.py`). Serbest Türkçe köprüsü doğrulamayla `_ek8_s8`. Sonraki deneme yeni bağımsız test aileleri ister. Rapor §5.8.
 
 ## Dallar ve commitler (yerel; push YOK)
 - `research/v5` — V5-G kapanışı `8307aa9` (PARTIAL 4/5).

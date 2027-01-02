@@ -1,0 +1,65 @@
+{
+  "tag": "_ek9",
+  "seed": 6,
+  "wordend": 1,
+  "split": "val",
+  "regime": "free_val_ood",
+  "n": 96,
+  "counts": {
+    "ADDI:dst=r6": 42,
+    "ADDI:dst_ok": 4,
+    "COPY:dst=r0": 2,
+    "COPY:dst=src1": 207,
+    "COPY:dst_ok": 55
+  },
+  "examples": [
+    {
+      "kind": "ADDI:dst=r6",
+      "gold_dst": 3,
+      "gold_src1": 3,
+      "pred_dst": 6,
+      "pred_src1": 3,
+      "context": " başlasın. q'nün yeni değeri 4 olsun. Daha sonra s'yi 1 büyüt"
+    },
+    {
+      "kind": "ADDI:dst=r6",
+      "gold_dst": 2,
+      "gold_src1": 2,
+      "pred_dst": 6,
+      "pred_src1": 2,
+      "context": "t. Daha sonra s ve r yer değiştirsin. Daha sonra r'yi 2 büyüt"
+    },
+    {
+      "kind": "COPY:dst=src1",
+      "gold_dst": 0,
+      "gold_src1": 1,
+      "pred_dst": 1,
+      "pred_src1": 1,
+      "context": " başlasın. q'nün yeni değeri 7 olsun. Daha sonra p q'nün değerini alsın"
+    },
+    {
+      "kind": "COPY:dst=src1",
+      "gold_dst": 3,
+      "gold_src1": 1,
+      "pred_dst": 1,
+      "pred_src1": 1,
+      "context": " 4 olsun. Daha sonra r'nin yeni değeri 9 olsun. Daha sonra s q'nün değerini alsın"
+    },
+    {
+      "kind": "COPY:dst=r0",
+      "gold_dst": 2,
+      "gold_src1": 3,
+      "pred_dst": 0,
+      "pred_src1": 0,
+      "context": "'nün değerini alsın. Daha sonra s p'nin değerini alsın. Daha sonra r s'nin değerini alsın"
+    },
+    {
+      "kind": "COPY:dst=r0",
+      "gold_dst": 2,
+      "gold_src1": 3,
+      "pred_dst": 0,
+      "pred_src1": 3,
+      "context": " değeri 7 olsun. Daha sonra s p'nin değerini alsın. Daha sonra r s'nin değerini alsın"
+    }
+  ]
+}

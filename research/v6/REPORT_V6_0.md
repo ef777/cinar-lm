@@ -28,6 +28,7 @@ otomatik özet `results/v6/v6_0/V6_0_SUMMARY.{md,json}` (`research/v6/summarize_
 | **Ek 5: yeni gövde + 1.000 adım, hep tohum 0 köprüsünden sıcak başlangıç** | **98,89** (3/3 tohum ≥ 95) | Kural H tuttu: **iyi OOD durumu sıcak başlangıçtan miras**. Doğrulamayla seçilen köprü `_ws0_s4`: test **99,02** (§5.5) |
 | Ek 7: serbest Türkçe, 5 sabit ifade ailesi | görülen aileler 97,20, görülmemiş aileler **18,29 / 9,11** | **FAIL**: ayrıştırıcı yüzey kalıbını ezberledi; tavan 100 (§5.6). İzleme: Ek 8, Ek 9 |
 | Ek 8: serbest Türkçe, bileşimsel ifade havuzu | görülen 97,85, görülmemiş aileler **72,20 / 31,12** (Ek 7'ye göre +53,9 / +22,0) | **FAIL**: eşik 80; tutulan fiil kökleri ("büyüt" %0) okunmuyor (§5.7) |
+| Ek 9: havuz + sözcük sonu çapası | görülen 97,07, görülmemiş aileler **64,52 / 25,98** (Ek 8'e göre −7,7 / −5,1) | **FAIL**: fiil tanındı, rol ataması (hedef yazmaç) yanlış (§5.8). Serbest Türkçe köprüsü: `_ek8_s8` |
 
 Kısa yorum: devam eğitimi Türkçe dil modellemesini çok büyük ölçüde iyileştirdi (BPB −%31, iki ayrı doğrulama kümesinde)
 ve sabit belleği korudu. Durum takibi yetenekleri eşiklerin üstünde kaldı ama iki kalem tam eşikte; V3.2'nin kapı dışı
@@ -270,6 +271,33 @@ düzeyinden (Ek 7) kontrolün üstüne taşıdı, kısa sorularda büyük, uzun 
 tutulan köklerin olayları hâlâ zayıf: "büyüt" (artırma) üç tohumda da **%0**, "ile başlasın" (atama) %39–50, "alsın" (kopya)
 %9–60 (hedef %6–35), "küçült" (azaltma) %7–68. Bu tablo, Ek 9'un ön kayıt gerekçesindeki yoklamayla uyumlu: olay fiilin ilk
 tokenındayken nedensel gövde " büyü" ile " küçü…" arasını ayıramıyor. Ek 9 (havuz + sözcük sonu çapası) bu sınamayı yapıyor.
+
+### 5.8 Ek 9 — havuz + sözcük sonu çapası (FAIL; ön kayıt `DESIGN_V6_0.md` Ek 9, özet `results/v6/v6_0/EK9_SUMMARY.md`)
+Ek 8 ile aynı reçete; tek fark, eğitimde her olayın fiilin ilk tokenı yerine sözcüğün SON tokenına konması (gerekçe: §5.6'daki
+doğrusal yoklama). Test soruları Ek 7/8 ile aynı.
+
+| Köprü (test, 3 tohum ort.) | Resmî biçim (OOD) | Görülen aileler (OOD) | Doğrulama ailesi V1 | Görülmemiş aile, kısa | Görülmemiş aile, uzun |
+|---|---|---|---|---|---|
+| Ek 7 (5 aile) | 97,85 | 97,20 | 11,52 | 18,29 | 9,11 |
+| Ek 8 (havuz, ilk token) | 97,85 | 97,85 | 38,02 | 72,20 | 31,12 |
+| **Ek 9 (havuz, sözcük sonu)** | 98,05 | 97,07 | 34,96 | **64,52** | **25,98** |
+| Ek 9, doğru komut verilince (tavan) | 98,11 | 100 | 99,74 | 100 | 100 |
+| Rastgele işlemci / işlemcisiz (aynı eğitim) | 22,72 / 25,85 | 19,34 / 22,52 | 24,15 / 24,74 | 28,84 / 31,31 | 12,69 / 23,05 |
+
+Tohum başına görülmemiş-uzun 24,41 / 24,22 / 29,30. **Ek 9 − Ek 8:** görülmemiş-uzun **−5,1**, kısa −7,7, V1 −3,1. **Kapılar:**
+G9-1, G9-2 (+2,9), G9-3 TUTMADI; G9-4, G9-5 TUTTU. **Hüküm: FAIL**; ön kayıt kuralıyla "sözcük sonu çapası genellemeyi açtı"
+denmez (G9-1 tutmadı, fark negatif). Serbest Türkçe için doğrulamayla seçilen köprü, Ek 8 ve Ek 9'un altı aday köprüsü arasında
+**`_ek8_s8`** (V1 doğrulaması 42,19; Ek 9'un en iyisi `_ek9_s6` 39,06).
+
+**Teşhis (yalnız V1; `p8_integrated/ek7_diag_val_ek9_s{6,7,8}_wordend.json`, ölçüm sözcük sonu konumlarında):** yoklamanın
+öngördüğü gibi fiil tanıma düzeldi: "büyüt" %0 → %53–100, "alsın" %9–60 → %100. Ama cevap düzelmedi, çünkü hata bir sonraki
+adıma kaydı: **rol ataması.** İşlem doğru tanındığı halde hedef yazmaç yanlış: artırmada hedef %2–13 doğru (tohum 6'da 46
+olayın 42'sinde hedef, azaltmanın geçici yazmacı r6: "büyüt" "küçült" kalıbıyla işleniyor), kopyada %20–30 doğru ("p, q'nün
+değerini alsın" cümlesinde 264 olayın 207'sinde hedef p yerine q). Aynı kopya hatası Ek 8'in seçilen köprüsünde de var (151 olayın
+135'i; sayımlar 96 V1 sorusunda, `research/v6/diag_roles.py`, `p8_integrated/ek9_roles_val_ek9_s6_wordend.json`, `ek9_roles_val_ek8_s8.json`). Havuzdaki hiçbir kopya kalıbında hedef, cümle başındaki yalın özne değil; ayrıştırıcı bu kuruluşta kaynağı hedef sanıyor.
+Yorum: yüzey çeşitliliği (Ek 8) fiil ve bağlaç genellemesinin bir kısmını açtı; görülmemiş **argüman yapılarına** (kim kime ne
+yapıyor) genelleme ne çeşitlilikle ne çapa konumuyla geldi. Ek 7–9 aynı test sorularında üç kez ölçüldü; bundan sonraki bir
+deneme yeni, bağımsız test aileleri gerektirir.
 
 ## 6. Nitel örnekler (`results/v6/v6_0/samples.md`; başlangıçlar eğitimden önce sabitlendi, seçme yok; köprü yok)
 
