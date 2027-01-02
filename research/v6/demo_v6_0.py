@@ -34,6 +34,8 @@ from research.v5_2.demo.demo_cinar import greedy, trace  # noqa: E402
 from research.v5_2.p8_integrated import nlvars_data as NV  # noqa: E402
 from research.v5_2.p8_integrated.diag_false_activation import load_model  # noqa: E402
 from research.v6 import nlvars_free as FR  # noqa: E402
+from research.v6 import nlvars_frames as FM  # noqa: E402
+from research.v6 import nlvars_infl as NI  # noqa: E402
 
 SEED_DEMO = 8_400_000          # eğitim 8,1M · doğrulama 8,2M · test 8,3M
 # Koşudan ÖNCE sabitlendi (2027-01-01 ~21:50, ilk koşudan önce); seçme yok. (soru, doğru cevap, not)
@@ -104,6 +106,14 @@ def main():
                 vnames, init, ops, q, ans = NV.sample(rng, "ood")
                 text = NV.build_text(vnames, init, ops, q)[0]
                 items.append((text, str(ans), f"üretilmiş, {len(ops)} işlem"))
+            elif a.rejim in NI.REGIMES11:      # Ek 11 çekim aileleri (ci_val_*: V3a/c/d, ci_new_*: T5–T7)
+                fname, vnames, init, ops, q, ans = NI.sample11(rng, a.rejim)
+                text = FR.build_free(NI.FAM11[fname], vnames, init, ops, q)[0]
+                items.append((text, str(ans), f"üretilmiş, aile {fname}, {len(ops)} işlem"))
+            elif a.rejim in FM.REGIMES10:      # Ek 10 çerçeve aileleri (fr_val_*: V2, fr_new_*: T3–T4)
+                fname, vnames, init, ops, q, ans = FM.sample10(rng, a.rejim)
+                text = FR.build_free(FM.FAM10[fname], vnames, init, ops, q)[0]
+                items.append((text, str(ans), f"üretilmiş, aile {fname}, {len(ops)} işlem"))
             else:
                 fname, vnames, init, ops, q, ans = FR.sample_free(rng, a.rejim)
                 text = FR.build_free(FR.FAMILIES[fname], vnames, init, ops, q)[0]
