@@ -36,6 +36,7 @@ from research.v5_2.p8_integrated.symtab import make_parser_s  # noqa: E402  (Ek 
 from research.v6 import nlvars_free as FR  # noqa: E402  (V6-0 Ek 7: serbest Türkçe biçimler)
 from research.v6 import nlvars_pool as PL  # noqa: E402  (V6-0 Ek 8: bileşimsel ifade havuzu)
 from research.v6 import nlvars_frames as FM  # noqa: E402  (V6-0 Ek 10: argüman çerçevesi dilbilgisi, 2–6 değişken)
+from research.v6 import nlvars_infl as NI  # noqa: E402  (V6-0 Ek 11: çekim çeşitliliği)
 
 RES_DIR = os.path.join(RES_ROOT, "p8_integrated")
 SPACE_DIGITS = (1009, 422, 431, 444, 485, 499, 583, 616, 674, 825)   # ekintok ' 0'..' 9' (tek token)
@@ -238,7 +239,7 @@ def main():
                     help="V6-0 Ek 7: adım başına nl_vars sorularının bu kesri serbest Türkçe biçim (nlvars_free F1–F5); 0 = kapalı")
     ap.add_argument("--free_pool", type=int, default=0,
                     help="V6-0 Ek 8 (1): serbest eğitim soruları 5 sabit aile yerine bileşimsel havuzdan (nlvars_pool); doğrulama aynı. "
-                         "Ek 9 (2): havuz + olay çapası sözcüğün son tokenında (wordend). Ek 10 (3): çerçeve dilbilgisi (nlvars_frames, 2–6 değişken, wordend); eğitim içi doğrulama V2 ailesi (fr_val_ood) de kaydedilir")
+                         "Ek 9 (2): havuz + olay çapası sözcüğün son tokenında (wordend). Ek 10 (3): çerçeve dilbilgisi (nlvars_frames, 2–6 değişken, wordend); eğitim içi doğrulama V2 ailesi (fr_val_ood) de kaydedilir. Ek 11 (4): Ek 10 üreteci + çekimli havuz (nlvars_infl); eğitim içi doğrulama V3 aileleri (ci_val_ood) de kaydedilir")
     ap.add_argument("--name_rule", type=int, default=0, help="sembol tablosu ad önseli (0: 1–2 harf; 1: 1 harf, sözcük başı, kesmesiz)")
     ap.add_argument("--warm_seed", type=int, default=-1,
                     help="V6-0 Ek 5: sıcak başlangıç kaydının tohumu (-1 = --seed ile aynı; veri sırası her zaman --seed)")
@@ -291,7 +292,9 @@ def main():
         n_free = int(round(args.bv * args.free_frac))
         items = N.train_items(tk.tok, args.seed, st, args.bv - n_free)
         if n_free:
-            if args.free_pool == 3:
+            if args.free_pool == 4:
+                items += NI.train_items(tk.tok, args.seed, st, n_free, name_rule=args.name_rule, wordend=True)
+            elif args.free_pool == 3:
                 items += FM.train_items(tk.tok, args.seed, st, n_free, name_rule=args.name_rule, wordend=True)
             elif args.free_pool:
                 items += PL.train_items(tk.tok, args.seed, st, n_free, name_rule=args.name_rule, wordend=args.free_pool == 2)
@@ -358,8 +361,12 @@ def main():
                     evf = eval_nlvars(LM, variants, tk.tok, dev, "val", ("free_val_ood",), args.n_val_log, oracle_for=(), data=FR)
                     for k, v in evf.items():
                         ev.setdefault(k, {}).update(v)
-                    if args.free_pool == 3:
+                    if args.free_pool in (3, 4):
                         evf = eval_nlvars(LM, variants, tk.tok, dev, "val", ("fr_val_ood",), args.n_val_log, oracle_for=(), data=FM)
+                        for k, v in evf.items():
+                            ev.setdefault(k, {}).update(v)
+                    if args.free_pool == 4:
+                        evf = eval_nlvars(LM, variants, tk.tok, dev, "val", ("ci_val_ood",), args.n_val_log, oracle_for=(), data=NI)
                         for k, v in evf.items():
                             ev.setdefault(k, {}).update(v)
                 for m in (P, P2, BEb, BEr, BEn):
