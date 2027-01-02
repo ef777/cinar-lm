@@ -56,6 +56,11 @@ _Son güncelleme: 2026-12-30 04:10 (TSİ). Rakamlar ham JSON'dan; bu belge özet
   (`nlvars_lex.py`, `--free_pool 5`; bütün çekim türleri ve önceki tutulan kökler eğitimde → KAPSAMA deneyi, genelleme değil) + el
   yazısı 40 soru H12 (`hand12.py`, `eval_hand12.py`). Ana ölçüt T8–T9 (`lx_new_*`) ve H12; T10 tutulan kökler kontrolü. Eğitim
   kancası `train_p8b.py`'ye Ek 11 tohum 8 başladıktan sonra eklendi (işlemcide 4 adım duman testi; `lx_val_ood` kaydı çalışıyor).
+- **Ek 13 (ön kayıt bbb1f74 / 1d5bbc5, 16:06; görev `CINAR_V6_0_EK13`, `ek12_done.txt` bekler, ~17:20 → ~21:00):** sözcük SONRASI
+  çapası (`nlvars_post.py`, `--free_pool 6`; Ek 12 ile aynı metinler, olaylar +1 token). Teşhis (doğrulama + eğitim üreteçleri,
+  `results/v6/v6_0/diag_seen/`): nedensel ayrıştırıcıda " artır" gibi kök tokenları ekli kullanım çoğaldıkça yalın biçimde atlanıyor
+  (F1 artırma Ek 8 %100 → Ek 12 %0; Ek 12 verisinde " artır" %0 yalın). Kapılar G13-1 free_seen_ood ≥ 95 ... G13-4 H12 ≥ Ek 12 − 2,5;
+  prototip köprüsü doğrulamayla seçilir (`summarize_ek13.py`).
 
 ## Dallar ve commitler (yerel; push YOK)
 - `research/v5` — V5-G kapanışı `8307aa9` (PARTIAL 4/5).
