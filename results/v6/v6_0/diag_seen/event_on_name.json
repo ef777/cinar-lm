@@ -1,0 +1,71 @@
+{
+  "note": "yalnız eğitim üreteçleri (tohum 6, adım 0–29, 32 soru/adım)",
+  "results": {
+    "ek12_wordend": {
+      "SET": {
+        "n": 5111,
+        "on_name_pct": 0.0
+      },
+      "COPY": {
+        "n": 1002,
+        "on_name_pct": 0.0
+      },
+      "SWAP": {
+        "n": 887,
+        "on_name_pct": 0.0
+      },
+      "ADDI": {
+        "n": 211,
+        "on_name_pct": 0.0
+      },
+      "SUB": {
+        "n": 258,
+        "on_name_pct": 0.8
+      }
+    },
+    "ek13_post": {
+      "SET": {
+        "n": 5111,
+        "on_name_pct": 9.9
+      },
+      "COPY": {
+        "n": 1002,
+        "on_name_pct": 1.7
+      },
+      "SWAP": {
+        "n": 887,
+        "on_name_pct": 1.2
+      },
+      "ADDI": {
+        "n": 211,
+        "on_name_pct": 2.8
+      },
+      "SUB": {
+        "n": 258,
+        "on_name_pct": 74.8
+      }
+    },
+    "ek14_adapt": {
+      "SET": {
+        "n": 5111,
+        "on_name_pct": 0.0
+      },
+      "COPY": {
+        "n": 1002,
+        "on_name_pct": 0.0
+      },
+      "SWAP": {
+        "n": 887,
+        "on_name_pct": 0.0
+      },
+      "ADDI": {
+        "n": 211,
+        "on_name_pct": 0.0
+      },
+      "SUB": {
+        "n": 258,
+        "on_name_pct": 5.0
+      }
+    }
+  }
+}

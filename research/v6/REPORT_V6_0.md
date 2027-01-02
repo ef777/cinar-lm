@@ -32,6 +32,7 @@ otomatik özet `results/v6/v6_0/V6_0_SUMMARY.{md,json}` (`research/v6/summarize_
 | Ek 10: argüman çerçeveleri + 2–6 değişken, YENİ test aileleri T3–T4 | T3–T4 **58,85 / 40,76** (Ek 8 köprüsü 59,18 / 28,32); eski T1–T2 53,84 / 34,18 (Ek 8: 75,39 / 39,26) | **FAIL**: kopyada rol hatası büyük ölçüde düzeldi, ama görülmemiş fiil kökü ve bildirim/takas karışması kaldı; eski ailelerde gerileme (§5.9, §5.10) |
 | Ek 11: aynı kökler, 12 çekim türü (eğitimde 6), Ek 10 reçetesi | görülmemiş çekim türleri T5–T7 **74,80 / 46,42** (Ek 10 köprüleri 61,52 / 29,62); görülen aileler 92,64 | **FAIL**: eşik 90 / 70; işlemcisiz kontrole fark 16,8 (< 30); görülen aileler 95'in altına düştü (§5.11) |
 | Ek 12: geniş fiil sözlüğü (bütün çekimler, önceki tutulan kökler eğitimde) + el yazısı 40 soru H12 | yeni bağlaç / soru ailesi T8–T9 **91,67 / 91,99** (Ek 8 köprüsü 61,13 / 28,71); görülen aileler **85,94**; H12 **47,5** (Ek 8 köprüsü 40,0) | **FAIL**: görülen aileler < 95 ve H12 < 75; eğitimde olmayan kökler (T10) değişmedi (§5.12). Teşhis ve Ek 13 §5.13 |
+| Ek 13: Ek 12'nin aynı verisi, olay sözcükten SONRAKİ tokende | görülen aileler **80,15** (Ek 12: 85,94); yeni aileler T8–T9 93,75 / 86,78 (Ek 12: 91,67 / 91,99); resmî biçim 93,42; H12 **57,5** (Ek 12: 47,5) | **FAIL**: G13-1/2/3 tutmadı, G13-4 tuttu. Artırma hatası düzeldi (F1 0 → 83–86), yerine bildirim hedef yazmacı ve çıkarma hataları geldi (§5.14) |
 
 Kısa yorum: devam eğitimi Türkçe dil modellemesini çok büyük ölçüde iyileştirdi (BPB −%31, iki ayrı doğrulama kümesinde)
 ve sabit belleği korudu. Durum takibi yetenekleri eşiklerin üstünde kaldı ama iki kalem tam eşikte; V3.2'nin kapı dışı
@@ -437,6 +438,43 @@ bozulmuyor. **Ek 13** bu hipotezi tek değişkenle sınıyor: Ek 12'nin aynı me
 (`research/v6/nlvars_post.py`, `tests/test_v6_ek13.py`). Ön kayıtlı kapılar: görülen aileler ≥ 95, yeni aileler ve H12'de Ek 12'den
 geri kalmama. Önceden yazılmış mekanizma tahmini: F1 artırma üç tohumda ≥ 90. Görev `CINAR_V6_0_EK13`, 16:49'da başladı.
 
+### 5.14 Ek 13 — sözcük sonrası çapası (FAIL; ön kayıt `DESIGN_V6_0.md` Ek 13, commit bbb1f74; özet `results/v6/v6_0/EK13_SUMMARY.md`)
+Veri Ek 12 ile aynı (aynı metinler, aynı sıra); tek fark olayın konumu: çapa sözcüğünün son tokenı yerine ondan sonraki token.
+Test bölmesi, 256 soru/rejim; 3 tohum (6, 7, 8) ortalaması:
+
+| | resmî (ood) | görülen aileler | yeni aileler T8–T9 | tutulan kökler T10 | serbest T1–T2 | çerçeve T3–T4 | çekim T5–T7 | H12 |
+|---|---|---|---|---|---|---|---|---|
+| Ek 12 köprüsü | 97,53 | 85,94 | 91,67 / 91,99 | 51,11 / 40,62 | 89,06 / 85,55 | 88,41 / 82,16 | 99,22 / 99,35 | 47,5 |
+| **Ek 13 köprüsü** | **93,42** | **80,15** | 93,75 / **86,78** | 51,50 / **23,57** | 86,33 / 81,19 | **100 / 97,20** | 99,80 / **88,02** | **57,5** |
+| Ek 13, doğru komut verilince (tavan) | 98,31 | 100 | 100 / 100 | 100 / 100 | 100 / 100 | 100 / 100 | 100 / 100 | — |
+| işlemcisiz (aynı eğitim) | 26,30 | 23,37 | 34,51 / 30,40 | 33,66 / 26,30 | 30,66 / 22,98 | 28,51 / 27,86 | 34,12 / 30,73 | — |
+
+Tohum başına görülen aileler 78,52 / 83,40 / 78,52; resmî biçim 93,95 / 93,55 / 92,77 (üçü de 95'in altında). H12: 60,0 / 55,0 / 57,5
+(24 / 22 / 23 soru; üç tohumun ortak çözdüğü 18, birleşimi 28). Kapılar: G13-1 (görülen ≥ 95) TUTMADI, G13-2 (yeni aileler Ek 12 − 5)
+TUTMADI (uzun sorular 86,78 < 86,99), G13-3 (resmî ≥ 95) TUTMADI, G13-4 (H12 ≥ Ek 12 − 2,5) TUTTU. Ön kayıtlı mekanizma tahmini
+(F1 artırma üç tohumda ≥ 90) de tutmadı: 83,3 / 86,1 / 83,3. Prototip köprüsü için aday yok; demo `_ek8_s8` ile kalıyor. H12
+yükselişi (+10 puan) kayda geçti, ama H12 son sınav kümesi olduğu için köprü seçiminde kullanılmadı.
+
+**Mekanizma (doğrulama bölmesi, görülen aileler, `diag_seq.py`; `results/v6/v6_0/diag_seen/p8_integrated/`)**, tohum 6 / 7 / 8:
+
+| | Ek 12 | Ek 13 |
+|---|---|---|
+| F1 artırma ("r'yi 2 artır;") bulundu | 0 / 0 / 0 | **83,3 / 86,1 / 83,3** |
+| F3 artırma ("s'ye 2 ekle") bulundu | 47,5 / 55,0 / 2,5 | **100 / 100 / 100** |
+| F1 bildirim hedefi yanlış (sayı) | 12 / 24 / 31 | **65 / 71 / 76** |
+| F4 bildirim hedefi yanlış (sayı) | 15 / 0 / 7 | **82 / 107 / 88** |
+| F2 çıkarma bulundu | 100 / 100 / 100 | **65,9 / 72,7 / 65,9** |
+| F3 kopya bağımsız değişkenleri doğru | 100 / 100 / 100 | **54,6 / 66,4 / 52,0** |
+
+Yorum: §5.13'teki belirsizlik hipotezi doğrulandı. Olay sözcükten sonra gelince yalın " artır" ve " ekle" yeniden bulunuyor; bunu
+hiçbir Ek 9–12 köprüsü yapamıyordu. Ama kayma yeni hatalar getirdi: bildirimlerde hedef hatası 5–15 katına çıktı, çıkarma olayı
+kaçıyor. Eğitim üretecinde sayıldı (`research/v6/diag_nextname.py`, `diag_seen/event_on_name.json`; tohum 6, 30 adım × 32 soru): çıkarmanın ikinci olayı (çapadan bir token sonra) Ek 13'te
+%74,8 oranında bir değişken adının tokenına düşüyor (Ek 12: %0,8); bildirim olaylarında bu oran %9,9 (Ek 12: %0). Olası açıklama:
+olay, sonraki sözcüğün başına (çoğu kez bir ad) denk gelince işaretçi tablosu hedef olarak o adı seçiyor. Çıkarma için bu açıklama
+verilerle güçlü; bildirimler için kısmi, çünkü oran yalnızca %9,9. Kısacası nedensel bir
+ayrıştırıcıda olay konumu bir ödünleşim: sözcük sonu, ekli/yalın belirsizliği getiriyor; sözcük sonrası, sonraki sözcüğün karışmasını.
+Sonraki sınama (Ek 14) olayı yalnızca belirsiz kök tokenlarında bir token geciktiriyor, gerisinde Ek 12'nin sözcük sonunu koruyor.
+
 ## 6. Nitel örnekler (`results/v6/v6_0/samples.md`; başlangıçlar eğitimden önce sabitlendi, seçme yok; köprü yok)
 
 - V6-0 belirgin şekilde daha akıcı ve konuda kalıyor: "Osmanlı Devleti'nin kuruluş tarihi kesin olarak bilinmemektedir",
@@ -470,6 +508,10 @@ bile BPB etkisi < 0,02 → gözlenen ~0,5'lik düşüşü açıklamaz.
 6. **Görülmemiş fiil köküne genelleme 161M gövdelerde yok** (kökü-dışarıda-bırak sonda şans düzeyinde, §5.10). Yeni bir gövdede
    köprü eğitiminden ÖNCE bu ucuz sonda koşulmalı (`research/v6/probe_loro.py`, işlemcide ~2 dk); köprü verisinin kök sözlüğü
    geniş tutulmalı.
+7. **Nedensel ayrıştırıcıda olay konumu bir ödünleşim** (§5.13–5.14): sözcük sonu ekli/yalın belirsizliği getiriyor, sözcük
+   sonrası sonraki sözcüğün (çoğu kez bir değişken adı) hedef seçimine karışmasını. V6'nın ayrıştırıcısı için iki yol var:
+   olay konumunu tokenlayıcıya göre seçmek ya da işlem türü ile hedefi farklı tokenlerden okumak. İkincisi mimari bir değişiklik
+   ve henüz sınanmadı.
 
 ## 10. Dosyalar
 - Ön kayıt: `research/v6/DESIGN_V6_0.md`; eğitim `research/v6/train_v6.py`, hız `fast_swa.py`, `fast_delta.py`, `bench_xpu.py`.

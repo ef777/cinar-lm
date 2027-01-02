@@ -1,0 +1,753 @@
+{
+  "phase": "V6-0 Ek 12 H12",
+  "models": [
+    "p8b_bridge_ek13_s6",
+    "p8b_bridge_ek13_s7",
+    "p8b_bridge_ek13_s8"
+  ],
+  "min_events": 1,
+  "elapsed_s": 194.1,
+  "results": {
+    "p8b_bridge_ek13_s6": {
+      "bridge": 60.0,
+      "lm_only": 5.0,
+      "n": 40,
+      "rows": [
+        {
+          "i": 0,
+          "gold": "5",
+          "lm_only": "Son durumda a'in değeri 2 olur.",
+          "bridge": "5"
+        },
+        {
+          "i": 1,
+          "gold": "3",
+          "lm_only": "7",
+          "bridge": "6"
+        },
+        {
+          "i": 2,
+          "gold": "8",
+          "lm_only": "2",
+          "bridge": "8"
+        },
+        {
+          "i": 3,
+          "gold": "5",
+          "lm_only": "2",
+          "bridge": "5"
+        },
+        {
+          "i": 4,
+          "gold": "4",
+          "lm_only": "2",
+          "bridge": "4"
+        },
+        {
+          "i": 5,
+          "gold": "3",
+          "lm_only": "2",
+          "bridge": "3"
+        },
+        {
+          "i": 6,
+          "gold": "7",
+          "lm_only": "2",
+          "bridge": "1"
+        },
+        {
+          "i": 7,
+          "gold": "4",
+          "lm_only": "2",
+          "bridge": "4"
+        },
+        {
+          "i": 8,
+          "gold": "3",
+          "lm_only": "0",
+          "bridge": "4"
+        },
+        {
+          "i": 9,
+          "gold": "8",
+          "lm_only": "2",
+          "bridge": "8"
+        },
+        {
+          "i": 10,
+          "gold": "4",
+          "lm_only": "1",
+          "bridge": "4"
+        },
+        {
+          "i": 11,
+          "gold": "6",
+          "lm_only": "1",
+          "bridge": "6"
+        },
+        {
+          "i": 12,
+          "gold": "5",
+          "lm_only": "1",
+          "bridge": "1"
+        },
+        {
+          "i": 13,
+          "gold": "7",
+          "lm_only": "0",
+          "bridge": "2"
+        },
+        {
+          "i": 14,
+          "gold": "2",
+          "lm_only": "5",
+          "bridge": "2"
+        },
+        {
+          "i": 15,
+          "gold": "3",
+          "lm_only": "Son durumda n'in 2 olur.",
+          "bridge": "0"
+        },
+        {
+          "i": 16,
+          "gold": "8",
+          "lm_only": "0",
+          "bridge": "4"
+        },
+        {
+          "i": 17,
+          "gold": "4",
+          "lm_only": "1",
+          "bridge": "7"
+        },
+        {
+          "i": 18,
+          "gold": "7",
+          "lm_only": "0",
+          "bridge": "7"
+        },
+        {
+          "i": 19,
+          "gold": "6",
+          "lm_only": "2",
+          "bridge": "6"
+        },
+        {
+          "i": 20,
+          "gold": "6",
+          "lm_only": "Son durumda c'in değeri 2 olur.",
+          "bridge": "6"
+        },
+        {
+          "i": 21,
+          "gold": "6",
+          "lm_only": "1",
+          "bridge": "9"
+        },
+        {
+          "i": 22,
+          "gold": "4",
+          "lm_only": "7",
+          "bridge": "4"
+        },
+        {
+          "i": 23,
+          "gold": "4",
+          "lm_only": "2",
+          "bridge": "6"
+        },
+        {
+          "i": 24,
+          "gold": "3",
+          "lm_only": "1",
+          "bridge": "4"
+        },
+        {
+          "i": 25,
+          "gold": "2",
+          "lm_only": "0",
+          "bridge": "2"
+        },
+        {
+          "i": 26,
+          "gold": "3",
+          "lm_only": "1",
+          "bridge": "3"
+        },
+        {
+          "i": 27,
+          "gold": "7",
+          "lm_only": "0",
+          "bridge": "7"
+        },
+        {
+          "i": 28,
+          "gold": "6",
+          "lm_only": "1",
+          "bridge": "5"
+        },
+        {
+          "i": 29,
+          "gold": "7",
+          "lm_only": "4",
+          "bridge": "4"
+        },
+        {
+          "i": 30,
+          "gold": "3",
+          "lm_only": "0",
+          "bridge": "3"
+        },
+        {
+          "i": 31,
+          "gold": "7",
+          "lm_only": "2",
+          "bridge": "7"
+        },
+        {
+          "i": 32,
+          "gold": "5",
+          "lm_only": "Son durumda d'in değeri 2 olur.",
+          "bridge": "5"
+        },
+        {
+          "i": 33,
+          "gold": "7",
+          "lm_only": "7",
+          "bridge": "0"
+        },
+        {
+          "i": 34,
+          "gold": "7",
+          "lm_only": "2",
+          "bridge": "7"
+        },
+        {
+          "i": 35,
+          "gold": "3",
+          "lm_only": "Son durumda k'in değeri 2 olur.",
+          "bridge": "3"
+        },
+        {
+          "i": 36,
+          "gold": "2",
+          "lm_only": "2",
+          "bridge": "2"
+        },
+        {
+          "i": 37,
+          "gold": "8",
+          "lm_only": "4",
+          "bridge": "3"
+        },
+        {
+          "i": 38,
+          "gold": "5",
+          "lm_only": "7",
+          "bridge": "5"
+        },
+        {
+          "i": 39,
+          "gold": "3",
+          "lm_only": "0",
+          "bridge": "1"
+        }
+      ]
+    },
+    "p8b_bridge_ek13_s7": {
+      "bridge": 55.0,
+      "lm_only": 5.0,
+      "n": 40,
+      "rows": [
+        {
+          "i": 0,
+          "gold": "5",
+          "lm_only": "Son durumda a'in değeri 2 olur.",
+          "bridge": "5"
+        },
+        {
+          "i": 1,
+          "gold": "3",
+          "lm_only": "7",
+          "bridge": "6"
+        },
+        {
+          "i": 2,
+          "gold": "8",
+          "lm_only": "2",
+          "bridge": "8"
+        },
+        {
+          "i": 3,
+          "gold": "5",
+          "lm_only": "2",
+          "bridge": "5"
+        },
+        {
+          "i": 4,
+          "gold": "4",
+          "lm_only": "2",
+          "bridge": "4"
+        },
+        {
+          "i": 5,
+          "gold": "3",
+          "lm_only": "2",
+          "bridge": "3"
+        },
+        {
+          "i": 6,
+          "gold": "7",
+          "lm_only": "2",
+          "bridge": "1"
+        },
+        {
+          "i": 7,
+          "gold": "4",
+          "lm_only": "2",
+          "bridge": "4"
+        },
+        {
+          "i": 8,
+          "gold": "3",
+          "lm_only": "0",
+          "bridge": "4"
+        },
+        {
+          "i": 9,
+          "gold": "8",
+          "lm_only": "2",
+          "bridge": "8"
+        },
+        {
+          "i": 10,
+          "gold": "4",
+          "lm_only": "1",
+          "bridge": "3"
+        },
+        {
+          "i": 11,
+          "gold": "6",
+          "lm_only": "1",
+          "bridge": "6"
+        },
+        {
+          "i": 12,
+          "gold": "5",
+          "lm_only": "1",
+          "bridge": "2"
+        },
+        {
+          "i": 13,
+          "gold": "7",
+          "lm_only": "0",
+          "bridge": "2"
+        },
+        {
+          "i": 14,
+          "gold": "2",
+          "lm_only": "5",
+          "bridge": "2"
+        },
+        {
+          "i": 15,
+          "gold": "3",
+          "lm_only": "Son durumda n'in 2 olur.",
+          "bridge": "0"
+        },
+        {
+          "i": 16,
+          "gold": "8",
+          "lm_only": "0",
+          "bridge": "4"
+        },
+        {
+          "i": 17,
+          "gold": "4",
+          "lm_only": "1",
+          "bridge": "7"
+        },
+        {
+          "i": 18,
+          "gold": "7",
+          "lm_only": "0",
+          "bridge": "7"
+        },
+        {
+          "i": 19,
+          "gold": "6",
+          "lm_only": "2",
+          "bridge": "6"
+        },
+        {
+          "i": 20,
+          "gold": "6",
+          "lm_only": "Son durumda c'in değeri 2 olur.",
+          "bridge": "6"
+        },
+        {
+          "i": 21,
+          "gold": "6",
+          "lm_only": "1",
+          "bridge": "9"
+        },
+        {
+          "i": 22,
+          "gold": "4",
+          "lm_only": "7",
+          "bridge": "7"
+        },
+        {
+          "i": 23,
+          "gold": "4",
+          "lm_only": "2",
+          "bridge": "6"
+        },
+        {
+          "i": 24,
+          "gold": "3",
+          "lm_only": "1",
+          "bridge": "4"
+        },
+        {
+          "i": 25,
+          "gold": "2",
+          "lm_only": "0",
+          "bridge": "2"
+        },
+        {
+          "i": 26,
+          "gold": "3",
+          "lm_only": "1",
+          "bridge": "3"
+        },
+        {
+          "i": 27,
+          "gold": "7",
+          "lm_only": "0",
+          "bridge": "7"
+        },
+        {
+          "i": 28,
+          "gold": "6",
+          "lm_only": "1",
+          "bridge": "5"
+        },
+        {
+          "i": 29,
+          "gold": "7",
+          "lm_only": "4",
+          "bridge": "4"
+        },
+        {
+          "i": 30,
+          "gold": "3",
+          "lm_only": "0",
+          "bridge": "3"
+        },
+        {
+          "i": 31,
+          "gold": "7",
+          "lm_only": "2",
+          "bridge": "7"
+        },
+        {
+          "i": 32,
+          "gold": "5",
+          "lm_only": "Son durumda d'in değeri 2 olur.",
+          "bridge": "5"
+        },
+        {
+          "i": 33,
+          "gold": "7",
+          "lm_only": "7",
+          "bridge": "2"
+        },
+        {
+          "i": 34,
+          "gold": "7",
+          "lm_only": "2",
+          "bridge": "7"
+        },
+        {
+          "i": 35,
+          "gold": "3",
+          "lm_only": "Son durumda k'in değeri 2 olur.",
+          "bridge": "3"
+        },
+        {
+          "i": 36,
+          "gold": "2",
+          "lm_only": "2",
+          "bridge": "2"
+        },
+        {
+          "i": 37,
+          "gold": "8",
+          "lm_only": "4",
+          "bridge": "3"
+        },
+        {
+          "i": 38,
+          "gold": "5",
+          "lm_only": "7",
+          "bridge": "5"
+        },
+        {
+          "i": 39,
+          "gold": "3",
+          "lm_only": "0",
+          "bridge": "1"
+        }
+      ]
+    },
+    "p8b_bridge_ek13_s8": {
+      "bridge": 57.5,
+      "lm_only": 5.0,
+      "n": 40,
+      "rows": [
+        {
+          "i": 0,
+          "gold": "5",
+          "lm_only": "Son durumda a'in değeri 2 olur.",
+          "bridge": "5"
+        },
+        {
+          "i": 1,
+          "gold": "3",
+          "lm_only": "7",
+          "bridge": "3"
+        },
+        {
+          "i": 2,
+          "gold": "8",
+          "lm_only": "2",
+          "bridge": "8"
+        },
+        {
+          "i": 3,
+          "gold": "5",
+          "lm_only": "2",
+          "bridge": "5"
+        },
+        {
+          "i": 4,
+          "gold": "4",
+          "lm_only": "2",
+          "bridge": "4"
+        },
+        {
+          "i": 5,
+          "gold": "3",
+          "lm_only": "2",
+          "bridge": "3"
+        },
+        {
+          "i": 6,
+          "gold": "7",
+          "lm_only": "2",
+          "bridge": "1"
+        },
+        {
+          "i": 7,
+          "gold": "4",
+          "lm_only": "2",
+          "bridge": "4"
+        },
+        {
+          "i": 8,
+          "gold": "3",
+          "lm_only": "0",
+          "bridge": "4"
+        },
+        {
+          "i": 9,
+          "gold": "8",
+          "lm_only": "2",
+          "bridge": "8"
+        },
+        {
+          "i": 10,
+          "gold": "4",
+          "lm_only": "1",
+          "bridge": "4"
+        },
+        {
+          "i": 11,
+          "gold": "6",
+          "lm_only": "1",
+          "bridge": "4"
+        },
+        {
+          "i": 12,
+          "gold": "5",
+          "lm_only": "1",
+          "bridge": "2"
+        },
+        {
+          "i": 13,
+          "gold": "7",
+          "lm_only": "0",
+          "bridge": "2"
+        },
+        {
+          "i": 14,
+          "gold": "2",
+          "lm_only": "5",
+          "bridge": "0"
+        },
+        {
+          "i": 15,
+          "gold": "3",
+          "lm_only": "Son durumda n'in 2 olur.",
+          "bridge": "1"
+        },
+        {
+          "i": 16,
+          "gold": "8",
+          "lm_only": "0",
+          "bridge": "5"
+        },
+        {
+          "i": 17,
+          "gold": "4",
+          "lm_only": "1",
+          "bridge": "7"
+        },
+        {
+          "i": 18,
+          "gold": "7",
+          "lm_only": "0",
+          "bridge": "7"
+        },
+        {
+          "i": 19,
+          "gold": "6",
+          "lm_only": "2",
+          "bridge": "6"
+        },
+        {
+          "i": 20,
+          "gold": "6",
+          "lm_only": "Son durumda c'in değeri 2 olur.",
+          "bridge": "6"
+        },
+        {
+          "i": 21,
+          "gold": "6",
+          "lm_only": "1",
+          "bridge": "9"
+        },
+        {
+          "i": 22,
+          "gold": "4",
+          "lm_only": "7",
+          "bridge": "2"
+        },
+        {
+          "i": 23,
+          "gold": "4",
+          "lm_only": "2",
+          "bridge": "6"
+        },
+        {
+          "i": 24,
+          "gold": "3",
+          "lm_only": "1",
+          "bridge": "3"
+        },
+        {
+          "i": 25,
+          "gold": "2",
+          "lm_only": "0",
+          "bridge": "2"
+        },
+        {
+          "i": 26,
+          "gold": "3",
+          "lm_only": "1",
+          "bridge": "3"
+        },
+        {
+          "i": 27,
+          "gold": "7",
+          "lm_only": "0",
+          "bridge": "7"
+        },
+        {
+          "i": 28,
+          "gold": "6",
+          "lm_only": "1",
+          "bridge": "5"
+        },
+        {
+          "i": 29,
+          "gold": "7",
+          "lm_only": "4",
+          "bridge": "4"
+        },
+        {
+          "i": 30,
+          "gold": "3",
+          "lm_only": "0",
+          "bridge": "63"
+        },
+        {
+          "i": 31,
+          "gold": "7",
+          "lm_only": "2",
+          "bridge": "9"
+        },
+        {
+          "i": 32,
+          "gold": "5",
+          "lm_only": "Son durumda d'in değeri 2 olur.",
+          "bridge": "5"
+        },
+        {
+          "i": 33,
+          "gold": "7",
+          "lm_only": "7",
+          "bridge": "7"
+        },
+        {
+          "i": 34,
+          "gold": "7",
+          "lm_only": "2",
+          "bridge": "7"
+        },
+        {
+          "i": 35,
+          "gold": "3",
+          "lm_only": "Son durumda k'in değeri 2 olur.",
+          "bridge": "3"
+        },
+        {
+          "i": 36,
+          "gold": "2",
+          "lm_only": "2",
+          "bridge": "2"
+        },
+        {
+          "i": 37,
+          "gold": "8",
+          "lm_only": "4",
+          "bridge": "3"
+        },
+        {
+          "i": 38,
+          "gold": "5",
+          "lm_only": "7",
+          "bridge": "5"
+        },
+        {
+          "i": 39,
+          "gold": "3",
+          "lm_only": "0",
+          "bridge": "3"
+        }
+      ]
+    }
+  }
+}
