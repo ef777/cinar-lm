@@ -325,3 +325,40 @@ hedef cümle başındaki yalın özne değildi. Ayrıca bütün eğitim ve test 
 - **İkincil (kapı değil):** Ek 10 test aileleri T3–T4 (`fr_new_*`; bu kümenin ikinci ölçümü, yalnız Ek 10 ile kıyas).
 - **Not (09:20):** `eval_ek11.py` duman testi yanlışlıkla TEST bölmesinde koşuldu (n=16, yalnız taban Ek 10 s6, çıktı scratch dizininde,
   depoya girmedi). Sonuç hiçbir karara girmedi; kapılar, reçete ve seçim kuralı yukarıdaki gibi değişmeden kalır.
+
+## Ek 12 — Geniş fiil sözlüğü (KAPSAMA) + el yazısı soru kümesi H12: deneme prototipi köprüsü (2027-01-02 ~11:00, koşudan ÖNCE; Ek 11'in hiçbir test sonucu görülmeden)
+
+- **Gerekçe (yalnız doğrulama teşhisleri; `REPORT_V6_0.md` §5.9–§5.10):** Ek 10'da kalan hatanın ana kaynağı eğitimde görülmemiş fiil
+  kökleri: V2'de fiili yeni olan takas / artırma / çıkarma olayları üç tohumda da %0–6 bulunuyor; kökü-dışarıda-bırak sondası gövdenin
+  fiil sınıfını görülmemiş köke doğrusal olarak taşımadığını gösterdi. Görülmemiş kök genellemesi bu gövdeden beklenmiyor. Amaç
+  (kullanıcının hedefi: işlevsel bir deneme prototipi) için kökler ve çekimler eğitimde **kapsanmalı**; bu deney bir genelleme deneyi
+  değil, **kapsama** deneyidir.
+- **Veri (`research/v6/nlvars_lex.py`):** eğitim havuzu = Ek 10 havuzu + Ek 11 çerçeveleri + yeni çerçeveler, BÜTÜN 12 çekim türüyle
+  (Ek 11'in doğrulama ve test türleri dahil) + önceki bütün tutulan kökler (V1/T1/T2: başla, büyüt, küçült, aktar, koy, seç, eşitle,
+  kabul et; V2/T3/T4: fazlalaştır, indir, in-, devral, taşı, belirle) + önceki ailelerin bağlaç / soru / giriş dizgeleri. Kalıp sayısı:
+  atama 156, kopya 223, takas 106, artırma 291, azaltma 198. Ulaç (-Ip, -IncA, -ArAk, -DIktAn sonra) cümle sonunda durmaz; ardından
+  virgüllü bağlaç gelir. Ek 10/11 ile aynı üreteç (2–6 değişken, 2–5 işlem, eğitim adları, sözcük sonu çapası, taşmasız derleme).
+  **Sonuç: T1–T7 ve V1–V3 artık genelleme ölçümü değil, yalnız kapsama ölçümü; raporda böyle yazılır.**
+- **Yeni aileler:** V5 (doğrulama, seçim) ve **T8 / T9 (test, ANA):** işlem kalıpları eğitim havuzunda, ama bağlaç / soru biçimi / tanım
+  girişi eğitimde yok ("Bunu takiben", "peşinden", "Hemen ardından", "Hesap bitince … kaç olur?", "Sonuçta … hangi sayıya eşit?" vb.;
+  `NEW_STRINGS`). **T10 (kontrol, kapı değil):** yeni TUTULAN kökler (ilerlet, gerilet, sabitle, yansıt, trampa et; eğitimde hiç yok)
+  → görülmemiş kök sınırını uçtan uca ölçer; beklenti düşük. Değişken sayısı 2–4, iid a–d 2–5 işlem, ood p–s 8–12 işlem.
+- **El yazısı H12 (`research/v6/hand12.py`, 40 soru):** doğal Türkçe, el ile yazıldı ve bu ön kayıtla birlikte sabitlendi (seçme yok).
+  Kökler eğitim sözlüğünden, cümleler eğitim kalıplarından bağımsız ("y'yi de 2 artıralım", "en son", "Elimizde m=2 ve n=9 var",
+  ulaç zincirleri; 3 soruda görülmemiş adlar p–s). Cevap her soruda ayrıca bağımsız bir işlem dizisiyle (DSL) yazıldı ve
+  `simulate` ile doğrulandı (40/40). Puanlama demo ile aynı: serbest açgözlü üretim, dizge eşitliği, kanıt kapısı k=1
+  (`research/v6/eval_hand12.py`). **Not:** betiğin duman testi ilk 2 soruyu `_ws0_s4` köprüsüyle koştu (0/2); bundan sonra sözlük
+  ve H12 değiştirilmedi.
+- **Deney:** Ek 10/11 ile aynı reçete (sıcak başlangıç `_ws0_s4`, tohum 6–8, 1.000 adım, `--free_frac 0.5 --name_rule 1 --symtab 2`)
+  + `--free_pool 5`; etiket `_ek12` (`research/v6/run_v6_0_ek12.sh`, görev `CINAR_V6_0_EK12`, `ek11_done.txt` bekler). Eğitim kancası
+  `train_p8b.py`'ye Ek 11 tohum 8 başladıktan sonra eklenir. Değerlendirme `research/v6/eval_ek12.py` (n=512/rejim; köprü, doğru-komut
+  tavanı, aynı eğitimli rastgele işlemci ve işlemcisiz kontroller, yalnız dil modeli). **Taban:** serbest Türkçe genel köprüsü `_ek8_s8`
+  aynı sorularda; H12'de tabanlar `_ek8_s8`, `_ek10_s6`, `_ws0_s4`.
+- **Kapılar (3 tohum ortalaması; `research/v6/summarize_ek12.py`):** G12-1 `lx_new_iid` ≥ 90 · G12-2 `lx_new_ood` ≥ 70 · G12-3
+  `lx_new_ood` − max(rastgele işlemci, işlemcisiz) ≥ 30 · G12-4 resmî `ood` ≥ 95 · G12-5 `free_seen_ood` ≥ 95 · G12-6 H12 köprü
+  ≥ 75 ve H12 köprü − H12 yalnız dil modeli ≥ 30. **Hüküm:** PASS = hepsi; PARTIAL = G12-4 ve G12-5 tutar, `lx_new_iid` ≥ 80 ve
+  H12 köprü ≥ 60; FAIL = diğer.
+- **İddia kuralı:** PASS'ta bile "görülmemiş köklere genelleme" denmez; iddia "eğitim sözlüğüyle kapsanan fiillerde görülmemiş
+  bağlaç / soru biçimine ve el yazısı cümlelere dayanıklılık"tır. T10 ve T1–T7 ayrı başlıklarda (sınır / kapsama) raporlanır.
+- **Seçim:** son adım doğrulama `lx_val_ood` (eşitlikte doğrulama `ood`, sonra küçük tohum). Test aileleri ve H12 hiçbir seçimde
+  kullanılmaz. Seçilen köprü, yalnız G12-6 tutarsa demonun serbest Türkçe köprüsü olur; aksi halde `_ek8_s8` kalır.
