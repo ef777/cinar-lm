@@ -1,0 +1,213 @@
+{
+  "note": "yalnız eğitim üreteçleri (tohum 6, adım 0–39, 32 soru/adım); sözcük sonu çapası",
+  "results": {
+    "ek8_pool_wordend": {
+      "yap": {
+        "n": 363,
+        "word_final_pct": 100.0,
+        "event_here_pct": 100.0
+      },
+      "kopyala": {
+        "n": 339,
+        "word_final_pct": 68.4,
+        "event_here_pct": 68.4
+      },
+      "ata": {
+        "n": 246,
+        "word_final_pct": 100.0,
+        "event_here_pct": 100.0
+      },
+      "ver": {
+        "n": 122,
+        "word_final_pct": 100.0,
+        "event_here_pct": 100.0
+      },
+      "ekle": {
+        "n": 58,
+        "word_final_pct": 58.6,
+        "event_here_pct": 58.6
+      },
+      "değiştir": {
+        "n": 454,
+        "word_final_pct": 100.0,
+        "event_here_pct": 70.3
+      },
+      "çıkar": {
+        "n": 12,
+        "word_final_pct": 100.0,
+        "event_here_pct": 100.0
+      },
+      "yaz": {
+        "n": 243,
+        "word_final_pct": 100.0,
+        "event_here_pct": 100.0
+      },
+      "azalt": {
+        "n": 69,
+        "word_final_pct": 100.0,
+        "event_here_pct": 100.0
+      },
+      "artır": {
+        "n": 85,
+        "word_final_pct": 60.0,
+        "event_here_pct": 60.0
+      }
+    },
+    "ek10_frames": {
+      "ata": {
+        "n": 257,
+        "word_final_pct": 56.4,
+        "event_here_pct": 56.4
+      },
+      "yaz": {
+        "n": 382,
+        "word_final_pct": 36.6,
+        "event_here_pct": 36.6
+      },
+      "değiştir": {
+        "n": 321,
+        "word_final_pct": 100.0,
+        "event_here_pct": 53.3
+      },
+      "kopyala": {
+        "n": 264,
+        "word_final_pct": 29.5,
+        "event_here_pct": 29.5
+      },
+      "ver": {
+        "n": 147,
+        "word_final_pct": 61.9,
+        "event_here_pct": 61.9
+      },
+      "ekle": {
+        "n": 47,
+        "word_final_pct": 61.7,
+        "event_here_pct": 61.7
+      },
+      "yap": {
+        "n": 218,
+        "word_final_pct": 100.0,
+        "event_here_pct": 89.9
+      },
+      "artır": {
+        "n": 45,
+        "word_final_pct": 37.8,
+        "event_here_pct": 37.8
+      },
+      "azalt": {
+        "n": 30,
+        "word_final_pct": 100.0,
+        "event_here_pct": 100.0
+      },
+      "çıkar": {
+        "n": 4,
+        "word_final_pct": 100.0,
+        "event_here_pct": 100.0
+      }
+    },
+    "ek11_infl": {
+      "ver": {
+        "n": 103,
+        "word_final_pct": 36.9,
+        "event_here_pct": 36.9
+      },
+      "ata": {
+        "n": 355,
+        "word_final_pct": 23.9,
+        "event_here_pct": 23.9
+      },
+      "yaz": {
+        "n": 455,
+        "word_final_pct": 17.1,
+        "event_here_pct": 17.1
+      },
+      "kopyala": {
+        "n": 268,
+        "word_final_pct": 18.7,
+        "event_here_pct": 18.7
+      },
+      "yap": {
+        "n": 110,
+        "word_final_pct": 100.0,
+        "event_here_pct": 90.9
+      },
+      "artır": {
+        "n": 60,
+        "word_final_pct": 11.7,
+        "event_here_pct": 11.7
+      },
+      "değiştir": {
+        "n": 172,
+        "word_final_pct": 100.0,
+        "event_here_pct": 59.9
+      },
+      "azalt": {
+        "n": 27,
+        "word_final_pct": 100.0,
+        "event_here_pct": 100.0
+      },
+      "ekle": {
+        "n": 34,
+        "word_final_pct": 26.5,
+        "event_here_pct": 26.5
+      },
+      "çıkar": {
+        "n": 7,
+        "word_final_pct": 14.3,
+        "event_here_pct": 14.3
+      }
+    },
+    "ek12_lex": {
+      "kopyala": {
+        "n": 183,
+        "word_final_pct": 10.4,
+        "event_here_pct": 10.4
+      },
+      "yaz": {
+        "n": 188,
+        "word_final_pct": 13.3,
+        "event_here_pct": 13.3
+      },
+      "değiştir": {
+        "n": 102,
+        "word_final_pct": 100.0,
+        "event_here_pct": 64.7
+      },
+      "ata": {
+        "n": 215,
+        "word_final_pct": 13.0,
+        "event_here_pct": 13.0
+      },
+      "ver": {
+        "n": 69,
+        "word_final_pct": 39.1,
+        "event_here_pct": 39.1
+      },
+      "azalt": {
+        "n": 5,
+        "word_final_pct": 100.0,
+        "event_here_pct": 100.0
+      },
+      "yap": {
+        "n": 28,
+        "word_final_pct": 100.0,
+        "event_here_pct": 85.7
+      },
+      "artır": {
+        "n": 31,
+        "word_final_pct": 0.0,
+        "event_here_pct": 0.0
+      },
+      "ekle": {
+        "n": 27,
+        "word_final_pct": 14.8,
+        "event_here_pct": 14.8
+      },
+      "çıkar": {
+        "n": 1,
+        "word_final_pct": 100.0,
+        "event_here_pct": 100.0
+      }
+    }
+  }
+}

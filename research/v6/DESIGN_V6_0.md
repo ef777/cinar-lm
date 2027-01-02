@@ -362,3 +362,44 @@ hedef cümle başındaki yalın özne değildi. Ayrıca bütün eğitim ve test 
   bağlaç / soru biçimine ve el yazısı cümlelere dayanıklılık"tır. T10 ve T1–T7 ayrı başlıklarda (sınır / kapsama) raporlanır.
 - **Seçim:** son adım doğrulama `lx_val_ood` (eşitlikte doğrulama `ood`, sonra küçük tohum). Test aileleri ve H12 hiçbir seçimde
   kullanılmaz. Seçilen köprü, yalnız G12-6 tutarsa demonun serbest Türkçe köprüsü olur; aksi halde `_ek8_s8` kalır.
+
+## Ek 13 — Sözcük sonrası çapası: nedensel ayrıştırıcıda kök tokenı belirsizliği (2027-01-02 16:10, koşudan ÖNCE; Ek 12 tohum 8 testi ve H12 görülmeden)
+
+- **Tetikleyen gözlem (dürüstlük notu):** Ek 10–12'nin TEST sonuçlarında görülen ailelerin (F1–F5) uzun sorularda düşmesi
+  (`free_seen_ood` 95,31 → 92,64 → 86,5 / 88,5). Bu gözlem test bölmesinden geldi; teşhis ve tasarım YALNIZ doğrulama bölmesi
+  ve eğitim üreteçleriyle yapıldı (keşif, ön kayıtsız teşhisler; ham çıktılar `results/v6/v6_0/diag_seen/`):
+  - `research/v6/diag_seq.py --regimes free_seen_ood` (görülen aileler, DOĞRULAMA tohumu, 256 soru): F1 artırma kalıbı
+    ("r'yi 2 artır;") olay bulunma oranı Ek 8 s8 %100 → Ek 9 s8 83 → Ek 10 s6 67 → Ek 11 s6 / s7 0 / 11 → Ek 12 s6 / s7 **0 / 0**;
+    F3 artırma ("s'ye 2 ekle") 97,5 → 55 → 85 → 65–67 → 47,5–55; F5 kopya ("s'yi p'ye yaz") doğru 94 → 99 → 79 → 94 / 56 → 58 / 85.
+    Çıkarma (F1 "azalt") her köprüde bulunuyor.
+  - `research/v6/diag_wordend.py` (yalnız eğitim üreteçleri): ekintok " artır", " ekle", " yaz", " kopyala", " ata" kök
+    tokenları tek başına tam sözcük, ardından ek tokenı da gelebiliyor (" artır" | "ıp"). Sözcük sonu çapasında olay etiketi
+    o tokende yalnız kök yalın kullanıldığında var. Yalın kullanım oranı " artır": Ek 8 havuzu %60 → Ek 10 %38 → Ek 11 %12 →
+    **Ek 12 %0**; " yaz" 100 → 37 → 17 → 13; " ekle" 59 → 62 → 26 → 15. " azalt" her üreteçte %100 yalın (ekli biçimleri ayrı
+    tokenlanıyor) — çıkarmanın bozulmaması bununla tutarlı.
+  - **Mekanizma hipotezi:** ayrıştırıcı nedensel (akış halka tamponu, sağ bağlam yok). Sözcük sonu çapasında "bu token sözcüğün
+    sonu mu" sorusunun cevabı ancak sonraki tokende görülür; ayrıştırıcı kök tokenında çoğunluk etiketini öğrenir, ekli
+    kullanım çoğaldıkça yalın biçimi atlar.
+- **Değişiklik (tek değişken):** `research/v6/nlvars_post.py` — Ek 12 üretecinin AYNI rastgele akışı ve AYNI metinleri
+  (`tests/test_v6_ek13.py`, 2/2: metinler aynı, bütün olay konumları tam +1, ad / bildirim konumları aynı); olay, çapa sözcüğünün
+  son tokenından SONRAKİ tokende. Çıkarmanın ikinci olayı yine bir sonraki tokende. Değerlendirme kümeleri Ek 12 ile aynı
+  (`nlvars_lex.eval_items`; köprü olay konumunu kendisi seçer, cevap doğruluğu çapa kuralından bağımsız).
+- **Deney:** Ek 12 ile AYNI reçete (sıcak başlangıç `_ws0_s4`, tohum 6–8, 1.000 adım, `--free_frac 0.5 --name_rule 1 --symtab 2`)
+  + `--free_pool 6`; etiket `_ek13` (`research/v6/run_v6_0_ek13.sh`, görev `CINAR_V6_0_EK13`, `ek12_done.txt` bekler). Eğitim içi
+  doğrulamaya görülen aileler (`free_seen_ood`, doğrulama bölmesi) eklendi. Test `research/v6/eval_ek12.py --tag _ek13`
+  (n=512/rejim; köprü, tavan, aynı eğitimli rastgele işlemci ve işlemcisiz kontroller, yalnız dil modeli; çıktı
+  `ek12_test_ek13_s*.json`); H12 `eval_hand12.py` (`ek13_hand.json`). **Taban:** Ek 12'nin üç köprüsü, aynı sorular ve aynı H12.
+  Aynı metin + aynı reçete olduğundan Ek 13 − Ek 12 farkı çapa kuralının etkisidir.
+- **Kapılar (3 tohum ortalaması; `research/v6/summarize_ek13.py`):** G13-1 `free_seen_ood` ≥ 95 (ana) · G13-2 `lx_new_iid` ve
+  `lx_new_ood` her biri ≥ Ek 12 ortalaması − 5 · G13-3 resmî `ood` ≥ 95 · G13-4 H12 köprü ≥ Ek 12 H12 ortalaması − 2,5 (40 soruda
+  bir soru). **Hüküm:** PASS = hepsi; PARTIAL = G13-1 ve G13-3 tutar, G13-2 / G13-4'ten biri tutmaz; FAIL = G13-1 ya da G13-3
+  tutmaz.
+- **Mekanizma tahmini (kapı değil, önceden yazıldı):** doğrulama bölmesinde F1 artırma bulunma oranı üç Ek 13 tohumunun her birinde
+  ≥ 90 (Ek 12: 0). Tutmazsa hipotez reddedilir (kapılar tutsa bile raporda yazılır).
+- **İddia kuralı:** "Sözcük sonrası çapası görülen-aile gerilemesini giderdi" ifadesi yalnız G13-1 ve mekanizma tahmini birlikte
+  tutarsa kullanılır.
+- **Seçim:** son adım doğrulama ortalaması (`lx_val_ood`, `free_seen_ood`) (eşitlikte doğrulama `ood`, sonra küçük tohum). Test
+  aileleri ve H12 hiçbir seçimde kullanılmaz.
+- **Prototip köprüsü:** adaylar = Ek 12'nin seçilen köprüsü (yalnız G12-6 tuttuysa, Ek 12 ön kaydı gereği) ve Ek 13'ün seçilen
+  köprüsü (yalnız G13-1 ve G13-3 tutarsa). Adaylardan DOĞRULAMA bölmesinde (`eval_ek12.py --split val`; yalnız `lx_val_ood` ve
+  `free_seen_ood` kullanılır) ortalaması yüksek olan demonun serbest Türkçe köprüsü olur; aday yoksa `_ek8_s8` kalır.
