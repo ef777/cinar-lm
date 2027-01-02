@@ -57,11 +57,17 @@ _Son güncelleme: 2026-12-30 04:10 (TSİ). Rakamlar ham JSON'dan; bu belge özet
   (`nlvars_lex.py`, `--free_pool 5`; bütün çekim türleri ve önceki tutulan kökler eğitimde → KAPSAMA deneyi, genelleme değil) + el
   yazısı 40 soru H12 (`hand12.py`, `eval_hand12.py`). Ana ölçüt T8–T9 (`lx_new_*`) ve H12; T10 tutulan kökler kontrolü. Eğitim
   kancası `train_p8b.py`'ye Ek 11 tohum 8 başladıktan sonra eklendi (işlemcide 4 adım duman testi; `lx_val_ood` kaydı çalışıyor).
-- **Ek 13 (ön kayıt bbb1f74 / 1d5bbc5, 16:06; görev `CINAR_V6_0_EK13`; 16:49'da başladı, ~20:45 biter):** sözcük SONRASI
+- **Ek 13 (ön kayıt bbb1f74 / 1d5bbc5, 16:06; görev `CINAR_V6_0_EK13`; 16:49–20:05) — FAIL (`REPORT_V6_0.md` §5.14; görülen aileler
+  80,15, resmî 93,42, T8–T9 93,75 / 86,78, H12 57,5; F1 artırma 0 → 83–86 ama bildirim hedefi ve çıkarma bozuldu; demo `_ek8_s8`
+  kalır):** sözcük SONRASI
   çapası (`nlvars_post.py`, `--free_pool 6`; Ek 12 ile aynı metinler, olaylar +1 token). Teşhis (doğrulama + eğitim üreteçleri,
   `results/v6/v6_0/diag_seen/`): nedensel ayrıştırıcıda " artır" gibi kök tokenları ekli kullanım çoğaldıkça yalın biçimde atlanıyor
   (F1 artırma Ek 8 %100 → Ek 12 %0; Ek 12 verisinde " artır" %0 yalın). Kapılar G13-1 free_seen_ood ≥ 95 ... G13-4 H12 ≥ Ek 12 − 2,5;
   prototip köprüsü doğrulamayla seçilir (`summarize_ek13.py`).
+- **Ek 14 (ön kayıt research/v6/DESIGN_V6_0.md Ek 14; görev `CINAR_V6_0_EK14`; ~20:30'da başlar, ~00:30 biter):** uyarlanır
+  çapa (`nlvars_adapt.py`, `--free_pool 7`; Ek 12 ile aynı metinler, olay yalnız `ambig_tokens.json`'daki 23 belirsiz kök tokenında
+  +1). Kapılar Ek 13 ile aynı (taban Ek 12); mekanizma M14-a (F1 artırma ≥ 90) ve M14-b (bildirim hedefi hatası ≤ 2 × Ek 12, F2
+  çıkarma ≥ 95). Özet `summarize_ek14.py` → `EK14_SUMMARY.md`.
 
 ## Dallar ve commitler (yerel; push YOK)
 - `research/v5` — V5-G kapanışı `8307aa9` (PARTIAL 4/5).

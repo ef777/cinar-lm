@@ -403,3 +403,46 @@ hedef cümle başındaki yalın özne değildi. Ayrıca bütün eğitim ve test 
 - **Prototip köprüsü:** adaylar = Ek 12'nin seçilen köprüsü (yalnız G12-6 tuttuysa, Ek 12 ön kaydı gereği) ve Ek 13'ün seçilen
   köprüsü (yalnız G13-1 ve G13-3 tutarsa). Adaylardan DOĞRULAMA bölmesinde (`eval_ek12.py --split val`; yalnız `lx_val_ood` ve
   `free_seen_ood` kullanılır) ortalaması yüksek olan demonun serbest Türkçe köprüsü olur; aday yoksa `_ek8_s8` kalır.
+
+## Ek 14 — Uyarlanır çapa: olay yalnız belirsiz kök tokenlarında bir token sağa (2027-01-02 20:15, koşudan ÖNCE; Ek 14'ün hiçbir sonucu görülmeden)
+
+- **Tetikleyen gözlem:** Ek 13 FAIL (`REPORT_V6_0.md` §5.14, `EK13_SUMMARY.md`). Test bölmesinde görülen aileler 80,15, resmî 93,42.
+  Tasarım YALNIZ doğrulama bölmesi ve eğitim üreteçleriyle yapıldı:
+  - `diag_seq.py` (görülen aileler, DOĞRULAMA bölmesi): sözcük sonrası çapası F1 artırmayı 0 → 83–86, F3 artırmayı → 100 yaptı;
+    ama F1+F4 bildirim hedefi hatası (sayı) Ek 12'de 27 / 24 / 38 iken Ek 13'te 147 / 178 / 164, F2 çıkarma 100 → 66–73.
+  - `diag_nextname.py` (yalnız eğitim üreteçleri, `diag_seen/event_on_name.json`): Ek 13'te çıkarmanın ikinci olayı %74,8,
+    bildirim olayları %9,9 oranında bir değişken adının tokenına düşüyor (Ek 12: %0,8 / %0).
+  - **Hipotez:** her olayı kaydırmak belirsizliği çözüyor ama olayı sonraki sözcüğe (çoğu kez bir ada) taşıyıp hedef seçimini
+    bozuyor. Kaydırmayı yalnız belirsiz tokenlarla sınırlamak iki etkiyi ayırır.
+- **Değişiklik (tek değişken, Ek 12'ye göre):** `research/v6/nlvars_adapt.py`. Ek 12 üretecinin AYNI rastgele akışı ve AYNI
+  metinleri. Olay, çapa sözcüğünün son tokenı `research/v6/ambig_tokens.json` listesindeyse bir token sağda, değilse Ek 12'deki
+  gibi sözcük sonu tokenında. Çıkarmanın ikinci olayı yine ilkinden bir token sonra.
+  - Liste `research/v6/make_ambig.py` ile YALNIZ eğitim üretecinden çıkarıldı (Ek 12 üreteci, tohum 6–8, adım 0–199, 19.200 soru).
+    Belirsiz = hem bir çapa sözcüğünün son tokenı hem de bir çapa sözcüğünün iç tokenı olarak geçen token; 23 token (" artır",
+    " ekle", " yaz", " kopyala", " ata", " ver", " değiş", " belirle", " seç" ...; rakamlar yok).
+  - Ön denetim (eğitim üreteci, tohum 6, 30 adım): olayların SET %1,2 / COPY %8,2 / SWAP %8,1 / ADDI %5,2 / SUB %5,0'ı kayıyor;
+    ada düşme oranı SET / COPY / SWAP / ADDI %0, SUB %5,0 (Ek 13: %9,9 / 1,7 / 1,2 / 2,8 / 74,8). Metinler Ek 12 ile 960/960 aynı.
+  - `tests/test_v6_ek14.py` (3/3): aynı metinler; her olay ya Ek 12 yerinde (o token belirsiz değil) ya da bir token sağda
+    (önceki token belirsiz ya da kaymış bir olayın ardılı); " artır" listede, rakamlar listede değil; değerlendirme kümeleri Ek 12
+    ile aynı (`nlvars_lex.eval_items`).
+- **Deney:** Ek 12 / Ek 13 ile AYNI reçete (sıcak başlangıç `_ws0_s4`, tohum 6–8, 1.000 adım, `--free_frac 0.5 --name_rule 1
+  --symtab 2`) + `--free_pool 7`; etiket `_ek14` (`research/v6/run_v6_0_ek14.sh`, görev `CINAR_V6_0_EK14`). Test
+  `eval_ek12.py --tag _ek14` (`ek12_test_ek14_s*.json`), H12 `eval_hand12.py` (`ek14_hand.json`), mekanizma `diag_seq.py`
+  (doğrulama bölmesi), prototip için `eval_ek12.py --split val`. **Taban:** Ek 12'nin üç köprüsü (aynı sorular, aynı H12).
+  Ek 13 yalnız karşılaştırma için raporlanır.
+- **Kapılar (3 tohum ortalaması; `research/v6/summarize_ek14.py`):** Ek 13 ile aynı eşikler, taban Ek 12. G14-1 `free_seen_ood`
+  ≥ 95 (ana) · G14-2 `lx_new_iid` ve `lx_new_ood` her biri ≥ Ek 12 ortalaması − 5 · G14-3 resmî `ood` ≥ 95 · G14-4 H12 köprü ≥
+  Ek 12 H12 ortalaması − 2,5. **Hüküm:** PASS = hepsi; PARTIAL = G14-1 ve G14-3 tutar, G14-2 / G14-4'ten biri tutmaz; FAIL = G14-1
+  ya da G14-3 tutmaz.
+- **Mekanizma tahminleri (kapı değil, önceden yazıldı; doğrulama bölmesi, görülen aileler):**
+  - M14-a: F1 artırma bulunma oranı üç Ek 14 tohumunun her birinde ≥ 90 (belirsizlik çözüldü).
+  - M14-b: F1+F4 bildirim hedefi hatası (sayı) 3 tohum ortalaması ≤ 2 × Ek 12 ortalaması (Ek 12: 29,67 → eşik 59,3) VE F2 çıkarma
+    bulunma oranı her tohumda ≥ 95 (kayma hedef seçimini bozmadı).
+  - İkisi birlikte tutmazsa hipotez reddedilir (kapılar tutsa bile raporda yazılır).
+- **İddia kuralı:** "Uyarlanır çapa görülen-aile gerilemesini giderdi" ifadesi yalnız G14-1, M14-a ve M14-b birlikte tutarsa
+  kullanılır.
+- **Seçim:** Ek 13 ile aynı (son adım doğrulama ortalaması `lx_val_ood`, `free_seen_ood`; eşitlikte doğrulama `ood`, sonra küçük
+  tohum). Test aileleri ve H12 hiçbir seçimde kullanılmaz.
+- **Prototip köprüsü:** adaylar = Ek 13'ün seçilen köprüsü (yalnız G13-1 ve G13-3 tuttuysa; tutmadı) ve Ek 14'ün seçilen köprüsü
+  (yalnız G14-1 ve G14-3 tutarsa). Adaylardan DOĞRULAMA bölmesinde (`lx_val_ood` ve `free_seen_ood` ortalaması) yüksek olan demonun
+  serbest Türkçe köprüsü olur; aday yoksa `_ek8_s8` kalır.

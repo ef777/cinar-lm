@@ -1,0 +1,193 @@
+{
+ "note": "Ek 12 sözlük üreteci, tohum (6, 7, 8), adım 0–199, 32 soru/adım (19200 soru); belirsiz = hem çapa sözcüğünün son tokenı hem iç tokenı",
+ "ids": [
+  116,
+  657,
+  753,
+  882,
+  894,
+  1139,
+  1272,
+  1382,
+  1454,
+  1529,
+  1788,
+  2061,
+  2123,
+  2541,
+  2573,
+  2720,
+  3359,
+  3457,
+  4970,
+  8238,
+  8555,
+  23675,
+  33379
+ ],
+ "rows": [
+  {
+   "id": 2123,
+   "tok": " belirle",
+   "final": 260,
+   "inner": 8263,
+   "final_pct": 3.1
+  },
+  {
+   "id": 1139,
+   "tok": " değiş",
+   "final": 1158,
+   "inner": 4552,
+   "final_pct": 20.3
+  },
+  {
+   "id": 1454,
+   "tok": " seç",
+   "final": 110,
+   "inner": 4185,
+   "final_pct": 2.6
+  },
+  {
+   "id": 2573,
+   "tok": " ata",
+   "final": 546,
+   "inner": 2789,
+   "final_pct": 16.4
+  },
+  {
+   "id": 753,
+   "tok": " yaz",
+   "final": 406,
+   "inner": 2606,
+   "final_pct": 13.5
+  },
+  {
+   "id": 8555,
+   "tok": " kopyala",
+   "final": 284,
+   "inner": 2704,
+   "final_pct": 9.5
+  },
+  {
+   "id": 116,
+   "tok": "t",
+   "final": 211,
+   "inner": 1693,
+   "final_pct": 11.1
+  },
+  {
+   "id": 1272,
+   "tok": " taşı",
+   "final": 190,
+   "inner": 1627,
+   "final_pct": 10.5
+  },
+  {
+   "id": 2541,
+   "tok": " aktar",
+   "final": 176,
+   "inner": 1537,
+   "final_pct": 10.3
+  },
+  {
+   "id": 657,
+   "tok": " ver",
+   "final": 443,
+   "inner": 699,
+   "final_pct": 38.8
+  },
+  {
+   "id": 33379,
+   "tok": " eşitle",
+   "final": 84,
+   "inner": 941,
+   "final_pct": 8.2
+  },
+  {
+   "id": 3359,
+   "tok": " düşür",
+   "final": 72,
+   "inner": 693,
+   "final_pct": 9.4
+  },
+  {
+   "id": 2720,
+   "tok": " eşit",
+   "final": 272,
+   "inner": 203,
+   "final_pct": 57.3
+  },
+  {
+   "id": 3457,
+   "tok": " artır",
+   "final": 33,
+   "inner": 421,
+   "final_pct": 7.3
+  },
+  {
+   "id": 2061,
+   "tok": " ekle",
+   "final": 55,
+   "inner": 309,
+   "final_pct": 15.1
+  },
+  {
+   "id": 894,
+   "tok": "tır",
+   "final": 63,
+   "inner": 273,
+   "final_pct": 18.8
+  },
+  {
+   "id": 1788,
+   "tok": " düş",
+   "final": 29,
+   "inner": 290,
+   "final_pct": 9.1
+  },
+  {
+   "id": 882,
+   "tok": " kat",
+   "final": 37,
+   "inner": 190,
+   "final_pct": 16.3
+  },
+  {
+   "id": 1382,
+   "tok": " koy",
+   "final": 17,
+   "inner": 82,
+   "final_pct": 17.2
+  },
+  {
+   "id": 4970,
+   "tok": "tü",
+   "final": 42,
+   "inner": 52,
+   "final_pct": 44.7
+  },
+  {
+   "id": 8238,
+   "tok": " indir",
+   "final": 54,
+   "inner": 34,
+   "final_pct": 61.4
+  },
+  {
+   "id": 23675,
+   "tok": " yükselt",
+   "final": 26,
+   "inner": 60,
+   "final_pct": 30.2
+  },
+  {
+   "id": 1529,
+   "tok": " çıkar",
+   "final": 6,
+   "inner": 27,
+   "final_pct": 18.2
+  }
+ ],
+ "n_final_types": 314,
+ "n_inner_types": 54
+}
