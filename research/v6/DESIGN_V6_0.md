@@ -404,7 +404,7 @@ hedef cümle başındaki yalın özne değildi. Ayrıca bütün eğitim ve test 
   köprüsü (yalnız G13-1 ve G13-3 tutarsa). Adaylardan DOĞRULAMA bölmesinde (`eval_ek12.py --split val`; yalnız `lx_val_ood` ve
   `free_seen_ood` kullanılır) ortalaması yüksek olan demonun serbest Türkçe köprüsü olur; aday yoksa `_ek8_s8` kalır.
 
-## Ek 14 — Uyarlanır çapa: olay yalnız belirsiz kök tokenlarında bir token sağa (2027-01-02 20:15, koşudan ÖNCE; Ek 14'ün hiçbir sonucu görülmeden)
+## Ek 14 — Uyarlanır çapa: olay yalnız belirsiz kök tokenlarında bir token sağa (2027-01-02 20:15, commit b2eedb9 koşudan ÖNCE; Ek 14'ün hiçbir sonucu görülmeden)
 
 - **Tetikleyen gözlem:** Ek 13 FAIL (`REPORT_V6_0.md` §5.14, `EK13_SUMMARY.md`). Test bölmesinde görülen aileler 80,15, resmî 93,42.
   Tasarım YALNIZ doğrulama bölmesi ve eğitim üreteçleriyle yapıldı:
