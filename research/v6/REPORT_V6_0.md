@@ -299,6 +299,31 @@ Yorum: yüzey çeşitliliği (Ek 8) fiil ve bağlaç genellemesinin bir kısmın
 yapıyor) genelleme ne çeşitlilikle ne çapa konumuyla geldi. Ek 7–9 aynı test sorularında üç kez ölçüldü; bundan sonraki bir
 deneme yeni, bağımsız test aileleri gerektirir.
 
+### 5.10 Sözlük ve çekim teşhisleri (kapı değil; yalnız doğrulama aileleri ve eğitim sözlüğü; ön kayıt `DESIGN_V6_0.md` Ek 10-S, 10-S2, 10-N, 10-Ç)
+Ek 7–10'un ortak sorusu: köprü yeni ifadelere neden genellemiyor? Dört ucuz ölçüm (her biri işlemcide 1–2 dk; test aileleri
+kullanılmadı):
+
+- **Konumdan bağımsız olay hizalaması** (`research/v6/diag_seq.py`; tahmin edilen olay dizisi altın diziyle sırayla hizalanır,
+  `p8_integrated/ek10_seqdiag_val_*.json`): görülmemiş kökle kurulan artırma hiç bulunmuyor (V1 "büyüt", V2 "fazlalaştır": Ek 8 s8
+  ve Ek 10 s6'da %0). Ek 10'un çerçeveleri kopyada rol hatasını büyük ölçüde düzeltti (V1'de kopya bulunup argümanı doğru: Ek 8 s8
+  %6,2 → Ek 10 s6 %58,3); ama V1 bildirimleri ("p 2 ile başlasın") Ek 10'da takasa dönüşüyor (273 SET→SWAP yer değiştirmesi; "ile",
+  Ek 10 çerçevelerinde takas ipucu).
+- **Kökü-dışarıda-bırak doğrusal sonda** (`research/v6/probe_loro.py`, `p8_integrated/ek10s2_probe_loro.json`): yalnız fiilin ayırt
+  ettiği ortak çerçevelerde ("x'i 3 …"), 6 artırma / azaltma kökünün her biri dışarıda bırakılıp kalan köklerle eğitilen sonda,
+  dışarıdaki kökü ne gövdenin hiçbir katmanında ne ayrıştırıcının gördüğü karışımda tanıyor: en iyi katman **39,6**, karışım 17,1,
+  fiilden önceki sayı tokenı denetimi 40,6 (şans düzeyi). Önceden yazılan kurala göre **gövde fiil sınıfını doğrusal olarak
+  genellemiyor.** Eski 161M gövdesi de aynı (42,4 / 20,3; keşif, ön kayıtsız): 10 saatlik ek Türkçe eğitim bu yeteneği açmadı.
+  (Her doğrulama ailesinde tek fiil olan ilk sonda — Ek 10-S, en iyi katman 75,5 — bu gürültülü ölçümün katmanlar arası en iyisiydi.)
+- **Değişken sayısı** (`research/v6/eval_nvars.py`): Ek 10'un 2–6 değişkenli eğitiminin gerekçesi yanlış çıktı. Eski 4 değişkenli
+  eğitim 2–3 değişkenli sorularda kırılmıyor (eğitim aileleri, k = 2 / 3 / 4: Ek 8 s8 100 / 95,3 / 98,4; Ek 10 s6 96,1 / 94,5 /
+  99,2). Demodaki üç el yazısı sorunun Ek 10'da çözülmesi çerçeve **kapsamasıydı** (o kalıplar Ek 10 eğitiminde var).
+- **Bilinen kök, görülmemiş çekim** (`research/v6/eval_infl.py`; 20 çekimli biçimin hiçbiri eğitimde yok): Ek 10 s6 kısa / uzun
+  **85,2 / 58,6**, Ek 8 s8 83,6 / 50,8, yalnız dil modeli 18,0 / 10,2, tavan 100. En zayıf çekim Türkçede en yaygın zincirleme biçimi
+  olan ulaç -(y)Ip (kısa, Ek 10 s6 / Ek 8 s8: 46,9 / 59,4); şimdiki zaman 100 / 87,5.
+
+**Sonuç:** Görülmemiş fiil köküne genelleme bu gövdelerden gelmiyor; pratik kapsama için kök sözlüğü veride olmalı. Bilinen kökün
+çekimleri kısmen genelleşiyor; bu, çekim çeşitliliğiyle iyileşebilecek bir boşluk (Ek 11).
+
 ## 6. Nitel örnekler (`results/v6/v6_0/samples.md`; başlangıçlar eğitimden önce sabitlendi, seçme yok; köprü yok)
 
 - V6-0 belirgin şekilde daha akıcı ve konuda kalıyor: "Osmanlı Devleti'nin kuruluş tarihi kesin olarak bilinmemektedir",
@@ -329,6 +354,9 @@ bile BPB etkisi < 0,02 → gözlenen ~0,5'lik düşüşü açıklamaz.
    çözmedi; **Ek 5 çözdü:** iyi genelleme başlangıç köprüsünden miras geçiyor. Tarif: en iyi doğrulama köprüsünden sıcak
    başlat, 1.000 adım uyarla, birkaç veri sırasından doğrulamayla seç (3/3 tohum 98,4–99,2).
 5. Kod yeteneği GitHub verisiyle hızla yükseldi; yürütme (exec) yükselmedi — hesap için işlemci köprüsü gerekli kalıyor.
+6. **Görülmemiş fiil köküne genelleme 161M gövdelerde yok** (kökü-dışarıda-bırak sonda şans düzeyinde, §5.10). Yeni bir gövdede
+   köprü eğitiminden ÖNCE bu ucuz sonda koşulmalı (`research/v6/probe_loro.py`, işlemcide ~2 dk); köprü verisinin kök sözlüğü
+   geniş tutulmalı.
 
 ## 10. Dosyalar
 - Ön kayıt: `research/v6/DESIGN_V6_0.md`; eğitim `research/v6/train_v6.py`, hız `fast_swa.py`, `fast_delta.py`, `bench_xpu.py`.
