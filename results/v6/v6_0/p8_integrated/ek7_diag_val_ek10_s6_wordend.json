@@ -1,0 +1,28 @@
+{
+  "tag": "_ek10",
+  "seed": 6,
+  "split": "val",
+  "n": 96,
+  "results": {
+    "free_val_ood": {
+      "V1": {
+        "all_events_exact": 0.0,
+        "decl_exact": 0.0,
+        "dst_COPY": 80.3,
+        "dst_SUB": 85.4,
+        "dst_SWAP": 77.2,
+        "precision": 69.8,
+        "q_reg": 82.3,
+        "recall_ADDI": 0.0,
+        "recall_COPY": 100.0,
+        "recall_SET": 0.0,
+        "recall_SUB": 52.7,
+        "recall_SWAP": 100.0,
+        "src1_COPY": 82.2,
+        "src1_SUB": 85.4,
+        "src1_SWAP": 77.2,
+        "_n": 96
+      }
+    }
+  }
+}

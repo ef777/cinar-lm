@@ -1,0 +1,47 @@
+{
+  "tag": "_ek10",
+  "seed": 6,
+  "wordend": 1,
+  "split": "val",
+  "regime": "free_val_ood",
+  "n": 96,
+  "counts": {
+    "COPY:dst=r0": 33,
+    "COPY:dst=src1": 19,
+    "COPY:dst_ok": 212
+  },
+  "examples": [
+    {
+      "kind": "COPY:dst=r0",
+      "gold_dst": 3,
+      "gold_src1": 1,
+      "pred_dst": 0,
+      "pred_src1": 1,
+      "context": " 4 olsun. Daha sonra r'nin yeni değeri 9 olsun. Daha sonra s q'nün değerini alsın"
+    },
+    {
+      "kind": "COPY:dst=r0",
+      "gold_dst": 3,
+      "gold_src1": 1,
+      "pred_dst": 0,
+      "pred_src1": 1,
+      "context": " 2 ile başlasın, s 6 ile başlasın. s q'nün değerini alsın"
+    },
+    {
+      "kind": "COPY:dst=src1",
+      "gold_dst": 3,
+      "gold_src1": 0,
+      "pred_dst": 0,
+      "pred_src1": 0,
+      "context": "tirsin. Daha sonra q'nün yeni değeri 2 olsun. Daha sonra s p'nin değerini alsın"
+    },
+    {
+      "kind": "COPY:dst=src1",
+      "gold_dst": 3,
+      "gold_src1": 0,
+      "pred_dst": 0,
+      "pred_src1": 0,
+      "context": " 4 olsun. Daha sonra q'nün yeni değeri 8 olsun. Daha sonra s p'nin değerini alsın"
+    }
+  ]
+}

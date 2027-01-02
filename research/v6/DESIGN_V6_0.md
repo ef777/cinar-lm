@@ -198,7 +198,7 @@ kalıyor → hem çeşitlilik hem sözcük sonu gerekli görünüyor). Hipotez: 
   tutarsa ve Ek 9 − Ek 8 ≥ 20 puan ise kullanılır.
 - **Sıra:** GPU'da tek iş; Ek 8 bittikten sonra (`run_v6_0_ek9.sh`, `ek8_done.txt` bekler).
 
-## Ek 10 — Argüman çerçevesi dilbilgisi + değişken sayısı çeşitliliği + YENİ bağımsız aileler (2027-01-02 ~07:35, koşudan ÖNCE; yeni ailelerin hiçbir sonucu görülmeden)
+## Ek 10 — Argüman çerçevesi dilbilgisi + değişken sayısı çeşitliliği + YENİ bağımsız aileler (2027-01-02 ~07:30, commit 3be79d8 koşudan ÖNCE; yeni ailelerin hiçbir sonucu görülmeden)
 **Neden (yalnız doğrulama teşhisi, kapı değil):** Ek 7–9 FAIL (görülmemiş aile uzun 9,11 / 31,12 / 25,98). Ek 9'da fiil tanıma
 düzeldi ("büyüt" %0 → %53–100), ama rol ataması yanlış: V1'de "p, q'nün değerini alsın" cümlesinde hedef p yerine q (Ek 9 s6: 264 olayın
 207'si; Ek 8 s8: 151'in 135'i; `research/v6/diag_roles.py`, `p8_integrated/ek9_roles_val_*.json`). Havuzdaki hiçbir kopya kalıbında
@@ -231,3 +231,17 @@ hedef cümle başındaki yalın özne değildi. Ayrıca bütün eğitim ve test 
 - **İkincil (kapı değil):** eski T1–T2 (`free_new_iid/ood`, 4 değişken; dördüncü ölçüm, yalnız Ek 7–9 ile kıyas), V1, rol teşhisi
   (`diag_roles.py`, V1, sözcük sonu). "Çerçeve kapsaması genellemeyi açtı" ifadesi yalnız PASS'ta kullanılır; PARTIAL'da "kısmen".
 - **Sıra:** GPU'da tek iş; `ek9_done.txt` bekler (Ek 9 bitti).
+
+## Ek 10-S — Doğrusal sonda: gövde görülmemiş fiillerin anlamını taşıyor mu? (2027-01-02 ~09:15, koşudan ÖNCE; teşhis, kapı değil)
+
+- **Gerekçe:** Ek 10 tohum 6 doğrulama teşhisi (`research/v6/diag_seq.py`, konumdan bağımsız olay hizalaması, V1/V2):
+  görülmemiş kökle kurulan artırma (V1 "büyüt", V2 "fazlalaştır") **%0** bulunuyor; azaltma ("küçült" %50, "indir" %0). Ayrıştırıcı
+  işlem türünü yalnız gövde özniteliklerinden okur (ad göstergesi dışında token kimliği girmez). Soru: bilgi gövdede var da
+  ayrıştırıcı kullanamıyor mu, yoksa gövdede hiç yok mu?
+- **Yöntem (`research/v6/probe_verbs.py`):** V6-0 gövdesinin 14 öznitelik katmanının (gömme, 12 blok, düşünme çıkışı) her biri için,
+  işlem fiilinin SON tokenındaki öznitelikten işlem türünü (SET/ADD/SUB/COPY/SWAP; bildirimler hariç) tahmin eden sınıf-dengeli doğrusal
+  sonda. Eğitim: Ek 10 eğitim çerçeveleri (yalnız eğitim fiilleri). Değerlendirme: eğitim dağılımından ayrı örnekler (iç kontrol) ve
+  YALNIZ doğrulama aileleri V1 (`free_val_ood`) ile V2 (`fr_val_iid`). Test aileleri (T1–T4) kullanılmaz.
+- **Önceden yazılan yorum kuralı:** en iyi katmanda V1+V2 ADD ve SUB ortalaması ≥ 70 → "bilgi gövdede var, ayrıştırıcı kullanmıyor"
+  (sonraki adım ayrıştırıcı tarafı); < 40 → "gövde bu fiillerin anlamını doğrusal olarak taşımıyor" (sonraki adım veri/gövde);
+  arası → "kısmen". Tek tohum, tek koşu; sayılar rapora olduğu gibi yazılır.

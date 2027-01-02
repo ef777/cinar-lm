@@ -37,6 +37,9 @@ _Son güncelleme: 2026-12-30 04:10 (TSİ). Rakamlar ham JSON'dan; bu belge özet
 - **Ek 9 FAIL (3 tohum):** havuz + sözcük sonu çapası; görülmemiş aile kısa **64,52** / uzun **25,98** (Ek 8'e göre −7,7 / −5,1).
   Fiil tanıma düzeldi ("büyüt" %53–100) ama rol ataması (hedef yazmaç) yanlış: kopyada hedef %20–30, artırmada %2–13
   (`diag_roles.py`). Serbest Türkçe köprüsü doğrulamayla `_ek8_s8`. Sonraki deneme yeni bağımsız test aileleri ister. Rapor §5.8.
+- **Ek 10 (KOŞUYOR 07:31 → ~10:15; görev `CINAR_V6_0_EK10`):** argüman çerçevesi dilbilgisi (`nlvars_frames.py`) + 2–6
+  değişken + YENİ bağımsız aileler V2 (doğrulama) / T3–T4 (test, 2–4 değişken); ön kayıt 3be79d8. Özet `EK10_SUMMARY.md`
+  (`summarize_ek10.py`), değerlendirme `eval_ek10.py`; taban `_ek8_s8` aynı sorularda.
 
 ## Dallar ve commitler (yerel; push YOK)
 - `research/v5` — V5-G kapanışı `8307aa9` (PARTIAL 4/5).
