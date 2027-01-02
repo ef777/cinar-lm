@@ -197,3 +197,37 @@ kalıyor → hem çeşitlilik hem sözcük sonu gerekli görünüyor). Hipotez: 
 - **Kıyas:** Ek 9 − Ek 8 ve Ek 9 − Ek 7 (`free_new_ood`, 3 tohum ort.). "Sözcük sonu çapası genellemeyi açtı" ifadesi yalnız G9-1
   tutarsa ve Ek 9 − Ek 8 ≥ 20 puan ise kullanılır.
 - **Sıra:** GPU'da tek iş; Ek 8 bittikten sonra (`run_v6_0_ek9.sh`, `ek8_done.txt` bekler).
+
+## Ek 10 — Argüman çerçevesi dilbilgisi + değişken sayısı çeşitliliği + YENİ bağımsız aileler (2027-01-02 ~07:35, koşudan ÖNCE; yeni ailelerin hiçbir sonucu görülmeden)
+**Neden (yalnız doğrulama teşhisi, kapı değil):** Ek 7–9 FAIL (görülmemiş aile uzun 9,11 / 31,12 / 25,98). Ek 9'da fiil tanıma
+düzeldi ("büyüt" %0 → %53–100), ama rol ataması yanlış: V1'de "p, q'nün değerini alsın" cümlesinde hedef p yerine q (Ek 9 s6: 264 olayın
+207'si; Ek 8 s8: 151'in 135'i; `research/v6/diag_roles.py`, `p8_integrated/ek9_roles_val_*.json`). Havuzdaki hiçbir kopya kalıbında
+hedef cümle başındaki yalın özne değildi. Ayrıca bütün eğitim ve test sorularında değişken sayısı hep 4; el yazısı 2 değişkenli soru
+("x 5 olsun, y 2 olsun…") deneme prototipinde yanlış (`results/v6/v6_0/demo_ek8_s8_free_new_iid.md`). Hipotez: kapsanan argüman
+çerçeveleri + değişken sayısı çeşitliliği, görülmemiş fiil / bağlaç / soru biçimlerine genellemeyi açar.
+- **Veri** (`research/v6/nlvars_frames.py`, birim testi `tests/test_v6_ek10.py`): her işlem için argüman çerçeveleri (kim hedef /
+  kaynak, hangi hal ekiyle, hangi sırada) × elle yazılmış, açık çekimli fiil sözlüğü; kopya için yönelme hedefli, yalın özne hedefli,
+  belirtme hedefli, iyelikli ve edilgen çerçeveler. Havuz: atama 28, kopya 58, takas 32, artırma 56, azaltma 33, soru 14 kalıp, tanım
+  17. Eğitimde değişken sayısı **2–6** (r0..r5, geçici r6, sembol tablosu K=6), 2–5 işlem, eğitim adları. Çapa: **sözcük sonu**
+  (Ek 9 kuralı; Ek 9 doğrulama teşhisinde fiil tanımayı açan kural; Ek 8/9 V1 ortalaması 38,0 / 35,0 gürültü içinde). 3.200 eğitim
+  sorusunda derleme 0 hata, 3.200'ü farklı metin.
+- **Tutulan sözcükler** (eğitimde HİÇ yok; birim testi): artırma `fazlalaş-`, azaltma `indir` / `insin`, kopya `devral` / `taşı`,
+  atama `belirle`; eski tutulanlar (başla, büyü, küçül, aktar, koy, seç, eşitle, kabul) de yok. Not: F5'in bağlacı "Şöyle başlayalım: "
+  Ek 7'den beri eğitimde (bağlaç, kalıp değil). V1/T1/T2'nin hiçbir kalıbı eğitim havuzunda yok.
+- **Yeni aileler (birim testi: eğitimden, F/V1/T aileleriyle ve birbirinden farklı kalıp + bağlaç):** V2 = doğrulama (seçim),
+  T3 + T4 = test (yalnız son ölçüm). Üçü aynı tutulan sözcük sınıfından (standart tutulan-sınıf bölmesi), kalıp/bağlaç/soru biçimleri
+  farklı. Değişken sayısı **2–4** (ad a–d, 2–5 işlem = `*_iid`; ad p–s, 8–12 işlem = `*_ood`). Tohumlar: doğrulama 8,65M, test 8,75M.
+  **İddia kapsamı:** kapsanan çerçeve TÜRLERİ içinde görülmemiş fiil, bağlaç, soru biçimi ve değişken sayısı; görülmemiş çerçeve türü
+  ölçülmez.
+- **Deney:** Ek 8/9 ile AYNI reçete (sıcak başlangıç `_ws0_s4`, tohum 6–8, 1.000 adım, `--free_frac 0.5 --name_rule 1 --symtab 2`)
+  + `--free_pool 3`; etiket `_ek10` (`research/v6/run_v6_0_ek10.sh`, görev `CINAR_V6_0_EK10`). Değerlendirme
+  `research/v6/eval_ek10.py` (n=512/rejim; köprü, doğru-komut tavanı, aynı eğitimli rastgele işlemci ve işlemcisiz kontroller, yalnız
+  dil modeli); taban olarak Ek 8'in seçilen köprüsü `_ek8_s8` aynı sorularda (`--base_only`).
+- **Kapılar (ANA ölçüt yeni T3–T4, 3 tohum ortalaması; `research/v6/summarize_ek10.py`):** G10-1 `fr_new_ood` ≥ 80 · G10-2
+  `fr_new_ood` − max(rastgele işlemci, işlemcisiz) ≥ 30 · G10-3 `fr_new_iid` ≥ 90 · G10-4 resmî `ood` ≥ 95 · G10-5 `free_seen_ood` ≥ 95.
+  **Hüküm:** PASS = hepsi; PARTIAL = G10-4 ve G10-5 tutar, `fr_new_ood` ≥ 50 ve `fr_new_iid` ≥ 80; FAIL = diğer.
+- **Seçim:** son adım doğrulama `fr_val_ood` (V2; eşitlikte doğrulama `ood`, sonra küçük tohum). Test aileleri hiçbir kararda
+  kullanılmaz.
+- **İkincil (kapı değil):** eski T1–T2 (`free_new_iid/ood`, 4 değişken; dördüncü ölçüm, yalnız Ek 7–9 ile kıyas), V1, rol teşhisi
+  (`diag_roles.py`, V1, sözcük sonu). "Çerçeve kapsaması genellemeyi açtı" ifadesi yalnız PASS'ta kullanılır; PARTIAL'da "kısmen".
+- **Sıra:** GPU'da tek iş; `ek9_done.txt` bekler (Ek 9 bitti).
