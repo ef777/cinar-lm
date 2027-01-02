@@ -363,7 +363,7 @@ hedef cümle başındaki yalın özne değildi. Ayrıca bütün eğitim ve test 
 - **Seçim:** son adım doğrulama `lx_val_ood` (eşitlikte doğrulama `ood`, sonra küçük tohum). Test aileleri ve H12 hiçbir seçimde
   kullanılmaz. Seçilen köprü, yalnız G12-6 tutarsa demonun serbest Türkçe köprüsü olur; aksi halde `_ek8_s8` kalır.
 
-## Ek 13 — Sözcük sonrası çapası: nedensel ayrıştırıcıda kök tokenı belirsizliği (2027-01-02 16:10, koşudan ÖNCE; Ek 12 tohum 8 testi ve H12 görülmeden)
+## Ek 13 — Sözcük sonrası çapası: nedensel ayrıştırıcıda kök tokenı belirsizliği (2027-01-02 16:06, commit bbb1f74 koşudan ÖNCE; Ek 12 tohum 8 testi ve H12 görülmeden)
 
 - **Tetikleyen gözlem (dürüstlük notu):** Ek 10–12'nin TEST sonuçlarında görülen ailelerin (F1–F5) uzun sorularda düşmesi
   (`free_seen_ood` 95,31 → 92,64 → 86,5 / 88,5). Bu gözlem test bölmesinden geldi; teşhis ve tasarım YALNIZ doğrulama bölmesi
