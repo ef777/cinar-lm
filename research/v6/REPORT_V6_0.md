@@ -27,6 +27,7 @@ otomatik özet `results/v6/v6_0/V6_0_SUMMARY.{md,json}` (`research/v6/summarize_
 | Ek 4: yeni gövde + 1.000 adım | 88,74 (< 90,62) | Ön kayıt kuralıyla **fark "yeni gövde bedeli"**; ama bkz. §5.4: fark tohum saçılımının içinde |
 | **Ek 5: yeni gövde + 1.000 adım, hep tohum 0 köprüsünden sıcak başlangıç** | **98,89** (3/3 tohum ≥ 95) | Kural H tuttu: **iyi OOD durumu sıcak başlangıçtan miras**. Doğrulamayla seçilen köprü `_ws0_s4`: test **99,02** (§5.5) |
 | Ek 7: serbest Türkçe, 5 sabit ifade ailesi | görülen aileler 97,20, görülmemiş aileler **18,29 / 9,11** | **FAIL**: ayrıştırıcı yüzey kalıbını ezberledi; tavan 100 (§5.6). İzleme: Ek 8, Ek 9 |
+| Ek 8: serbest Türkçe, bileşimsel ifade havuzu | görülen 97,85, görülmemiş aileler **72,20 / 31,12** (Ek 7'ye göre +53,9 / +22,0) | **FAIL**: eşik 80; tutulan fiil kökleri ("büyüt" %0) okunmuyor (§5.7) |
 
 Kısa yorum: devam eğitimi Türkçe dil modellemesini çok büyük ölçüde iyileştirdi (BPB −%31, iki ayrı doğrulama kümesinde)
 ve sabit belleği korudu. Durum takibi yetenekleri eşiklerin üstünde kaldı ama iki kalem tam eşikte; V3.2'nin kapı dışı
@@ -245,6 +246,30 @@ gövde özniteliklerinden olay türünü okuyan doğrusal sınıflayıcı, olay 
 taşınıp geniş bir ifade havuzuyla eğitilince kopya %98'e, artırma ve azaltma (4. katmanda) %100'e çıkıyor; 5 aileyle eğitilince
 ikisi de %0 kalıyor. Bu iki bulgu, sonuçlar görülmeden ön kayda alınan iki izleme deneyine dönüştü: **Ek 8** (bileşimsel ifade
 havuzu, aynı çapa) ve **Ek 9** (havuz + sözcük sonu çapası). İkisi de Ek 7 ile aynı test sorularında ölçülüyor.
+
+### 5.7 Ek 8 — bileşimsel ifade havuzu (FAIL; ön kayıt `DESIGN_V6_0.md` Ek 8, özet `results/v6/v6_0/EK8_SUMMARY.md`)
+Ek 7 ile aynı reçete; tek fark, serbest biçimli eğitim sorularının 5 sabit aile yerine bileşimsel bir havuzdan kurulması (her
+soruda giriş, tanım, işlem cümleleri, bağlaçlar ve soru bağımsız seçilir; tanım 12, atama 11, kopya 11, takas 10, artırma 10,
+azaltma 10, soru 11 kalıp). Doğrulama ve test aileleri ile onların fiil kökleri havuzda yok (birim testi). Test soruları Ek 7 ile aynı.
+
+| Köprü (test, 3 tohum ort.) | Resmî biçim (OOD) | Görülen aileler (OOD) | Doğrulama ailesi V1 | Görülmemiş aile, kısa | Görülmemiş aile, uzun |
+|---|---|---|---|---|---|
+| Ek 7 köprüsü | 97,85 | 97,20 | 11,52 | 18,29 | 9,11 |
+| **Ek 8 köprüsü** | 97,85 | **97,85** | **38,02** | **72,20** | **31,12** |
+| Ek 8, doğru komut verilince (tavan) | 98,18 | 100 | 100 | 100 | 100 |
+| Rastgele işlemci / işlemcisiz (aynı eğitim) | 22,59 / 26,30 | 18,75 / 22,27 | 24,22 / 24,48 | 29,75 / 30,47 | 11,59 / 23,63 |
+
+Tohum başına görülmemiş-kısa 68,55 / 72,66 / 75,39; görülmemiş-uzun 26,37 / 27,73 / 39,26. **Ek 8 − Ek 7:** görülmemiş-uzun
+**+22,0**, görülmemiş-kısa **+53,9**, V1 +26,5; resmî biçim ±0. **Kapılar:** G8-1 (≥ 80) TUTMADI, G8-2 (kontrolden ≥ 30 fazla)
+TUTMADI (+7,5), G8-3 (≥ 90) TUTMADI, G8-4 ve G8-5 TUTTU. **Hüküm: FAIL** (PARTIAL için görülmemiş-uzun ≥ 50 gerekiyordu). Ön kayıt
+kuralı gereği "çeşitlilik genellemeyi açtı" denmez (G8-1 tutmadı); doğru ifade: çeşitlilik görülmemiş biçimlerde köprüyü kontrol
+düzeyinden (Ek 7) kontrolün üstüne taşıdı, kısa sorularda büyük, uzun sorularda sınırlı bir kazançla. Doğrulamayla seçilen köprü
+`_ek8_s8` (test: 96,68 / 95,90 / 40,82 / 75,39 / 39,26).
+
+**Teşhis (yalnız V1; `p8_integrated/ek7_diag_val_ek8_s{6,7,8}.json`):** takas %96–99 ve soru yazmacı %95–99 bulunuyor; ama
+tutulan köklerin olayları hâlâ zayıf: "büyüt" (artırma) üç tohumda da **%0**, "ile başlasın" (atama) %39–50, "alsın" (kopya)
+%9–60 (hedef %6–35), "küçült" (azaltma) %7–68. Bu tablo, Ek 9'un ön kayıt gerekçesindeki yoklamayla uyumlu: olay fiilin ilk
+tokenındayken nedensel gövde " büyü" ile " küçü…" arasını ayıramıyor. Ek 9 (havuz + sözcük sonu çapası) bu sınamayı yapıyor.
 
 ## 6. Nitel örnekler (`results/v6/v6_0/samples.md`; başlangıçlar eğitimden önce sabitlendi, seçme yok; köprü yok)
 

@@ -31,9 +31,10 @@ _Son güncelleme: 2026-12-30 04:10 (TSİ). Rakamlar ham JSON'dan; bu belge özet
 - **Ek 7 — FAIL (3 tohum bitti 01:00; rapor §5.6):** serbest Türkçe ifade aileleri (`nlvars_free.py`: eğitim F1–F5 / doğrulama V1 /
   test T1–T2) + ad önseli rule 1; sıcak başlangıç `_ws0_s4`, tohum 6–8, 1.000 adım. Test (3 tohum ort.): resmî 97,85, görülen
   aileler 97,20, görülmemiş aileler 18,29 / 9,11 (kontroller 22,85'e kadar); tavan 100 → darboğaz ayrıştırıcı (yüzey ezberi).
-  Ön kayıt `DESIGN_V6_0.md` Ek 7 (e4e7f36). Özet `results/v6/v6_0/EK7_SUMMARY.md`. Teşhis `_ek7r0` (ad kuralı 0) koşuyor.
-- **Ek 8 (BEKLİYOR → ~01:50–04:30; görev `CINAR_V6_0_EK8`):** bileşimsel ifade havuzu (`nlvars_pool.py`), aynı test; ön kayıt a3a9701.
-- **Ek 9 (BEKLİYOR → ~04:30–07:10; görev `CINAR_V6_0_EK9`):** havuz + sözcük sonu çapası (`--free_pool 2`); doğrusal yoklama
+  Ön kayıt `DESIGN_V6_0.md` Ek 7 (e4e7f36). Özet `results/v6/v6_0/EK7_SUMMARY.md`. Teşhis `_ek7r0` (ad kuralı 0, tohum 6): 16,02 / 15,04 → neden ad önseli değil.
+- **Ek 8 FAIL (3 tohum):** bileşimsel ifade havuzu (`nlvars_pool.py`), aynı test; görülmemiş aile kısa **72,20** / uzun **31,12**
+  (Ek 7'ye göre +53,9 / +22,0), görülen 97,85, resmî 97,85; eşik 80. "büyüt" %0 (V1 teşhisi). Seçilen `_ek8_s8`. Rapor §5.7.
+- **Ek 9 (KOŞUYOR 04:31 → ~07:30; görev `CINAR_V6_0_EK9`):** havuz + sözcük sonu çapası (`--free_pool 2`); doğrusal yoklama
   (yalnız doğrulama) gerekçesiyle; ön kayıt 33fabf2. Özetler `EK8_SUMMARY.md`, `EK9_SUMMARY.md`.
 
 ## Dallar ve commitler (yerel; push YOK)
