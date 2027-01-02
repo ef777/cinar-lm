@@ -232,7 +232,7 @@ hedef cümle başındaki yalın özne değildi. Ayrıca bütün eğitim ve test 
   (`diag_roles.py`, V1, sözcük sonu). "Çerçeve kapsaması genellemeyi açtı" ifadesi yalnız PASS'ta kullanılır; PARTIAL'da "kısmen".
 - **Sıra:** GPU'da tek iş; `ek9_done.txt` bekler (Ek 9 bitti).
 
-## Ek 10-S — Doğrusal sonda: gövde görülmemiş fiillerin anlamını taşıyor mu? (2027-01-02 ~09:15, koşudan ÖNCE; teşhis, kapı değil)
+## Ek 10-S — Doğrusal sonda: gövde görülmemiş fiillerin anlamını taşıyor mu? (2027-01-02 ~08:50, commit 334b2e1 koşudan ÖNCE; teşhis, kapı değil)
 
 - **Gerekçe:** Ek 10 tohum 6 doğrulama teşhisi (`research/v6/diag_seq.py`, konumdan bağımsız olay hizalaması, V1/V2):
   görülmemiş kökle kurulan artırma (V1 "büyüt", V2 "fazlalaştır") **%0** bulunuyor; azaltma ("küçült" %50, "indir" %0). Ayrıştırıcı
@@ -246,7 +246,7 @@ hedef cümle başındaki yalın özne değildi. Ayrıca bütün eğitim ve test 
   (sonraki adım ayrıştırıcı tarafı); < 40 → "gövde bu fiillerin anlamını doğrusal olarak taşımıyor" (sonraki adım veri/gövde);
   arası → "kısmen". Tek tohum, tek koşu; sayılar rapora olduğu gibi yazılır.
 
-### Ek 10-S sonucu ve Ek 10-S2 ön kaydı (2027-01-02 ~09:35, S2 koşudan ÖNCE)
+### Ek 10-S sonucu ve Ek 10-S2 ön kaydı (2027-01-02 ~08:55, commit 0b227b4 S2 koşudan ÖNCE)
 
 - **Ek 10-S sonucu** (`p8_integrated/ek10s_probe_verbs_val.json`): önceden yazılan kurala göre en iyi katman L2, V1+V2 ADD/SUB ortalaması
   75,5 → "bilgi gövdede var". **Sınırlılık:** her doğrulama ailesinde işlem başına TEK fiil var (V1 büyüt/küçült, V2 fazlalaştır/indir),
@@ -262,3 +262,15 @@ hedef cümle başındaki yalın özne değildi. Ayrıca bütün eğitim ve test 
 - **Önceden yazılan yorum kuralı (ADD+SUB kökleri kökü-dışarıda-bırak ortalaması):** en iyi katman ≥ 70 ve mix ≥ 70 → "bilgi gövdede ve
   karışımda var; darboğaz ayrıştırıcının kendisi"; en iyi katman ≥ 70, mix < 50 → "düz karışım bilgiyi seyreltiyor"; en iyi katman < 40 →
   "gövde fiil sınıfını doğrusal olarak genellemiyor"; diğer → "kısmen". Tek koşu; teşhis, kapı değil; test aileleri kullanılmaz.
+- **Ek 10-S2 sonucu** (`p8_integrated/ek10s2_probe_loro.json`): kurala göre **"gövde fiil sınıfını doğrusal olarak genellemiyor"** —
+  ADD/SUB kökü-dışarıda-bırak en iyi katman L0 39,6, düz karışım 17,1; fiilden önceki sayı tokenı denetimi 40,6 (yani en iyi katman
+  şans düzeyinde; orta/derin katmanlar şansın ALTINDA, 10–20: sonda kalan iki köke özgü ipucuna yaslanıyor). Keşif (ön kayıtsız):
+  eski 161M V5 gövdesi aynı ölçümde 42,4 / mix 20,3 / denetim 40,6 — 10 saatlik ek Türkçe eğitim bu yeteneği açmadı. Sınırlılık:
+  sınıf başına 3 eğitim kökü (dışarıda bırakılınca 2 kalıyor); köprünün eğitim sözlüğü de bu ölçektedir.
+
+## Ek 10-N — Değişken sayısına göre doğruluk (2027-01-02 ~09:10, koşudan ÖNCE; ikincil teşhis, kapı değil)
+
+- **Gerekçe:** el ile yazılmış üç 2–3 değişkenli soruda (demo) Ek 8 s8 üçünü de yanlış, Ek 10 s6 üçünü de doğru cevapladı; üç soru
+  kanıt değildir. **Ölçüm (`research/v6/eval_nvars.py`, n=128/rejim, yeni tohum tabanı 8_660_000):** eğitim aileleri F1–F5 ve
+  doğrulama ailesi V2, adlar p–s'nin ilk k'sı (k = 2, 3, 4), 2–5 işlem; köprüler Ek 8 s8 ve Ek 10 tohumları + yalnız dil modeli.
+  Test aileleri kullanılmaz. **Beklenti (önceden yazıldı):** Ek 10, k = 2–3'te Ek 8'den en az 15 puan yüksek; k = 4'te fark küçük.
