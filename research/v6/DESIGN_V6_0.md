@@ -245,3 +245,20 @@ hedef cümle başındaki yalın özne değildi. Ayrıca bütün eğitim ve test 
 - **Önceden yazılan yorum kuralı:** en iyi katmanda V1+V2 ADD ve SUB ortalaması ≥ 70 → "bilgi gövdede var, ayrıştırıcı kullanmıyor"
   (sonraki adım ayrıştırıcı tarafı); < 40 → "gövde bu fiillerin anlamını doğrusal olarak taşımıyor" (sonraki adım veri/gövde);
   arası → "kısmen". Tek tohum, tek koşu; sayılar rapora olduğu gibi yazılır.
+
+### Ek 10-S sonucu ve Ek 10-S2 ön kaydı (2027-01-02 ~09:35, S2 koşudan ÖNCE)
+
+- **Ek 10-S sonucu** (`p8_integrated/ek10s_probe_verbs_val.json`): önceden yazılan kurala göre en iyi katman L2, V1+V2 ADD/SUB ortalaması
+  75,5 → "bilgi gövdede var". **Sınırlılık:** her doğrulama ailesinde işlem başına TEK fiil var (V1 büyüt/küçült, V2 fazlalaştır/indir),
+  hücreler 0 ya da 100'e yakın; 14 katman içinden en iyisini seçmek bu gürültüyü büyütür. Orta katmanlar (L4–L7) V1'in bütün
+  işlemlerini %99–100 ayırırken V2'nin ADD/SUB/SET'ini %0 ayırıyor; V2 ADD yalnız erken katmanlarda (L1–L3) çıkıyor ("fazla-" yüzey
+  ipucu olabilir). Ayrıştırıcının öğrenilmiş katman karışımı neredeyse düz (her katman 0,07–0,08; Ek 8 s8, Ek 10 s6, ws0 s4).
+- **Ek 10-S2 (daha sağlam ölçüm, `research/v6/probe_loro.py`):** yalnız fiilin ayırt ettiği ORTAK çerçevelerde ("{x.acc} {k} ^V",
+  "{x.gen} değerini {k} ^V", "{x} {k} ^V") üretilen en küçük çiftler; sınıflar ADD/SUB/SET. **Kökü-dışarıda-bırak:** 10 eğitim kökünün
+  (ADD: art-, yüksel-, çoğal-; SUB: azal-, düş-, eksil-; SET: yap, ayarla, güncelle, ol-) her biri için sonda kalan köklerle eğitilir,
+  dışarıdaki kökte ölçülür. Ayrıca bütün eğitim kökleriyle eğitilip V1/V2 kökleri (büyüt, küçült, fazlalaştır, indir, belirle)
+  YALNIZ V1/V2'deki çerçevelerle ölçülür. Öznitelik: her katman + ayrıştırıcının gördüğü düz karışım ("mix"); denetim: fiilden
+  önceki token (sayı) — bağlam ipucu yoksa şans (~33) beklenir.
+- **Önceden yazılan yorum kuralı (ADD+SUB kökleri kökü-dışarıda-bırak ortalaması):** en iyi katman ≥ 70 ve mix ≥ 70 → "bilgi gövdede ve
+  karışımda var; darboğaz ayrıştırıcının kendisi"; en iyi katman ≥ 70, mix < 50 → "düz karışım bilgiyi seyreltiyor"; en iyi katman < 40 →
+  "gövde fiil sınıfını doğrusal olarak genellemiyor"; diğer → "kısmen". Tek koşu; teşhis, kapı değil; test aileleri kullanılmaz.

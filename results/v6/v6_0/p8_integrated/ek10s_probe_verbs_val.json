@@ -1,0 +1,390 @@
+{
+  "split": "val",
+  "lm_sha256": "4eb8c184e2ea03e7cc2b8bb7c5f01f08d103a93faa79eb77aa0c6c992bd4fd4a",
+  "n_events": {
+    "train": 2648
+  },
+  "layers": {
+    "L0": {
+      "train_dist": {
+        "SET": 85.5,
+        "ADD": 88.5,
+        "SUB": 89.5,
+        "COPY": 68.2,
+        "SWAP": 88.8,
+        "all": 80.9
+      },
+      "free_val_ood": {
+        "SET": 100.0,
+        "ADD": 0.0,
+        "SUB": 100.0,
+        "COPY": 0.0,
+        "SWAP": 100.0,
+        "all": 65.6
+      },
+      "fr_val_iid": {
+        "SET": 100.0,
+        "ADD": 100.0,
+        "SUB": 0.0,
+        "COPY": 0.0,
+        "SWAP": 100.0,
+        "all": 61.2
+      },
+      "val_addsub_mean": 50.0
+    },
+    "L1": {
+      "train_dist": {
+        "SET": 92.4,
+        "ADD": 100.0,
+        "SUB": 94.7,
+        "COPY": 82.1,
+        "SWAP": 95.9,
+        "all": 90.3
+      },
+      "free_val_ood": {
+        "SET": 57.0,
+        "ADD": 6.5,
+        "SUB": 43.2,
+        "COPY": 0.0,
+        "SWAP": 100.0,
+        "all": 47.1
+      },
+      "fr_val_iid": {
+        "SET": 0.0,
+        "ADD": 100.0,
+        "SUB": 0.0,
+        "COPY": 75.4,
+        "SWAP": 100.0,
+        "all": 52.2
+      },
+      "val_addsub_mean": 37.4
+    },
+    "L2": {
+      "train_dist": {
+        "SET": 96.2,
+        "ADD": 100.0,
+        "SUB": 97.4,
+        "COPY": 94.0,
+        "SWAP": 98.0,
+        "all": 96.2
+      },
+      "free_val_ood": {
+        "SET": 65.5,
+        "ADD": 22.8,
+        "SUB": 100.0,
+        "COPY": 0.0,
+        "SWAP": 100.0,
+        "all": 55.9
+      },
+      "fr_val_iid": {
+        "SET": 0.0,
+        "ADD": 100.0,
+        "SUB": 79.1,
+        "COPY": 46.4,
+        "SWAP": 100.0,
+        "all": 51.0
+      },
+      "val_addsub_mean": 75.5
+    },
+    "L3": {
+      "train_dist": {
+        "SET": 96.2,
+        "ADD": 100.0,
+        "SUB": 97.4,
+        "COPY": 94.7,
+        "SWAP": 99.0,
+        "all": 96.6
+      },
+      "free_val_ood": {
+        "SET": 68.3,
+        "ADD": 18.5,
+        "SUB": 100.0,
+        "COPY": 0.0,
+        "SWAP": 100.0,
+        "all": 56.5
+      },
+      "fr_val_iid": {
+        "SET": 0.0,
+        "ADD": 100.0,
+        "SUB": 0.0,
+        "COPY": 60.9,
+        "SWAP": 100.0,
+        "all": 48.0
+      },
+      "val_addsub_mean": 54.6
+    },
+    "L4": {
+      "train_dist": {
+        "SET": 99.2,
+        "ADD": 100.0,
+        "SUB": 100.0,
+        "COPY": 100.0,
+        "SWAP": 100.0,
+        "all": 99.8
+      },
+      "free_val_ood": {
+        "SET": 100.0,
+        "ADD": 98.9,
+        "SUB": 100.0,
+        "COPY": 35.2,
+        "SWAP": 100.0,
+        "all": 82.2
+      },
+      "fr_val_iid": {
+        "SET": 0.0,
+        "ADD": 0.0,
+        "SUB": 0.0,
+        "COPY": 100.0,
+        "SWAP": 100.0,
+        "all": 54.8
+      },
+      "val_addsub_mean": 49.7
+    },
+    "L5": {
+      "train_dist": {
+        "SET": 100.0,
+        "ADD": 100.0,
+        "SUB": 100.0,
+        "COPY": 100.0,
+        "SWAP": 100.0,
+        "all": 100.0
+      },
+      "free_val_ood": {
+        "SET": 100.0,
+        "ADD": 100.0,
+        "SUB": 100.0,
+        "COPY": 100.0,
+        "SWAP": 100.0,
+        "all": 100.0
+      },
+      "fr_val_iid": {
+        "SET": 0.0,
+        "ADD": 0.0,
+        "SUB": 0.0,
+        "COPY": 100.0,
+        "SWAP": 100.0,
+        "all": 54.8
+      },
+      "val_addsub_mean": 50.0
+    },
+    "L6": {
+      "train_dist": {
+        "SET": 100.0,
+        "ADD": 100.0,
+        "SUB": 100.0,
+        "COPY": 100.0,
+        "SWAP": 100.0,
+        "all": 100.0
+      },
+      "free_val_ood": {
+        "SET": 100.0,
+        "ADD": 100.0,
+        "SUB": 100.0,
+        "COPY": 100.0,
+        "SWAP": 100.0,
+        "all": 100.0
+      },
+      "fr_val_iid": {
+        "SET": 0.0,
+        "ADD": 0.0,
+        "SUB": 0.0,
+        "COPY": 100.0,
+        "SWAP": 100.0,
+        "all": 54.8
+      },
+      "val_addsub_mean": 50.0
+    },
+    "L7": {
+      "train_dist": {
+        "SET": 100.0,
+        "ADD": 100.0,
+        "SUB": 100.0,
+        "COPY": 100.0,
+        "SWAP": 100.0,
+        "all": 100.0
+      },
+      "free_val_ood": {
+        "SET": 100.0,
+        "ADD": 100.0,
+        "SUB": 100.0,
+        "COPY": 100.0,
+        "SWAP": 100.0,
+        "all": 100.0
+      },
+      "fr_val_iid": {
+        "SET": 81.5,
+        "ADD": 0.0,
+        "SUB": 0.0,
+        "COPY": 100.0,
+        "SWAP": 100.0,
+        "all": 80.3
+      },
+      "val_addsub_mean": 50.0
+    },
+    "L8": {
+      "train_dist": {
+        "SET": 100.0,
+        "ADD": 100.0,
+        "SUB": 100.0,
+        "COPY": 100.0,
+        "SWAP": 100.0,
+        "all": 100.0
+      },
+      "free_val_ood": {
+        "SET": 100.0,
+        "ADD": 1.1,
+        "SUB": 100.0,
+        "COPY": 100.0,
+        "SWAP": 100.0,
+        "all": 93.0
+      },
+      "fr_val_iid": {
+        "SET": 0.0,
+        "ADD": 0.0,
+        "SUB": 0.0,
+        "COPY": 100.0,
+        "SWAP": 100.0,
+        "all": 54.8
+      },
+      "val_addsub_mean": 25.3
+    },
+    "L9": {
+      "train_dist": {
+        "SET": 100.0,
+        "ADD": 100.0,
+        "SUB": 100.0,
+        "COPY": 100.0,
+        "SWAP": 100.0,
+        "all": 100.0
+      },
+      "free_val_ood": {
+        "SET": 100.0,
+        "ADD": 0.0,
+        "SUB": 100.0,
+        "COPY": 100.0,
+        "SWAP": 100.0,
+        "all": 92.9
+      },
+      "fr_val_iid": {
+        "SET": 0.0,
+        "ADD": 0.0,
+        "SUB": 0.0,
+        "COPY": 100.0,
+        "SWAP": 100.0,
+        "all": 54.8
+      },
+      "val_addsub_mean": 25.0
+    },
+    "L10": {
+      "train_dist": {
+        "SET": 100.0,
+        "ADD": 100.0,
+        "SUB": 100.0,
+        "COPY": 100.0,
+        "SWAP": 100.0,
+        "all": 100.0
+      },
+      "free_val_ood": {
+        "SET": 100.0,
+        "ADD": 0.0,
+        "SUB": 100.0,
+        "COPY": 100.0,
+        "SWAP": 100.0,
+        "all": 92.9
+      },
+      "fr_val_iid": {
+        "SET": 0.0,
+        "ADD": 9.1,
+        "SUB": 0.0,
+        "COPY": 100.0,
+        "SWAP": 100.0,
+        "all": 55.2
+      },
+      "val_addsub_mean": 27.3
+    },
+    "L11": {
+      "train_dist": {
+        "SET": 100.0,
+        "ADD": 100.0,
+        "SUB": 100.0,
+        "COPY": 100.0,
+        "SWAP": 100.0,
+        "all": 100.0
+      },
+      "free_val_ood": {
+        "SET": 100.0,
+        "ADD": 0.0,
+        "SUB": 100.0,
+        "COPY": 100.0,
+        "SWAP": 100.0,
+        "all": 92.9
+      },
+      "fr_val_iid": {
+        "SET": 0.0,
+        "ADD": 13.6,
+        "SUB": 0.0,
+        "COPY": 100.0,
+        "SWAP": 100.0,
+        "all": 55.5
+      },
+      "val_addsub_mean": 28.4
+    },
+    "L12": {
+      "train_dist": {
+        "SET": 100.0,
+        "ADD": 100.0,
+        "SUB": 97.4,
+        "COPY": 100.0,
+        "SWAP": 100.0,
+        "all": 99.8
+      },
+      "free_val_ood": {
+        "SET": 100.0,
+        "ADD": 0.0,
+        "SUB": 100.0,
+        "COPY": 100.0,
+        "SWAP": 100.0,
+        "all": 92.9
+      },
+      "fr_val_iid": {
+        "SET": 0.0,
+        "ADD": 31.8,
+        "SUB": 0.0,
+        "COPY": 100.0,
+        "SWAP": 100.0,
+        "all": 56.3
+      },
+      "val_addsub_mean": 33.0
+    },
+    "L13": {
+      "train_dist": {
+        "SET": 100.0,
+        "ADD": 100.0,
+        "SUB": 97.4,
+        "COPY": 100.0,
+        "SWAP": 100.0,
+        "all": 99.8
+      },
+      "free_val_ood": {
+        "SET": 100.0,
+        "ADD": 0.0,
+        "SUB": 100.0,
+        "COPY": 100.0,
+        "SWAP": 100.0,
+        "all": 92.9
+      },
+      "fr_val_iid": {
+        "SET": 0.0,
+        "ADD": 4.5,
+        "SUB": 0.0,
+        "COPY": 100.0,
+        "SWAP": 100.0,
+        "all": 55.0
+      },
+      "val_addsub_mean": 26.1
+    }
+  },
+  "best_layer": "L2",
+  "best_val_addsub_mean": 75.5,
+  "verdict_rule": "bilgi gövdede var, ayrıştırıcı kullanmıyor"
+}
