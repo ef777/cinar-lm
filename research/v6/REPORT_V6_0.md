@@ -29,6 +29,7 @@ otomatik özet `results/v6/v6_0/V6_0_SUMMARY.{md,json}` (`research/v6/summarize_
 | Ek 7: serbest Türkçe, 5 sabit ifade ailesi | görülen aileler 97,20, görülmemiş aileler **18,29 / 9,11** | **FAIL**: ayrıştırıcı yüzey kalıbını ezberledi; tavan 100 (§5.6). İzleme: Ek 8, Ek 9 |
 | Ek 8: serbest Türkçe, bileşimsel ifade havuzu | görülen 97,85, görülmemiş aileler **72,20 / 31,12** (Ek 7'ye göre +53,9 / +22,0) | **FAIL**: eşik 80; tutulan fiil kökleri ("büyüt" %0) okunmuyor (§5.7) |
 | Ek 9: havuz + sözcük sonu çapası | görülen 97,07, görülmemiş aileler **64,52 / 25,98** (Ek 8'e göre −7,7 / −5,1) | **FAIL**: fiil tanındı, rol ataması (hedef yazmaç) yanlış (§5.8). Serbest Türkçe köprüsü: `_ek8_s8` |
+| Ek 10: argüman çerçeveleri + 2–6 değişken, YENİ test aileleri T3–T4 | T3–T4 **58,85 / 40,76** (Ek 8 köprüsü 59,18 / 28,32); eski T1–T2 53,84 / 34,18 (Ek 8: 75,39 / 39,26) | **FAIL**: kopyada rol hatası büyük ölçüde düzeldi, ama görülmemiş fiil kökü ve bildirim/takas karışması kaldı; eski ailelerde gerileme (§5.9, §5.10) |
 
 Kısa yorum: devam eğitimi Türkçe dil modellemesini çok büyük ölçüde iyileştirdi (BPB −%31, iki ayrı doğrulama kümesinde)
 ve sabit belleği korudu. Durum takibi yetenekleri eşiklerin üstünde kaldı ama iki kalem tam eşikte; V3.2'nin kapı dışı
@@ -298,6 +299,32 @@ değerini alsın" cümlesinde 264 olayın 207'sinde hedef p yerine q). Aynı kop
 Yorum: yüzey çeşitliliği (Ek 8) fiil ve bağlaç genellemesinin bir kısmını açtı; görülmemiş **argüman yapılarına** (kim kime ne
 yapıyor) genelleme ne çeşitlilikle ne çapa konumuyla geldi. Ek 7–9 aynı test sorularında üç kez ölçüldü; bundan sonraki bir
 deneme yeni, bağımsız test aileleri gerektirir.
+
+### 5.9 Ek 10 — argüman çerçevesi dilbilgisi (FAIL; ön kayıt `DESIGN_V6_0.md` Ek 10, commit 3be79d8; özet `results/v6/v6_0/EK10_SUMMARY.md`)
+Ek 9'un rol hatasına yönelik: her işlem için hedef ve kaynağı farklı hal ekleri ve sözcük sıralarıyla veren çerçeveler (elle
+yazılmış fiil sözlüğüyle; kopyada 58, artırmada 56 kalıp), eğitimde 2–6 değişken (önceki tüm veride 4), sözcük sonu çapası ve
+**yeni, bağımsız** aileler: doğrulama V2, test T3–T4 (eğitimde geçmeyen fiiller: fazlalaştır, indir, devralsın, taşı, belirle).
+Ek 7–9'un test soruları (T1–T2) yalnız ikincil karşılaştırma. Sıcak başlangıç `_ws0_s4`, 1.000 adım, tohumlar 6/7/8.
+
+| Köprü (test, n=512/rejim) | Resmî biçim (OOD) | Görülen aileler (OOD) | Doğrulama V2 (OOD) | **Yeni T3–T4, kısa** | **Yeni T3–T4, uzun** | Eski T1–T2, kısa | Eski T1–T2, uzun |
+|---|---|---|---|---|---|---|---|
+| Ek 8'in seçilen köprüsü `_ek8_s8` (taban) | 96,68 | 95,90 | 24,80 | 59,18 | 28,32 | 75,39 | 39,26 |
+| **Ek 10 (3 tohum ort.)** | 96,48 | 95,31 | 44,99 | **58,85** | **40,76** | 53,84 | 34,18 |
+| Ek 10, doğru komut verilince (tavan) | 98,05 | 100 | 100 | 100 | 100 | 99,80 | 100 |
+| Rastgele işlemci / işlemcisiz (aynı eğitim) | 21,61 / 26,69 | 17,90 / 22,33 | 20,77 / 29,43 | 27,41 / 30,60 | 20,64 / 28,45 | 28,58 / 31,32 | 12,89 / 23,76 |
+| Yalnız dil modeli | 21,09 | 11,52 | 7,42 | 22,46 | 16,60 | 27,15 | 13,09 |
+
+Tohum başına yeni-uzun 37,89 / 45,51 / 38,87 (ss 4,2), yeni-kısa 61,13 / 61,72 / 53,71. **Kapılar:** G10-1 (≥ 80), G10-2
+(40,76 − 28,45 = 12,3 < 30), G10-3 (≥ 90) TUTMADI; G10-4 (96,48), G10-5 (95,31) TUTTU. **Hüküm: FAIL** (PARTIAL için
+yeni-uzun ≥ 50 ve yeni-kısa ≥ 80 gerekirdi). Doğrulamayla seçilen Ek 10 köprüsü `_ek10_s6` (V2 doğrulaması 39,84).
+
+Ek 8 tabanına göre: yeni ailelerde uzun sorular **+12,4**, kısa sorular −0,3; doğrulama V2 +20,2. Buna karşılık eski
+T1–T2 ailelerinde kısa sorular **−21,6**, uzun −5,1: çerçeve verisi eski ailelerin bir kısmının kapsamasını bozdu. Bu yüzden
+serbest Türkçe için genel köprü `_ek8_s8` olarak kaldı; Ek 10 köprüsü yalnız çerçeve tipi cümlelerde daha iyi.
+**Rol teşhisi (V1, 96 soru, 264 kopya olayı; `p8_integrated/ek9_roles_val_ek10_s{6,7,8}_wordend.json`):** kopyada hedef doğru
+212 / 255 / 236 (%80 / %97 / %89; Ek 8 s8'de 16/151, Ek 9'da %20–30). Yani Ek 10'un hedeflediği rol hatası büyük ölçüde
+düzeldi, ama cevaba yeterince yansımadı; kalan hatanın kaynakları §5.10'daki teşhislerde: (1) eğitimde görülmemiş fiil
+kökleri okunmuyor (V2'de sabitle artırma ADDI ve çıkarma SUB olayları hiç bulunmuyor, `ek10_seqdiag_val_*.json`), (2) "ile" takas ipucu bildirimleri takasa çeviriyor.
 
 ### 5.10 Sözlük ve çekim teşhisleri (kapı değil; yalnız doğrulama aileleri ve eğitim sözlüğü; ön kayıt `DESIGN_V6_0.md` Ek 10-S, 10-S2, 10-N, 10-Ç)
 Ek 7–10'un ortak sorusu: köprü yeni ifadelere neden genellemiyor? Dört ucuz ölçüm (her biri işlemcide 1–2 dk; test aileleri

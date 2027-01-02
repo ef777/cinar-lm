@@ -1,0 +1,39 @@
+{
+  "tag": "_ek10",
+  "seed": 7,
+  "wordend": 1,
+  "split": "val",
+  "regime": "free_val_ood",
+  "n": 96,
+  "counts": {
+    "COPY:dst=r0": 8,
+    "COPY:dst=src1": 1,
+    "COPY:dst_ok": 255
+  },
+  "examples": [
+    {
+      "kind": "COPY:dst=r0",
+      "gold_dst": 3,
+      "gold_src1": 1,
+      "pred_dst": 0,
+      "pred_src1": 1,
+      "context": " 4 olsun. Daha sonra r'nin yeni değeri 9 olsun. Daha sonra s q'nün değerini alsın"
+    },
+    {
+      "kind": "COPY:dst=r0",
+      "gold_dst": 3,
+      "gold_src1": 2,
+      "pred_dst": 0,
+      "pred_src1": 2,
+      "context": "'nin değerini alsın. Daha sonra p r'nin değerini alsın. Daha sonra s r'nin değerini alsın"
+    },
+    {
+      "kind": "COPY:dst=src1",
+      "gold_dst": 3,
+      "gold_src1": 0,
+      "pred_dst": 0,
+      "pred_src1": 0,
+      "context": " değiştirsin. Daha sonra p q'nün değerini alsın. Daha sonra s p'nin değerini alsın"
+    }
+  ]
+}

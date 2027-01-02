@@ -37,17 +37,19 @@ _Son güncelleme: 2026-12-30 04:10 (TSİ). Rakamlar ham JSON'dan; bu belge özet
 - **Ek 9 FAIL (3 tohum):** havuz + sözcük sonu çapası; görülmemiş aile kısa **64,52** / uzun **25,98** (Ek 8'e göre −7,7 / −5,1).
   Fiil tanıma düzeldi ("büyüt" %53–100) ama rol ataması (hedef yazmaç) yanlış: kopyada hedef %20–30, artırmada %2–13
   (`diag_roles.py`). Serbest Türkçe köprüsü doğrulamayla `_ek8_s8`. Sonraki deneme yeni bağımsız test aileleri ister. Rapor §5.8.
-- **Ek 10 (KOŞUYOR 07:31 → ~10:15; görev `CINAR_V6_0_EK10`):** argüman çerçevesi dilbilgisi (`nlvars_frames.py`) + 2–6
+- **Ek 10 (BİTTİ 07:31 → 10:36; FAIL; `REPORT_V6_0.md` §5.9):** argüman çerçevesi dilbilgisi (`nlvars_frames.py`) + 2–6
   değişken + YENİ bağımsız aileler V2 (doğrulama) / T3–T4 (test, 2–4 değişken); ön kayıt 3be79d8. Özet `EK10_SUMMARY.md`
   (`summarize_ek10.py`), değerlendirme `eval_ek10.py`; taban `_ek8_s8` aynı sorularda.
-  Tohum 6 testi: yeni aileler kısa / uzun 61,13 / 37,89 (taban Ek 8 s8 59,18 / 28,32; kontroller 27,7–30,9 / 20,1–28,1) — kapılar uzak.
+  3 tohum testi: yeni T3–T4 kısa / uzun **58,85 / 40,76** (taban Ek 8 s8 59,18 / 28,32; kontroller ≤ 30,6 / 28,5); eski T1–T2
+  53,84 / 34,18 (taban 75,39 / 39,26: gerileme). G10-1/2/3 tutmadı, G10-4/5 tuttu. Kopyada hedef doğru %80–97 (Ek 8 s8 %11).
+  Seçilen Ek 10 köprüsü `_ek10_s6` (V2 doğrulama); serbest Türkçe genel köprüsü `_ek8_s8` olarak kalır.
 - **Ek 10 teşhisleri (02-01 08:50–09:10; `REPORT_V6_0.md` §5.10, ön kayıt Ek 10-S/S2/N/Ç):** kökü-dışarıda-bırak fiil sondası
   şans düzeyinde (V6-0 gövdesi 39,6, eski 161M 42,4; denetim 40,6) → görülmemiş kök genellemesi gövdede yok. Değişken sayısı sorun
   değildi (Ek 8 s8 2–3 değişkende 95–100). Bilinen kök + görülmemiş çekim: Ek 10 s6 85,2 / 58,6 (ulaç -ıp en zayıf).
-- **Ek 11 (ön kayıt a593de3; görev `CINAR_V6_0_EK11`, `ek10_done.txt` bekler):** çekim çeşitliliği (`tr_inflect.py`,
+- **Ek 11 (ön kayıt a593de3; görev `CINAR_V6_0_EK11`; 10:36'da başladı, ~14:45 biter):** çekim çeşitliliği (`tr_inflect.py`,
   `nlvars_infl.py`, `--free_pool 4`); çekim TÜRÜ bölmesi eğitim 6 / doğrulama 3 (V3a/c/d) / test 3 (T5–T7: -ArAk, -DIktAn sonra,
   geçmiş 3. tekil). Taban Ek 10'un üç köprüsü; özet `EK11_SUMMARY.md` (`summarize_ek11.py`). Eğitim kancası `train_p8b.py`'ye
-  Ek 10 tohum 8 başladıktan sonra eklenir (Ek 10'un üç tohumu aynı kodla koşsun diye).
+  Ek 10 tohum 8 başladıktan sonra eklendi (e3761e7; Ek 10'un üç tohumu aynı kodla koştu).
 
 ## Dallar ve commitler (yerel; push YOK)
 - `research/v5` — V5-G kapanışı `8307aa9` (PARTIAL 4/5).
