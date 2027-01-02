@@ -1,0 +1,388 @@
+{
+  "split": "train-lexicon LORO + V1/V2",
+  "lm_sha256": "006c9d0384b45fcb4e1a44bf00ff61359883496f6499f22983348df55e690938",
+  "n": {
+    "train": 1410,
+    "val": 180
+  },
+  "layers": {
+    "L0": {
+      "loro": {
+        "art": 37.5,
+        "yüksel": 50.0,
+        "çoğal": 60.0,
+        "azal": 0.0,
+        "düş": 66.7,
+        "eksil": 40.0,
+        "yap": 0.0,
+        "ayarla": 100.0,
+        "güncelle": 100.0,
+        "ol": 0.0
+      },
+      "val": {
+        "büyüt (V1)": 0.0,
+        "küçült (V1)": 100.0,
+        "fazlalaştır (V2)": 100.0,
+        "indir (V2)": 0.0,
+        "belirle (V2)": 0.0
+      },
+      "loro_addsub_mean": 42.4,
+      "loro_set_mean": 50.0,
+      "val_mean": 40.0
+    },
+    "L1": {
+      "loro": {
+        "art": 57.5,
+        "yüksel": 0.0,
+        "çoğal": 14.7,
+        "azal": 0.0,
+        "düş": 36.7,
+        "eksil": 12.0,
+        "yap": 0.0,
+        "ayarla": 100.0,
+        "güncelle": 100.0,
+        "ol": 0.0
+      },
+      "val": {
+        "büyüt (V1)": 100.0,
+        "küçült (V1)": 16.7,
+        "fazlalaştır (V2)": 100.0,
+        "indir (V2)": 0.0,
+        "belirle (V2)": 0.0
+      },
+      "loro_addsub_mean": 20.2,
+      "loro_set_mean": 50.0,
+      "val_mean": 43.3
+    },
+    "L2": {
+      "loro": {
+        "art": 25.4,
+        "yüksel": 33.3,
+        "çoğal": 42.7,
+        "azal": 0.0,
+        "düş": 33.3,
+        "eksil": 0.0,
+        "yap": 29.2,
+        "ayarla": 100.0,
+        "güncelle": 100.0,
+        "ol": 0.0
+      },
+      "val": {
+        "büyüt (V1)": 93.3,
+        "küçült (V1)": 50.0,
+        "fazlalaştır (V2)": 0.0,
+        "indir (V2)": 70.0,
+        "belirle (V2)": 0.0
+      },
+      "loro_addsub_mean": 22.4,
+      "loro_set_mean": 57.3,
+      "val_mean": 42.7
+    },
+    "L3": {
+      "loro": {
+        "art": 25.4,
+        "yüksel": 33.3,
+        "çoğal": 1.3,
+        "azal": 19.4,
+        "düş": 0.0,
+        "eksil": 0.0,
+        "yap": 10.0,
+        "ayarla": 100.0,
+        "güncelle": 100.0,
+        "ol": 0.0
+      },
+      "val": {
+        "büyüt (V1)": 93.3,
+        "küçült (V1)": 43.3,
+        "fazlalaştır (V2)": 36.7,
+        "indir (V2)": 0.0,
+        "belirle (V2)": 0.0
+      },
+      "loro_addsub_mean": 13.2,
+      "loro_set_mean": 52.5,
+      "val_mean": 34.7
+    },
+    "L4": {
+      "loro": {
+        "art": 2.5,
+        "yüksel": 33.3,
+        "çoğal": 0.0,
+        "azal": 0.0,
+        "düş": 0.0,
+        "eksil": 0.0,
+        "yap": 38.3,
+        "ayarla": 100.0,
+        "güncelle": 100.0,
+        "ol": 0.0
+      },
+      "val": {
+        "büyüt (V1)": 100.0,
+        "küçült (V1)": 100.0,
+        "fazlalaştır (V2)": 100.0,
+        "indir (V2)": 0.0,
+        "belirle (V2)": 30.0
+      },
+      "loro_addsub_mean": 6.0,
+      "loro_set_mean": 59.6,
+      "val_mean": 66.0
+    },
+    "L5": {
+      "loro": {
+        "art": 1.7,
+        "yüksel": 33.3,
+        "çoğal": 0.0,
+        "azal": 0.0,
+        "düş": 0.0,
+        "eksil": 0.0,
+        "yap": 14.2,
+        "ayarla": 100.0,
+        "güncelle": 100.0,
+        "ol": 0.0
+      },
+      "val": {
+        "büyüt (V1)": 36.7,
+        "küçült (V1)": 100.0,
+        "fazlalaştır (V2)": 100.0,
+        "indir (V2)": 0.0,
+        "belirle (V2)": 0.0
+      },
+      "loro_addsub_mean": 5.8,
+      "loro_set_mean": 53.5,
+      "val_mean": 47.3
+    },
+    "L6": {
+      "loro": {
+        "art": 44.6,
+        "yüksel": 3.9,
+        "çoğal": 0.0,
+        "azal": 0.0,
+        "düş": 20.0,
+        "eksil": 0.0,
+        "yap": 14.2,
+        "ayarla": 100.0,
+        "güncelle": 100.0,
+        "ol": 86.7
+      },
+      "val": {
+        "büyüt (V1)": 0.0,
+        "küçült (V1)": 100.0,
+        "fazlalaştır (V2)": 100.0,
+        "indir (V2)": 0.0,
+        "belirle (V2)": 0.0
+      },
+      "loro_addsub_mean": 11.4,
+      "loro_set_mean": 75.2,
+      "val_mean": 40.0
+    },
+    "L7": {
+      "loro": {
+        "art": 36.7,
+        "yüksel": 15.6,
+        "çoğal": 0.0,
+        "azal": 0.0,
+        "düş": 31.1,
+        "eksil": 0.0,
+        "yap": 0.0,
+        "ayarla": 100.0,
+        "güncelle": 100.0,
+        "ol": 60.0
+      },
+      "val": {
+        "büyüt (V1)": 0.0,
+        "küçült (V1)": 100.0,
+        "fazlalaştır (V2)": 100.0,
+        "indir (V2)": 6.7,
+        "belirle (V2)": 0.0
+      },
+      "loro_addsub_mean": 13.9,
+      "loro_set_mean": 65.0,
+      "val_mean": 41.3
+    },
+    "L8": {
+      "loro": {
+        "art": 32.5,
+        "yüksel": 21.7,
+        "çoğal": 0.0,
+        "azal": 0.0,
+        "düş": 27.2,
+        "eksil": 0.0,
+        "yap": 0.0,
+        "ayarla": 100.0,
+        "güncelle": 100.0,
+        "ol": 13.3
+      },
+      "val": {
+        "büyüt (V1)": 0.0,
+        "küçült (V1)": 100.0,
+        "fazlalaştır (V2)": 100.0,
+        "indir (V2)": 3.3,
+        "belirle (V2)": 0.0
+      },
+      "loro_addsub_mean": 13.6,
+      "loro_set_mean": 53.3,
+      "val_mean": 40.7
+    },
+    "L9": {
+      "loro": {
+        "art": 32.9,
+        "yüksel": 15.6,
+        "çoğal": 0.0,
+        "azal": 0.0,
+        "düş": 44.4,
+        "eksil": 0.0,
+        "yap": 0.0,
+        "ayarla": 100.0,
+        "güncelle": 100.0,
+        "ol": 0.0
+      },
+      "val": {
+        "büyüt (V1)": 0.0,
+        "küçült (V1)": 100.0,
+        "fazlalaştır (V2)": 100.0,
+        "indir (V2)": 0.0,
+        "belirle (V2)": 0.0
+      },
+      "loro_addsub_mean": 15.5,
+      "loro_set_mean": 50.0,
+      "val_mean": 40.0
+    },
+    "L10": {
+      "loro": {
+        "art": 42.5,
+        "yüksel": 8.9,
+        "çoğal": 2.0,
+        "azal": 0.0,
+        "düş": 61.1,
+        "eksil": 0.0,
+        "yap": 0.0,
+        "ayarla": 100.0,
+        "güncelle": 100.0,
+        "ol": 0.0
+      },
+      "val": {
+        "büyüt (V1)": 0.0,
+        "küçült (V1)": 100.0,
+        "fazlalaştır (V2)": 100.0,
+        "indir (V2)": 0.0,
+        "belirle (V2)": 0.0
+      },
+      "loro_addsub_mean": 19.1,
+      "loro_set_mean": 50.0,
+      "val_mean": 40.0
+    },
+    "L11": {
+      "loro": {
+        "art": 37.5,
+        "yüksel": 13.3,
+        "çoğal": 3.3,
+        "azal": 0.0,
+        "düş": 65.6,
+        "eksil": 0.0,
+        "yap": 0.0,
+        "ayarla": 100.0,
+        "güncelle": 100.0,
+        "ol": 0.0
+      },
+      "val": {
+        "büyüt (V1)": 0.0,
+        "küçült (V1)": 100.0,
+        "fazlalaştır (V2)": 100.0,
+        "indir (V2)": 36.7,
+        "belirle (V2)": 0.0
+      },
+      "loro_addsub_mean": 19.9,
+      "loro_set_mean": 50.0,
+      "val_mean": 47.3
+    },
+    "L12": {
+      "loro": {
+        "art": 47.1,
+        "yüksel": 1.7,
+        "çoğal": 4.7,
+        "azal": 0.0,
+        "düş": 63.3,
+        "eksil": 0.0,
+        "yap": 0.0,
+        "ayarla": 100.0,
+        "güncelle": 100.0,
+        "ol": 0.0
+      },
+      "val": {
+        "büyüt (V1)": 0.0,
+        "küçült (V1)": 100.0,
+        "fazlalaştır (V2)": 100.0,
+        "indir (V2)": 43.3,
+        "belirle (V2)": 0.0
+      },
+      "loro_addsub_mean": 19.5,
+      "loro_set_mean": 50.0,
+      "val_mean": 48.7
+    },
+    "L13": {
+      "loro": {
+        "art": 48.3,
+        "yüksel": 1.7,
+        "çoğal": 5.3,
+        "azal": 0.0,
+        "düş": 64.4,
+        "eksil": 0.0,
+        "yap": 0.0,
+        "ayarla": 100.0,
+        "güncelle": 100.0,
+        "ol": 0.0
+      },
+      "val": {
+        "büyüt (V1)": 0.0,
+        "küçült (V1)": 100.0,
+        "fazlalaştır (V2)": 100.0,
+        "indir (V2)": 53.3,
+        "belirle (V2)": 0.0
+      },
+      "loro_addsub_mean": 19.9,
+      "loro_set_mean": 50.0,
+      "val_mean": 50.7
+    },
+    "mix": {
+      "loro": {
+        "art": 32.1,
+        "yüksel": 25.0,
+        "çoğal": 0.0,
+        "azal": 0.0,
+        "düş": 65.0,
+        "eksil": 0.0,
+        "yap": 0.0,
+        "ayarla": 100.0,
+        "güncelle": 100.0,
+        "ol": 0.0
+      },
+      "val": {
+        "büyüt (V1)": 0.0,
+        "küçült (V1)": 100.0,
+        "fazlalaştır (V2)": 100.0,
+        "indir (V2)": 0.0,
+        "belirle (V2)": 0.0
+      },
+      "loro_addsub_mean": 20.3,
+      "loro_set_mean": 50.0,
+      "val_mean": 40.0
+    }
+  },
+  "best_layer": "L0",
+  "control_pre_verb_token": {
+    "layer": "L0",
+    "loro": {
+      "art": 41.2,
+      "yüksel": 32.2,
+      "çoğal": 43.3,
+      "azal": 37.8,
+      "düş": 40.0,
+      "eksil": 49.3,
+      "yap": 18.3,
+      "ayarla": 31.7,
+      "güncelle": 23.3,
+      "ol": 26.7
+    },
+    "loro_addsub_mean": 40.6
+  },
+  "verdict_rule": "kısmen"
+}
