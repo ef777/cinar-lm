@@ -30,6 +30,7 @@ otomatik özet `results/v6/v6_0/V6_0_SUMMARY.{md,json}` (`research/v6/summarize_
 | Ek 8: serbest Türkçe, bileşimsel ifade havuzu | görülen 97,85, görülmemiş aileler **72,20 / 31,12** (Ek 7'ye göre +53,9 / +22,0) | **FAIL**: eşik 80; tutulan fiil kökleri ("büyüt" %0) okunmuyor (§5.7) |
 | Ek 9: havuz + sözcük sonu çapası | görülen 97,07, görülmemiş aileler **64,52 / 25,98** (Ek 8'e göre −7,7 / −5,1) | **FAIL**: fiil tanındı, rol ataması (hedef yazmaç) yanlış (§5.8). Serbest Türkçe köprüsü: `_ek8_s8` |
 | Ek 10: argüman çerçeveleri + 2–6 değişken, YENİ test aileleri T3–T4 | T3–T4 **58,85 / 40,76** (Ek 8 köprüsü 59,18 / 28,32); eski T1–T2 53,84 / 34,18 (Ek 8: 75,39 / 39,26) | **FAIL**: kopyada rol hatası büyük ölçüde düzeldi, ama görülmemiş fiil kökü ve bildirim/takas karışması kaldı; eski ailelerde gerileme (§5.9, §5.10) |
+| Ek 11: aynı kökler, 12 çekim türü (eğitimde 6), Ek 10 reçetesi | görülmemiş çekim türleri T5–T7 **74,80 / 46,42** (Ek 10 köprüleri 61,52 / 29,62); görülen aileler 92,64 | **FAIL**: eşik 90 / 70; işlemcisiz kontrole fark 16,8 (< 30); görülen aileler 95'in altına düştü (§5.11) |
 
 Kısa yorum: devam eğitimi Türkçe dil modellemesini çok büyük ölçüde iyileştirdi (BPB −%31, iki ayrı doğrulama kümesinde)
 ve sabit belleği korudu. Durum takibi yetenekleri eşiklerin üstünde kaldı ama iki kalem tam eşikte; V3.2'nin kapı dışı
@@ -355,6 +356,38 @@ kullanılmadı):
 
 **Sonuç:** Görülmemiş fiil köküne genelleme bu gövdelerden gelmiyor; pratik kapsama için kök sözlüğü veride olmalı. Bilinen kökün
 çekimleri kısmen genelleşiyor; bu, çekim çeşitliliğiyle iyileşebilecek bir boşluk (Ek 11).
+
+### 5.11 Ek 11 — çekim çeşitliliği (FAIL; ön kayıt `DESIGN_V6_0.md` Ek 11, commit a593de3; özet `results/v6/v6_0/EK11_SUMMARY.md`)
+§5.10'un son teşhisine yönelik: eğitim kökleri aynı, ama işlem cümlelerinin yarısı çekimli havuzdan (`research/v6/nlvars_infl.py`,
+çekim yardımcısı `research/v6/tr_inflect.py`). Çekim TÜRÜ bölmesi: eğitim 6 tür (şimdiki / gelecek / gereklilik / geniş zaman 1. çoğul,
+edilgen şimdiki zaman, ulaç -(y)IncA); doğrulama V3a / V3c / V3d (ulaç -(y)Ip, geçmiş 1. çoğul, edilgen geniş zaman); test T5–T7
+(ulaç -(y)ArAk, -DIktAn sonra, geçmiş 3. tekil). Doğrulama ve test biçimlerinin hiçbiri eğitimde yok (`tests/test_v6_ek11.py`, 5/5).
+Ek 10 ile aynı reçete (sıcak başlangıç `_ws0_s4`, 1.000 adım, tohum 6/7/8, `--free_pool 4`); taban Ek 10'un üç köprüsü aynı sorularda.
+
+| Köprü (test, n=512/rejim) | Resmî biçim (OOD) | Görülen aileler (OOD) | **Görülmemiş çekim T5–T7, kısa** | **T5–T7, uzun** | Ek 10 testi T3–T4, kısa | T3–T4, uzun |
+|---|---|---|---|---|---|---|
+| Ek 10 köprüleri (taban, 3 ort.) | 96,48 | 95,31 | 61,52 | 29,62 | 58,85 | 40,76 |
+| **Ek 11 (3 tohum ort.)** | 97,01 | 92,64 | **74,80** | **46,42** | 64,58 | 42,77 |
+| Ek 11, doğru komut verilince (tavan) | 98,24 | 100 | 100 | 99,54 | 100 | 100 |
+| Rastgele işlemci / işlemcisiz (aynı eğitim) | 21,68 / 27,15 | 18,69 / 23,05 | 28,39 / 33,14 | 16,47 / 29,62 | 27,08 / 31,32 | 19,92 / 28,06 |
+| Yalnız dil modeli | 21,09 | 11,52 | 21,48 | 8,98 | 22,46 | 16,60 |
+
+Tohum başına T5–T7 kısa 78,32 / 67,97 / 78,12 (ss 5,9), uzun 50,78 / 38,67 / 49,80 (ss 6,7); görülen aileler 94,14 / 88,09 / 95,70.
+**Kapılar:** G11-1 (74,80 < 90), G11-2 (46,42 < 70), G11-3 (46,42 − 29,62 = 16,8 < 30), G11-5 (92,64 < 95) TUTMADI; G11-4 (97,01)
+ve G11-6 (74,80 − 61,52 = +13,3 ≥ 5) TUTTU. **Hüküm: FAIL** (PARTIAL için G11-5 ve kısa ≥ 80 gerekirdi). Doğrulamayla seçilen köprü
+`_ek11_s7` (son adım doğrulama `ci_val_ood` 65,62; s8 59,38, s6 57,81). Bu köprü testte üç tohumun en zayıfı (uzun 38,67, görülen
+aileler 88,09); seçim kuralı test sonucuna göre değiştirilmedi.
+
+Aynı reçete ve aynı sıcak başlangıçla Ek 10'a göre fark: görülmemiş çekim türlerinde kısa +13,3, uzun +16,8 puan; doğrulamada uzun
+41,08 → 67,51. Fark ölçülebilir, ama ön kayıtlı düzeyin çok altında ve uzun sorularda işlemcisiz kontrolün (29,62) yalnız 16,8 puan
+üstünde. Bedeli: görülen aileler 95,31 → 92,64 (s7'de 88,09). Çekimli veri eski ailelerin bir kısmının kapsamasını bozdu; Ek 10'daki
+T1–T2 gerilemesine benzer bir durum. Bu gerileme test bölmesinde görüldüğü için Ek 12'nin tasarımında kullanılmadı (Ek 12'nin ön kaydı
+ec4f60d Ek 11'in hiçbir test sonucundan önce yazıldı). Doğrulama ailesi dökümü (yalnız s6, `p8_integrated/ek10c_infl_val_fam__ek11s6.json`;
+kısa / uzun, parantez içinde Ek 10 s6): ulaç -(y)Ip 60,94 / 28,12 (46,88 / 17,19), geçmiş 1. çoğul 79,69 / 70,31 (67,19 / 53,12),
+edilgen geniş zaman 89,06 / 92,19 (93,75 / 42,19). Türkçenin en yaygın zincirleme biçimi -(y)Ip hâlâ en zayıf çekim.
+
+**Sonuç:** Bilinen kökün görülmemiş çekim türüne genellemesi bu reçeteyle ön kayıtlı düzeye çıkmadı. Pratik kapsama için çekim
+türleri de veride olmalı: Ek 12 bu kapsama yolunu izliyor (12 çekim türünün hepsi eğitimde; iddia genelleme değil kapsama).
 
 ## 6. Nitel örnekler (`results/v6/v6_0/samples.md`; başlangıçlar eğitimden önce sabitlendi, seçme yok; köprü yok)
 

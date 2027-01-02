@@ -46,15 +46,16 @@ _Son güncelleme: 2026-12-30 04:10 (TSİ). Rakamlar ham JSON'dan; bu belge özet
 - **Ek 10 teşhisleri (02-01 08:50–09:10; `REPORT_V6_0.md` §5.10, ön kayıt Ek 10-S/S2/N/Ç):** kökü-dışarıda-bırak fiil sondası
   şans düzeyinde (V6-0 gövdesi 39,6, eski 161M 42,4; denetim 40,6) → görülmemiş kök genellemesi gövdede yok. Değişken sayısı sorun
   değildi (Ek 8 s8 2–3 değişkende 95–100). Bilinen kök + görülmemiş çekim: Ek 10 s6 85,2 / 58,6 (ulaç -ıp en zayıf).
-- **Ek 11 (ön kayıt a593de3; görev `CINAR_V6_0_EK11`; 10:36'da başladı, ~14:45 biter):** çekim çeşitliliği (`tr_inflect.py`,
+- **Ek 11 (ön kayıt a593de3; görev `CINAR_V6_0_EK11`; 10:36–13:40) — FAIL (`REPORT_V6_0.md` §5.11):** çekim çeşitliliği (`tr_inflect.py`,
   `nlvars_infl.py`, `--free_pool 4`); çekim TÜRÜ bölmesi eğitim 6 / doğrulama 3 (V3a/c/d) / test 3 (T5–T7: -ArAk, -DIktAn sonra,
   geçmiş 3. tekil). Taban Ek 10'un üç köprüsü; özet `EK11_SUMMARY.md` (`summarize_ek11.py`). Eğitim kancası `train_p8b.py`'ye
   Ek 10 tohum 8 başladıktan sonra eklendi (e3761e7; Ek 10'un üç tohumu aynı kodla koştu).
-  Tohum 6 ara doğrulaması (250. adım): `ci_val_ood` 60,2 (yalnız izleme). Tohum başına ~65 dk; Ek 11 ~14:00'te biter.
-- **Ek 12 (ön kayıt ec4f60d, 10:56; görev `CINAR_V6_0_EK12`, `ek11_done.txt` bekler, ~14:00 → ~17:30):** geniş fiil sözlüğü
+  Sonuç (3 tohum, test): görülmemiş çekim T5–T7 kısa / uzun 74,80 / 46,42 (Ek 10 köprüleri 61,52 / 29,62); işlemcisiz kontrol uzun
+  29,62; görülen aileler 92,64 (< 95, s7 88,09); resmî 97,01. G11-4 ve G11-6 tuttu, diğerleri tutmadı. Seçilen `_ek11_s7` (doğrulama 65,62).
+- **Ek 12 (ön kayıt ec4f60d, 10:56; görev `CINAR_V6_0_EK12`; 13:40'ta başladı, ~17:30 biter):** geniş fiil sözlüğü
   (`nlvars_lex.py`, `--free_pool 5`; bütün çekim türleri ve önceki tutulan kökler eğitimde → KAPSAMA deneyi, genelleme değil) + el
   yazısı 40 soru H12 (`hand12.py`, `eval_hand12.py`). Ana ölçüt T8–T9 (`lx_new_*`) ve H12; T10 tutulan kökler kontrolü. Eğitim
-  kancası `train_p8b.py`'ye Ek 11 tohum 8 başladıktan sonra eklenecek (hazır yama scratch'te `patch_ek12.py`; duman testi sonra).
+  kancası `train_p8b.py`'ye Ek 11 tohum 8 başladıktan sonra eklendi (işlemcide 4 adım duman testi; `lx_val_ood` kaydı çalışıyor).
 
 ## Dallar ve commitler (yerel; push YOK)
 - `research/v5` — V5-G kapanışı `8307aa9` (PARTIAL 4/5).

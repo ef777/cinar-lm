@@ -1,0 +1,347 @@
+{
+  "seeds_done": [
+    6,
+    7,
+    8
+  ],
+  "per_seed": {
+    "6": {
+      "bridge": {
+        "ood": 97.27,
+        "free_seen_ood": 94.14,
+        "ci_val_iid": 72.85,
+        "ci_val_ood": 66.02,
+        "ci_new_iid": 78.32,
+        "ci_new_ood": 50.78,
+        "fr_new_iid": 66.41,
+        "fr_new_ood": 43.75
+      },
+      "bridge@oracle": {
+        "ood": 98.24,
+        "free_seen_ood": 100.0,
+        "ci_val_iid": 100.0,
+        "ci_val_ood": 100.0,
+        "ci_new_iid": 100.0,
+        "ci_new_ood": 100.0,
+        "fr_new_iid": 100.0,
+        "fr_new_ood": 100.0
+      },
+      "randproc": {
+        "ood": 21.29,
+        "free_seen_ood": 18.75,
+        "ci_val_iid": 33.59,
+        "ci_val_ood": 13.87,
+        "ci_new_iid": 27.73,
+        "ci_new_ood": 15.82,
+        "fr_new_iid": 27.93,
+        "fr_new_ood": 18.55
+      },
+      "noproc_e2e": {
+        "ood": 27.93,
+        "free_seen_ood": 23.44,
+        "ci_val_iid": 35.55,
+        "ci_val_ood": 27.93,
+        "ci_new_iid": 33.4,
+        "ci_new_ood": 30.66,
+        "fr_new_iid": 31.64,
+        "fr_new_ood": 27.73
+      },
+      "lm_only": {
+        "ood": 21.09,
+        "free_seen_ood": 11.52,
+        "ci_val_iid": 29.1,
+        "ci_val_ood": 12.89,
+        "ci_new_iid": 21.48,
+        "ci_new_ood": 8.98,
+        "fr_new_iid": 22.46,
+        "fr_new_ood": 16.6
+      }
+    },
+    "7": {
+      "bridge": {
+        "ood": 97.85,
+        "free_seen_ood": 88.09,
+        "ci_val_iid": 73.05,
+        "ci_val_ood": 71.68,
+        "ci_new_iid": 67.97,
+        "ci_new_ood": 38.67,
+        "fr_new_iid": 62.5,
+        "fr_new_ood": 40.43
+      },
+      "bridge@oracle": {
+        "ood": 98.24,
+        "free_seen_ood": 100.0,
+        "ci_val_iid": 100.0,
+        "ci_val_ood": 100.0,
+        "ci_new_iid": 100.0,
+        "ci_new_ood": 98.63,
+        "fr_new_iid": 100.0,
+        "fr_new_ood": 100.0
+      },
+      "randproc": {
+        "ood": 22.27,
+        "free_seen_ood": 18.36,
+        "ci_val_iid": 33.98,
+        "ci_val_ood": 19.53,
+        "ci_new_iid": 28.91,
+        "ci_new_ood": 17.38,
+        "fr_new_iid": 27.15,
+        "fr_new_ood": 18.95
+      },
+      "noproc_e2e": {
+        "ood": 27.93,
+        "free_seen_ood": 23.05,
+        "ci_val_iid": 37.5,
+        "ci_val_ood": 27.93,
+        "ci_new_iid": 31.05,
+        "ci_new_ood": 28.91,
+        "fr_new_iid": 31.45,
+        "fr_new_ood": 28.12
+      },
+      "lm_only": {
+        "ood": 21.09,
+        "free_seen_ood": 11.52,
+        "ci_val_iid": 29.1,
+        "ci_val_ood": 12.89,
+        "ci_new_iid": 21.48,
+        "ci_new_ood": 8.98,
+        "fr_new_iid": 22.46,
+        "fr_new_ood": 16.6
+      }
+    },
+    "8": {
+      "bridge": {
+        "ood": 95.9,
+        "free_seen_ood": 95.7,
+        "ci_val_iid": 69.73,
+        "ci_val_ood": 64.84,
+        "ci_new_iid": 78.12,
+        "ci_new_ood": 49.8,
+        "fr_new_iid": 64.84,
+        "fr_new_ood": 44.14
+      },
+      "bridge@oracle": {
+        "ood": 98.24,
+        "free_seen_ood": 100.0,
+        "ci_val_iid": 100.0,
+        "ci_val_ood": 100.0,
+        "ci_new_iid": 100.0,
+        "ci_new_ood": 100.0,
+        "fr_new_iid": 100.0,
+        "fr_new_ood": 100.0
+      },
+      "randproc": {
+        "ood": 21.48,
+        "free_seen_ood": 18.95,
+        "ci_val_iid": 32.62,
+        "ci_val_ood": 16.21,
+        "ci_new_iid": 28.52,
+        "ci_new_ood": 16.21,
+        "fr_new_iid": 26.17,
+        "fr_new_ood": 22.27
+      },
+      "noproc_e2e": {
+        "ood": 25.59,
+        "free_seen_ood": 22.66,
+        "ci_val_iid": 37.11,
+        "ci_val_ood": 28.71,
+        "ci_new_iid": 34.96,
+        "ci_new_ood": 29.3,
+        "fr_new_iid": 30.86,
+        "fr_new_ood": 28.32
+      },
+      "lm_only": {
+        "ood": 21.09,
+        "free_seen_ood": 11.52,
+        "ci_val_iid": 29.1,
+        "ci_val_ood": 12.89,
+        "ci_new_iid": 21.48,
+        "ci_new_ood": 8.98,
+        "fr_new_iid": 22.46,
+        "fr_new_ood": 16.6
+      }
+    }
+  },
+  "mean": {
+    "bridge": {
+      "ood": 97.01,
+      "free_seen_ood": 92.64,
+      "ci_val_iid": 71.88,
+      "ci_val_ood": 67.51,
+      "ci_new_iid": 74.8,
+      "ci_new_ood": 46.42,
+      "fr_new_iid": 64.58,
+      "fr_new_ood": 42.77
+    },
+    "bridge@oracle": {
+      "ood": 98.24,
+      "free_seen_ood": 100.0,
+      "ci_val_iid": 100.0,
+      "ci_val_ood": 100.0,
+      "ci_new_iid": 100.0,
+      "ci_new_ood": 99.54,
+      "fr_new_iid": 100.0,
+      "fr_new_ood": 100.0
+    },
+    "randproc": {
+      "ood": 21.68,
+      "free_seen_ood": 18.69,
+      "ci_val_iid": 33.4,
+      "ci_val_ood": 16.54,
+      "ci_new_iid": 28.39,
+      "ci_new_ood": 16.47,
+      "fr_new_iid": 27.08,
+      "fr_new_ood": 19.92
+    },
+    "noproc_e2e": {
+      "ood": 27.15,
+      "free_seen_ood": 23.05,
+      "ci_val_iid": 36.72,
+      "ci_val_ood": 28.19,
+      "ci_new_iid": 33.14,
+      "ci_new_ood": 29.62,
+      "fr_new_iid": 31.32,
+      "fr_new_ood": 28.06
+    },
+    "lm_only": {
+      "ood": 21.09,
+      "free_seen_ood": 11.52,
+      "ci_val_iid": 29.1,
+      "ci_val_ood": 12.89,
+      "ci_new_iid": 21.48,
+      "ci_new_ood": 8.98,
+      "fr_new_iid": 22.46,
+      "fr_new_ood": 16.6
+    }
+  },
+  "gates": {
+    "G11-1 ci_new_iid>=90": false,
+    "G11-2 ci_new_ood>=70": false,
+    "G11-3 ci_new_ood-max(ctrl)>=30": false,
+    "G11-4 ood>=95": true,
+    "G11-5 free_seen_ood>=95": false,
+    "G11-6 ci_new_iid-Ek10>=5": true
+  },
+  "verdict": "FAIL",
+  "base_ek10_per_seed": {
+    "6": {
+      "ood": 96.09,
+      "reg_ood": 97.66,
+      "seg_ood": 89.26,
+      "free_seen_ood": 94.92,
+      "reg_free_seen_ood": 94.92,
+      "seg_free_seen_ood": 23.24,
+      "ci_val_iid": 73.44,
+      "reg_ci_val_iid": 73.44,
+      "seg_ci_val_iid": 0.98,
+      "ci_val_ood": 34.96,
+      "reg_ci_val_ood": 34.77,
+      "seg_ci_val_ood": 0.0,
+      "ci_new_iid": 60.94,
+      "reg_ci_new_iid": 61.13,
+      "seg_ci_new_iid": 0.39,
+      "ci_new_ood": 29.69,
+      "reg_ci_new_ood": 29.88,
+      "seg_ci_new_ood": 0.0,
+      "fr_new_iid": 61.13,
+      "reg_fr_new_iid": 61.72,
+      "seg_fr_new_iid": 0.78,
+      "fr_new_ood": 37.89,
+      "reg_fr_new_ood": 38.28,
+      "seg_fr_new_ood": 0.0
+    },
+    "7": {
+      "ood": 96.68,
+      "reg_ood": 98.44,
+      "seg_ood": 90.23,
+      "free_seen_ood": 95.51,
+      "reg_free_seen_ood": 95.51,
+      "seg_free_seen_ood": 32.81,
+      "ci_val_iid": 72.07,
+      "reg_ci_val_iid": 72.07,
+      "seg_ci_val_iid": 4.3,
+      "ci_val_ood": 47.85,
+      "reg_ci_val_ood": 48.05,
+      "seg_ci_val_ood": 0.0,
+      "ci_new_iid": 67.58,
+      "reg_ci_new_iid": 67.97,
+      "seg_ci_new_iid": 3.12,
+      "ci_new_ood": 30.66,
+      "reg_ci_new_ood": 30.66,
+      "seg_ci_new_ood": 0.39,
+      "fr_new_iid": 61.72,
+      "reg_fr_new_iid": 61.33,
+      "seg_fr_new_iid": 0.78,
+      "fr_new_ood": 45.51,
+      "reg_fr_new_ood": 45.51,
+      "seg_fr_new_ood": 0.0
+    },
+    "8": {
+      "ood": 96.68,
+      "reg_ood": 99.22,
+      "seg_ood": 95.9,
+      "free_seen_ood": 95.51,
+      "reg_free_seen_ood": 95.51,
+      "seg_free_seen_ood": 19.92,
+      "ci_val_iid": 63.67,
+      "reg_ci_val_iid": 64.26,
+      "seg_ci_val_iid": 0.98,
+      "ci_val_ood": 40.43,
+      "reg_ci_val_ood": 41.02,
+      "seg_ci_val_ood": 0.0,
+      "ci_new_iid": 56.05,
+      "reg_ci_new_iid": 56.25,
+      "seg_ci_new_iid": 0.2,
+      "ci_new_ood": 28.52,
+      "reg_ci_new_ood": 28.71,
+      "seg_ci_new_ood": 0.0,
+      "fr_new_iid": 53.71,
+      "reg_fr_new_iid": 53.71,
+      "seg_fr_new_iid": 0.78,
+      "fr_new_ood": 38.87,
+      "reg_fr_new_ood": 38.87,
+      "seg_fr_new_ood": 0.0
+    }
+  },
+  "base_ek10_mean": {
+    "ood": 96.48,
+    "free_seen_ood": 95.31,
+    "ci_val_iid": 69.73,
+    "ci_val_ood": 41.08,
+    "ci_new_iid": 61.52,
+    "ci_new_ood": 29.62,
+    "fr_new_iid": 58.85,
+    "fr_new_ood": 40.76
+  },
+  "val_selection": [
+    {
+      "seed": 7,
+      "val_ci_val_ood": 65.62,
+      "val_ood": 98.44,
+      "elapsed_s": 2896.3
+    },
+    {
+      "seed": 8,
+      "val_ci_val_ood": 59.38,
+      "val_ood": 98.44,
+      "elapsed_s": 4110.8
+    },
+    {
+      "seed": 6,
+      "val_ci_val_ood": 57.81,
+      "val_ood": 98.44,
+      "elapsed_s": 3512.2
+    }
+  ],
+  "selected": "p8b_bridge_ek11_s7",
+  "selected_test": {
+    "ood": 97.85,
+    "free_seen_ood": 88.09,
+    "ci_val_iid": 73.05,
+    "ci_val_ood": 71.68,
+    "ci_new_iid": 67.97,
+    "ci_new_ood": 38.67,
+    "fr_new_iid": 62.5,
+    "fr_new_ood": 40.43
+  }
+}
