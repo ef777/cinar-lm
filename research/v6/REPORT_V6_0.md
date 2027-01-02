@@ -31,6 +31,7 @@ otomatik özet `results/v6/v6_0/V6_0_SUMMARY.{md,json}` (`research/v6/summarize_
 | Ek 9: havuz + sözcük sonu çapası | görülen 97,07, görülmemiş aileler **64,52 / 25,98** (Ek 8'e göre −7,7 / −5,1) | **FAIL**: fiil tanındı, rol ataması (hedef yazmaç) yanlış (§5.8). Serbest Türkçe köprüsü: `_ek8_s8` |
 | Ek 10: argüman çerçeveleri + 2–6 değişken, YENİ test aileleri T3–T4 | T3–T4 **58,85 / 40,76** (Ek 8 köprüsü 59,18 / 28,32); eski T1–T2 53,84 / 34,18 (Ek 8: 75,39 / 39,26) | **FAIL**: kopyada rol hatası büyük ölçüde düzeldi, ama görülmemiş fiil kökü ve bildirim/takas karışması kaldı; eski ailelerde gerileme (§5.9, §5.10) |
 | Ek 11: aynı kökler, 12 çekim türü (eğitimde 6), Ek 10 reçetesi | görülmemiş çekim türleri T5–T7 **74,80 / 46,42** (Ek 10 köprüleri 61,52 / 29,62); görülen aileler 92,64 | **FAIL**: eşik 90 / 70; işlemcisiz kontrole fark 16,8 (< 30); görülen aileler 95'in altına düştü (§5.11) |
+| Ek 12: geniş fiil sözlüğü (bütün çekimler, önceki tutulan kökler eğitimde) + el yazısı 40 soru H12 | yeni bağlaç / soru ailesi T8–T9 **91,67 / 91,99** (Ek 8 köprüsü 61,13 / 28,71); görülen aileler **85,94**; H12 **47,5** (Ek 8 köprüsü 40,0) | **FAIL**: görülen aileler < 95 ve H12 < 75; eğitimde olmayan kökler (T10) değişmedi (§5.12). Teşhis ve Ek 13 §5.13 |
 
 Kısa yorum: devam eğitimi Türkçe dil modellemesini çok büyük ölçüde iyileştirdi (BPB −%31, iki ayrı doğrulama kümesinde)
 ve sabit belleği korudu. Durum takibi yetenekleri eşiklerin üstünde kaldı ama iki kalem tam eşikte; V3.2'nin kapı dışı
@@ -388,6 +389,53 @@ edilgen geniş zaman 89,06 / 92,19 (93,75 / 42,19). Türkçenin en yaygın zinci
 
 **Sonuç:** Bilinen kökün görülmemiş çekim türüne genellemesi bu reçeteyle ön kayıtlı düzeye çıkmadı. Pratik kapsama için çekim
 türleri de veride olmalı: Ek 12 bu kapsama yolunu izliyor (12 çekim türünün hepsi eğitimde; iddia genelleme değil kapsama).
+
+### 5.12 Ek 12 — geniş fiil sözlüğü ve el yazısı soru kümesi H12 (FAIL; ön kayıt `DESIGN_V6_0.md` Ek 12, commit ec4f60d; özet `results/v6/v6_0/EK12_SUMMARY.md`)
+Kapsama deneyi (`research/v6/nlvars_lex.py`): Ek 10 / 11 havuzları, bütün 12 çekim türü, önceki ailelerin tutulan kökleri ve yeni kökler
+eğitimde. Test T8–T9: eğitim kökleri, görülmemiş bağlaç / soru / giriş biçimleri. T10: eğitimde hiç olmayan yeni kökler (kontrol, kapı
+değil). T1–T7'nin kökleri ve çekimleri artık eğitimde olduğundan bu aileler yalnız KAPSAMA ölçümü. H12: 40 el yazısı doğal Türkçe soru
+(`research/v6/hand12.py`; açgözlü üretim, dizge eşitliği). Sıcak başlangıç `_ws0_s4`, 1.000 adım, tohum 6/7/8, `--free_pool 5`.
+
+| Köprü (test, n=512/rejim; H12 n=40) | Resmî (OOD) | Görülen aileler (OOD) | **T8–T9 kısa / uzun** | T10 tutulan kökler kısa / uzun | T1–T2 kısa / uzun | T3–T4 kısa / uzun | T5–T7 kısa / uzun | **H12** |
+|---|---|---|---|---|---|---|---|---|
+| Ek 8'in seçilen köprüsü `_ek8_s8` (taban) | 96,68 | 95,90 | 61,13 / 28,71 | 56,25 / 38,87 | 75,39 / 39,26 | 59,18 / 28,32 | 56,45 / 34,18 | 40,0 |
+| **Ek 12 (3 tohum ort.)** | 97,53 | **85,94** | **91,67 / 91,99** | 51,11 / 40,62 | 89,06 / 85,55 | 88,41 / 82,16 | 99,22 / 99,35 | **47,5** |
+| Ek 12, doğru komut verilince (tavan) | 97,98 | 100 | 100 / 100 | 100 / 100 | 100 / 100 | 100 / 100 | 100 / 100 | — |
+| Rastgele işlemci / işlemcisiz (aynı eğitim), uzun | 21,75 / 26,76 | 17,51 / 23,05 | 16,66 / 30,79 | 15,69 / 25,91 | 14,84 / 23,11 | 19,21 / 28,58 | 16,93 / 31,64 | — |
+| Yalnız dil modeli | 21,09 | 11,52 | 27,15 / 13,09 | 27,34 / 7,62 | 27,15 / 13,09 | 22,46 / 16,60 | 21,48 / 8,98 | 5,0 |
+
+Tohum başına T8–T9 kısa 79,10 / 97,66 / 98,24 (ss 10,9), uzun 86,72 / 92,77 / 96,48; görülen aileler 86,52 / 88,48 / 82,81. H12'de her
+tohum 19/40 soruyu çözüyor, ama aynı soruları değil (üçünde ortak 15, birleşim 24). Aynı H12'de Ek 10 köprüsü `_ek10_s6` 15,0,
+resmî biçim köprüsü `_ws0_s4` 5,0. **Kapılar:** G12-1 (91,67 ≥ 90), G12-2 (91,99 ≥ 70), G12-3 (91,99 − 30,79 = 61,2 ≥ 30), G12-4 (97,53)
+TUTTU; G12-5 (85,94 < 95) ve G12-6 (H12 47,5 < 75; köprü − dil modeli 42,5) TUTMADI. **Hüküm: FAIL** (PARTIAL için G12-5 ve H12 ≥ 60
+gerekirdi). Doğrulamayla seçilen köprü `_ek12_s8` (son adım `lx_val_ood` 89,06). Ön kayıt gereği G12-6 tutmadığı için demonun serbest
+Türkçe köprüsü `_ek8_s8` olarak kalır.
+
+Kapsama işe yaradı: eğitim kökleriyle kurulan yeni bağlaç / soru biçimlerinde uzun sorular 28,71 → 91,99; T1–T7 de 82–99'a çıktı.
+Eğitimde olmayan köklerde (T10) değişme yok (56,25 / 38,87 → 51,11 / 40,62); bu, §5.10'daki "görülmemiş kök genellemesi gövdede yok"
+sonucuyla tutarlı. İki sorun var: (1) görülen ailelerde gerileme devam etti ve büyüdü (Ek 10 95,31 → Ek 11 92,64 → Ek 12 85,94);
+nedeni §5.13'te. (2) El yazısı sorularda köprü sentetik testlerin çok altında (47,5). H12 son ölçüm kümesi olarak temiz tutulsun diye
+soru bazında hata incelemesi yapılmadı; Ek 13 bu kümeye bakılmadan tasarlandı.
+
+### 5.13 Görülen-aile gerilemesinin teşhisi ve Ek 13 (kapı değil; yalnız doğrulama bölmesi ve eğitim üreteçleri; ön kayıt `DESIGN_V6_0.md` Ek 13)
+Tetikleyen gözlem test bölmesindeydi (Ek 10–12'de görülen ailelerin düşmesi); teşhis yalnız doğrulama tohumuyla üretilen görülen-aile
+soruları ve eğitim üreteçleriyle yapıldı (`results/v6/v6_0/diag_seen/`):
+
+| Köprü (doğrulama, görülen aileler, 256 soru) | Ek 8 s8 | Ek 9 s8 | Ek 10 s6 | Ek 11 s6 / s7 | Ek 12 s6 / s7 |
+|---|---|---|---|---|---|
+| F1 artırma ("r'yi 2 artır;") bulundu | 100 | 83,3 | 66,7 | 0 / 11,1 | **0 / 0** |
+| F3 artırma ("s'ye 2 ekle") bulundu | 97,5 | 55,0 | 85,0 | 67,5 / 65,0 | 47,5 / 55,0 |
+| F5 kopya ("s'yi p'ye yaz") doğru | 94,4 | 99,3 | 78,9 | 93,7 / 56,3 | 58,5 / 85,2 |
+| **Eğitim verisinde " artır" tokenının yalın (sözcük sonu) oranı** | 60 (Ek 8 havuzu) | — | 38 | 12 | **0** |
+
+(`research/v6/diag_seq.py --regimes free_seen_ood`; `research/v6/diag_wordend.py`, `diag_seen/wordend_ambiguity.json`.) Ek 9'dan beri
+olay, çapa sözcüğünün son tokenına konuyor. ekintok'ta " artır", " yaz", " ekle", " kopyala" kök tokenları tek başına tam sözcük, ama
+ardından ek tokenı da gelebiliyor (" artır" | "ıp"). Ayrıştırıcı nedensel (sağ bağlam yok), bu yüzden o tokende "sözcük bitti mi"
+sorusunun cevabı ancak sonraki tokende görülür. Ekli kullanım arttıkça ayrıştırıcı çoğunluk etiketini öğreniyor ve yalın biçimi
+atlıyor; Ek 12 verisinde " artır" hiç yalın geçmiyor. Ekli biçimleri ayrı tokenlanan " azalt" (her üreteçte %100 yalın) hiçbir köprüde
+bozulmuyor. **Ek 13** bu hipotezi tek değişkenle sınıyor: Ek 12'nin aynı metinleri, olay çapa sözcüğünden SONRAKİ tokende
+(`research/v6/nlvars_post.py`, `tests/test_v6_ek13.py`). Ön kayıtlı kapılar: görülen aileler ≥ 95, yeni aileler ve H12'de Ek 12'den
+geri kalmama. Önceden yazılmış mekanizma tahmini: F1 artırma üç tohumda ≥ 90. Görev `CINAR_V6_0_EK13`, 16:49'da başladı.
 
 ## 6. Nitel örnekler (`results/v6/v6_0/samples.md`; başlangıçlar eğitimden önce sabitlendi, seçme yok; köprü yok)
 

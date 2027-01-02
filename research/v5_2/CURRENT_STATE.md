@@ -52,11 +52,12 @@ _Son güncelleme: 2026-12-30 04:10 (TSİ). Rakamlar ham JSON'dan; bu belge özet
   Ek 10 tohum 8 başladıktan sonra eklendi (e3761e7; Ek 10'un üç tohumu aynı kodla koştu).
   Sonuç (3 tohum, test): görülmemiş çekim T5–T7 kısa / uzun 74,80 / 46,42 (Ek 10 köprüleri 61,52 / 29,62); işlemcisiz kontrol uzun
   29,62; görülen aileler 92,64 (< 95, s7 88,09); resmî 97,01. G11-4 ve G11-6 tuttu, diğerleri tutmadı. Seçilen `_ek11_s7` (doğrulama 65,62).
-- **Ek 12 (ön kayıt ec4f60d, 10:56; görev `CINAR_V6_0_EK12`; 13:40'ta başladı, ~17:30 biter):** geniş fiil sözlüğü
+- **Ek 12 (ön kayıt ec4f60d, 10:56; görev `CINAR_V6_0_EK12`; 13:40–16:49) — FAIL (`REPORT_V6_0.md` §5.12; T8–T9 91,67 / 91,99,
+  görülen aileler 85,94 < 95, H12 47,5 < 75; seçilen `_ek12_s8`; demo `_ek8_s8` kalır):** geniş fiil sözlüğü
   (`nlvars_lex.py`, `--free_pool 5`; bütün çekim türleri ve önceki tutulan kökler eğitimde → KAPSAMA deneyi, genelleme değil) + el
   yazısı 40 soru H12 (`hand12.py`, `eval_hand12.py`). Ana ölçüt T8–T9 (`lx_new_*`) ve H12; T10 tutulan kökler kontrolü. Eğitim
   kancası `train_p8b.py`'ye Ek 11 tohum 8 başladıktan sonra eklendi (işlemcide 4 adım duman testi; `lx_val_ood` kaydı çalışıyor).
-- **Ek 13 (ön kayıt bbb1f74 / 1d5bbc5, 16:06; görev `CINAR_V6_0_EK13`, `ek12_done.txt` bekler, ~17:20 → ~21:00):** sözcük SONRASI
+- **Ek 13 (ön kayıt bbb1f74 / 1d5bbc5, 16:06; görev `CINAR_V6_0_EK13`; 16:49'da başladı, ~20:45 biter):** sözcük SONRASI
   çapası (`nlvars_post.py`, `--free_pool 6`; Ek 12 ile aynı metinler, olaylar +1 token). Teşhis (doğrulama + eğitim üreteçleri,
   `results/v6/v6_0/diag_seen/`): nedensel ayrıştırıcıda " artır" gibi kök tokenları ekli kullanım çoğaldıkça yalın biçimde atlanıyor
   (F1 artırma Ek 8 %100 → Ek 12 %0; Ek 12 verisinde " artır" %0 yalın). Kapılar G13-1 free_seen_ood ≥ 95 ... G13-4 H12 ≥ Ek 12 − 2,5;
