@@ -325,6 +325,11 @@ serbest Türkçe için genel köprü `_ek8_s8` olarak kaldı; Ek 10 köprüsü y
 212 / 255 / 236 (%80 / %97 / %89; Ek 8 s8'de 16/151, Ek 9'da %20–30). Yani Ek 10'un hedeflediği rol hatası büyük ölçüde
 düzeldi, ama cevaba yeterince yansımadı; kalan hatanın kaynakları §5.10'daki teşhislerde: (1) eğitimde görülmemiş fiil
 kökleri okunmuyor (V2'de sabitle artırma ADDI ve çıkarma SUB olayları hiç bulunmuyor, `ek10_seqdiag_val_*.json`), (2) "ile" takas ipucu bildirimleri takasa çeviriyor.
+**Olay dizisi teşhisi, üç tohum (konumdan bağımsız hizalama; `research/v6/diag_seq.py`, `ek10_seqdiag_val_p8b_bridge_ek10_s{6,7,8}.json`,
+128 soru/aile):** tablo tohumlar arasında tutarlı. V2'de (fiilleri eğitimde yok) bildirim ve kopya bulunuyor (SET %83–86, COPY
+%95–97), ama fiili yeni olan takas, artırma ve çıkarma neredeyse hiç bulunmuyor (SWAP %1–6, ADDI %0, SUB %0–2). V1'de "büyüt"
+(ADDI) üç tohumda da %0–4; bildirimlerin 243–290'ı takasa dönüşüyor (Ek 8 s8'de 1). Yani Ek 10'da kalan hatanın ana kaynağı
+görülmemiş fiil kökleri; §5.10'daki kökü-dışarıda-bırak sondası da gövdenin bunu doğrusal olarak taşımadığını gösteriyor.
 
 ### 5.10 Sözlük ve çekim teşhisleri (kapı değil; yalnız doğrulama aileleri ve eğitim sözlüğü; ön kayıt `DESIGN_V6_0.md` Ek 10-S, 10-S2, 10-N, 10-Ç)
 Ek 7–10'un ortak sorusu: köprü yeni ifadelere neden genellemiyor? Dört ucuz ölçüm (her biri işlemcide 1–2 dk; test aileleri
