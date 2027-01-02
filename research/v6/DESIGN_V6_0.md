@@ -323,3 +323,5 @@ hedef cümle başındaki yalın özne değildi. Ayrıca bütün eğitim ve test 
   `ci_new_iid` ≥ 80; FAIL = diğer. "Çekim çeşitliliği genellemeyi açtı" ifadesi yalnız PASS'ta; PARTIAL'da "iyileştirdi".
 - **Seçim:** son adım doğrulama `ci_val_ood` (eşitlikte doğrulama `ood`, sonra küçük tohum). Test aileleri hiçbir kararda kullanılmaz.
 - **İkincil (kapı değil):** Ek 10 test aileleri T3–T4 (`fr_new_*`; bu kümenin ikinci ölçümü, yalnız Ek 10 ile kıyas).
+- **Not (09:20):** `eval_ek11.py` duman testi yanlışlıkla TEST bölmesinde koşuldu (n=16, yalnız taban Ek 10 s6, çıktı scratch dizininde,
+  depoya girmedi). Sonuç hiçbir karara girmedi; kapılar, reçete ve seçim kuralı yukarıdaki gibi değişmeden kalır.
