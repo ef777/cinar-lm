@@ -268,9 +268,15 @@ hedef cümle başındaki yalın özne değildi. Ayrıca bütün eğitim ve test 
   eski 161M V5 gövdesi aynı ölçümde 42,4 / mix 20,3 / denetim 40,6 — 10 saatlik ek Türkçe eğitim bu yeteneği açmadı. Sınırlılık:
   sınıf başına 3 eğitim kökü (dışarıda bırakılınca 2 kalıyor); köprünün eğitim sözlüğü de bu ölçektedir.
 
-## Ek 10-N — Değişken sayısına göre doğruluk (2027-01-02 ~09:10, koşudan ÖNCE; ikincil teşhis, kapı değil)
+## Ek 10-N — Değişken sayısına göre doğruluk (2027-01-02 ~09:04, commit 7b5cb63 koşudan ÖNCE; ikincil teşhis, kapı değil)
 
 - **Gerekçe:** el ile yazılmış üç 2–3 değişkenli soruda (demo) Ek 8 s8 üçünü de yanlış, Ek 10 s6 üçünü de doğru cevapladı; üç soru
   kanıt değildir. **Ölçüm (`research/v6/eval_nvars.py`, n=128/rejim, yeni tohum tabanı 8_660_000):** eğitim aileleri F1–F5 ve
   doğrulama ailesi V2, adlar p–s'nin ilk k'sı (k = 2, 3, 4), 2–5 işlem; köprüler Ek 8 s8 ve Ek 10 tohumları + yalnız dil modeli.
   Test aileleri kullanılmaz. **Beklenti (önceden yazıldı):** Ek 10, k = 2–3'te Ek 8'den en az 15 puan yüksek; k = 4'te fark küçük.
+- **Ek 10-N sonucu** (`p8_integrated/ek10n_nvars_val__ek8s8__ek10s6.json`): **beklenti TUTMADI.** Eğitim aileleri F1–F5, k = 2 / 3 / 4:
+  Ek 8 s8 100,0 / 95,31 / 98,44; Ek 10 s6 96,09 / 94,53 / 99,22; yalnız dil modeli 26,56 / 26,56 / 25,78. V2: Ek 8 s8 60,16 / 58,59 /
+  51,56; Ek 10 s6 64,84 / 59,38 / 63,28. Eski (hep 4 değişkenli) eğitim 2–3 değişkenli sorularda kırılmıyor. Ek 10 gerekçesindeki
+  "2 değişkenli el yazısı soru çöküyor" yorumu yanlış atıftı: demo sorularındaki kalıplar ("x ile y'nin yerini değiştir", "b'nin
+  değerini c'ye ata", "m'yi 4 azalt") Ek 10 eğitim çerçevelerinde VAR, Ek 8 havuzunda yok; Ek 10'un bu üç soruyu çözmesi kapsama,
+  genelleme değil.
